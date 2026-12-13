@@ -125,11 +125,19 @@ def main():
     out = merge_nohyphen_colors(out)
     out.sort(key=lambda r: (r["capacity_l"], r["maker"], r["model"]))
 
+    # 手で確認した出典（checked_on）は、再取り込みで消さずに引き継ぐ
+    kept = {}
+    if Path(a.out).exists():
+        with open(a.out, encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                if row.get("checked_on") and row["checked_on"] != a.checked:
+                    kept[row["model"]] = row["checked_on"]
+
     with open(a.out, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(["maker", "model", "capacity_l", "annual_kwh", "stars", "doors", "checked_on", "variants"])
         for r in out:
-            w.writerow([r["maker"], r["model"], r["capacity_l"], r["annual_kwh"], r["stars"], "", a.checked, r["variants"]])
+            w.writerow([r["maker"], r["model"], r["capacity_l"], r["annual_kwh"], r["stars"], "", kept.get(r["model"], a.checked), r["variants"]])
 
     print(f"{len(out)} 機種を書き出し → {a.out}")
     if problems:
