@@ -77,3 +77,34 @@ hits6 = [
 ]
 assert pick_cheapest(hits6, "R-VW57V", [])["price"] == 160000
 print("OK6")
+
+# 相場から大きく外れる最安（他の候補の中央値×outlier_ratio 未満）は採用しない
+hits7 = [
+    {"name": "アイリス 冷蔵庫 AF156-WE ゴルフ店", "price": 17800, "inStock": True},
+    {"name": "アイリス 冷蔵庫 AF156-WE", "price": 31800, "inStock": True},
+    {"name": "アイリス 冷蔵庫 AF156", "price": 33000, "inStock": True},
+    {"name": "アイリス 冷蔵庫 AF156 156L", "price": 34800, "inStock": True},
+]
+assert pick_cheapest(hits7, "AF156", [], outlier_ratio=0.7)["price"] == 31800
+assert pick_cheapest(hits7, "AF156", [])["price"] == 17800  # 無効なら従来どおり
+assert pick_cheapest(hits7[:2], "AF156", [], outlier_ratio=0.7)["price"] == 17800  # 候補が少なければ判定しない
+print("OK7")
+
+# ハイフンなしの色コード：基本型番だけでは一致しないので、variants の型番でも照合する
+from fetch_prices import model_names  # noqa: E402
+m8 = {"model": "JR121HM01", "variants": "JR121HM01GR JR121HM01WH"}
+hits8 = [
+    {"name": "マクスゼン 冷蔵庫 JR121HM01GR グレー", "price": 29980, "inStock": True},
+    {"name": "マクスゼン 冷蔵庫 JR121HM01XX 別機種", "price": 20000, "inStock": True},
+]
+assert pick_cheapest(hits8, "JR121HM01", []) is None
+assert pick_cheapest(hits8, model_names(m8), [])["price"] == 29980
+print("OK8")
+
+# 取り込み：末尾の英字2文字だけ違い性能が同じ型番が2つ以上あればまとめる。1つだけなら残す
+from import_catalog import merge_nohyphen_colors  # noqa: E402
+rows9 = [dict(maker="maxzen", model=x, capacity_l=121, annual_kwh=290, stars=1.4, variants=x)
+         for x in ("JR121HM01GR", "JR121HM01WH", "JR139HM01WH")]
+got = {r["model"]: r["variants"] for r in merge_nohyphen_colors(rows9)}
+assert got == {"JR121HM01": "JR121HM01GR JR121HM01WH", "JR139HM01WH": "JR139HM01WH"}, got
+print("OK9")

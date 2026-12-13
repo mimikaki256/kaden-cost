@@ -111,6 +111,8 @@
       "中古",
       "買取"
     ],
-    "min_price_per_class_unit": 100
+    "min_price_per_class_unit": 100,
+    "outlier_ratio": 0.7,
+    "outlier_min_count": 3
   }
 }

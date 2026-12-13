@@ -51,18 +51,21 @@ def model_pattern(model):
 
 
 def pick_cheapest(hits, model, exclude_words, accessory_words=(), accessory_price_max=0, min_price=1,
-                  exclude_shops=()):
+                  exclude_shops=(), outlier_ratio=0, outlier_min_count=3):
     """型番が一致する新品・在庫ありの商品から最安を選ぶ。
     exclude_words … 含むと常に除外（中古など）
     accessory_words … 含み、かつ accessory_price_max 円未満なら付属品とみなして除外
                       （本体の商品名にも「ガラス棚」などが入るため、価格で区別する）
     min_price … これ未満は付属品・誤登録とみなして除外
-    exclude_shops … 店名に含むと除外（リサイクルショップなど中古品の店）"""
-    pat = model_pattern(model)
+    exclude_shops … 店名に含むと除外（リサイクルショップなど中古品の店）
+    outlier_ratio … 候補が outlier_min_count 件以上あるとき、候補の価格の中央値×この比率
+                    より安いものは除外（専門外の店の誤登録・相場から外れた最安対策。0で無効）"""
+    models = [model] if isinstance(model, str) else list(model)  # 色違いの型番も並べて渡せる
+    pats = [model_pattern(x) for x in models]
     ok = []
     for h in hits:
         name = unicodedata.normalize("NFKC", h.get("name", ""))
-        if not pat.search(name.upper()):
+        if not any(p.search(name.upper()) for p in pats):
             continue  # 型番が商品名に含まれないものは除外（別機種対策）
         if any(w in name for w in exclude_words):
             continue
@@ -79,6 +82,11 @@ def pick_cheapest(hits, model, exclude_words, accessory_words=(), accessory_pric
         if price < accessory_price_max and any(w in name for w in accessory_words):
             continue
         ok.append(h)
+    if outlier_ratio and len(ok) >= outlier_min_count:
+        prices = sorted(h["price"] for h in ok)
+        n = len(prices)
+        median = prices[n // 2] if n % 2 else (prices[n // 2 - 1] + prices[n // 2]) / 2
+        ok = [h for h in ok if h["price"] >= median * outlier_ratio]
     return min(ok, key=lambda h: h["price"]) if ok else None
 
 
@@ -94,11 +102,22 @@ def min_price_for(m, genre):
     return floor
 
 
+def model_names(m):
+    """照合に使う型番：基本型番と、variants 列の色違いの型番
+    （ハイフンなしで色コードが付く型番は基本型番だけでは一致しないため）"""
+    names = [m["model"]]
+    for v in (m.get("variants") or "").split():
+        if v not in names:
+            names.append(v)
+    return names
+
+
 def pick_for_genre(hits, m, genre):
     """genre.json の search 設定で pick_cheapest を呼ぶ"""
     s = genre["search"]
-    return pick_cheapest(hits, m["model"], s.get("exclude_words", []), s.get("accessory_words", []),
-                         s.get("accessory_price_max", 0), min_price_for(m, genre), s.get("exclude_shops", []))
+    return pick_cheapest(hits, model_names(m), s.get("exclude_words", []), s.get("accessory_words", []),
+                         s.get("accessory_price_max", 0), min_price_for(m, genre), s.get("exclude_shops", []),
+                         s.get("outlier_ratio", 0), s.get("outlier_min_count", 3))
 
 
 def fetch_genre(genre, appid, aff, args, today):

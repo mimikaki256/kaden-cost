@@ -46,6 +46,29 @@ def base_model(model):
     return COLOR.sub("", model)
 
 
+# ハイフンなしで色コードが付く型番（例: maxzen JR121HM01GR / JR121HM01WH、ハイセンス HR-D140KB / KW）
+NOHYPHEN_COLOR = re.compile(r"^(.*\d)([A-Z]{2})$")
+
+
+def merge_nohyphen_colors(out):
+    """末尾の英字2文字だけが違い、メーカー・容量・消費電力量が同じ型番が2つ以上あれば1機種にまとめる。
+    1つしかないものは色コードか型番の一部か区別できないのでそのまま残す"""
+    groups = defaultdict(list)
+    rest = []
+    for r in out:
+        m = NOHYPHEN_COLOR.match(r["model"])
+        if m and r["variants"] == r["model"]:
+            groups[(r["maker"], m.group(1), r["capacity_l"], r["annual_kwh"])].append(r)
+        else:
+            rest.append(r)
+    for (maker, base, _, _), rs in groups.items():
+        if len(rs) >= 2:
+            rest.append(dict(rs[0], model=base, variants=" ".join(sorted(x["model"] for x in rs))))
+        else:
+            rest.extend(rs)
+    return rest
+
+
 def validate(r):
     errs = []
     if not 30 <= r["capacity_l"] <= 900:
@@ -99,6 +122,7 @@ def main():
             out.append(r)
         else:  # 色で性能が違う場合は色コード付きのまま別機種として残す
             out.extend(dict(x, variants=x["model"]) for x in rs)
+    out = merge_nohyphen_colors(out)
     out.sort(key=lambda r: (r["capacity_l"], r["maker"], r["model"]))
 
     with open(a.out, "w", encoding="utf-8", newline="") as f:
