@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site.site_name }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ site.site_tagline }}。本体の最安値と電気代を合算して比較。価格は毎日自動更新。{% endblock %}">
+{% block head %}{% endblock %}
+<link rel="stylesheet" href="{{ root }}static/style.css">
+</head>
+<body>
+<div class="pr">当サイトはアフィリエイト広告（PR）を利用しています。</div>
+<header class="site">
+  <a href="{{ root }}index.html" class="logo">{{ site.site_name }}<small>本体の最安値＋電気代で比べる</small></a>
+  <nav>
+    {% for x in genres %}<a href="{{ root }}{{ x.id }}/index.html"{% if g is defined and g.id == x.id %} aria-current="page"{% endif %}>{{ x.name }}</a>{% endfor %}
+    <a href="{{ root }}about.html" class="about">計算方法・出典</a>
+  </nav>
+</header>
+<main>
+{% block main %}{% endblock %}
+</main>
+<footer class="site">
+  <p>価格はYahoo!ショッピングの在庫あり新品の最安値（{{ updated }} 時点、送料・ポイント除く）。購入前に販売ページで最新情報をご確認ください。</p>
+  <p>省エネ性能の出典：<a href="https://seihinjyoho.go.jp/" rel="noopener">省エネ型製品情報サイト（資源エネルギー庁）</a>をもとに当サイトで加工・計算</p>
+  <p><!-- Begin Yahoo! JAPAN Web Services Attribution Snippet --><a href="https://developer.yahoo.co.jp/sitemap/">Webサービス by Yahoo! JAPAN</a><!-- End Yahoo! JAPAN Web Services Attribution Snippet --></p>
+  <p>&copy; {{ site.site_name }}</p>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

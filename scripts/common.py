@@ -1,0 +1,123 @@
+"""共通処理：サイト設定・ジャンル設定・機種リスト・価格履歴の読み書き
+
+フォルダ構成:
+  site.json                    … サイト全体の設定（サイト名・公開URL）
+  genres/<ジャンル>/genre.json  … ジャンルの設定（容量帯・除外語・表示文言など）
+  genres/<ジャンル>/models.csv  … 機種リスト
+  genres/<ジャンル>/prices/     … 価格履歴（機種ごとのJSON。GitHub Actionsが毎日追記）
+"""
+import csv
+import json
+import os
+import re
+import unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+GENRES = ROOT / "genres"
+
+
+def load_dotenv(path: Path | None = None):
+    """ローカル実行用：.env（KEY=値 の行）を環境変数に読み込む。既に設定済みの値は上書きしない。
+    GitHub Actions では .env は無く、Secrets から環境変数が渡される"""
+    path = path or ROOT / ".env"
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        os.environ.setdefault(key.strip(), val.strip().strip('"').strip("'"))
+
+
+def load_site():
+    return json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
+
+
+class Genre:
+    """1ジャンル分の設定とデータの場所"""
+
+    def __init__(self, path: Path):
+        self.dir = Path(path)
+        self.cfg = json.loads((self.dir / "genre.json").read_text(encoding="utf-8"))
+        self.id = self.dir.name
+        self.models_csv = self.dir / "models.csv"
+        self.prices_dir = self.dir / "prices"
+
+    def __getitem__(self, key):
+        return self.cfg[key]
+
+    def get(self, key, default=None):
+        return self.cfg.get(key, default)
+
+
+def list_genres(genres_dir: Path | None = None, only=None):
+    """genres/ 以下の genre.json があるフォルダを、genre.json の order 順に返す"""
+    base = Path(genres_dir or GENRES)
+    gs = [Genre(p) for p in sorted(base.iterdir()) if (p / "genre.json").exists()]
+    if only:
+        gs = [g for g in gs if g.id in set(only)]
+    return sorted(gs, key=lambda g: (g.get("order", 99), g.id))
+
+
+def normalize(text: str) -> str:
+    """全角→半角・大文字化・記号除去（型番の照合用）"""
+    t = unicodedata.normalize("NFKC", text or "").upper()
+    return re.sub(r"[\s\-‐－_/・()（）]", "", t)
+
+
+def slugify(model: str) -> str:
+    t = unicodedata.normalize("NFKC", model).lower()
+    t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+    return t or "model"
+
+
+def _num(v, typ):
+    return int(float(v)) if typ == "int" else float(v)
+
+
+def load_models(genre: Genre, path: Path | None = None):
+    """機種リストを読む。数値の列は genre.json の specs の type で変換する。
+    必須: maker, model, annual_kwh, および class_field（容量帯を決める列）"""
+    path = path or genre.models_csv
+    specs = {s["key"]: s for s in genre["specs"]}
+    required = {"annual_kwh", genre["class_field"]}
+    models = []
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            if not row.get("model"):
+                continue
+            try:
+                row["annual_kwh"] = float(row["annual_kwh"])
+                for key, s in specs.items():
+                    if s.get("type") in ("int", "float") and key != "annual_kwh":
+                        if row.get(key):
+                            row[key] = _num(row[key], s["type"])
+                        elif key in required:
+                            raise ValueError(key)
+                        else:
+                            row[key] = None
+            except (ValueError, KeyError):
+                print(f"[skip] 数値が読めない行: {row}")
+                continue
+            row["slug"] = slugify(row["model"])
+            models.append(row)
+    return models
+
+
+def price_file(slug: str, prices_dir: Path) -> Path:
+    return Path(prices_dir) / f"{slug}.json"
+
+
+def load_history(slug: str, prices_dir: Path):
+    p = price_file(slug, prices_dir)
+    if p.exists():
+        return json.loads(p.read_text(encoding="utf-8"))
+    return []
+
+
+def save_history(slug: str, history, prices_dir: Path):
+    p = price_file(slug, prices_dir)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(history, ensure_ascii=False, indent=1), encoding="utf-8")

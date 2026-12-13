@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sample-site",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8780", "--directory", "tests/out"],
+      "port": 8780,
+      "autoPort": false
+    },
+    {
+      "name": "public-site",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8781", "--directory", "public"],
+      "port": 8781,
+      "autoPort": false
+    }
+  ]
+}

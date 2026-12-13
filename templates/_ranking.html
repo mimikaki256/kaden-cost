@@ -1,0 +1,42 @@
+{% for c in classes %}
+<section class="cls" id="{{ c.id }}">
+  <h2>{{ c.label }}<span class="count">価格あり{{ c.ranked|length }}機種</span></h2>
+  {% if c.insight %}
+  <p class="insight">
+    {% if c.insight.same %}
+    この{{ g.class_name }}は、本体最安の<a href="{{ groot }}models/{{ c.insight.best.slug }}.html">{{ c.insight.best.maker }} {{ c.insight.best.model }}</a>が{{ years }}年トータルでも最安です。
+    {% else %}
+    本体最安は<a href="{{ groot }}models/{{ c.insight.cheapest_body.slug }}.html">{{ c.insight.cheapest_body.maker }} {{ c.insight.cheapest_body.model }}</a>ですが、{{ years }}年トータルでは<a href="{{ groot }}models/{{ c.insight.best.slug }}.html">{{ c.insight.best.maker }} {{ c.insight.best.model }}</a>が最安です。
+    {% endif %}
+    機種による年間電気代の差は最大{{ c.insight.gap|yen }}円です。
+  </p>
+  {% endif %}
+  {% if c.ranked %}
+  <div class="tablewrap">
+  <table class="rank" data-cls="{{ c.id }}">
+    <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r">本体最安値</th><th class="r hide-sp">年間電気代</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
+    <tbody>
+    {% for m in c.ranked[:top_n] %}
+    <tr data-slug="{{ m.slug }}">
+      <td class="no">{{ loop.index }}</td>
+      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
+      <td class="r hide-sp">{{ m[g.class_field]|num }}{{ g.class_unit }}</td>
+      <td class="r">{{ m.latest.price|yen }}円</td>
+      <td class="r ac hide-sp">{{ m.annual_cost|yen }}円</td>
+      <td class="r tot"><b>{{ m.total|yen }}円</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">価格を取得できた機種がまだありません。</p>
+  {% endif %}
+  {% if not full and c.ranked|length > top_n %}
+  <p class="more-link"><a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}の全{{ c.ranked|length }}機種のランキングを見る →</a></p>
+  {% endif %}
+  {% if c.unpriced %}
+  <p class="muted">ほかに{{ c.unpriced|length }}機種は、在庫ありの新品価格が見つからないため表示していません（生産終了品など）。</p>
+  {% endif %}
+</section>
+{% endfor %}

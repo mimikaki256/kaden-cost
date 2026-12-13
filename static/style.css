@@ -1,0 +1,137 @@
+/* 家電トータルコスト比較 — 価格表・帳簿のような、罫線と数字で見せるデザイン */
+:root {
+  --ink: #1f2328;        /* 本文 */
+  --sub: #5c636b;        /* 補足 */
+  --navy: #1e3456;       /* 見出し・リンク・ヘッダー */
+  --shu: #c23b22;        /* 朱：総額・1位 */
+  --rule: #d5d1c8;       /* 罫線 */
+  --rule-strong: #1e3456;
+  --paper: #ffffff;
+  --tint: #f5f3ee;       /* 表の見出し・入力欄の背景 */
+  /* 価格.com と同じ、各OSの標準フォント（Windows：メイリオ、Mac/iPhone：ヒラギノ） */
+  --font: "メイリオ", Meiryo, HiraginoSans-W3, "ヒラギノ角ゴ Pro W3", "Hiragino Kaku Gothic Pro", "ＭＳ Ｐゴシック", "MS PGothic", Osaka, arial, verdana, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--paper); line-height: 1.75; font-size: 15px; }
+a { color: var(--navy); text-underline-offset: 2px; }
+a:hover { color: var(--shu); }
+.num, td, .big b { font-variant-numeric: tabular-nums; }
+
+/* PR表記 */
+.pr { font-size: 11px; color: var(--sub); text-align: right; max-width: 900px; margin: 0 auto; padding: 4px 16px 0; }
+
+/* ヘッダー：サイト名＋ジャンルのタブ */
+header.site { max-width: 900px; margin: 0 auto; padding: 6px 16px 0; border-bottom: 3px solid var(--navy); }
+.logo { display: inline-block; font-weight: 700; font-size: 19px; color: var(--navy); text-decoration: none; letter-spacing: .02em; padding: 2px 0 6px; }
+.logo small { display: block; font-size: 11px; font-weight: 400; color: var(--sub); letter-spacing: 0; margin-top: -2px; }
+header nav { display: flex; flex-wrap: wrap; gap: 0; margin: 0 -2px; }
+header nav a { font-size: 14px; color: var(--ink); text-decoration: none; padding: 6px 12px 5px; border: 1px solid transparent; border-bottom: 0; margin-bottom: -3px; }
+header nav a:hover { color: var(--navy); background: var(--tint); }
+header nav a[aria-current] { background: var(--navy); color: #fff; font-weight: 700; }
+header nav .about { margin-left: auto; color: var(--sub); }
+
+main { max-width: 900px; margin: 0 auto; padding: 0 16px 56px; }
+.crumb { font-size: 12px; color: var(--sub); margin: 10px 0 0; }
+.crumb a { color: var(--sub); }
+main > h1, .lead h1 { font-size: 24px; line-height: 1.45; margin: 14px 0 8px; letter-spacing: .01em; }
+h2 { font-size: 18px; line-height: 1.5; margin: 40px 0 10px; padding-bottom: 4px; border-bottom: 2px solid var(--ink); }
+h2 .count { font-size: 13px; font-weight: 400; color: var(--sub); margin-left: 8px; }
+.note, .muted { color: var(--sub); font-size: 13px; }
+
+/* 導入文 */
+.lead p { margin: 0 0 12px; }
+
+/* 計算式のボックス（入力欄を式の中に置く） */
+.formula { border: 1px solid var(--rule-strong); margin: 16px 0 8px; }
+.formula .cap { background: var(--navy); color: #fff; font-size: 12px; padding: 3px 10px; letter-spacing: .05em; }
+.formula .eq { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 12px 12px 10px; font-size: 15px; }
+.formula .term { white-space: nowrap; }
+.formula .op { color: var(--sub); font-weight: 700; }
+.formula .res { font-weight: 700; color: var(--shu); }
+.formula input { width: 4.2em; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; text-align: right; padding: 2px 6px; border: 0; border-bottom: 2px solid var(--navy); background: var(--tint); border-radius: 0; }
+.formula input:focus { outline: 2px solid var(--shu); outline-offset: 1px; }
+.formula .foot { border-top: 1px dotted var(--rule); padding: 6px 12px; font-size: 12px; color: var(--sub); }
+
+/* 容量帯の目次 */
+.toc { display: flex; flex-wrap: wrap; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); margin: 20px 0 0; }
+.toc a { flex: 1 1 auto; text-align: center; font-size: 13px; padding: 7px 10px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); }
+.toc a:hover { background: var(--tint); color: var(--navy); }
+
+/* 自動コメント */
+.insight { font-size: 14px; margin: 8px 0 12px; padding-left: 10px; border-left: 3px solid var(--shu); }
+
+/* 表 */
+.tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { border-bottom: 1px solid var(--rule); padding: 8px 8px; text-align: left; vertical-align: middle; }
+table.rank { border-top: 2px solid var(--ink); }
+table.rank thead th { font-size: 12px; font-weight: 700; color: var(--sub); background: var(--tint); white-space: nowrap; padding: 6px 8px; }
+table.rank td { white-space: nowrap; }
+table.rank td.r, table.rank th.r { text-align: right; }
+table.rank td.no { width: 2.6em; text-align: center; font-weight: 700; font-size: 15px; color: var(--sub); }
+table.rank tbody tr:nth-child(-n+3) td.no { color: var(--shu); }
+table.rank tbody tr:first-child td.no { color: #fff; background: var(--shu); }
+table.rank td.name { white-space: normal; min-width: 8em; line-height: 1.45; }
+table.rank td.name a { text-decoration: none; color: var(--ink); }
+table.rank td.name a:hover b { color: var(--shu); text-decoration: underline; }
+table.rank td.name .mk { display: block; font-size: 11px; color: var(--sub); }
+table.rank td.name b { color: var(--navy); font-weight: 700; white-space: nowrap; }
+table.rank td.tot b { color: var(--shu); font-size: 15px; }
+table.rank tbody tr:hover td { background: #fbfaf7; }
+.more-link { margin: 8px 0 0; font-size: 14px; text-align: right; }
+
+/* 機種ページ */
+.pricebox { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 14px 0; display: flow-root; }
+.thumb { float: right; width: 130px; height: auto; margin: 0 0 8px 16px; border: 1px solid var(--rule); }
+.big { margin: 0; font-size: 14px; color: var(--sub); }
+.big b { display: block; font-size: 30px; line-height: 1.3; color: var(--shu); letter-spacing: .01em; }
+.big b small { font-size: 16px; margin-left: 2px; }
+.buy { display: inline-block; margin-top: 12px; padding: 10px 20px; background: var(--navy); color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; border-radius: 2px; }
+.buy:hover { background: var(--shu); color: #fff; }
+.buy::after { content: " ›"; }
+table.spec { border-top: 2px solid var(--ink); }
+table.spec th { width: 38%; background: var(--tint); font-weight: 400; font-size: 13px; }
+table.spec td { font-variant-numeric: tabular-nums; }
+table.spec tr.sum th, table.spec tr.sum td { font-weight: 700; border-top: 1px solid var(--ink); }
+table.spec tr.sum td { color: var(--shu); font-size: 16px; }
+.chart { width: 100%; height: auto; border-top: 2px solid var(--ink); padding-top: 8px; }
+.chart .axis { stroke: var(--rule); }
+.chart .line { fill: none; stroke: var(--navy); stroke-width: 2; }
+.chart .lbl { font-size: 13px; fill: var(--sub); font-family: var(--font); }
+.chart .sm { font-size: 11px; }
+
+/* サイトのトップ：ジャンル一覧 */
+.genre { margin-top: 28px; }
+.genre h2 a { color: var(--ink); text-decoration: none; }
+.genre h2 a:hover { color: var(--shu); }
+.genre table.tops { border-top: 0; }
+.genre table.tops th { width: 34%; font-weight: 400; font-size: 13px; color: var(--sub); background: transparent; }
+.genre table.tops td.tot { text-align: right; color: var(--shu); font-weight: 700; white-space: nowrap; }
+.soon { color: var(--sub); font-size: 13px; border: 1px dashed var(--rule); padding: 8px 12px; margin-top: 28px; }
+
+/* 計算方法 */
+dl.sources { border-top: 2px solid var(--ink); margin: 0; }
+dl.sources dt { font-weight: 700; padding: 8px 0 0; }
+dl.sources dd { margin: 0; padding: 0 0 8px; border-bottom: 1px solid var(--rule); font-size: 14px; }
+.eqline { border: 1px solid var(--rule-strong); padding: 10px 12px; font-weight: 700; }
+
+/* フッター */
+footer.site { max-width: 900px; margin: 0 auto; padding: 14px 16px 28px; border-top: 3px solid var(--navy); font-size: 12px; color: var(--sub); line-height: 1.7; }
+footer.site p { margin: 0 0 6px; }
+footer.site a { color: var(--sub); }
+
+@media (max-width: 600px) {
+  body { font-size: 14px; }
+  main > h1, .lead h1 { font-size: 20px; }
+  h2 { font-size: 16px; }
+  .logo { font-size: 17px; }
+  header nav a { padding: 5px 9px 4px; font-size: 13px; }
+  table.rank th.hide-sp, table.rank td.hide-sp { display: none; }
+  table.rank th, table.rank td { padding: 7px 4px; font-size: 12.5px; }
+  table.rank td.name { min-width: 6.5em; }
+  table.rank td.tot b { font-size: 13.5px; }
+  .thumb { width: 96px; }
+  .big b { font-size: 26px; }
+  .formula .eq { font-size: 14px; }
+}

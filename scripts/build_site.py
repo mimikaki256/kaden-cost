@@ -1,0 +1,171 @@
+"""ジャンルごとの機種リストと価格履歴から静的サイトを生成する（出力先: public/）
+
+出力:
+  public/index.html                … サイトのトップ（ジャンル一覧）
+  public/about.html                … 計算方法・出典
+  public/<ジャンル>/index.html      … ジャンルのトップ（容量帯ごとの上位）
+  public/<ジャンル>/class/*.html    … 容量帯ごとの全機種ランキング
+  public/<ジャンル>/models/*.html   … 機種ページ
+  public/sitemap.xml, robots.txt, static/
+
+  python scripts/build_site.py                          … 本番データでビルド
+  python scripts/build_site.py --genres DIR --out DIR   … 別データでビルド（動作確認用）
+"""
+import argparse
+import datetime as dt
+import json
+import shutil
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+from common import ROOT, list_genres, load_history, load_models, load_site
+
+JST = dt.timezone(dt.timedelta(hours=9))
+STALE_DAYS = 7  # これより古い価格は「価格情報なし」扱い
+
+
+def yen(n):
+    return f"{int(round(n)):,}"
+
+
+def num(n):
+    """整数なら小数点なしで表示（261.0 → 261）"""
+    return f"{n:g}" if isinstance(n, float) else str(n)
+
+
+def price_chart_svg(history, w=640, h=210, pad=36):
+    pts = [(e["date"], e["price"]) for e in history if e.get("price")]
+    if len(pts) < 2:
+        return ""
+    prices = [p for _, p in pts]
+    lo, hi = min(prices), max(prices)
+    span = (hi - lo) or 1
+    n = len(pts)
+    coords = []
+    for i, (_, p) in enumerate(pts):
+        x = pad + (w - pad * 2) * i / (n - 1)
+        y = h - pad - (h - pad * 2) * (p - lo) / span
+        coords.append(f"{x:.1f},{y:.1f}")
+    return (
+        f'<svg viewBox="0 0 {w} {h}" class="chart" role="img" aria-label="価格推移">'
+        f'<line x1="{pad}" y1="{h-pad}" x2="{w-pad}" y2="{h-pad}" class="axis"/>'
+        f'<polyline points="{" ".join(coords)}" class="line"/>'
+        f'<text x="{pad}" y="{pad-12}" class="lbl">最高 {yen(hi)}円</text>'
+        f'<text x="{pad}" y="{h-pad+18}" class="lbl">最安 {yen(lo)}円</text>'
+        f'<text x="{pad}" y="{h-2}" class="lbl sm">{pts[0][0]}</text>'
+        f'<text x="{w-pad}" y="{h-2}" class="lbl sm" text-anchor="end">{pts[-1][0]}</text>'
+        "</svg>"
+    )
+
+
+def prepare_genre(genre, today, models_path=None):
+    """1ジャンル分の機種に価格・電気代・総額を付け、容量帯ごとのランキングを作る"""
+    rate = genre["default_unit_price_yen_per_kwh"]
+    years = genre["default_years"]
+    field = genre["class_field"]
+    models = load_models(genre, models_path)
+    for m in models:
+        hist = load_history(m["slug"], genre.prices_dir)
+        m["history"] = hist
+        latest = hist[-1] if hist else None
+        fresh = latest and (today - dt.date.fromisoformat(latest["date"])).days <= STALE_DAYS
+        m["latest"] = latest if fresh else None
+        m["annual_cost"] = m["annual_kwh"] * rate
+        m["total"] = (latest["price"] + m["annual_cost"] * years) if fresh else None
+        recent = [e["price"] for e in hist[-30:] if e.get("price")]
+        m["low30"] = min(recent) if recent else None
+        m["high30"] = max(recent) if recent else None
+        m["cls"] = next((c for c in genre["classes"] if c["min"] <= m[field] <= c["max"]), None)
+        m["vs"] = None
+
+    classes = []
+    for c in genre["classes"]:
+        items = [m for m in models if m["cls"] and m["cls"]["id"] == c["id"]]
+        priced = sorted([m for m in items if m["total"] is not None], key=lambda m: m["total"])
+        unpriced = [m for m in items if m["total"] is None]
+        insight = None
+        if priced:
+            base = min(priced, key=lambda m: m["latest"]["price"])  # 本体最安モデル
+            if len(priced) >= 2:
+                costs = [m["annual_cost"] for m in priced]
+                insight = {"best": priced[0], "cheapest_body": base, "same": priced[0] is base,
+                           "gap": max(costs) - min(costs)}
+            for m in priced:  # 本体最安モデルとの比較（元が取れる年数）
+                if m is base:
+                    continue
+                diff_price = m["latest"]["price"] - base["latest"]["price"]
+                diff_cost = base["annual_cost"] - m["annual_cost"]
+                m["vs"] = {"base": base, "diff_price": diff_price, "diff_cost": diff_cost,
+                           "payback": diff_price / diff_cost if diff_cost > 0 else None}
+        classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})
+    return models, classes
+
+
+def build(genres_dir=None, out=None, only=None):
+    site = load_site()
+    today = dt.datetime.now(JST).date()
+    out = Path(out or ROOT / "public")
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+
+    env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape())
+    env.filters["yen"] = yen
+    env.filters["num"] = num
+    genres = list_genres(genres_dir, only)
+    base_ctx = {"site": site, "genres": genres, "updated": today.isoformat()}
+
+    def write(path, tpl, **ctx):
+        p = out / path
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(env.get_template(tpl).render(**base_ctx, **ctx), encoding="utf-8")
+
+    urls = ["", "about.html"]
+    summary = []  # トップページ用：ジャンルごとの概要
+    for g in genres:
+        models, classes = prepare_genre(g, today)
+        gctx = {"g": g, "rate": g["default_unit_price_yen_per_kwh"], "years": g["default_years"]}
+        # ブラウザ側で単価・年数を変えて再計算するためのデータ
+        js_data = json.dumps([
+            {"slug": m["slug"], "kwh": m["annual_kwh"], "price": m["latest"]["price"] if m["latest"] else None}
+            for m in models if m["latest"]
+        ])
+        gid = g.id
+        write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data,
+              root="../", groot="", top_n=g.get("index_top_n", 10), full=False)
+        for c in classes:
+            write(f"{gid}/class/{c['id']}.html", "class.html", **gctx, c=c, classes=[c], js_data=js_data,
+                  root="../../", groot="../", top_n=10**6, full=True)
+        for m in models:
+            write(f"{gid}/models/{m['slug']}.html", "model.html", **gctx, m=m,
+                  chart=price_chart_svg(m["history"]), root="../../", groot="../")
+        # 価格が取れている機種だけをサイトマップに載せる（価格なしのページはnoindex）
+        urls += [f"{gid}/"] + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
+            + [f"{gid}/models/{m['slug']}.html" for m in models if m["latest"]]
+        priced = sum(1 for m in models if m["latest"])
+        summary.append({"g": g, "count": len(models), "priced": priced,
+                        "tops": [(c, c["ranked"][0]) for c in classes if c["ranked"]]})
+        print(f"[{gid}] {len(models)} 機種（価格あり {priced}）")
+
+    write("index.html", "home.html", summary=summary, root="")
+    write("about.html", "about.html", root="")
+    shutil.copytree(ROOT / "static", out / "static")
+    base = site["base_url"].rstrip("/")
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{base}/{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls)
+        + "</urlset>\n",
+        encoding="utf-8",
+    )
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
+    print(f"ビルド完了 → {out}")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--genres", help="ジャンルのフォルダ（既定: genres/）")
+    ap.add_argument("--genre", nargs="+", help="ビルドするジャンル（省略で全部）")
+    ap.add_argument("--out")
+    a = ap.parse_args()
+    build(a.genres, a.out, a.genre)

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ c.label }}の{{ g.name }} トータルコストランキング｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ c.label }}の{{ g.name }}を、本体最安値＋{{ years }}年分の電気代で比較したランキング。価格は毎日自動更新。{% endblock %}
+{% block head %}{% if not c.ranked %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {{ c.label }}</p>
+<h1>{{ c.label }}の{{ g.name }} トータルコストランキング</h1>
+{% include "_controls.html" %}
+{% include "_ranking.html" %}
+{% endblock %}
+{% block scripts %}{% include "_recalc.html" %}{% endblock %}

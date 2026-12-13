@@ -1,0 +1,7 @@
+public/
+__pycache__/
+*.pyc
+.env
+tests/out/
+tests/sample_genres/
+docs/.autodev.lock

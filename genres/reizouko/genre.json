@@ -1,0 +1,116 @@
+{
+  "order": 1,
+  "name": "冷蔵庫",
+  "title": "冷蔵庫トータルコスト比較",
+  "tagline": "本体価格＋電気代で、本当に安い冷蔵庫がわかる",
+  "lead": "冷蔵庫は電気代がかかり続ける家電です。本体の最安値に、使う年数分の電気代を足した<strong>トータルコスト</strong>で比べると、安い機種が入れ替わることがあります。",
+  "kwh_label": "年間消費電力量",
+  "energy_source": "「省エネ性能カタログ 2025年版」（2025年10月下旬までに登録された製品）に掲載された、JISの測定方法による年間消費電力量です。それ以降に発売された機種は順次追加します。",
+  "default_unit_price_yen_per_kwh": 31,
+  "default_years": 10,
+  "max_years": 20,
+  "price_history_days": 365,
+  "index_top_n": 10,
+  "class_name": "容量帯",
+  "class_field": "capacity_l",
+  "class_unit": "L",
+  "class_column_label": "容量",
+  "classes": [
+    {
+      "id": "s200",
+      "label": "〜200L（一人暮らし）",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "id": "s350",
+      "label": "201〜350L（1〜2人）",
+      "min": 201,
+      "max": 350
+    },
+    {
+      "id": "m450",
+      "label": "351〜450L（2〜3人）",
+      "min": 351,
+      "max": 450
+    },
+    {
+      "id": "l550",
+      "label": "451〜550L（3〜4人）",
+      "min": 451,
+      "max": 550
+    },
+    {
+      "id": "xl",
+      "label": "551L〜（4人以上）",
+      "min": 551,
+      "max": 99999
+    }
+  ],
+  "specs": [
+    {
+      "key": "capacity_l",
+      "label": "定格内容積",
+      "unit": "L",
+      "type": "int"
+    },
+    {
+      "key": "doors",
+      "label": "ドア数",
+      "unit": "",
+      "type": "int"
+    },
+    {
+      "key": "annual_kwh",
+      "label": "年間消費電力量",
+      "unit": "kWh/年",
+      "type": "float"
+    },
+    {
+      "key": "stars",
+      "label": "多段階評価点",
+      "unit": "",
+      "type": "float"
+    }
+  ],
+  "search": {
+    "price_from": 15000,
+    "exclude_words": [
+      "中古",
+      "展示品",
+      "訳あり",
+      "ジャンク",
+      "アウトレット",
+      "部品",
+      "パーツ",
+      "年製",
+      "年式",
+      "併売",
+      "リユース",
+      "USED",
+      "未使用品"
+    ],
+    "accessory_words": [
+      "棚",
+      "ケース",
+      "シート",
+      "マット",
+      "交換",
+      "パッキン",
+      "交換用",
+      "対応"
+    ],
+    "accessory_price_max": 15000,
+    "min_price": 5000,
+    "exclude_shops": [
+      "リサイクル",
+      "セカンドストリート",
+      "2nd STREET",
+      "お宝",
+      "リユース",
+      "中古",
+      "買取"
+    ],
+    "min_price_per_class_unit": 100
+  }
+}

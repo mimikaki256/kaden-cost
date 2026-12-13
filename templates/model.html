@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ m.maker }} {{ m.model }} の最安値と電気代・{{ years }}年トータルコスト｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ m.maker }} {{ m.model }}（{{ m[g.class_field]|num }}{{ g.class_unit }}）の本体最安値の推移、年間電気代、{{ years }}年使った場合のトータルコストを毎日更新。{% endblock %}
+{% block head %}{% if not m.latest %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {% if m.cls %}<a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}</a> › {% endif %}{{ m.model }}</p>
+<h1>{{ m.maker }} {{ m.model }}</h1>
+
+<div class="pricebox">
+  {% if m.latest %}
+  {% if m.latest.image %}<img src="{{ m.latest.image }}" alt="{{ m.maker }} {{ m.model }}" class="thumb" loading="lazy">{% endif %}
+  <p class="big">本体最安値（在庫あり新品）<b>{{ m.latest.price|yen }}<small>円</small></b></p>
+  <p class="muted">{{ m.latest.shop }}／{{ m.latest.date }} 時点{% if m.low30 %}・直近30日の範囲 {{ m.low30|yen }}〜{{ m.high30|yen }}円{% endif %}</p>
+  <a class="buy" href="{{ m.latest.url }}" rel="sponsored nofollow noopener" target="_blank">Yahoo!ショッピングで価格を見る</a>
+  {% else %}
+  <p class="big">現在、在庫ありの新品価格を取得できていません。</p>
+  {% endif %}
+</div>
+
+<h2>{{ years }}年トータルコスト</h2>
+<table class="spec">
+  <tr><th>本体価格</th><td>{% if m.latest %}{{ m.latest.price|yen }}円{% else %}—{% endif %}</td></tr>
+  <tr><th>電気代（{{ years }}年）</th><td>{{ (m.annual_cost * years)|yen }}円</td></tr>
+  <tr class="sum"><th>合計</th><td>{% if m.total %}{{ m.total|yen }}円{% else %}—{% endif %}</td></tr>
+</table>
+<p class="note">{{ g.kwh_label }} {{ m.annual_kwh|num }}kWh × {{ rate }}円/kWh ＝ 年間 {{ m.annual_cost|yen }}円で計算。</p>
+
+{% if m.vs %}
+<h2>同じ{{ g.class_name }}の本体最安モデルとの比較</h2>
+<p>
+  本体最安の<a href="{{ m.vs.base.slug }}.html">{{ m.vs.base.maker }} {{ m.vs.base.model }}</a>と比べると、本体は{{ m.vs.diff_price|yen }}円高く、電気代は年{{ m.vs.diff_cost|abs|yen }}円{% if m.vs.diff_cost > 0 %}安い{% else %}高い{% endif %}です。
+  {% if m.vs.payback %}本体の差額は<b>約{{ "%.1f"|format(m.vs.payback) }}年</b>で電気代の差で取り戻せる計算です。{% else %}電気代の面でも有利になりません。{% endif %}
+</p>
+{% endif %}
+
+<h2>スペック</h2>
+<table class="spec">
+  <tr><th>メーカー</th><td>{{ m.maker }}</td></tr>
+  <tr><th>型番</th><td>{{ m.model }}</td></tr>
+  {% for sp in g.specs %}{% if m[sp.key] is not none and m[sp.key] != "" %}
+  <tr><th>{{ sp.label }}</th><td>{{ m[sp.key]|num }}{{ sp.unit }}</td></tr>
+  {% endif %}{% endfor %}
+  {% if m.variants and m.variants != m.model %}<tr><th>色違いの型番</th><td>{{ m.variants }}</td></tr>{% endif %}
+  {% if m.checked_on %}<tr><th>省エネデータの出典</th><td>{{ m.checked_on }}</td></tr>{% endif %}
+</table>
+
+{% if chart %}
+<h2>価格推移</h2>
+{{ chart|safe }}
+{% endif %}
+{% endblock %}
