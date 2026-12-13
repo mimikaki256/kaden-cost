@@ -186,6 +186,7 @@ def main():
     ap.add_argument("--limit", type=int, help="各ジャンルの先頭からこの数の機種だけ取得")
     ap.add_argument("--model", nargs="+", help="指定した型番だけ取得")
     ap.add_argument("--dry-run", action="store_true", help="保存せず応答の要点を表示")
+    ap.add_argument("--genres", help="ジャンルのフォルダの親（省略時 genres/）。下書きの確認用：--genres drafts --dry-run")
     args = ap.parse_args()
 
     load_dotenv()
@@ -194,7 +195,7 @@ def main():
         sys.exit("YAHOO_APPID が未設定です")
     aff = os.environ.get("VC_AFFILIATE_ID")
     today = dt.datetime.now(JST).date().isoformat()
-    genres = list_genres(only=args.genre)
+    genres = list_genres(args.genres, only=args.genre)
     if not genres:
         sys.exit("ジャンルが見つかりません")
     for g in genres:

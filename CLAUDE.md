@@ -99,7 +99,9 @@
 - [x] （2026-12-14 完了）機種ページの改善：同じ容量帯で総額が近い機種の比較リンク、価格が下がった機種の一覧（ジャンルのトップに「値下がり」欄）
   - 済（2026-12-14 auto）：機種ページに「10年総額が近い機種」（同じ容量帯で順位の前後2機種ずつ、総額の差つき）。ジャンルのトップに「値下がりした機種」（最新価格が直前7日の最高値より3%以上かつ1,000円以上下がったもの、下落率順に10件）。基準は build_site.py の DROP_DAYS／DROP_MIN_RATE／DROP_MIN_YEN／NEAR_N
   - 本番は価格履歴がまだ1日分なので値下がり欄は出ない（2日目以降のデータで自動的に出る）
-- [ ] 2ジャンル目（エアコン）の準備：省エネ型製品情報サイトの区分を調べ、`genres/aircon/genre.json` の案と models.csv の作り方（取り込みスクリプト）を用意。公開はユーザーの了承後（genre.json の置き場所は `drafts/aircon/` にして本番ビルドに出さない）
+- [x] （2026-12-14 完了） 2ジャンル目（エアコン）の準備：省エネ型製品情報サイトの区分を調べ、`genres/aircon/genre.json` の案と models.csv の作り方（取り込みスクリプト）を用意。公開はユーザーの了承後（genre.json の置き場所は `drafts/aircon/` にして本番ビルドに出さない）
+  - 済（2026-12-14 auto）：区分は「エアコン2027」（`search.html?cat=エアコン&ty=2027&q=メーカー名`）。電気代は期間消費電力量（冷房＋暖房の合計）で計算、区分は冷房能力（2.2〜5.6kW、6.3kW以上の7区分）。`drafts/aircon/`（genre.json・README・catalog/*.tsv 37行）と `scripts/import_aircon.py` を作成。fetch_prices.py に `--genres DIR` を追加（下書きの dry-run 用）
+  - 決めること・残りは `drafts/aircon/README.md`（工事費込み価格の扱い、販路別型番、一括ダウンロードCSV、トップ・about の冷蔵庫向け文言の共通化）
 - [ ] 楽天API追加の設計メモ（`docs/rakuten.md`）
 
 ### ユーザー待ち（自動開発では進めない）
@@ -107,6 +109,7 @@
 - GitHub リポジトリの作成と push、Secrets と Pages の設定、Actions の初回実行
 - バリューコマースにこのサイトを登録し、`VC_AFFILIATE_ID` を差し替え
 - 独自ドメインと Search Console、`site.json` の `base_url`
+- エアコンの公開可否と、工事費込み価格の扱い（案は本体のみで比較。`drafts/aircon/README.md`）
 
 ## 決まっていること・提案中のこと
 

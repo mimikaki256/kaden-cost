@@ -1,0 +1,172 @@
+{
+  "order": 2,
+  "name": "エアコン",
+  "title": "エアコントータルコスト比較",
+  "tagline": "本体価格＋電気代で、本当に安いエアコンがわかる",
+  "lead": "エアコンは冷房・暖房で電気代がかかり続ける家電です。本体の最安値に、使う年数分の電気代を足した<strong>トータルコスト</strong>で比べると、安い機種が入れ替わることがあります。",
+  "kwh_label": "期間消費電力量（冷房＋暖房）",
+  "energy_source": "省エネ型製品情報サイト（資源エネルギー庁）に登録された、JISの条件による冷房と暖房の期間消費電力量の合計です。地域や部屋、使い方で実際の電力量は変わります。",
+  "default_unit_price_yen_per_kwh": 31,
+  "default_years": 10,
+  "max_years": 20,
+  "price_history_days": 365,
+  "index_top_n": 10,
+  "class_name": "冷房能力",
+  "class_field": "cool_kw",
+  "class_unit": "kW",
+  "class_column_label": "冷房能力",
+  "classes": [
+    {
+      "id": "k22",
+      "label": "2.2kW（おもに6畳用）",
+      "min": 0,
+      "max": 2.2
+    },
+    {
+      "id": "k25",
+      "label": "2.5kW（おもに8畳用）",
+      "min": 2.21,
+      "max": 2.5
+    },
+    {
+      "id": "k28",
+      "label": "2.8kW（おもに10畳用）",
+      "min": 2.51,
+      "max": 2.8
+    },
+    {
+      "id": "k36",
+      "label": "3.6kW（おもに12畳用）",
+      "min": 2.81,
+      "max": 3.6
+    },
+    {
+      "id": "k40",
+      "label": "4.0kW（おもに14畳用）",
+      "min": 3.61,
+      "max": 4.0
+    },
+    {
+      "id": "k56",
+      "label": "5.6kW（おもに18畳用）",
+      "min": 4.01,
+      "max": 5.6
+    },
+    {
+      "id": "k63",
+      "label": "6.3kW以上（おもに20畳以上）",
+      "min": 5.61,
+      "max": 99
+    }
+  ],
+  "specs": [
+    {
+      "key": "cool_kw",
+      "label": "冷房能力",
+      "unit": "kW",
+      "type": "float"
+    },
+    {
+      "key": "heat_kw",
+      "label": "暖房能力（標準）",
+      "unit": "kW",
+      "type": "float"
+    },
+    {
+      "key": "voltage",
+      "label": "電源電圧",
+      "unit": "V",
+      "type": "int"
+    },
+    {
+      "key": "annual_kwh",
+      "label": "期間消費電力量（冷房＋暖房）",
+      "unit": "kWh",
+      "type": "float"
+    },
+    {
+      "key": "cool_kwh",
+      "label": "冷房期間消費電力量",
+      "unit": "kWh",
+      "type": "float"
+    },
+    {
+      "key": "heat_kwh",
+      "label": "暖房期間消費電力量",
+      "unit": "kWh",
+      "type": "float"
+    },
+    {
+      "key": "apf",
+      "label": "APF（通年エネルギー消費効率）",
+      "unit": "",
+      "type": "float"
+    },
+    {
+      "key": "stars",
+      "label": "多段階評価点",
+      "unit": "",
+      "type": "float"
+    },
+    {
+      "key": "cold_region",
+      "label": "寒冷地仕様",
+      "unit": "",
+      "type": "str"
+    }
+  ],
+  "search": {
+    "price_from": 30000,
+    "exclude_words": [
+      "中古",
+      "展示品",
+      "訳あり",
+      "ジャンク",
+      "アウトレット",
+      "部品",
+      "パーツ",
+      "年製",
+      "年式",
+      "併売",
+      "リユース",
+      "USED",
+      "未使用品",
+      "工事費込",
+      "工事代込",
+      "工事込",
+      "工事費コミ",
+      "取付込",
+      "設置込",
+      "工事費セット",
+      "工事セット"
+    ],
+    "accessory_words": [
+      "棚",
+      "ケース",
+      "シート",
+      "マット",
+      "交換",
+      "パッキン",
+      "交換用",
+      "対応",
+      "リモコン",
+      "室外機カバー",
+      "化粧カバー",
+      "配管",
+      "フィルター"
+    ],
+    "accessory_price_max": 30000,
+    "min_price": 15000,
+    "exclude_shops": [
+      "リサイクル",
+      "セカンドストリート",
+      "2nd STREET",
+      "お宝",
+      "リユース",
+      "中古",
+      "買取"
+    ],
+    "outlier_ratio": 0.7,
+    "outlier_min_count": 3
+  }
+}
