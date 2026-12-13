@@ -52,8 +52,8 @@ def base_model(model):
     return COLOR.sub("", model)
 
 
-# ハイフンなしで色コードが付く型番（例: maxzen JR121HM01GR / JR121HM01WH、ハイセンス HR-D140KB / KW）
-NOHYPHEN_COLOR = re.compile(r"^(.*\d)([A-Z]{2})$")
+# ハイフンなしで色コードが付く型番（例: maxzen JR121HM01GR / JR121HM01WH、ハイセンス HR-D140KB / KW、ニトリ NF350LJ1BE / DGY）
+NOHYPHEN_COLOR = re.compile(r"^(.*\d)([A-Z]{2,3})$")
 
 
 def merge_nohyphen_colors(out):
