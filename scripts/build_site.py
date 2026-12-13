@@ -6,6 +6,7 @@
   public/<ジャンル>/index.html      … ジャンルのトップ（容量帯ごとの上位）
   public/<ジャンル>/class/*.html    … 容量帯ごとの全機種ランキング
   public/<ジャンル>/models/*.html   … 機種ページ
+  public/404.html                  … 見つからないページ（GitHub Pages が使う）
   public/sitemap.xml, robots.txt, static/
 
   python scripts/build_site.py                          … 本番データでビルド
@@ -57,6 +58,43 @@ def price_chart_svg(history, w=640, h=210, pad=36):
         f'<text x="{w-pad}" y="{h-2}" class="lbl sm" text-anchor="end">{pts[-1][0]}</text>'
         "</svg>"
     )
+
+
+def page_url(base, path):
+    """出力パス → 正規URL（index.html はフォルダのURLにする。サイトマップと同じ形）"""
+    if path.endswith("index.html"):
+        path = path[: -len("index.html")]
+    return f"{base}/{path}"
+
+
+def json_ld(data):
+    """構造化データ（JSON-LD）を <script> に埋め込める文字列にする"""
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+def breadcrumb_ld(base, crumbs):
+    """crumbs: [(名前, 出力パス), ...]（トップから順に、最後は今のページ）"""
+    return {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": name, "item": page_url(base, path)}
+            for i, (name, path) in enumerate(crumbs, 1)
+        ],
+    }
+
+
+def itemlist_ld(base, gid, models, name):
+    """ランキング（総額の安い順）を ItemList にする"""
+    return {
+        "@context": "https://schema.org", "@type": "ItemList", "name": name,
+        "itemListOrder": "https://schema.org/ItemListOrderAscending",
+        "numberOfItems": len(models),
+        "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": f"{m['maker']} {m['model']}",
+             "url": page_url(base, f"{gid}/models/{m['slug']}.html")}
+            for i, m in enumerate(models, 1)
+        ],
+    }
 
 
 def prepare_genre(genre, today, models_path=None):
@@ -114,11 +152,14 @@ def build(genres_dir=None, out=None, only=None):
     env.filters["yen"] = yen
     env.filters["num"] = num
     genres = list_genres(genres_dir, only)
-    base_ctx = {"site": site, "genres": genres, "updated": today.isoformat()}
+    base = site["base_url"].rstrip("/")
+    base_ctx = {"site": site, "genres": genres, "updated": today.isoformat(), "base": base}
 
-    def write(path, tpl, **ctx):
+    def write(path, tpl, ld=(), canonical=True, **ctx):
         p = out / path
         p.parent.mkdir(parents=True, exist_ok=True)
+        ctx["canonical"] = page_url(base, path) if canonical else None
+        ctx["ld"] = [json_ld(x) for x in ld]
         p.write_text(env.get_template(tpl).render(**base_ctx, **ctx), encoding="utf-8")
 
     urls = ["", "about.html"]
@@ -132,14 +173,24 @@ def build(genres_dir=None, out=None, only=None):
             for m in models if m["latest"]
         ])
         gid = g.id
+        top = ("トップ", "index.html")
+        gcrumb = (g["name"], f"{gid}/index.html")
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data,
-              root="../", groot="", top_n=g.get("index_top_n", 10), full=False)
+              root="../", groot="", top_n=g.get("index_top_n", 10), full=False,
+              ld=[breadcrumb_ld(base, [top, gcrumb])])
         for c in classes:
-            write(f"{gid}/class/{c['id']}.html", "class.html", **gctx, c=c, classes=[c], js_data=js_data,
-                  root="../../", groot="../", top_n=10**6, full=True)
+            cpath = f"{gid}/class/{c['id']}.html"
+            ld = [breadcrumb_ld(base, [top, gcrumb, (c["label"], cpath)])]
+            if c["ranked"]:
+                ld.append(itemlist_ld(base, gid, c["ranked"], f"{c['label']}の{g['name']} トータルコストランキング"))
+            write(cpath, "class.html", **gctx, c=c, classes=[c], js_data=js_data,
+                  root="../../", groot="../", top_n=10**6, full=True, ld=ld)
         for m in models:
-            write(f"{gid}/models/{m['slug']}.html", "model.html", **gctx, m=m,
-                  chart=price_chart_svg(m["history"]), root="../../", groot="../")
+            mpath = f"{gid}/models/{m['slug']}.html"
+            crumbs = [top, gcrumb] + ([(m["cls"]["label"], f"{gid}/class/{m['cls']['id']}.html")] if m["cls"] else []) \
+                + [(m["model"], mpath)]
+            write(mpath, "model.html", **gctx, m=m, chart=price_chart_svg(m["history"]),
+                  root="../../", groot="../", ld=[breadcrumb_ld(base, crumbs)])
         # 価格が取れている機種だけをサイトマップに載せる（価格なしのページはnoindex）
         urls += [f"{gid}/"] + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
             + [f"{gid}/models/{m['slug']}.html" for m in models if m["latest"]]
@@ -149,9 +200,11 @@ def build(genres_dir=None, out=None, only=None):
         print(f"[{gid}] {len(models)} 機種（価格あり {priced}）")
 
     write("index.html", "home.html", summary=summary, root="")
-    write("about.html", "about.html", root="")
+    write("about.html", "about.html", root="",
+          ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("計算方法・出典", "about.html")])])
+    # 404 はどの階層のURLでも表示されるため、リンクは base_url からの絶対パスにする
+    write("404.html", "404.html", root=f"{base}/", canonical=False)
     shutil.copytree(ROOT / "static", out / "static")
-    base = site["base_url"].rstrip("/")
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{base}/{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls)

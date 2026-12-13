@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block description %}{{ site.site_tagline }}。{% for s in summary %}{{ s.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}を、本体の最安値（毎日自動更新）と国の省エネデータから計算した電気代の合計で比較。{% endblock %}
 {% block main %}
 <section class="lead">
   <h1>{{ site.site_tagline }}</h1>

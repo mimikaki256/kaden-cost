@@ -93,7 +93,9 @@
   - 済（2026-12-14 auto）：AQUA36・ハイセンス5・Haier28・アイリス6・TCL19機種ほか（検索結果の新しい順40件のうち間冷式で未収録のもの）を追加（933→1021機種）。--dry-run で AQR-23B・AQR-TZ42A・JR-LF51A・IRSN-45B は取得OK。TCL P185AM-W はサイト上で314/315kWhの2件があり除外。TCL TR-B22AR/BR は値が同じため「TR-B22」にまとまった（色ではなく世代記号。照合は variants でするので実害なし）
   - 済（2026-12-14 auto）：小規模メーカーを検索し、ニトリ19行（17機種）・ヤマダ5・ツインバード3・山善2・COMFEE2・エスケイジャパン1・A-stage1を追加（1021→1051機種）。maxzenは全て収録済みだった。ニトリの色違い（NF350LJ1BE/DGY）をまとめるため、ハイフンなし色コードを英字2〜3文字に広げた（TCL P186BFN/BFW も「P186」にまとまった）。--dry-run で TL2G01（ニトリ公式ストア 99,900円）は取得OK、NF350LJ1・YRZ-F40P・HR-EJ23・ZFR-F230 は該当なし
   - 残り（ユーザー待ち）：各メーカー41件目以降（検索結果は40件まで）。省エネ型製品情報サイトには「登録データ一括ダウンロード」（CSV）があり、使えば全メーカーを一度に照合できる（ファイルのダウンロードになるためユーザーの了承待ち）。三菱の販路別型番（MR-N40JM、MR-CX37E5M、MR-CX30BKM、MR-CD41BKM、MR-N40E5M）はカタログにも無く未追加。追加した機種の価格は次回の毎日取得から入る
-- [ ] SEO の基本：canonical、OGP、構造化データ（BreadcrumbList、ItemList）、404ページ、各ページの meta description の見直し
+- [x] （2026-12-14 完了）SEO の基本：canonical、OGP、構造化データ（BreadcrumbList、ItemList）、404ページ、各ページの meta description の見直し
+  - 済（2026-12-14 auto）：全ページに canonical（index.html はフォルダURL＝サイトマップと同じ形）と OGP（og:title/description/url/type/site_name、twitter:card）。BreadcrumbList は全ページ（トップ除く）、ItemList は容量帯ページ。404.html（noindex、リンクは base_url からの絶対パス）。トップ・計算方法ページに専用の description
+  - og:image は未設定（Yahoo!の商品画像をSNSのプレビューに使うのは規約の確認が要るため。サイト共通の画像を作るなら別途）
 - [ ] 機種ページの改善：同じ容量帯で総額が近い機種の比較リンク、価格が下がった機種の一覧（ジャンルのトップに「値下がり」欄）
 - [ ] 2ジャンル目（エアコン）の準備：省エネ型製品情報サイトの区分を調べ、`genres/aircon/genre.json` の案と models.csv の作り方（取り込みスクリプト）を用意。公開はユーザーの了承後（genre.json の置き場所は `drafts/aircon/` にして本番ビルドに出さない）
 - [ ] 楽天API追加の設計メモ（`docs/rakuten.md`）
