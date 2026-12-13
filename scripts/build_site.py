@@ -24,6 +24,10 @@ from common import ROOT, list_genres, load_history, load_models, load_site
 
 JST = dt.timezone(dt.timedelta(hours=9))
 STALE_DAYS = 7  # これより古い価格は「価格情報なし」扱い
+DROP_DAYS = 7  # 値下がり：最新価格を、その前の何日間の最高値と比べるか
+DROP_MIN_RATE = 0.03  # 値下がり：この割合以上下がったものだけ載せる
+DROP_MIN_YEN = 1000  # 値下がり：この金額以上下がったものだけ載せる
+NEAR_N = 2  # 機種ページ：順位の前後それぞれ何機種を比較に出すか
 
 
 def yen(n):
@@ -97,6 +101,23 @@ def itemlist_ld(base, gid, models, name):
     }
 
 
+def price_drop(history, latest):
+    """最新価格が直前 DROP_DAYS 日の最高値より下がっていれば {prev, drop, rate} を返す"""
+    if not latest:
+        return None
+    end = dt.date.fromisoformat(latest["date"])
+    start = end - dt.timedelta(days=DROP_DAYS)
+    prev = [e["price"] for e in history
+            if e.get("price") and start <= dt.date.fromisoformat(e["date"]) < end]
+    if not prev:
+        return None
+    hi = max(prev)
+    drop = hi - latest["price"]
+    if drop < DROP_MIN_YEN or drop < hi * DROP_MIN_RATE:
+        return None
+    return {"prev": hi, "drop": drop, "rate": drop / hi}
+
+
 def prepare_genre(genre, today, models_path=None):
     """1ジャンル分の機種に価格・電気代・総額を付け、容量帯ごとのランキングを作る"""
     rate = genre["default_unit_price_yen_per_kwh"]
@@ -116,6 +137,9 @@ def prepare_genre(genre, today, models_path=None):
         m["high30"] = max(recent) if recent else None
         m["cls"] = next((c for c in genre["classes"] if c["min"] <= m[field] <= c["max"]), None)
         m["vs"] = None
+        m["near"] = []
+        m["rank"] = None
+        m["drop"] = price_drop(hist, m["latest"])
 
     classes = []
     for c in genre["classes"]:
@@ -136,8 +160,12 @@ def prepare_genre(genre, today, models_path=None):
                 diff_cost = base["annual_cost"] - m["annual_cost"]
                 m["vs"] = {"base": base, "diff_price": diff_price, "diff_cost": diff_cost,
                            "payback": diff_price / diff_cost if diff_cost > 0 else None}
+        for i, m in enumerate(priced):  # 総額の順位が近い機種（前後 NEAR_N 機種）
+            m["rank"] = i + 1
+            m["near"] = [x for x in priced[max(0, i - NEAR_N): i + NEAR_N + 1] if x is not m]
         classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})
-    return models, classes
+    drops = sorted([m for m in models if m["drop"] and m["cls"]], key=lambda m: -m["drop"]["rate"])
+    return models, classes, drops
 
 
 def build(genres_dir=None, out=None, only=None):
@@ -165,8 +193,9 @@ def build(genres_dir=None, out=None, only=None):
     urls = ["", "about.html"]
     summary = []  # トップページ用：ジャンルごとの概要
     for g in genres:
-        models, classes = prepare_genre(g, today)
-        gctx = {"g": g, "rate": g["default_unit_price_yen_per_kwh"], "years": g["default_years"]}
+        models, classes, drops = prepare_genre(g, today)
+        gctx = {"g": g, "rate": g["default_unit_price_yen_per_kwh"], "years": g["default_years"],
+                "drop_days": DROP_DAYS, "drop_min_rate": DROP_MIN_RATE, "drop_min_yen": DROP_MIN_YEN}
         # ブラウザ側で単価・年数を変えて再計算するためのデータ
         js_data = json.dumps([
             {"slug": m["slug"], "kwh": m["annual_kwh"], "price": m["latest"]["price"] if m["latest"] else None}
@@ -175,7 +204,7 @@ def build(genres_dir=None, out=None, only=None):
         gid = g.id
         top = ("トップ", "index.html")
         gcrumb = (g["name"], f"{gid}/index.html")
-        write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data,
+        write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               root="../", groot="", top_n=g.get("index_top_n", 10), full=False,
               ld=[breadcrumb_ld(base, [top, gcrumb])])
         for c in classes:

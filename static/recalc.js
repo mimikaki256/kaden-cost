@@ -10,7 +10,7 @@
     const rate = parseFloat(rateEl.value) || 0;
     const years = parseInt(yearsEl.value) || 0;
     document.querySelectorAll('.yrs').forEach(e => e.textContent = years);
-    document.querySelectorAll('table.rank').forEach(t => {
+    document.querySelectorAll('table.rank[data-cls]').forEach(t => {
       const tb = t.tBodies[0];
       const rows = [...tb.rows].map(r => {
         const d = byslug[r.dataset.slug];

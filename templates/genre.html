@@ -10,9 +10,32 @@
 {% include "_controls.html" %}
 
 <nav class="toc">
-{% for c in classes %}<a href="#{{ c.id }}">{{ c.label }}</a>{% endfor %}
+{% for c in classes %}<a href="#{{ c.id }}">{{ c.label }}</a>{% endfor %}{% if drops %}<a href="#drops">値下がり</a>{% endif %}
 </nav>
 
 {% include "_ranking.html" %}
+
+{% if drops %}
+<section class="cls" id="drops">
+  <h2>値下がりした機種<span class="count">直近{{ drop_days }}日</span></h2>
+  <p class="note">最新の本体最安値が、その前{{ drop_days }}日間の最高値より{{ (drop_min_rate * 100)|int }}%以上（かつ{{ drop_min_yen|yen }}円以上）下がった機種を、下落率の大きい順に表示しています。</p>
+  <div class="tablewrap">
+  <table class="rank drops">
+    <thead><tr><th>機種</th><th class="r hide-sp">{{ g.class_name }}</th><th class="r">本体最安値</th><th class="r">値下がり</th><th class="r hide-sp">{{ years }}年総額</th></tr></thead>
+    <tbody>
+    {% for m in drops %}
+    <tr>
+      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
+      <td class="r hide-sp">{{ m.cls.label }}</td>
+      <td class="r">{{ m.latest.price|yen }}円</td>
+      <td class="r down">−{{ m.drop.drop|yen }}円<small>（{{ "%.0f"|format(m.drop.rate * 100) }}%）</small></td>
+      <td class="r hide-sp">{{ m.total|yen }}円</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
 {% endblock %}
 {% block scripts %}{% include "_recalc.html" %}{% endblock %}

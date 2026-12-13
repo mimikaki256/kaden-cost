@@ -96,7 +96,9 @@
 - [x] （2026-12-14 完了）SEO の基本：canonical、OGP、構造化データ（BreadcrumbList、ItemList）、404ページ、各ページの meta description の見直し
   - 済（2026-12-14 auto）：全ページに canonical（index.html はフォルダURL＝サイトマップと同じ形）と OGP（og:title/description/url/type/site_name、twitter:card）。BreadcrumbList は全ページ（トップ除く）、ItemList は容量帯ページ。404.html（noindex、リンクは base_url からの絶対パス）。トップ・計算方法ページに専用の description
   - og:image は未設定（Yahoo!の商品画像をSNSのプレビューに使うのは規約の確認が要るため。サイト共通の画像を作るなら別途）
-- [ ] 機種ページの改善：同じ容量帯で総額が近い機種の比較リンク、価格が下がった機種の一覧（ジャンルのトップに「値下がり」欄）
+- [x] （2026-12-14 完了）機種ページの改善：同じ容量帯で総額が近い機種の比較リンク、価格が下がった機種の一覧（ジャンルのトップに「値下がり」欄）
+  - 済（2026-12-14 auto）：機種ページに「10年総額が近い機種」（同じ容量帯で順位の前後2機種ずつ、総額の差つき）。ジャンルのトップに「値下がりした機種」（最新価格が直前7日の最高値より3%以上かつ1,000円以上下がったもの、下落率順に10件）。基準は build_site.py の DROP_DAYS／DROP_MIN_RATE／DROP_MIN_YEN／NEAR_N
+  - 本番は価格履歴がまだ1日分なので値下がり欄は出ない（2日目以降のデータで自動的に出る）
 - [ ] 2ジャンル目（エアコン）の準備：省エネ型製品情報サイトの区分を調べ、`genres/aircon/genre.json` の案と models.csv の作り方（取り込みスクリプト）を用意。公開はユーザーの了承後（genre.json の置き場所は `drafts/aircon/` にして本番ビルドに出さない）
 - [ ] 楽天API追加の設計メモ（`docs/rakuten.md`）
 
