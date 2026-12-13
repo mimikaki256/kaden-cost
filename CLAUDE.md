@@ -102,7 +102,8 @@
 - [x] （2026-12-14 完了） 2ジャンル目（エアコン）の準備：省エネ型製品情報サイトの区分を調べ、`genres/aircon/genre.json` の案と models.csv の作り方（取り込みスクリプト）を用意。公開はユーザーの了承後（genre.json の置き場所は `drafts/aircon/` にして本番ビルドに出さない）
   - 済（2026-12-14 auto）：区分は「エアコン2027」（`search.html?cat=エアコン&ty=2027&q=メーカー名`）。電気代は期間消費電力量（冷房＋暖房の合計）で計算、区分は冷房能力（2.2〜5.6kW、6.3kW以上の7区分）。`drafts/aircon/`（genre.json・README・catalog/*.tsv 37行）と `scripts/import_aircon.py` を作成。fetch_prices.py に `--genres DIR` を追加（下書きの dry-run 用）
   - 決めること・残りは `drafts/aircon/README.md`（工事費込み価格の扱い、販路別型番、一括ダウンロードCSV、トップ・about の冷蔵庫向け文言の共通化）
-- [ ] 楽天API追加の設計メモ（`docs/rakuten.md`）
+- [x] （2026-12-14 完了）楽天API追加の設計メモ（`docs/rakuten.md`）
+  - 公式ドキュメントは作成時 503 で読めず、API の URL・認証（2026年に openapi.rakuten.co.jp＋accessKey へ移行との記事あり）・項目名は「要確認」として書いた。実装前に公式で確認する
 
 ### ユーザー待ち（自動開発では進めない）
 
@@ -110,6 +111,7 @@
 - バリューコマースにこのサイトを登録し、`VC_AFFILIATE_ID` を差し替え
 - 独自ドメインと Search Console、`site.json` の `base_url`
 - エアコンの公開可否と、工事費込み価格の扱い（案は本体のみで比較。`drafts/aircon/README.md`）
+- 楽天ウェブサービスのアプリIDと楽天アフィリエイトの登録、表示価格を「Yahoo!と楽天の安いほう」にするか（`docs/rakuten.md`）
 
 ## 決まっていること・提案中のこと
 
