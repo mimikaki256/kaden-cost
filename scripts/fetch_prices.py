@@ -43,10 +43,11 @@ def search(params, retries=5):
 
 def model_pattern(model):
     """型番の文字の間に区切り（-・空白など）が入っていても一致し、
-    前後に英数字が続く別型番（例: F41C と F41CX）は除外する正規表現"""
+    前後に英数字が続く別型番（例: F41C と F41CX）や、数字の枝番が付く部品（例: R-VW57V-003）は除外する正規表現"""
     chars = normalize(model)
     sep = r"[\s\-‐－_/・()（）]?"
-    return re.compile(r"(?<![A-Z0-9])" + sep.join(re.escape(c) for c in chars) + r"(?![A-Z0-9])")
+    # 後ろに「-003」のような数字の枝番が続くものは部品の品番なので除外（色コードは英字）
+    return re.compile(r"(?<![A-Z0-9])" + sep.join(re.escape(c) for c in chars) + r"(?![A-Z0-9])(?![\-‐－_]\d)")
 
 
 def pick_cheapest(hits, model, exclude_words, accessory_words=(), accessory_price_max=0, min_price=1,

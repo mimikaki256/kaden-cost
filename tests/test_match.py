@@ -69,3 +69,11 @@ hits5 = [
 ]
 assert pick_for_genre(hits5, m, g)["price"] == 180000
 print("OK5")
+
+# 「-003」のような数字の枝番は部品の品番なので除外、英字の色コードは採用
+hits6 = [
+    {"name": "日立 パーツ 【R-VW57V-173】 ドア(フリ-ザシタ)N", "price": 69500, "inStock": True},
+    {"name": "日立 冷蔵庫 R-VW57V-W 570L", "price": 160000, "inStock": True},
+]
+assert pick_cheapest(hits6, "R-VW57V", [])["price"] == 160000
+print("OK6")
