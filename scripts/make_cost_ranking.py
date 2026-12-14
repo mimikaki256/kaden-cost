@@ -43,9 +43,7 @@ CATEGORIES = [
     {"id": "rice", "name": "炊飯器", "file": "rice", "number": 17, "kwh": ANNUAL,
      "kwh_note": "年間消費電力量（炊飯・保温・予約・待機の合計、省エネ法の算定条件）", "size": "最大炊飯容量(L)", "genre": "rice"},
     {"id": "microwave", "name": "電子レンジ", "file": "microwave", "number": 18, "kwh": ANNUAL,
-     "kwh_note": "年間消費電力量（レンジ・オーブン・待機の合計、省エネ法の算定条件）", "size": "総庫内容量(L)",
-     "classes": [{"label": "〜20L", "min": 0, "max": 20}, {"label": "21〜29L", "min": 21, "max": 29},
-                 {"label": "30L〜", "min": 30, "max": 999}]},
+     "kwh_note": "年間消費電力量（レンジ・オーブン・待機の合計、省エネ法の算定条件）", "size": "総庫内容量(L)", "genre": "microwave"},
 ]
 
 

@@ -1,0 +1,123 @@
+{
+  "order": 6,
+  "name": "電子レンジ",
+  "title": "電子レンジトータルコスト比較",
+  "tagline": "本体価格＋電気代で、本当に安い電子レンジがわかる",
+  "lead": "電子レンジは温めのほか、オーブン・グリルや待機でも電気を使います。本体の最安値に、使う年数分の電気代を足した<strong>トータルコスト</strong>で比べると、安い機種が入れ替わることがあります。",
+  "kwh_label": "年間消費電力量",
+  "energy_source": "省エネ型製品情報サイト（資源エネルギー庁）に登録された年間消費電力量です。レンジ（温め）・オーブン・待機の電力量を、省エネ法の算定条件（1年間の使用回数などを決めた条件）で1年分にした値で、使い方で実際の電力量は変わります。単機能レンジはオーブン部が0kWhです。",
+  "default_unit_price_yen_per_kwh": 31,
+  "default_years": 10,
+  "max_years": 20,
+  "price_history_days": 365,
+  "index_top_n": 10,
+  "class_name": "庫内容量",
+  "class_field": "capacity_l",
+  "class_unit": "L",
+  "class_column_label": "総庫内容量",
+  "classes": [
+    {
+      "id": "l20",
+      "label": "20L以下",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "id": "l29",
+      "label": "21〜29L",
+      "min": 20.01,
+      "max": 29.99
+    },
+    {
+      "id": "l30",
+      "label": "30L以上",
+      "min": 30,
+      "max": 999
+    }
+  ],
+  "specs": [
+    {
+      "key": "capacity_l",
+      "label": "総庫内容量",
+      "unit": "L",
+      "type": "float"
+    },
+    {
+      "key": "annual_kwh",
+      "label": "年間消費電力量",
+      "unit": "kWh",
+      "type": "float"
+    },
+    {
+      "key": "range_kwh",
+      "label": "年間消費電力量（レンジ部）",
+      "unit": "kWh",
+      "type": "float"
+    },
+    {
+      "key": "oven_kwh",
+      "label": "年間消費電力量（オーブン部）",
+      "unit": "kWh",
+      "type": "float"
+    }
+  ],
+  "search": {
+    "price_from": 5000,
+    "exclude_words": [
+      "中古",
+      "展示品",
+      "訳あり",
+      "ジャンク",
+      "アウトレット",
+      "部品",
+      "パーツ",
+      "年製",
+      "年式",
+      "併売",
+      "リユース",
+      "USED",
+      "未使用品",
+      "ふるさと納税"
+    ],
+    "accessory_words": [
+      "ターンテーブル",
+      "角皿",
+      "丸皿",
+      "トレー",
+      "トレイ",
+      "網",
+      "ドア",
+      "ヒューズ",
+      "取扱説明書",
+      "交換",
+      "交換用",
+      "部品",
+      "カバー",
+      "マット"
+    ],
+    "accessory_price_max": 15000,
+    "min_price": 5000,
+    "min_price_per_class_unit": 250,
+    "exclude_shops": [
+      "リサイクル",
+      "セカンドストリート",
+      "2nd STREET",
+      "お宝",
+      "リユース",
+      "中古",
+      "買取"
+    ],
+    "outlier_ratio": 0.7,
+    "outlier_min_count": 3
+  },
+  "catalog_csv": {
+    "number": 18,
+    "listed_since": "2023-01-01",
+    "fields": {
+      "capacity_l": "総庫内容量(L)",
+      "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",
+      "range_kwh": "年間消費電力量・レンジ部(kWh/年)",
+      "oven_kwh": "年間消費電力量・オーブン部(kWh/年)"
+    }
+  }
+}
