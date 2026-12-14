@@ -2,6 +2,14 @@
 
 自動開発（毎日のスケジュール実行）と手動の作業の記録。新しいものを上に書く。
 
+## 2026-12-14 09:45（手動）GitHub Pages で公開
+
+- リポジトリ mimikaki256/kaden-cost（public）を作成して push、Pages（Source: GitHub Actions）を有効化。https://mimikaki256.github.io/kaden-cost/ で表示を確認
+- 公開前に、個人的な記述を git 対象外の CLAUDE.local.md へ移し、過去の履歴からも削除（.env の値が履歴にないことも確認）
+- `site.json` の base_url を GitHub Pages のURLに。workflow は main への push でもビルド・デプロイ（価格取得は定期・手動実行のみ）、Actions の push 前に pull --rebase
+- 自動開発は作業前に pull --rebase、コミット後に push する（ユーザー了承）
+- 残り（ユーザー）：Secrets の YAHOO_APPID 設定 → Actions の初回実行。VC_AFFILIATE_ID はこのサイトをVCに登録してから
+
 ## 2026-12-14 08:10（auto）
 - 作業リストが全部完了したため、新しい作業は始めず改善案だけ記録（次回以降は待機）
 - 改善案（ユーザーの了承があれば作業リストへ）：
