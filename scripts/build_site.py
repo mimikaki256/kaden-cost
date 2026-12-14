@@ -171,6 +171,15 @@ def price_drop(history, latest):
     return {"prev": hi, "drop": drop, "rate": drop / hi}
 
 
+def in_class(c, v):
+    """区分に入るか：数値の範囲（min〜max）か、文字列の値（value。温水洗浄便座の貯湯式／瞬間式など）"""
+    if v is None:
+        return False
+    if "value" in c:
+        return v == c["value"]
+    return c["min"] <= v <= c["max"]
+
+
 def prepare_genre(genre, today, models_path=None):
     """1ジャンル分の機種に価格・電気代・総額を付け、容量帯ごとのランキングを作る"""
     rate = genre["default_unit_price_yen_per_kwh"]
@@ -188,7 +197,7 @@ def prepare_genre(genre, today, models_path=None):
         recent = [e["price"] for e in hist[-30:] if e.get("price")]
         m["low30"] = min(recent) if recent else None
         m["high30"] = max(recent) if recent else None
-        m["cls"] = next((c for c in genre["classes"] if c["min"] <= m[field] <= c["max"]), None)
+        m["cls"] = next((c for c in genre["classes"] if in_class(c, m[field])), None)
         m["vs"] = None
         m["near"] = []
         m["rank"] = None

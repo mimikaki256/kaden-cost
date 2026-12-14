@@ -188,7 +188,7 @@ def fetch_genre(genre, appid, aff, args, today):
                 "review_rate": (best.get("review") or {}).get("rate"),
                 "review_count": (best.get("review") or {}).get("count"),
             })
-            print(f"[ok] {m['model']}: {best['price']:,}円")
+            print(f"[ok] {m['model']}: {best['price']:,}円" + (f" {best.get('name', '')[:60]}" if args.dry_run else ""))
         else:
             print(f"[none] {m['model']}: 該当なし")
         history = history[-genre.get("price_history_days", 365):]
