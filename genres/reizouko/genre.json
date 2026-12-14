@@ -5,7 +5,7 @@
   "tagline": "本体価格＋電気代で、本当に安い冷蔵庫がわかる",
   "lead": "冷蔵庫は電気代がかかり続ける家電です。本体の最安値に、使う年数分の電気代を足した<strong>トータルコスト</strong>で比べると、安い機種が入れ替わることがあります。",
   "kwh_label": "年間消費電力量",
-  "energy_source": "「省エネ性能カタログ 2025年版」（2025年10月下旬までに登録された製品）に掲載された、JISの測定方法による年間消費電力量です。それ以降に発売された機種は順次追加します。",
+  "energy_source": "「省エネ性能カタログ 2025年版」と省エネ型製品情報サイト（資源エネルギー庁）に登録された、JISの測定方法による年間消費電力量です。置き場所や使い方で実際の電力量は変わります。",
   "default_unit_price_yen_per_kwh": 31,
   "default_years": 13,
   "years_basis": "平均使用年数",
@@ -118,5 +118,15 @@
     "min_price_per_class_unit": 100,
     "outlier_ratio": 0.7,
     "outlier_min_count": 3
+  },
+  "catalog_csv": {
+    "number": 28,
+    "listed_since": "2023-01-01",
+    "add_new_only": true,
+    "fields": {
+      "capacity_l": "定格内容積(L)・合計",
+      "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",
+      "doors": "機能・ドア数"
+    }
   }
 }

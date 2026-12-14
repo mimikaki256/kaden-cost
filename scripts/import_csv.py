@@ -7,6 +7,7 @@
     "where": {"列名": ["値", ...]},     … 任意。列の値で絞る
     "fields": {"annual_kwh": "期間消費電力量(kWh)", "cool_kw": "冷房・能力(kW)", ...},
     "annual_kwh_from_watts": {"watts": "watt", "hours": 2000}   … 任意。年間消費電力量の列がないとき W×時間 で作る
+    "add_new_only": true               … 任意。今の models.csv は書き換えず、未収録の機種だけ末尾に足す（冷蔵庫：カタログ書き起こしを残すため）
   }
 メーカー・型番・愛称・多段階評価点・掲載日は共通の列から取る。
 
@@ -158,6 +159,71 @@ def build_models(genre, rows):
     return out, problems
 
 
+def color_key(model):
+    """色コード（-W、(W)、_GY、ハイフンなしの WH など）を除いた型番"""
+    m = COLOR.sub("", model)
+    m = re.sub(r"_[A-Z]{1,3}$", "", m)
+    nh = NOHYPHEN_COLOR.match(m)
+    return nh.group(1) if nh and nh.group(2) in COLOR_CODES else m
+
+
+def add_new(genre, models, checked):
+    """今の models.csv を残し、未収録の機種だけ末尾に足す。
+    型番・色違いの型番の色コードを除いたものが一致すれば収録済み。末尾に L が付くだけ（左開き）で性能が同じなら
+    元の機種の variants に足す。メーカー名は全角・大文字小文字の違いを今の表記にそろえる"""
+    with open(genre.models_csv, encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        cols = reader.fieldnames
+        rows = list(reader)
+    n_old = len(rows)
+    makers = {r["maker"].lower(): r["maker"] for r in rows}
+    perf = [k for k in genre["catalog_csv"]["fields"] if k != "doors"]
+
+    def same(r, o):
+        try:
+            return all(float(r[k]) == float(o[k]) for k in perf)
+        except (TypeError, ValueError, KeyError):
+            return False
+
+    known = {}
+
+    def register(row):
+        for m in [row["model"]] + (row.get("variants") or "").split():
+            known.setdefault(color_key(m), row)
+
+    for row in rows:
+        register(row)
+    added, lefts = 0, 0
+    for r in models:
+        names = [r["model"]] + r["variants"].split()
+        if r["model"].count("(") != r["model"].count(")"):  # 「AQR-46N2LW)」のような登録の誤記
+            print(f"   {r['model']}: 型番の括弧が対応しないため除外")
+            continue
+        keys = {color_key(n) for n in names}
+        keys |= {n[:-len(c)] for n in names for c in COLOR_CODES if n.endswith(c)}  # NR-179DRBK → NR-179DR
+        if keys & known.keys():
+            continue
+        base = known.get(color_key(r["model"][:-1])) if r["model"].endswith("L") else None
+        if base is not None and same(r, base):
+            base["variants"] = " ".join(dict.fromkeys((base.get("variants") or base["model"]).split() + r["variants"].split()))
+            register(base)
+            lefts += 1
+            continue
+        mk = unicodedata.normalize("NFKC", r["maker"])
+        fmt = lambda v: "" if v is None else str(int(v)) if isinstance(v, float) and v.is_integer() else str(v)
+        row = {c: fmt(r.get(c)) for c in cols}
+        row.update(maker=makers.get(mk.lower(), mk), checked_on=checked)
+        rows.append(row)
+        register(row)
+        added += 1
+    with open(genre.models_csv, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+    print(f"[{genre.id}] 未収録の {added} 機種を追加、左開きなど {lefts} 機種を既存の variants に追加"
+          f"（既存 {n_old} 機種、CSV から {len(models)} 機種）→ {genre.models_csv}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--genre", nargs="+", required=True)
@@ -174,6 +240,11 @@ def main():
         rows, skipped = read_rows(g, path)
         models, problems = build_models(g, rows)
         got = time.strftime("%Y-%m-%d", time.localtime(path.stat().st_mtime))
+        if g["catalog_csv"].get("add_new_only") and g.models_csv.exists():
+            add_new(g, models, f"{got} {SOURCE}")
+            for p in problems[:20]:
+                print("  ", p)
+            continue
         kept = {}
         if g.models_csv.exists():
             with open(g.models_csv, encoding="utf-8", newline="") as f:
