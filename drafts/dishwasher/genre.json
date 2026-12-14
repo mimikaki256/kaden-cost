@@ -1,0 +1,118 @@
+{
+  "order": 9,
+  "name": "食洗機",
+  "title": "食洗機トータルコスト比較",
+  "tagline": "本体価格＋電気代＋水道代で、本当に安い食洗機がわかる",
+  "lead": "食洗機は1回ごとに電気と水を使います。本体の最安値に、使う年数分の電気代と水道代を足した<strong>トータルコスト</strong>で比べます。",
+  "kwh_label": "年間消費電力量",
+  "energy_source": "メーカー公式サイトの仕様表に載っている1回あたりの消費電力量・使用水量（標準食器点数時、日本電機工業会の自主基準による測定）に、年間の使用回数を掛けた値です。食洗機には省エネ法の統一の表示がなく、コースや汚れのレベルなど測定条件がメーカー・機種ごとに違うことがあるため、比較は目安です。",
+  "usage": {
+    "kwh_field": "kwh_per_use",
+    "water_field": "water_l_per_use",
+    "uses_label": "年間の使用回数",
+    "default_uses": 730,
+    "uses_source": "要確認（下書き）：1日2回×365日。パナソニックの節約シミュレーションの条件と同じ",
+    "default_water_yen_per_m3": 262,
+    "water_source": "要確認（下書き）：上水道137円/m³＋下水道125円/m³。パナソニックの資料（2024年7月時点）の条件と同じ。公的な出典に差し替える"
+  },
+  "default_unit_price_yen_per_kwh": 31,
+  "default_years": 6,
+  "years_basis": "部品の保有期間",
+  "years_short": "食洗機は使用年数の公的な調査がないため、メーカーが修理用の部品を持つ期間（製造終了から6年）を目安にしています。",
+  "years_source": "食洗機は使用年数の公的な調査がないため、メーカーが修理用の部品を持つ期間（補修用性能部品の保有期間。製造打ち切りから6年。パナソニックが公表）を使っています。実際にはこれより長く使われることもあります。",
+  "max_years": 20,
+  "price_history_days": 365,
+  "index_top_n": 10,
+  "class_name": "食器点数",
+  "class_field": "dishes",
+  "class_unit": "点",
+  "class_column_label": "食器点数",
+  "classes": [
+    {
+      "id": "small",
+      "label": "小型（〜30点）",
+      "min": 0,
+      "max": 30
+    },
+    {
+      "id": "large",
+      "label": "約5人分（31点〜）",
+      "min": 31,
+      "max": 999
+    }
+  ],
+  "specs": [
+    {
+      "key": "dishes",
+      "label": "食器点数",
+      "unit": "点",
+      "type": "int"
+    },
+    {
+      "key": "kwh_per_use",
+      "label": "1回の消費電力量",
+      "unit": "kWh",
+      "type": "float"
+    },
+    {
+      "key": "water_l_per_use",
+      "label": "1回の使用水量",
+      "unit": "L",
+      "type": "float"
+    },
+    {
+      "key": "minutes",
+      "label": "運転時間（50Hz）",
+      "unit": "分",
+      "type": "int"
+    }
+  ],
+  "search": {
+    "price_from": 15000,
+    "exclude_words": [
+      "中古",
+      "展示品",
+      "訳あり",
+      "ジャンク",
+      "アウトレット",
+      "部品",
+      "パーツ",
+      "年製",
+      "年式",
+      "併売",
+      "リユース",
+      "USED",
+      "未使用品",
+      "ふるさと納税",
+      "工事費込",
+      "取付"
+    ],
+    "accessory_words": [
+      "分岐水栓",
+      "水栓",
+      "洗剤",
+      "給水ホース",
+      "排水ホース",
+      "かご",
+      "バスケット",
+      "カゴ",
+      "交換",
+      "交換用",
+      "フィルター",
+      "カバー"
+    ],
+    "accessory_price_max": 15000,
+    "min_price": 15000,
+    "exclude_shops": [
+      "リサイクル",
+      "セカンドストリート",
+      "2nd STREET",
+      "お宝",
+      "リユース",
+      "中古",
+      "買取"
+    ],
+    "outlier_ratio": 0.7,
+    "outlier_min_count": 3
+  }
+}
