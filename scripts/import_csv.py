@@ -5,7 +5,8 @@
     "number": 38,                      … ダウンロード画面の製品番号（csvdl.html のラジオボタンの値）
     "listed_since": "2024-07-01",      … この日以降にサイトに掲載された機種だけ（古い機種は売られていないため）
     "where": {"列名": ["値", ...]},     … 任意。列の値で絞る
-    "fields": {"annual_kwh": "期間消費電力量(kWh)", "cool_kw": "冷房・能力(kW)", ...}
+    "fields": {"annual_kwh": "期間消費電力量(kWh)", "cool_kw": "冷房・能力(kW)", ...},
+    "annual_kwh_from_watts": {"watts": "watt", "hours": 2000}   … 任意。年間消費電力量の列がないとき W×時間 で作る
   }
 メーカー・型番・愛称・多段階評価点・掲載日は共通の列から取る。
 
@@ -43,6 +44,9 @@ COLOR_CODES = {"WH", "WT", "BK", "KB", "KW", "GR", "GY", "DGY", "LGY", "BE", "BR
                "PW", "GD", "CR", "TW", "BW", "DG", "LG"}
 
 
+DASHES = str.maketrans({c: "-" for c in "ー‐−–—"})  # 型番の中の長音記号などをハイフンに
+
+
 def download(genre):
     cfg = genre["catalog_csv"]
     CSV_DIR.mkdir(exist_ok=True)
@@ -71,7 +75,7 @@ def to_num(s, typ):
         v = float(s)
     except ValueError:
         return s if typ == "str" else None
-    return int(v) if typ == "int" else v
+    return int(v) if typ == "int" else round(v, 2)
 
 
 def read_rows(genre, path):
@@ -80,6 +84,7 @@ def read_rows(genre, path):
     text = Path(path).read_bytes().decode("cp932", errors="replace")
     since = cfg.get("listed_since", "")
     where = cfg.get("where", {})
+    conv = cfg.get("annual_kwh_from_watts")
     out, skipped = [], 0
     for row in csv.DictReader(io.StringIO(text)):
         if any(row.get(col, "") not in vals for col, vals in where.items()):
@@ -88,11 +93,14 @@ def read_rows(genre, path):
         if since and (not listed or listed < since):
             skipped += 1
             continue
-        r = {"maker": row[COMMON["maker"]].strip(), "model": re.sub(r"\s+", "", unicodedata.normalize("NFKC", row[COMMON["model"]])).upper(),
+        r = {"maker": row[COMMON["maker"]].strip(), "model": re.sub(r"\s+", "", unicodedata.normalize("NFKC", row[COMMON["model"]]).translate(DASHES)).upper(),
              "nickname": row.get(COMMON["nickname"], "").replace("　", " ").strip(),
              "stars": to_num(row.get(COMMON["stars"]), "float"), "listed_on": listed}
         for key, col in cfg["fields"].items():
             r[key] = to_num(row.get(col), types.get(key, "float"))
+        if conv:  # 年間消費電力量の列がないジャンル（照明）：消費電力(W)×年間の使用時間
+            w = r.get(conv["watts"])
+            r["annual_kwh"] = round(w * conv["hours"] / 1000, 1) if isinstance(w, (int, float)) else None
         if not r["model"] or r["annual_kwh"] is None or r[genre["class_field"]] is None:
             continue
         out.append(r)
@@ -172,7 +180,7 @@ def main():
                 for row in csv.DictReader(f):
                     if "確認" in (row.get("checked_on") or "") and SOURCE not in row["checked_on"]:
                         kept[row["model"]] = row["checked_on"]
-        cols = ["maker", "model"] + [k for k in g["catalog_csv"]["fields"]] + ["stars", "nickname", "listed_on",
+        cols = ["maker", "model"] + [k for k in g["catalog_csv"]["fields"]] + ["annual_kwh", "stars", "nickname", "listed_on",
                                                                                 "checked_on", "variants"]
         cols = list(dict.fromkeys(cols))
         with open(g.models_csv, "w", encoding="utf-8", newline="") as f:

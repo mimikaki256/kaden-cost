@@ -1,0 +1,62 @@
+{
+  "order": 8,
+  "name": "シーリングライト",
+  "title": "シーリングライト トータルコスト比較",
+  "tagline": "本体価格＋電気代で、本当に安いシーリングライトがわかる",
+  "lead": "シーリングライトは毎日点ける家電です。本体の最安値に、使う年数分の電気代を足した<strong>トータルコスト</strong>で比べると、安い機種が入れ替わることがあります。",
+  "kwh_label": "年間消費電力量",
+  "energy_source": "省エネ型製品情報サイト（資源エネルギー庁）に登録された消費電力（W）に、<strong>年間の点灯時間2,000時間（1日あたり約5.5時間）</strong>を掛けた値です。この点灯時間は、省エネ型製品情報サイトが照明器具の年間の目安電気料金に使っている一般家庭の条件です（同サイトの照明器具の解説PDFで確認）。消費電力は最も明るくしたときの値なので、調光して暗く使うと実際の電力量は少なくなります。区分はメーカーが表示する「取り替えの目安」の畳数（明るさ＝全光束で決まります）です。",
+  "default_unit_price_yen_per_kwh": 31,
+  "default_years": 10,
+  "years_basis": "器具の交換の目安",
+  "years_source": "照明器具は使用年数の公的な調査がないため、JIS C 8105-1 の解説で示される照明器具の交換の目安（約10年。一般社団法人日本照明工業会は適正交換時期を8〜10年としています）を使っています。使い方や設置場所で変わります。",
+  "max_years": 20,
+  "price_history_days": 365,
+  "index_top_n": 10,
+  "class_name": "畳数",
+  "class_field": "tatami",
+  "class_unit": "",
+  "class_column_label": "取り替えの目安",
+  "classes": [
+    {"id": "j8", "label": "〜8畳", "value": "～8畳"},
+    {"id": "j10", "label": "〜10畳", "value": "～10畳"},
+    {"id": "j12", "label": "〜12畳", "value": "～12畳"},
+    {"id": "j14", "label": "〜14畳", "value": "～14畳"},
+    {"id": "j16", "label": "16畳以上", "value": "16畳以上"}
+  ],
+  "specs": [
+    {"key": "tatami", "label": "取り替えの目安", "unit": "", "type": "str"},
+    {"key": "watt", "label": "消費電力", "unit": "W", "type": "float"},
+    {"key": "annual_kwh", "label": "年間消費電力量（年2,000時間点灯）", "unit": "kWh", "type": "float"},
+    {"key": "lumen", "label": "全光束", "unit": "lm", "type": "int"},
+    {"key": "efficiency", "label": "エネルギー消費効率", "unit": "lm/W", "type": "float"},
+    {"key": "toning", "label": "調色機能", "unit": "", "type": "str"},
+    {"key": "stars", "label": "多段階評価点", "unit": "", "type": "float"}
+  ],
+  "search": {
+    "price_from": 2500,
+    "exclude_words": ["中古", "展示品", "訳あり", "ジャンク", "アウトレット", "部品", "パーツ", "年製", "年式", "併売", "リユース", "USED", "未使用品", "ふるさと納税", "工事費込", "取付工事", "標準工事込", "工事付", "旧型番", "廃番"],
+    "accessory_words": ["リモコン", "アダプタ", "カバー", "セード", "交換", "交換用", "パッキン", "取付金具", "ローゼット"],
+    "accessory_price_max": 3000,
+    "min_price": 2000,
+    "exclude_shops": ["リサイクル", "セカンドストリート", "2nd STREET", "お宝", "リユース", "中古", "買取"],
+    "outlier_ratio": 0.7,
+    "outlier_min_count": 3
+  },
+  "catalog_csv": {
+    "number": 32,
+    "listed_since": "2024-01-01",
+    "where": {
+      "特性・タイプ": ["シーリング"],
+      "使用光源・種類": ["LED"]
+    },
+    "fields": {
+      "tatami": "特性・取り替えの目安",
+      "watt": "消費電力(W)",
+      "lumen": "全光束(lm)",
+      "efficiency": "省エネラベリング制度・エネルギー消費効率(lm/W)",
+      "toning": "特性・調色機能"
+    },
+    "annual_kwh_from_watts": {"watts": "watt", "hours": 2000}
+  }
+}
