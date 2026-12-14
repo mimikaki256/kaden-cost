@@ -30,7 +30,7 @@ GitHub Actions が毎日 4:17 に上の2つを実行して、GitHub Pages に公
    - `YAHOO_APPID` … Client ID
    - `VC_AFFILIATE_ID` … バリューコマースのアフィリエイトID
 5. Settings → Pages → Source を「GitHub Actions」に変更
-6. `site.json` の `base_url` を公開URL（独自ドメインなど）に変更
+6. `site.json` の `base_url` を公開URLにする（今は GitHub Pages の `https://mimikaki256.github.io/kaden-cost`。独自ドメインにしたら変更）
 7. Actions タブ → daily-update → 「Run workflow」で初回実行
 
 ## ローカルで試す
