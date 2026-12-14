@@ -1,0 +1,121 @@
+{
+  "order": 5,
+  "name": "炊飯器",
+  "title": "炊飯器トータルコスト比較",
+  "tagline": "本体価格＋電気代で、本当に安い炊飯器がわかる",
+  "lead": "炊飯器は炊飯だけでなく保温や予約でも電気を使います。本体の最安値に、使う年数分の電気代を足した<strong>トータルコスト</strong>で比べると、安い機種が入れ替わることがあります。",
+  "kwh_label": "年間消費電力量",
+  "energy_source": "省エネ型製品情報サイト（資源エネルギー庁）に登録された年間消費電力量です。炊飯・保温・タイマー予約・待機の電力量を、省エネ法の算定条件（1日の炊飯回数や保温時間を決めた条件）で1年分にした値で、炊く回数や保温の時間で実際の電力量は変わります。",
+  "default_unit_price_yen_per_kwh": 31,
+  "default_years": 10,
+  "max_years": 20,
+  "price_history_days": 365,
+  "index_top_n": 10,
+  "class_name": "炊飯容量",
+  "class_field": "capacity_l",
+  "class_unit": "L",
+  "class_column_label": "最大炊飯容量",
+  "classes": [
+    {
+      "id": "go3",
+      "label": "3合炊き前後（〜0.72L）",
+      "min": 0,
+      "max": 0.72
+    },
+    {
+      "id": "go55",
+      "label": "5.5合炊き前後（0.8〜1.0L）",
+      "min": 0.73,
+      "max": 1.0
+    },
+    {
+      "id": "sho1",
+      "label": "1升炊き前後（1.3L〜）",
+      "min": 1.01,
+      "max": 99
+    }
+  ],
+  "specs": [
+    {
+      "key": "capacity_l",
+      "label": "最大炊飯容量",
+      "unit": "L",
+      "type": "float"
+    },
+    {
+      "key": "annual_kwh",
+      "label": "年間消費電力量",
+      "unit": "kWh",
+      "type": "float"
+    },
+    {
+      "key": "cook_wh",
+      "label": "炊飯時の消費電力量",
+      "unit": "Wh/回",
+      "type": "float"
+    },
+    {
+      "key": "keep_wh",
+      "label": "保温時の消費電力量",
+      "unit": "Wh/h",
+      "type": "float"
+    }
+  ],
+  "search": {
+    "price_from": 3000,
+    "exclude_words": [
+      "中古",
+      "展示品",
+      "訳あり",
+      "ジャンク",
+      "アウトレット",
+      "部品",
+      "パーツ",
+      "年製",
+      "年式",
+      "併売",
+      "リユース",
+      "USED",
+      "未使用品",
+      "ふるさと納税"
+    ],
+    "accessory_words": [
+      "内釜",
+      "内なべ",
+      "内鍋",
+      "内がま",
+      "ふた",
+      "パッキン",
+      "蒸気",
+      "キャップ",
+      "交換",
+      "交換用",
+      "しゃもじ",
+      "カバー"
+    ],
+    "accessory_price_max": 15000,
+    "min_price": 3000,
+    "min_price_per_class_unit": 4000,
+    "exclude_shops": [
+      "リサイクル",
+      "セカンドストリート",
+      "2nd STREET",
+      "お宝",
+      "リユース",
+      "中古",
+      "買取"
+    ],
+    "outlier_ratio": 0.7,
+    "outlier_min_count": 3
+  },
+  "catalog_csv": {
+    "number": 17,
+    "listed_since": "2024-01-01",
+    "fields": {
+      "capacity_l": "最大炊飯容量(L)",
+      "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",
+      "cook_wh": "消費電力量・炊飯時(Wh/回)",
+      "keep_wh": "消費電力量・保温時(Wh/h)"
+    }
+  }
+}
