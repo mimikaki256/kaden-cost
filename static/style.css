@@ -81,6 +81,10 @@ table.rank td.tot b { color: var(--shu); font-size: 15px; }
 table.rank tbody tr:hover td { background: #fbfaf7; }
 table.rank td.down { color: var(--shu); font-weight: 700; }
 table.rank td.down small { font-weight: 400; font-size: 11px; }
+/* 解説ページの表：スマホで横にはみ出さないよう折り返す */
+table.rv td, table.rv td.name b, table.rv thead th { white-space: normal; }
+table.rv td a { word-break: break-all; }
+table.rv td .note { font-size: 11px; }
 .more-link { margin: 8px 0 0; font-size: 14px; text-align: right; }
 
 /* 機種ページ */

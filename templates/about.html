@@ -10,12 +10,21 @@
   <li>電気料金単価：初期値は31円/kWh（公益社団法人 全国家庭電気製品公正取引協議会の目安単価）。各ランキングのページで変更できます。</li>
   <li>使用年数：初期値はジャンルごとに下記のとおりです。各ランキングのページで変更できます。</li>
 </ul>
+<h2 id="years">使用年数の初期値と根拠</h2>
+<p>家電は種類によって使われる年数が違うため、使用年数の初期値をジャンルごとに決めています。内閣府の消費動向調査に平均使用年数がある家電はその値を、ない家電はメーカーが修理用の部品を持つ期間を使っています。</p>
+<table class="tops">
+  <thead><tr><th>家電</th><th>初期値</th><th>根拠</th></tr></thead>
+  {% for x in genres %}
+  <tr><th>{{ x.name }}</th><td class="tot">{{ x.default_years }}年</td><td>{{ x.years_source or "" }}</td></tr>
+  {% endfor %}
+</table>
+<p class="note">出典：<a href="https://www.esri.cao.go.jp/jp/stat/shouhi/shouhi.html" rel="noopener">内閣府「消費動向調査」</a>（令和8(2026)年3月調査 結果の概要「主要耐久消費財の買替え状況」。平均使用年数は買い替えをした世帯だけで集計した値）／補修用性能部品の保有期間は各メーカーの公表値（<a href="https://dl.mitsubishielectric.co.jp/ldg/wink/ssl/wink_parts/doc/hoyubhnlist.pdf" rel="noopener">三菱電機</a>、<a href="https://www.toshiba-lifestyle.com/jp/support/partslimit/" rel="noopener">東芝ライフスタイル</a>、<a href="https://panasonic.jp/support/repair/warranty.html" rel="noopener">パナソニック</a>）。2026年12月15日確認。</p>
 <h2>省エネデータの出典</h2>
 <p>消費電力量は、<a href="https://seihinjyoho.go.jp/">省エネ型製品情報サイト</a>（資源エネルギー庁）が公開しているデータをもとにしています。</p>
 <dl class="sources">
 {% for x in genres %}
   <dt>{{ x.name }}</dt>
-  <dd>{{ x.energy_source }}使用年数の初期値は{{ x.default_years }}年です。</dd>
+  <dd>{{ x.energy_source }}</dd>
 {% endfor %}
 </dl>
 <h2>注意事項</h2>

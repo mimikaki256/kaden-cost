@@ -52,7 +52,7 @@ python scripts/build_site.py               # 本番ビルド → public/
 1. `genres/<英字のフォルダ名>/` を作る（フォルダ名がURLになる。例：`aircon`）
 2. `genre.json` を作る。`genres/reizouko/genre.json` をコピーして、次の項目を書き換える
    - `name`・`title`・`tagline`・`lead`・`kwh_label`（例：エアコンは「期間消費電力量」）・`energy_source`
-   - `default_years`（使用年数の初期値）
+   - `default_years`（使用年数の初期値）と `years_basis`・`years_source`（その根拠。内閣府「消費動向調査」の平均使用年数、なければメーカーの補修用性能部品の保有期間）
    - `class_field`（ランキングを分ける列。例：エアコンなら `tatami`）・`class_name`・`class_unit`・`class_column_label`・`classes`
    - `specs`（機種ページに出すスペックの列。`type` が `int`／`float` の列は数値として読む）
    - `search`（検索の下限価格・除外語・付属品とみなす語）

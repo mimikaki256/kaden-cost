@@ -38,8 +38,7 @@ CATEGORIES = [
      "kwh_note": "年間消費電力量（JISの条件）", "size": "テレビサイズ(V型)", "genre": "tv"},
     {"id": "toilet", "name": "温水洗浄便座", "file": "toilet", "number": 20,
      "kwh": "省エネラベリング制度・年間消費電力量節電機能を使用しない場合(kWh/年)",
-     "kwh_note": "年間消費電力量（節電機能を使用しない場合）", "size": "区分",
-     "classes": [{"label": "貯湯式", "value": "貯湯式"}, {"label": "瞬間式", "value": "瞬間式"}]},
+     "kwh_note": "年間消費電力量（節電機能を使用しない場合）", "size": "区分", "genre": "toilet"},
     {"id": "rice", "name": "炊飯器", "file": "rice", "number": 17, "kwh": ANNUAL,
      "kwh_note": "年間消費電力量（炊飯・保温・予約・待機の合計、省エネ法の算定条件）", "size": "最大炊飯容量(L)", "genre": "rice"},
     {"id": "microwave", "name": "電子レンジ", "file": "microwave", "number": 18, "kwh": ANNUAL,
@@ -81,7 +80,8 @@ def genre_classes(gid):
     if not p.exists():
         return None
     cfg = json.loads(p.read_text(encoding="utf-8"))
-    return [{"label": c["label"], "min": c["min"], "max": c["max"], "id": c["id"]} for c in cfg["classes"]]
+    keys = ("label", "id", "min", "max", "value")  # value は文字列で分ける区分（便座の貯湯式／瞬間式など）
+    return [{k: c[k] for k in keys if k in c} for c in cfg["classes"]]
 
 
 def collect(cat):

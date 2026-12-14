@@ -31,6 +31,8 @@ DROP_MIN_YEN = 1000  # 値下がり：この金額以上下がったものだけ
 NEAR_N = 2  # 機種ページ：順位の前後それぞれ何機種を比較に出すか
 COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキングのページ
 HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
+REVERSAL = "gyakuten.html"  # 本体が安いのにトータルで高くつく理由（解説）のページ
+HALF_MIN = 10  # 「安い半分と高い半分」の比較に使う区分の最小機種数
 DEFAULT_RATE = 31  # 電気料金単価の初期値（円/kWh）
 
 
@@ -171,6 +173,49 @@ def price_drop(history, latest):
     return {"prev": hi, "drop": drop, "rate": drop / hi}
 
 
+def reversal_data(per_genre, cr_cats):
+    """解説ページ用：逆転している区分、価格の安い半分と高い半分の電気代、同じ区分の中の電気代の幅"""
+    rows, halves, n_cmp = [], [], 0
+    for g, classes in per_genre:
+        years = g["default_years"]
+        for c in classes:
+            ins = c["insight"]
+            if not ins:
+                continue
+            n_cmp += 1
+            if not ins["same"]:
+                a, b = ins["cheapest_body"], ins["best"]
+                dp = b["latest"]["price"] - a["latest"]["price"]
+                dc = a["annual_cost"] - b["annual_cost"]
+                rows.append({"g": g, "c": c, "a": a, "b": b, "diff_price": dp, "diff_cost": dc,
+                             "payback": dp / dc if dc > 0 else None, "saving": a["total"] - b["total"],
+                             "years": years})
+            ranked = c["ranked"]
+            if len(ranked) >= HALF_MIN:
+                by_price = sorted(ranked, key=lambda m: m["latest"]["price"])
+                h = len(by_price) // 2
+                cheap, dear = by_price[:h], by_price[-h:]
+                halves.append({"g": g, "c": c, "n": len(ranked),
+                               "cheap_price": statistics.median(m["latest"]["price"] for m in cheap),
+                               "dear_price": statistics.median(m["latest"]["price"] for m in dear),
+                               "cheap_cost": statistics.median(m["annual_cost"] for m in cheap),
+                               "dear_cost": statistics.median(m["annual_cost"] for m in dear)})
+    years_of = {g.id: g["default_years"] for g, _ in per_genre}
+    spreads = []
+    for cat in cr_cats or []:
+        # 機種数が最も多いサイズ（「〜以上」の最後の区分は幅が広いので除く）
+        cands = (cat.get("classes") or [])[:-1] or (cat.get("classes") or [])
+        cls = max(cands, key=lambda x: x["n"], default=None)
+        if not cls or cat.get("genre") not in years_of:
+            continue
+        spreads.append({"cat": cat, "cls": cls, "years": years_of[cat["genre"]]})
+    # 実例：「同じ能力」がはっきりしているエアコン（区分＝冷房能力）で、総額の差が最も大きいもの
+    ac = [r for r in rows if r["g"].id == "aircon" and r["payback"]]
+    example = max(ac, key=lambda r: r["saving"]) if ac else (rows[0] if rows else None)
+    return {"rows": rows, "halves": halves, "n_cmp": n_cmp, "spreads": spreads, "example": example,
+            "n_halves_rev": sum(1 for x in halves if x["cheap_cost"] > x["dear_cost"])}
+
+
 def in_class(c, v):
     """区分に入るか：数値の範囲（min〜max）か、文字列の値（value。温水洗浄便座の貯湯式／瞬間式など）"""
     if v is None:
@@ -245,7 +290,8 @@ def build(genres_dir=None, out=None, only=None):
     base = site["base_url"].rstrip("/")
     base_ctx = {"site": site, "genres": genres, "updated": today.isoformat(), "base": base,
                 "cost_ranking": COST_RANKING if (ROOT / "data" / "cost_ranking.json").exists() else None,
-                "heating": HEATING if (ROOT / "data" / "heating.json").exists() else None}
+                "heating": HEATING if (ROOT / "data" / "heating.json").exists() else None,
+                "reversal": REVERSAL}
 
     def write(path, tpl, ld=(), canonical=True, **ctx):
         p = out / path
@@ -256,8 +302,10 @@ def build(genres_dir=None, out=None, only=None):
 
     urls = ["", "about.html"]
     summary = []  # トップページ用：ジャンルごとの概要
+    per_genre = []  # 解説ページ用
     for g in genres:
         models, classes, drops = prepare_genre(g, today)
+        per_genre.append((g, classes))
         gctx = {"g": g, "rate": g["default_unit_price_yen_per_kwh"], "years": g["default_years"],
                 "drop_days": DROP_DAYS, "drop_min_rate": DROP_MIN_RATE, "drop_min_yen": DROP_MIN_YEN}
         # ブラウザ側で単価・年数を変えて再計算するためのデータ
@@ -296,11 +344,13 @@ def build(genres_dir=None, out=None, only=None):
     # 電気代がかかる家電ランキング（data/cost_ranking.json は scripts/make_cost_ranking.py で作る）
     cr_path = ROOT / "data" / "cost_ranking.json"
     has_cr = cr_path.exists()
+    cats = None
+    years_of = {g.id: g["default_years"] for g in genres}
     if has_cr:
         cr = json.loads(cr_path.read_text(encoding="utf-8"))
         cats = cr["categories"]
         y, mo, d = cr["since"].split("-")
-        write(COST_RANKING, "cost_ranking.html", root="", cats=cats, rate=DEFAULT_RATE, years=10,
+        write(COST_RANKING, "cost_ranking.html", root="", cats=cats, rate=DEFAULT_RATE, years_of=years_of,
               total=sum(c["n"] for c in cats), max_median=max(c["median"] for c in cats),
               since_jp=f"{int(y)}年{int(mo)}月", downloaded=max(c["downloaded"] for c in cats),
               genre_ids={g.id for g in genres},
@@ -318,6 +368,10 @@ def build(genres_dir=None, out=None, only=None):
               hours=8, days=30, js_heating=js.replace("</", "<\\/"),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("暖房の燃料代くらべ", HEATING)])])
         urls.append(HEATING)
+    # 本体が安いのにトータルで高くつく理由（解説。数字はすべてこのサイトのデータから）
+    write(REVERSAL, "reversal.html", root="", rv=reversal_data(per_genre, cats), rate=DEFAULT_RATE,
+          ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("トータルコストが逆転する理由", REVERSAL)])])
+    urls.append(REVERSAL)
     write("index.html", "home.html", summary=summary, root="")
     write("about.html", "about.html", root="",
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("計算方法・出典", "about.html")])])

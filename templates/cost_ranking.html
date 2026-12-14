@@ -33,7 +33,8 @@
 {% for c in cats %}
 <section class="genre" id="{{ c.id }}">
   <h2>{{ loop.index }}位　{{ c.name }}<span class="count">年<span class="js-yen" data-kwh="{{ c.median }}">{{ (c.median * rate)|yen }}</span>円前後</span></h2>
-  <p>同じ{{ c.name }}でも、電気代の安い機種と高い機種（10%目と90%目）で、年間<strong><span class="js-yen" data-kwh="{{ c.p90 - c.p10 }}">{{ ((c.p90 - c.p10) * rate)|yen }}</span>円</strong>、{{ years }}年で<strong><span class="js-yen" data-kwh="{{ (c.p90 - c.p10) * years }}">{{ ((c.p90 - c.p10) * rate * years)|yen }}</span>円</strong>の差があります。</p>
+  {% set yrs = years_of.get(c.genre) %}
+  <p>同じ{{ c.name }}でも、電気代の安い機種と高い機種（10%目と90%目）で、年間<strong><span class="js-yen" data-kwh="{{ c.p90 - c.p10 }}">{{ ((c.p90 - c.p10) * rate)|yen }}</span>円</strong>{% if yrs %}、使用年数の目安{{ yrs }}年で<strong><span class="js-yen" data-kwh="{{ (c.p90 - c.p10) * yrs }}">{{ ((c.p90 - c.p10) * rate * yrs)|yen }}</span>円</strong>{% endif %}の差があります。</p>
   {% if c.classes %}
   <table class="tops">
     <thead><tr><th>サイズなど</th><th>年間電気代の目安</th><th class="hide-sp">安い機種〜高い機種</th><th class="hide-sp">機種数</th></tr></thead>
@@ -57,6 +58,7 @@
     <li>消費電力量は、JISなどで決められた条件で測った値です。実際の電気代は、使う時間・季節・地域・設定・契約プランで変わります。</li>
     <li>省エネ型製品情報サイトに年間の消費電力量が登録されていない家電（洗濯機・照明など）は、このランキングに入っていません。</li>
     {% if heating %}<li>灯油・ガスの暖房器具は年間の使用量が登録されていないため、<a href="{{ heating }}">暖房の燃料代くらべ</a>で1時間あたりの燃料代を比べています。</li>{% endif %}
+    <li>使用年数の目安は、エアコン・冷蔵庫・テレビは内閣府の消費動向調査の平均使用年数、それ以外はメーカーの補修用性能部品の保有期間です（<a href="about.html#years">使用年数の根拠</a>）。</li>
     <li>電気料金単価の初期値{{ rate }}円/kWhは、公益社団法人 全国家庭電気製品公正取引協議会の目安単価です。</li>
   </ul>
 </section>

@@ -6,7 +6,7 @@
     {% if c.insight.same %}
     この{{ g.class_name }}は、本体最安の<a href="{{ groot }}models/{{ c.insight.best.slug }}.html">{{ c.insight.best.maker }} {{ c.insight.best.model }}</a>が{{ years }}年トータルでも最安です。
     {% else %}
-    本体最安は<a href="{{ groot }}models/{{ c.insight.cheapest_body.slug }}.html">{{ c.insight.cheapest_body.maker }} {{ c.insight.cheapest_body.model }}</a>ですが、{{ years }}年トータルでは<a href="{{ groot }}models/{{ c.insight.best.slug }}.html">{{ c.insight.best.maker }} {{ c.insight.best.model }}</a>が最安です。
+    本体最安は<a href="{{ groot }}models/{{ c.insight.cheapest_body.slug }}.html">{{ c.insight.cheapest_body.maker }} {{ c.insight.cheapest_body.model }}</a>ですが、{{ years }}年トータルでは<a href="{{ groot }}models/{{ c.insight.best.slug }}.html">{{ c.insight.best.maker }} {{ c.insight.best.model }}</a>が最安です（<a href="{{ root }}{{ reversal }}">逆転のしくみ</a>）。
     {% endif %}
     機種による年間電気代の差は最大{{ c.insight.gap|yen }}円です。
   </p>

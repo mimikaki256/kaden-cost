@@ -7,5 +7,5 @@
     <label class="term"><input type="number" id="years" value="{{ years }}" min="1" max="{{ g.max_years or 20 }}" aria-label="使う年数"> 年</label><span class="op">＝</span>
     <span class="term res">トータルコスト</span>
   </form>
-  <div class="foot">電気料金単価の初期値{{ rate }}円/kWhは、家電公取協の目安単価です。検針票の単価に変えて計算できます。</div>
+  <div class="foot">電気料金単価の初期値{{ rate }}円/kWhは、家電公取協の目安単価です。使用年数の初期値{{ g.default_years }}年は、{{ g.name }}の{{ g.years_basis or "目安" }}です（<a href="{{ root }}about.html#years">根拠</a>）。どちらも変えて計算できます。{% if reversal %}<a href="{{ root }}{{ reversal }}">本体が安いのにトータルで高くなるのはなぜ？</a>{% endif %}</div>
 </div>

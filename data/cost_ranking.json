@@ -224,7 +224,7 @@
    "name": "温水洗浄便座",
    "number": 20,
    "kwh_note": "年間消費電力量（節電機能を使用しない場合）",
-   "genre": null,
+   "genre": "toilet",
    "downloaded": "2026-12-14",
    "n": 157,
    "min": 72.0,
@@ -235,7 +235,7 @@
    "classes": [
     {
      "label": "貯湯式",
-     "id": null,
+     "id": "storage",
      "n": 64,
      "min": 191.0,
      "p10": 193.0,
@@ -245,7 +245,7 @@
     },
     {
      "label": "瞬間式",
-     "id": null,
+     "id": "instant",
      "n": 88,
      "min": 72.0,
      "p10": 92.8,

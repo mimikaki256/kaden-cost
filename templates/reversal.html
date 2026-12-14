@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}本体が安いのに、トータルでは高くつく家電があるのはなぜ？｜{{ site.site_name }}{% endblock %}
+{% block description %}同じ能力・同じサイズの家電でも、消費電力量は機種によって大きく違います。本体価格の差と電気代の差から「元が取れる年数」を計算し、トータルコストが逆転する実例を毎日更新のデータで示します。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › トータルコストが逆転する理由</p>
+<section class="lead">
+  <h1>本体が安いのに、トータルでは高くつく家電があるのはなぜ？</h1>
+  <p>同じ能力・同じサイズの家電でも、使う電気の量は機種によって大きく違います。<strong>本体価格の差より、使っているあいだの電気代の差のほうが大きくなる</strong>と、本体が安い機種のほうがトータルでは高くつきます。このページでは、その実例と計算のしかたを、このサイトのデータ（{{ updated }}時点、電気料金単価{{ rate }}円/kWh）で示します。</p>
+</section>
+
+{% if rv.spreads %}
+<section>
+  <h2>1. 同じサイズでも、電気代は機種でこんなに違う</h2>
+  <p>省エネ型製品情報サイト（資源エネルギー庁）に登録された機種のうち、各家電で機種数が最も多いサイズについて、年間電気代の安い機種と高い機種（安いほうから10%目と90%目）を比べました。</p>
+  <div class="scroll">
+  <table class="rank rv">
+    <thead><tr><th>家電（サイズ）</th><th class="r hide-sp">年間電気代 安い機種〜高い機種</th><th class="r">年間の差</th><th class="r">使用年数分の差</th></tr></thead>
+    <tbody>
+    {% for x in rv.spreads %}
+    <tr>
+      <td class="name"><b>{{ x.cat.name }}</b><span class="mk">{{ x.cls.label }}・{{ x.cls.n|yen }}機種</span></td>
+      <td class="r hide-sp">{{ (x.cls.p10 * rate)|yen }}〜{{ (x.cls.p90 * rate)|yen }}円</td>
+      <td class="r">{{ ((x.cls.p90 - x.cls.p10) * rate)|yen }}円</td>
+      <td class="r tot"><b>{{ ((x.cls.p90 - x.cls.p10) * rate * x.years)|yen }}円</b><br><span class="note">{{ x.years }}年</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">消費電力量は、JISなどで決められた同じ条件で測った値なので、機種どうしを比べられます。ほかのサイズは<a href="{{ cost_ranking }}">電気代がかかる家電ランキング</a>にあります。</p>
+</section>
+{% endif %}
+
+<section>
+  <h2>2. 差が生まれる理由と、本体価格との関係</h2>
+  <p>同じ能力でも消費電力量に差が出るのは、熱を逃がさない・効率よく運ぶための部品や制御が機種によって違うためです。たとえば冷蔵庫なら断熱材やコンプレッサー、エアコンなら熱交換器やコンプレッサーの制御、テレビなら画面のパネルや明るさの制御です。こうした部品は製造のコストにも響くため、省エネ性能が高い機種は本体価格も高めになりがちです。</p>
+  {% if rv.halves %}
+  <p>このサイトで価格が取れている機種で確かめました。同じ区分（同じサイズ・能力）の中で、本体価格の安い半分と高い半分に分けて、年間電気代の中央値を比べています。{{ rv.halves|length }}区分のうち<strong>{{ rv.n_halves_rev }}区分で、本体価格の安い半分のほうが電気代が高く</strong>なっていました。</p>
+  <div class="scroll">
+  <table class="rank rv">
+    <thead><tr><th>区分</th><th class="r">本体価格<br>安い半分／高い半分</th><th class="r">年間電気代<br>安い半分／高い半分</th></tr></thead>
+    <tbody>
+    {% for x in rv.halves %}
+    <tr>
+      <td class="name"><a href="{{ x.g.id }}/class/{{ x.c.id }}.html"><span class="mk">{{ x.g.name }}・{{ x.n }}機種</span><b>{{ x.c.label }}</b></a></td>
+      <td class="r">{{ x.cheap_price|yen }}円<br>／{{ x.dear_price|yen }}円</td>
+      <td class="r{% if x.cheap_cost > x.dear_cost %} tot{% endif %}">{% if x.cheap_cost > x.dear_cost %}<b>{{ x.cheap_cost|yen }}円</b>{% else %}{{ x.cheap_cost|yen }}円{% endif %}<br>／{{ x.dear_cost|yen }}円</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">価格が取れている機種が10機種以上の区分だけを載せています。価格は毎日変わるため、この表も毎日変わります。高い機種には、省エネ性能のほかに機能やデザインの違いも価格に含まれています。</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>3. 逆転するかどうかの計算</h2>
+  <p>省エネの機種が本体価格の差を取り戻すまでの年数は、次の式で計算できます。</p>
+  <p class="eqline">元が取れる年数 ＝ 本体価格の差 ÷ 年間電気代の差</p>
+  <p>この年数が、実際に使う年数より短ければ、本体が高くても省エネの機種のほうがトータルでは安くなります。長く使う家電ほど、電気代の差が積み重なって逆転しやすくなります。</p>
+  {% set e = rv.example %}
+  {% if e %}
+  <p>実例（{{ e.g.name }}・{{ e.c.label }}。同じ冷房能力の機種どうし）：</p>
+  <table class="tops">
+    <thead><tr><th></th><th>本体最安値</th><th>年間電気代</th><th>{{ e.years }}年総額</th></tr></thead>
+    <tr><th><a href="{{ e.g.id }}/models/{{ e.a.slug }}.html">{{ e.a.maker }} {{ e.a.model }}</a><br><span class="note">本体が最も安い</span></th><td>{{ e.a.latest.price|yen }}円</td><td>{{ e.a.annual_cost|yen }}円</td><td>{{ e.a.total|yen }}円</td></tr>
+    <tr><th><a href="{{ e.g.id }}/models/{{ e.b.slug }}.html">{{ e.b.maker }} {{ e.b.model }}</a><br><span class="note">トータルが最も安い</span></th><td>{{ e.b.latest.price|yen }}円</td><td>{{ e.b.annual_cost|yen }}円</td><td class="tot">{{ e.b.total|yen }}円</td></tr>
+  </table>
+  <p>本体価格の差は{{ e.diff_price|yen }}円、年間電気代の差は{{ e.diff_cost|yen }}円なので、元が取れる年数は {{ e.diff_price|yen }} ÷ {{ e.diff_cost|yen }} ＝ <strong>約{{ "%.1f"|format(e.payback) }}年</strong>です。{{ e.g.name }}の使用年数の目安{{ e.years }}年より短いため、{{ e.years }}年トータルでは{{ e.b.maker }} {{ e.b.model }}のほうが<strong>{{ e.saving|yen }}円</strong>安くなります。</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>4. いま逆転している区分（毎日更新）</h2>
+  {% if rv.rows %}
+  <p>価格が2機種以上取れている{{ rv.n_cmp }}区分のうち、<strong>{{ rv.rows|length }}区分で、本体最安の機種とトータル最安の機種が入れ替わって</strong>います。</p>
+  <div class="scroll">
+  <table class="rank rv">
+    <thead><tr><th>区分</th><th>本体最安</th><th>トータル最安</th><th class="r">使用年数分の差<br>（元が取れる年数）</th></tr></thead>
+    <tbody>
+    {% for r in rv.rows %}
+    <tr>
+      <td class="name"><a href="{{ r.g.id }}/class/{{ r.c.id }}.html"><span class="mk">{{ r.g.name }}</span><b>{{ r.c.label }}</b></a></td>
+      <td><a href="{{ r.g.id }}/models/{{ r.a.slug }}.html">{{ r.a.model }}</a><br><span class="note">{{ r.a[r.g.class_field]|num }}{{ r.g.class_unit }}<br>本体 {{ r.a.latest.price|yen }}円<br>電気 年{{ r.a.annual_cost|yen }}円</span></td>
+      <td><a href="{{ r.g.id }}/models/{{ r.b.slug }}.html">{{ r.b.model }}</a><br><span class="note">{{ r.b[r.g.class_field]|num }}{{ r.g.class_unit }}<br>本体 {{ r.b.latest.price|yen }}円<br>電気 年{{ r.b.annual_cost|yen }}円</span></td>
+      <td class="r tot"><b>{{ r.saving|yen }}円</b><br><span class="note">{{ r.years }}年で{% if r.payback is not none %}<br>（約{{ "%.1f"|format(r.payback) }}年）{% endif %}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">金額は本体最安値（Yahoo!ショッピング、{{ updated }}時点）と、電気料金単価{{ rate }}円/kWhで計算した電気代です。「使用年数分の差」は、本体最安の機種とトータル最安の機種の総額の差です。</p>
+  {% else %}
+  <p class="muted">いまは、本体最安の機種がトータルでも最安になっています。</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>5. 何年使うかで、答えが変わる</h2>
+  <p>電気代は使っている年数の分だけ積み重なります。このサイトでは、家電の種類ごとに使用年数の初期値を変えています。</p>
+  <table class="tops">
+    <thead><tr><th>家電</th><th>初期値</th><th>根拠</th></tr></thead>
+    {% for x in genres %}
+    <tr><th><a href="{{ x.id }}/index.html">{{ x.name }}</a></th><td class="tot">{{ x.default_years }}年</td><td>{{ x.years_basis or "" }}</td></tr>
+    {% endfor %}
+  </table>
+  <p>エアコンや冷蔵庫は、買い替えた世帯がそれまで平均13年ほど使っていました（内閣府「消費動向調査」2026年3月調査）。長く使う家電ほど、電気代の差がトータルコストに大きく効きます。各ランキングの計算式で、使う年数を自分の予定に変えて比べられます（<a href="about.html#years">使用年数の根拠</a>）。</p>
+</section>
+
+<section>
+  <h2>注意</h2>
+  <ul>
+    <li>消費電力量は、決められた条件で測った値です。実際の電気代は、使う時間・季節・地域・設定・契約プランで変わります。</li>
+    <li>本体価格は送料・ポイント還元・設置費・リサイクル料金を含みません。価格は毎日変わります。</li>
+    <li>このページの順位や数字は、すべて計算式だけで決まります。広告の報酬は影響しません。</li>
+  </ul>
+</section>
+{% endblock %}
