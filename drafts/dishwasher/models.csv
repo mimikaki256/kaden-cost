@@ -9,3 +9,4 @@ maker,model,dishes,kwh_per_use,water_l_per_use,minutes,checked_on,variants
 パナソニック,NP-TSP1,24,0.67,9,93,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/dish/p-db/NP-TSP1_spec.html（標準食器点数時）,
 パナソニック,NP-TCB4,18,0.56,9,72,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/dish/products/NP-TCB4/spec.html（標準コース1回・標準食器点数時・乾燥なし）,
 パナソニック,NP-TML1,6,0.23,2.5,120,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/dish/p-db/NP-TML1_spec.html（標準食器点数時）,
+AQUA,ADW-L4A,40,0.95,10.5,,2026-12-15 メーカー公式カタログの仕様表 https://aqua-has.com/wp-content/uploads/2025/06/adw_l4a_webc.pdf（標準・50Hz。60Hzは0.98kWh。運転時間の記載なし）,
