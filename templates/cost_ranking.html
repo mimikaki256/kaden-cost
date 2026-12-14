@@ -17,7 +17,7 @@
     <tbody>
     {% for c in cats %}
     <tr>
-      <td class="no">{{ loop.index }}</td>
+      <td class="no"><span data-r="{{ loop.index }}">{{ loop.index }}</span></td>
       <td class="name"><a href="#{{ c.id }}"><b>{{ c.name }}</b></a></td>
       <td class="r tot"><span class="js-yen" data-kwh="{{ c.median }}">{{ (c.median * rate)|yen }}</span>円
         <div class="bar"><i style="width:{{ (100 * c.median / max_median)|round(1) }}%"></i></div></td>

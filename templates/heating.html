@@ -22,12 +22,12 @@
 <section>
   <h2>同じ量の熱をつくる燃料代（安い順）</h2>
   <p>暖房の熱を1kWh分つくるのにかかる燃料代です（機種ごとに計算した値の中央値）。</p>
-  <table class="rank">
+  <table class="rank heat-rank">
     <thead><tr><th>順位</th><th>暖房器具</th><th class="r">熱1kWhあたり</th><th class="r hide-sp">安い機種〜高い機種</th><th class="r hide-sp">機種数</th></tr></thead>
     <tbody id="heat-rank">
     {% for r in rank %}
     <tr data-kind="{{ r.id }}">
-      <td class="no">{{ loop.index }}</td>
+      <td class="no"><span data-r="{{ loop.index }}">{{ loop.index }}</span></td>
       <td class="name"><b>{{ r.name }}</b><span class="mk">{{ r.note }}</span></td>
       <td class="r tot"><b><span class="med">{{ "%.1f"|format(r.med) }}</span>円</b></td>
       <td class="r hide-sp"><span class="rng">{{ "%.1f"|format(r.lo) }}〜{{ "%.1f"|format(r.hi) }}</span>円</td>
@@ -82,5 +82,5 @@
 {% endblock %}
 {% block scripts %}
 <script>window.HEATING = {{ js_heating|safe }};</script>
-<script src="{{ root }}static/heating.js"></script>
+<script src="{{ root }}static/heating.js?v={{ asset_v }}"></script>
 {% endblock %}

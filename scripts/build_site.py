@@ -17,6 +17,7 @@ import datetime as dt
 import json
 import shutil
 import statistics
+import urllib.parse
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -34,6 +35,22 @@ HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
 REVERSAL = "gyakuten.html"  # 本体が安いのにトータルで高くつく理由（解説）のページ
 HALF_MIN = 10  # 「安い半分と高い半分」の比較に使う区分の最小機種数
 DEFAULT_RATE = 31  # 電気料金単価の初期値（円/kWh）
+
+
+def amazon_url(m, tag=""):
+    """Amazon の検索リンク（メーカー名＋型番）。Amazon の価格は取得・記録・表示しない（アソシエイトの規約）"""
+    q = {"k": f"{m['maker']} {m['model']}"}
+    if tag:
+        q["tag"] = tag
+    return "https://www.amazon.co.jp/s?" + urllib.parse.urlencode(q)
+
+
+def asset_version():
+    import hashlib
+    h = hashlib.sha1()
+    for f in sorted((ROOT / "static").glob("*")):
+        h.update(f.read_bytes())
+    return h.hexdigest()[:8]
 
 
 def yen(n):
@@ -286,12 +303,15 @@ def build(genres_dir=None, out=None, only=None):
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape())
     env.filters["yen"] = yen
     env.filters["num"] = num
+    env.filters["amazon"] = lambda m: amazon_url(m, site.get("amazon_tag", ""))
     genres = list_genres(genres_dir, only)
     base = site["base_url"].rstrip("/")
     base_ctx = {"site": site, "genres": genres, "updated": today.isoformat(), "base": base,
                 "cost_ranking": COST_RANKING if (ROOT / "data" / "cost_ranking.json").exists() else None,
                 "heating": HEATING if (ROOT / "data" / "heating.json").exists() else None,
-                "reversal": REVERSAL}
+                "reversal": REVERSAL,
+                # CSS・JS を変えたときにブラウザの古いキャッシュを使わせないための版番号（static/ の中身から作る）
+                "asset_v": asset_version()}
 
     def write(path, tpl, ld=(), canonical=True, **ctx):
         p = out / path

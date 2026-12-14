@@ -28,7 +28,7 @@
     var tb = document.getElementById("heat-rank");
     rows.forEach(function (r, i) {
       var tr = tb.querySelector('tr[data-kind="' + r.id + '"]');
-      tr.querySelector(".no").textContent = i + 1;
+      tr.querySelector(".no").innerHTML = '<span data-r="' + (i + 1) + '">' + (i + 1) + "</span>";
       tr.querySelector(".med").textContent = fmt(r.med, 1);
       tr.querySelector(".rng").textContent = fmt(r.lo, 1) + "〜" + fmt(r.hi, 1);
       tb.appendChild(tr);

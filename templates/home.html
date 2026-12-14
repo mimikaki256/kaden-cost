@@ -1,21 +1,24 @@
 {% extends "base.html" %}
 {% block description %}{{ site.site_tagline }}。{% for s in summary %}{{ s.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}を、本体の最安値（毎日自動更新）と国の省エネデータから計算した電気代の合計で比較。{% endblock %}
 {% block main %}
-<section class="lead">
-  <h1>{{ site.site_tagline }}</h1>
+<section class="hero">
+  <h1>本体価格＋電気代で、<em>本当に安い家電</em>がわかる</h1>
   <p>冷蔵庫やエアコンのように電気を使い続ける家電は、本体が安くても、使っているあいだの電気代で逆転することがあります。このサイトでは、本体の最安値（毎日自動で取得）に、国の省エネデータから計算した電気代を足した<strong>トータルコスト</strong>で機種を並べています。</p>
   <p class="eqline">トータルコスト ＝ 本体最安値 ＋ 消費電力量 × 電気料金単価 × 使用年数</p>
-  {% if reversal %}<p class="more-link"><a href="{{ reversal }}">本体が安いのに、トータルでは高くつくのはなぜ？ 逆転のしくみを見る ›</a></p>{% endif %}
-  {% if cost_ranking %}<p class="more-link"><a href="{{ cost_ranking }}">どの家電の電気代が高い？ 電気代がかかる家電ランキングを見る ›</a></p>{% endif %}
-  {% if heating %}<p class="more-link"><a href="{{ heating }}">エアコン・灯油・ガス、暖房はどれが安い？ 暖房の燃料代くらべを見る ›</a></p>{% endif %}
+  <div class="features">
+    {% if reversal %}<a href="{{ reversal }}"><b>逆転のしくみ</b><span>本体が安いのに、トータルでは高くつくのはなぜ？</span></a>{% endif %}
+    {% if cost_ranking %}<a href="{{ cost_ranking }}"><b>電気代ランキング</b><span>どの家電の電気代が高い？ 種類・サイズ別に</span></a>{% endif %}
+    {% if heating %}<a href="{{ heating }}"><b>暖房の燃料代くらべ</b><span>エアコン・灯油・ガス、暖房はどれが安い？</span></a>{% endif %}
+  </div>
 </section>
 
+<div class="genres">
 {% for s in summary %}
-<section class="genre">
-  <h2><a href="{{ s.g.id }}/index.html">{{ s.g.name }}</a><span class="count">収録{{ s.count }}機種・価格あり{{ s.priced }}機種</span></h2>
+<section class="genre card">
+  <h2><a href="{{ s.g.id }}/index.html">{{ s.g.name }}</a><span class="count">収録{{ s.count|yen }}機種・価格あり{{ s.priced|yen }}機種・{{ s.g.default_years }}年で計算</span></h2>
   {% if s.tops %}
   <table class="tops">
-    <caption class="note" style="text-align:left;caption-side:top;padding-bottom:4px">{{ s.g.class_name }}ごとの1位（{{ s.g.default_years }}年総額）</caption>
+    <caption>{{ s.g.class_name }}ごとの1位（{{ s.g.default_years }}年総額）</caption>
     {% for c, m in s.tops %}
     <tr><th>{{ c.label }}</th><td><a href="{{ s.g.id }}/models/{{ m.slug }}.html">{{ m.maker }} {{ m.model }}</a></td><td class="tot">{{ m.total|yen }}円</td></tr>
     {% endfor %}
@@ -23,7 +26,8 @@
   {% else %}
   <p class="muted">価格は毎日少しずつ取得しています。取得でき次第、ランキングに載ります。</p>
   {% endif %}
-  <p class="more-link"><a href="{{ s.g.id }}/index.html">{{ s.g.name }}のランキングをすべて見る ›</a></p>
+  <p class="more-link"><a href="{{ s.g.id }}/index.html">{{ s.g.name }}のランキング ›</a></p>
 </section>
 {% endfor %}
+</div>
 {% endblock %}

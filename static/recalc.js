@@ -20,7 +20,7 @@
         r.querySelector('.tot').innerHTML = '<b>' + fmt(tot) + '円</b>';
         return [tot, r];
       }).sort((a, b) => a[0] - b[0]);
-      rows.forEach(([, r], i) => { r.querySelector('.no').textContent = i + 1; tb.appendChild(r); });
+      rows.forEach(([, r], i) => { r.querySelector('.no').innerHTML = '<span data-r="' + (i + 1) + '">' + (i + 1) + '</span>'; tb.appendChild(r); });
     });
   }
   rateEl.addEventListener('input', recalc);
