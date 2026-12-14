@@ -24,6 +24,19 @@
 </table>
 <p class="note">出典：<a href="https://www.esri.cao.go.jp/jp/stat/shouhi/shouhi.html" rel="noopener">内閣府「消費動向調査」</a>（令和8(2026)年3月調査 結果の概要「主要耐久消費財の買替え状況」。平均使用年数は買い替えをした世帯だけで集計した値）／補修用性能部品の保有期間は各メーカーの公表値（<a href="https://dl.mitsubishielectric.co.jp/ldg/wink/ssl/wink_parts/doc/hoyubhnlist.pdf" rel="noopener">三菱電機</a>、<a href="https://www.toshiba-lifestyle.com/jp/support/partslimit/" rel="noopener">東芝ライフスタイル</a>、<a href="https://panasonic.jp/support/repair/warranty.html" rel="noopener">パナソニック</a>）。2026年12月15日確認。</p>
 </section>
+{% set ug = genres|selectattr("cfg.usage")|list %}
+{% if ug %}
+<section id="usage">
+<h2>使用回数・水道料金単価の初期値と根拠</h2>
+<p>使うたびに電気（と水）を使う家電は、年間消費電力量 ＝ 1回あたりの電力量 × 年間の使用回数、水道代 ＝ 1回あたりの水量 × 年間の使用回数 × 水道料金単価で計算しています。使用回数と水道料金単価は各ランキングのページで変更できます。</p>
+<table class="tops">
+  <thead><tr><th>家電</th><th>初期値</th><th>根拠</th></tr></thead>
+  {% for x in ug %}{% set u = x.cfg.usage %}
+  <tr><th>{{ x.name }}</th><td class="tot">年{{ u.default_uses }}回{% if u.water_field %}<br>{{ u.default_water_yen_per_m3 }}円/m³{% endif %}</td><td>{{ u.uses_source }}{% if u.water_field %}<br>{{ u.water_source }}{% endif %}</td></tr>
+  {% endfor %}
+</table>
+</section>
+{% endif %}
 <section>
 <h2>省エネデータの出典</h2>
 <p>消費電力量は、<a href="https://seihinjyoho.go.jp/">省エネ型製品情報サイト</a>（資源エネルギー庁）が公開しているデータをもとにしています。</p>

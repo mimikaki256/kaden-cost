@@ -82,28 +82,44 @@ def load_models(genre: Genre, path: Path | None = None):
     必須: maker, model, annual_kwh, および class_field（容量帯を決める列）"""
     path = path or genre.models_csv
     specs = {s["key"]: s for s in genre["specs"]}
-    required = {"annual_kwh", genre["class_field"]}
+    usage = genre.get("usage")
+    required = {genre["class_field"]} | ({usage["kwh_field"]} if usage else set())
     models = []
     with open(path, encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
             if not row.get("model"):
                 continue
             try:
-                row["annual_kwh"] = float(row["annual_kwh"])
+                if not usage:
+                    row["annual_kwh"] = float(row["annual_kwh"])
                 for key, s in specs.items():
-                    if s.get("type") in ("int", "float") and key != "annual_kwh":
+                    if s.get("type") in ("int", "float") and (usage or key != "annual_kwh"):
                         if row.get(key):
                             row[key] = _num(row[key], s["type"])
                         elif key in required:
                             raise ValueError(key)
                         else:
                             row[key] = None
-            except (ValueError, KeyError):
+                if usage:
+                    apply_usage(row, usage, usage["default_uses"])
+            except (ValueError, KeyError, TypeError):
                 print(f"[skip] 数値が読めない行: {row}")
                 continue
             row["slug"] = slugify(row["model"])
             models.append(row)
     return models
+
+
+def apply_usage(row, usage, uses):
+    """使用回数で電気代が決まるジャンル（genre.json の usage）：
+    年間消費電力量 ＝ 1回あたりの電力量（kWh/回）× 年間の使用回数、
+    年間の水量 ＝ 1回あたりの水量（L/回）× 年間の使用回数（水を使わないジャンルは water_field なし）"""
+    row["kwh_per_use"] = float(row[usage["kwh_field"]])
+    row["annual_kwh"] = row["kwh_per_use"] * uses
+    wf = usage.get("water_field")
+    w = row.get(wf) if wf else None
+    row["water_per_use"] = float(w) if w not in (None, "") else None
+    row["annual_water_l"] = row["water_per_use"] * uses if row["water_per_use"] is not None else None
 
 
 def price_file(slug: str, prices_dir: Path) -> Path:

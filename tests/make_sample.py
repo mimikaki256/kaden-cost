@@ -2,7 +2,7 @@
 
   python tests/make_sample.py   → tests/out/ にプレビュー用サイトができる
 
-冷蔵庫（本番の genre.json を使用）と、複数ジャンル対応の確認用に架空のエアコンの2ジャンルを作る。
+冷蔵庫（本番の genre.json を使用）と、複数ジャンル対応の確認用に架空のエアコン、使用回数で電気代・水道代が決まるジャンルの確認用に架空の食洗機の3ジャンルを作る。
 """
 import csv
 import datetime as dt
@@ -70,6 +70,42 @@ AIRCON_GENRE = {
     "search": {"price_from": 20000, "exclude_words": ["中古"]},
 }
 
+# 架空の食洗機（使用回数で電気代・水道代が決まるジャンルの確認用）（メーカー, 型番, 人数, kWh/回, L/回, 価格）
+DISH = [
+    ("サンプル電機", "SMP-D4", 4, 0.75, 9.0, 48000),
+    ("テスト工業",   "TST-DW5", 5, 0.55, 11.0, 62000),
+    ("ダミー製作所", "DMY-D3", 3, 0.90, 7.5, 39800),
+]
+
+DISH_GENRE = {
+    "order": 3,
+    "name": "食洗機（架空）",
+    "title": "食洗機トータルコスト比較",
+    "tagline": "本体価格＋電気代＋水道代で比べる",
+    "lead": "【動作確認用の架空データです】",
+    "kwh_label": "年間消費電力量",
+    "energy_source": "（架空データ）",
+    "default_unit_price_yen_per_kwh": 31,
+    "default_years": 7,
+    "usage": {"kwh_field": "kwh_per_use", "water_field": "water_l_per_use", "uses_label": "年間の使用回数",
+              "default_uses": 365, "uses_source": "（架空）1日1回",
+              "default_water_yen_per_m3": 250, "water_source": "（架空）"},
+    "price_history_days": 365,
+    "index_top_n": 10,
+    "class_name": "人数",
+    "class_field": "persons",
+    "class_unit": "人分",
+    "class_column_label": "人数",
+    "classes": [{"id": "s", "label": "3〜4人分", "min": 0, "max": 4},
+                {"id": "l", "label": "5人分以上", "min": 5, "max": 99}],
+    "specs": [
+        {"key": "persons", "label": "人数", "unit": "人分", "type": "int"},
+        {"key": "kwh_per_use", "label": "1回の消費電力量", "unit": "kWh", "type": "float"},
+        {"key": "water_l_per_use", "label": "1回の使用水量", "unit": "L", "type": "float"},
+    ],
+    "search": {"price_from": 20000, "exclude_words": ["中古"]},
+}
+
 
 def history(base, rng, today):
     hist, p = [], base * 1.12
@@ -105,6 +141,16 @@ def main():
         w.writerow(["maker", "model", "tatami", "annual_kwh", "checked_on"])
         for mk, md, tt, kwh, price in AIRCON:
             w.writerow([mk, md, tt, kwh, "架空データ"])
+            save_history(slugify(md), history(price, rng, today), g / "prices")
+
+    g = GENRES / "dish"
+    g.mkdir(parents=True)
+    (g / "genre.json").write_text(json.dumps(DISH_GENRE, ensure_ascii=False, indent=2), encoding="utf-8")
+    with open(g / "models.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["maker", "model", "persons", "kwh_per_use", "water_l_per_use", "checked_on"])
+        for mk, md, pn, kwh, wl, price in DISH:
+            w.writerow([mk, md, pn, kwh, wl, "架空データ"])
             save_history(slugify(md), history(price, rng, today), g / "prices")
 
     build_site.build(GENRES, HERE / "out")

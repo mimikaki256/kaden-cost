@@ -8,13 +8,13 @@
     {% else %}
     本体最安は<a href="{{ groot }}models/{{ c.insight.cheapest_body.slug }}.html">{{ c.insight.cheapest_body.maker }} {{ c.insight.cheapest_body.model }}</a>ですが、{{ years }}年トータルでは<a href="{{ groot }}models/{{ c.insight.best.slug }}.html">{{ c.insight.best.maker }} {{ c.insight.best.model }}</a>が最安です（<a href="{{ root }}{{ reversal }}">逆転のしくみ</a>）。
     {% endif %}
-    機種による年間電気代の差は最大{{ c.insight.gap|yen }}円です。
+    機種による年間{% if usage and usage.water_field %}電気代＋水道代{% else %}電気代{% endif %}の差は最大{{ c.insight.gap|yen }}円です。
   </p>
   {% endif %}
   {% if c.ranked %}
   <div class="tablewrap">
   <table class="rank" data-cls="{{ c.id }}">
-    <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r">本体最安値</th><th class="r hide-sp">年間電気代</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
+    <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r">本体最安値</th><th class="r hide-sp">年間{% if usage and usage.water_field %}電気代＋水道代{% else %}電気代{% endif %}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
     <tbody>
     {% for m in c.ranked[:top_n] %}
     <tr data-slug="{{ m.slug }}">

@@ -247,6 +247,8 @@ def prepare_genre(genre, today, models_path=None):
     rate = genre["default_unit_price_yen_per_kwh"]
     years = genre["default_years"]
     field = genre["class_field"]
+    usage = genre.get("usage")
+    water_rate = usage.get("default_water_yen_per_m3", 0) if usage else 0
     models = load_models(genre, models_path)
     for m in models:
         hist = load_history(m["slug"], genre.prices_dir)
@@ -254,7 +256,11 @@ def prepare_genre(genre, today, models_path=None):
         latest = hist[-1] if hist else None
         fresh = latest and (today - dt.date.fromisoformat(latest["date"])).days <= STALE_DAYS
         m["latest"] = latest if fresh else None
-        m["annual_cost"] = m["annual_kwh"] * rate
+        m["annual_elec"] = m["annual_kwh"] * rate
+        # 水道代（genre.json の usage に water_field があるジャンルだけ）：年間の水量(L) ÷ 1000 × 水道単価(円/m³)
+        m["annual_water_cost"] = (m["annual_water_l"] / 1000 * water_rate
+                                  if usage and m.get("annual_water_l") is not None else None)
+        m["annual_cost"] = m["annual_elec"] + (m["annual_water_cost"] or 0)
         m["total"] = (latest["price"] + m["annual_cost"] * years) if fresh else None
         recent = [e["price"] for e in hist[-30:] if e.get("price")]
         m["low30"] = min(recent) if recent else None
@@ -326,11 +332,13 @@ def build(genres_dir=None, out=None, only=None):
     for g in genres:
         models, classes, drops = prepare_genre(g, today)
         per_genre.append((g, classes))
+        usage = g.get("usage")
         gctx = {"g": g, "rate": g["default_unit_price_yen_per_kwh"], "years": g["default_years"],
-                "drop_days": DROP_DAYS, "drop_min_rate": DROP_MIN_RATE, "drop_min_yen": DROP_MIN_YEN}
-        # ブラウザ側で単価・年数を変えて再計算するためのデータ
+                "usage": usage, "drop_days": DROP_DAYS, "drop_min_rate": DROP_MIN_RATE, "drop_min_yen": DROP_MIN_YEN}
+        # ブラウザ側で単価・年数（使用回数・水道単価）を変えて再計算するためのデータ
         js_data = json.dumps([
-            {"slug": m["slug"], "kwh": m["annual_kwh"], "price": m["latest"]["price"] if m["latest"] else None}
+            {"slug": m["slug"], "kwh": m["annual_kwh"], "price": m["latest"]["price"] if m["latest"] else None,
+             **({"kpu": m["kwh_per_use"], "wpu": m["water_per_use"]} if usage else {})}
             for m in models if m["latest"]
         ])
         gid = g.id

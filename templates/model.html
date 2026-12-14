@@ -25,10 +25,10 @@
 <h2>{{ years }}年トータルコスト</h2>
 <table class="spec">
   <tr><th>本体価格</th><td>{% if m.latest %}{{ m.latest.price|yen }}円{% else %}—{% endif %}</td></tr>
-  <tr><th>電気代（{{ years }}年）</th><td>{{ (m.annual_cost * years)|yen }}円</td></tr>
+  <tr><th>{% if m.annual_water_cost is not none %}電気代＋水道代{% else %}電気代{% endif %}（{{ years }}年）</th><td>{{ (m.annual_cost * years)|yen }}円</td></tr>
   <tr class="sum"><th>合計</th><td>{% if m.total %}{{ m.total|yen }}円{% else %}—{% endif %}</td></tr>
 </table>
-<p class="note">{{ g.kwh_label }} {{ m.annual_kwh|num }}kWh × {{ rate }}円/kWh ＝ 年間 {{ m.annual_cost|yen }}円で計算。使用年数{{ years }}年は{{ g.name }}の{{ g.years_basis or "目安" }}です（<a href="{{ root }}about.html#years">根拠</a>）。</p>
+<p class="note">{% if usage %}1回あたり {{ m.kwh_per_use|num }}kWh × {{ rate }}円/kWh{% if m.water_per_use is not none %} ＋ {{ m.water_per_use|num }}L × {{ usage.default_water_yen_per_m3 }}円/m³{% endif %}、年{{ usage.default_uses }}回 ＝ 年間 {{ m.annual_cost|yen }}円（電気代 {{ m.annual_elec|yen }}円{% if m.annual_water_cost is not none %}・水道代 {{ m.annual_water_cost|yen }}円{% endif %}）で計算。{% else %}{{ g.kwh_label }} {{ m.annual_kwh|num }}kWh × {{ rate }}円/kWh ＝ 年間 {{ m.annual_cost|yen }}円で計算。{% endif %}使用年数{{ years }}年は{{ g.name }}の{{ g.years_basis or "目安" }}です（<a href="{{ root }}about.html#years">根拠</a>）。</p>
 
 {% if m.vs %}
 <h2 class="sub">同じ{{ g.class_name }}の本体最安モデルとの比較</h2>

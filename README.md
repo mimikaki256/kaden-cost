@@ -56,9 +56,10 @@ python scripts/build_site.py               # 本番ビルド → public/
    - `class_field`（ランキングを分ける列。例：エアコンなら `tatami`）・`class_name`・`class_unit`・`class_column_label`・`classes`
    - `specs`（機種ページに出すスペックの列。`type` が `int`／`float` の列は数値として読む）
    - `search`（検索の下限価格・除外語・付属品とみなす語）
+   - 使うたびに電気（と水）を使う家電（食洗機・洗濯機など）は `usage` を書く：`kwh_field`（1回あたりの電力量 kWh/回 の列）、`water_field`（1回あたりの水量 L/回 の列。水を使わないなら省く）、`uses_label`・`default_uses`（年間の使用回数の初期値）・`uses_source`（その根拠）、`default_water_yen_per_m3`・`water_source`（水道料金単価の初期値と根拠）。年間消費電力量は「1回の電力量×回数」で計算するので `annual_kwh` 列は要らない。回数と水道単価はランキングのページで利用者が変えられ、根拠は計算方法ページに出る。`tests/make_sample.py` の架空の食洗機が例
 3. `models.csv` を作る。
    - **省エネ型製品情報サイトにあるジャンル**：`genre.json` に `catalog_csv`（ダウンロード画面の製品番号 `number`、`listed_since`、使う列 `fields`）を書いて `python scripts/import_csv.py --genre <フォルダ名> --download`。`genres/tv/genre.json` が例
-   - それ以外：手で作る。必須の列は `maker`、`model`、`annual_kwh`、`class_field` に書いた列。ほかに `specs` の列、`checked_on`（出典）、`variants`（色違いの型番）
+   - それ以外：手で作る。必須の列は `maker`、`model`、`annual_kwh`（`usage` のジャンルは `kwh_field` の列）、`class_field` に書いた列。ほかに `specs` の列、`checked_on`（出典）、`variants`（色違いの型番）
 4. `python scripts/fetch_prices.py --genre <フォルダ名> --limit 5 --dry-run` で検索結果を確認し、`search` の設定を調整
 5. 価格は毎日の取得で入る（価格が取れていない機種は7日に1回だけ調べるので、全機種が一巡するのに1週間かかる）
 
