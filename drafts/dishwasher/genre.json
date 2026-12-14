@@ -12,8 +12,8 @@
     "uses_label": "年間の使用回数",
     "default_uses": 730,
     "uses_source": "要確認（下書き）：1日2回×365日。パナソニックの節約シミュレーションの条件と同じ",
-    "default_water_yen_per_m3": 262,
-    "water_source": "要確認（下書き）：上水道137円/m³＋下水道125円/m³。パナソニックの資料（2024年7月時点）の条件と同じ。公的な出典に差し替える"
+    "default_water_yen_per_m3": 311,
+    "water_source": "上水道の全国平均の供給単価173.90円/m³（日本水道協会「水道統計」令和5年度。大阪府の資料 https://www.pref.osaka.lg.jp/documents/126909/p20-21_suidouryoukinn.pdf に記載）＋下水道の全国平均の使用料単価137.3円/m³（令和5年度決算。総務省「下水道事業の現状等」令和7年7月 https://www.soumu.go.jp/main_content/001022599.pdf）の合計約311円/m³。いずれも1m³あたりの料金収入の全国平均で、基本料金を含みます。料金は地域によって大きく違うため、お住まいの単価に変えて計算できます。"
   },
   "default_unit_price_yen_per_kwh": 31,
   "default_years": 6,
