@@ -28,6 +28,8 @@ DROP_DAYS = 7  # 値下がり：最新価格を、その前の何日間の最高
 DROP_MIN_RATE = 0.03  # 値下がり：この割合以上下がったものだけ載せる
 DROP_MIN_YEN = 1000  # 値下がり：この金額以上下がったものだけ載せる
 NEAR_N = 2  # 機種ページ：順位の前後それぞれ何機種を比較に出すか
+COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキングのページ
+DEFAULT_RATE = 31  # 電気料金単価の初期値（円/kWh）
 
 
 def yen(n):
@@ -181,7 +183,8 @@ def build(genres_dir=None, out=None, only=None):
     env.filters["num"] = num
     genres = list_genres(genres_dir, only)
     base = site["base_url"].rstrip("/")
-    base_ctx = {"site": site, "genres": genres, "updated": today.isoformat(), "base": base}
+    base_ctx = {"site": site, "genres": genres, "updated": today.isoformat(), "base": base,
+                "cost_ranking": COST_RANKING if (ROOT / "data" / "cost_ranking.json").exists() else None}
 
     def write(path, tpl, ld=(), canonical=True, **ctx):
         p = out / path
@@ -229,6 +232,19 @@ def build(genres_dir=None, out=None, only=None):
                         "tops": [(c, c["ranked"][0]) for c in classes if c["ranked"]]})
         print(f"[{gid}] {len(models)} 機種（価格あり {priced}）")
 
+    # 電気代がかかる家電ランキング（data/cost_ranking.json は scripts/make_cost_ranking.py で作る）
+    cr_path = ROOT / "data" / "cost_ranking.json"
+    has_cr = cr_path.exists()
+    if has_cr:
+        cr = json.loads(cr_path.read_text(encoding="utf-8"))
+        cats = cr["categories"]
+        y, mo, d = cr["since"].split("-")
+        write(COST_RANKING, "cost_ranking.html", root="", cats=cats, rate=DEFAULT_RATE, years=10,
+              total=sum(c["n"] for c in cats), max_median=max(c["median"] for c in cats),
+              since_jp=f"{int(y)}年{int(mo)}月", downloaded=max(c["downloaded"] for c in cats),
+              genre_ids={g.id for g in genres},
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("電気代がかかる家電ランキング", COST_RANKING)])])
+        urls.append(COST_RANKING)
     write("index.html", "home.html", summary=summary, root="")
     write("about.html", "about.html", root="",
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("計算方法・出典", "about.html")])])

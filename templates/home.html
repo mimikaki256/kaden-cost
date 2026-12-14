@@ -5,6 +5,7 @@
   <h1>{{ site.site_tagline }}</h1>
   <p>冷蔵庫やエアコンのように電気を使い続ける家電は、本体が安くても、使っているあいだの電気代で逆転することがあります。このサイトでは、本体の最安値（毎日自動で取得）に、国の省エネデータから計算した電気代を足した<strong>トータルコスト</strong>で機種を並べています。</p>
   <p class="eqline">トータルコスト ＝ 本体最安値 ＋ 消費電力量 × 電気料金単価 × 使用年数</p>
+  {% if cost_ranking %}<p class="more-link"><a href="{{ cost_ranking }}">どの家電の電気代が高い？ 電気代がかかる家電ランキングを見る ›</a></p>{% endif %}
 </section>
 
 {% for s in summary %}

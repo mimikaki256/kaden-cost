@@ -137,3 +137,8 @@ footer.site a { color: var(--sub); }
   .big b { font-size: 26px; }
   .formula .eq { font-size: 14px; }
 }
+
+/* 電気代がかかる家電ランキング */
+table.costrank td.tot { font-weight: 700; color: var(--shu); font-size: 15px; min-width: 7.5em; }
+table.costrank .bar { height: 6px; background: var(--tint); margin-top: 4px; }
+table.costrank .bar i { display: block; height: 100%; background: var(--shu); }
