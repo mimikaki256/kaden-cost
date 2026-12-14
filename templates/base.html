@@ -25,6 +25,7 @@
   <nav>
     {% for x in genres %}<a href="{{ root }}{{ x.id }}/index.html"{% if g is defined and g.id == x.id %} aria-current="page"{% endif %}>{{ x.name }}</a>{% endfor %}
     {% if cost_ranking %}<a href="{{ root }}{{ cost_ranking }}" class="cr"{% if cats is defined %} aria-current="page"{% endif %}>電気代ランキング</a>{% endif %}
+    {% if heating %}<a href="{{ root }}{{ heating }}"{% if hd is defined %} aria-current="page"{% endif %}>暖房の燃料代</a>{% endif %}
     <a href="{{ root }}about.html" class="about">計算方法・出典</a>
   </nav>
 </header>

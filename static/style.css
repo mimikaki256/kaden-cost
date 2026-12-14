@@ -142,3 +142,11 @@ footer.site a { color: var(--sub); }
 table.costrank td.tot { font-weight: 700; color: var(--shu); font-size: 15px; min-width: 7.5em; }
 table.costrank .bar { height: 6px; background: var(--tint); margin-top: 4px; }
 table.costrank .bar i { display: block; height: 100%; background: var(--shu); }
+
+/* 暖房の燃料代くらべ */
+.heat-inputs .body { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 12px; }
+.heat-inputs label { white-space: nowrap; font-size: 14px; }
+.scroll { overflow-x: auto; }
+table.heat-bands td small { display: block; font-size: 11px; color: var(--sub); }
+table.heat-bands td, table.heat-bands th { white-space: nowrap; }
+@media (max-width: 600px) { table.heat-bands td, table.heat-bands th { font-size: 13px; padding: 6px 5px; } }

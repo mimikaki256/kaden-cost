@@ -32,6 +32,7 @@
 - `scripts/build_site.py`：静的サイトを `public/` に生成（Jinja2）。`--genres DIR --out DIR` で別データからビルド
 - `scripts/import_csv.py`：省エネ型製品情報サイトの「登録データ一括ダウンロード」CSV（`catalog_csv/`、git 対象外。2026-12-14 ユーザー了承、以後も自動開発で取り直してよい）から models.csv を作る（全ジャンル共通）。`listed_since` より前に掲載された機種は除外、同じ型番で値が食い違う行は除外、色違いはまとめる（ハイフンなしは色コード表 `COLOR_CODES` にあるものだけ。エアコンの AAS/ARS のような販路記号はまとめない）
 - `scripts/make_cost_ranking.py`：「電気代がかかる家電ランキング」（`denkidai-ranking.html`）のデータ `data/cost_ranking.json`（コミットする）を一括CSVから作る。2023年以降に掲載された機種の年間消費電力量の中央値・10%目・90%目を家電の種類別・サイズ別に集計（台数の重みなし、ページに明記）。CSV を取り直したら実行し直す。家電を足すときはスクリプトの `CATEGORIES` に追加
+- `scripts/make_heating.py`：「暖房の燃料代くらべ」（`danbou-nenryouhi.html`）のデータ `data/heating.json` を一括CSV（エアコン・石油ストーブ number=12・ガスストーブ number=11）から作る。燃料代はページのJS（`static/heating.js`、build_site.py の `heating_tables` と同じ計算）で、利用者が変えられる単価から計算。単価の初期値と出典はスクリプトの `PRICES`、発熱量は都市ガス45MJ/m³（東京ガスのプレスリリースで確認）・LPガス102MJ/m³（経産省の審議会資料、検索結果の抜粋で確認）
 - `scripts/import_catalog.py`：【冷蔵庫専用・旧方式】`genres/reizouko/catalog/*.txt` から `genres/reizouko/models.csv` を作る。色違いは基本型番にまとめ、`variants` 列に色コード付き型番を残す
 - `scripts/common.py`：共通処理（`Genre` クラス、`list_genres`、`load_models` など）
 - `templates/`、`static/style.css`、`static/recalc.js`（単価・年数を変えたときの再計算）：全ジャンル共通の見た目（スマホ優先）
@@ -120,6 +121,8 @@
 - [ ] 省エネ型製品情報サイトにないジャンル（ユーザー指定、2026-12-14）：食洗機／洗濯機（水道代も含む）／衣類乾燥機／IHクッキングヒーター（工事費込みの価格で比較）／オーブントースター／ホームベーカリー／自動調理鍋（ホットクックなど）／掃除機／コーヒーメーカー。数値はメーカー公式の仕様表で確認できた機種だけ（出典URLと確認日を checked_on に）。1ジャンルずつ、売れ筋メーカーから。公的な統一基準がない値（1回の電力量など）は測定条件がメーカーごとに違う可能性があるので、比較の注意書きを入れる
 
 - [ ] 電気代ランキングに家電を足す：ジャンルを追加したら `make_cost_ranking.py` の `CATEGORIES` にも足す（照明は年間点灯時間の根拠を確認してから）。年1回程度、一括CSVを取り直して更新
+
+- [ ] 暖房の燃料代くらべの単価を更新：灯油は資源エネルギー庁の週次調査（Excel、curl では403）。2026-12-14 の初期値146円/L（12月7日調査 2,630円/18L）は第三者サイト2件の一致で入れたもので、一次資料（Excel）は未確認 → ダウンロードの了承をユーザーに聞いてから確認。LPガスは石油情報センターのHTML（price_ippan_lp_gusu.html、確報は偶数月）、都市ガスは東京ガスの毎月の料金表（PDF）。季節ごと（冬の前と真冬）に見直す
 
 ### ユーザー待ち（自動開発では進めない）
 

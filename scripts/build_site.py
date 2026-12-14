@@ -16,6 +16,7 @@ import argparse
 import datetime as dt
 import json
 import shutil
+import statistics
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -29,6 +30,7 @@ DROP_MIN_RATE = 0.03  # 値下がり：この割合以上下がったものだ�
 DROP_MIN_YEN = 1000  # 値下がり：この金額以上下がったものだけ載せる
 NEAR_N = 2  # 機種ページ：順位の前後それぞれ何機種を比較に出すか
 COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキングのページ
+HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
 DEFAULT_RATE = 31  # 電気料金単価の初期値（円/kWh）
 
 
@@ -64,6 +66,55 @@ def price_chart_svg(history, w=640, h=210, pad=36):
         f'<text x="{w-pad}" y="{h-2}" class="lbl sm" text-anchor="end">{pts[-1][0]}</text>'
         "</svg>"
     )
+
+
+HEAT_BANDS = [{"id": "h30", "label": "〜3.0kW", "min": 0, "max": 3.0},
+              {"id": "h40", "label": "3.1〜4.0kW", "min": 3.01, "max": 4.0},
+              {"id": "h50", "label": "4.1〜5.0kW", "min": 4.01, "max": 5.0},
+              {"id": "h99", "label": "5.1kW〜", "min": 5.01, "max": 999}]
+HEAT_KINDS = [{"id": "aircon", "short": "エアコン", "name": "エアコン", "note": "暖房標準能力（外気7℃）のときの消費電力"},
+              {"id": "oil", "short": "石油", "name": "石油ストーブ（ファンヒーターなど）", "note": "最大出力のときの灯油＋電気"},
+              {"id": "citygas", "short": "都市ガス", "name": "ガスストーブ（都市ガス）", "note": "最大出力のときのガス＋電気"},
+              {"id": "lpg", "short": "LPガス", "name": "ガスストーブ（LPガス）", "note": "最大出力のときのガス＋電気"}]
+
+
+def _pct(xs, p):
+    xs = sorted(xs)
+    k = (len(xs) - 1) * p
+    f = int(k)
+    c = min(f + 1, len(xs) - 1)
+    return xs[f] + (xs[c] - xs[f]) * (k - f)
+
+
+def heating_tables(d):
+    """暖房の燃料代くらべ：初期の単価で、種類別の「熱1kWhあたり」と出力帯別の「1時間あたり」の中央値を出す
+    （static/heating.js と同じ計算）"""
+    P = {k: v["value"] for k, v in d["prices"].items()}
+
+    def per_hour(kind, r):
+        if kind == "aircon":
+            return r[1] / 1000 * P["elec"]
+        if kind == "oil":
+            return r[1] * P["kerosene"] + r[2] / 1000 * P["elec"]
+        hv = d["heat_value"]["lpg" if kind == "lpg" else "citygas"]
+        return r[1] * 3.6 / hv * P["lpg" if kind == "lpg" else "citygas"] + r[2] / 1000 * P["elec"]
+
+    def src(kind):
+        return d["gas"] if kind in ("citygas", "lpg") else d[kind]
+
+    rank = []
+    for k in HEAT_KINDS:
+        v = [per_hour(k["id"], r) / r[0] for r in src(k["id"])]
+        rank.append({**k, "n": len(v), "med": statistics.median(v), "lo": _pct(v, 0.1), "hi": _pct(v, 0.9)})
+    rank.sort(key=lambda x: x["med"])
+    bands = []
+    for b in HEAT_BANDS:
+        cells = {}
+        for k in HEAT_KINDS:
+            v = [per_hour(k["id"], r) for r in src(k["id"]) if b["min"] <= r[0] <= b["max"]]
+            cells[k["id"]] = statistics.median(v) if v else None
+        bands.append({**b, "cells": cells})
+    return rank, bands
 
 
 def page_url(base, path):
@@ -184,7 +235,8 @@ def build(genres_dir=None, out=None, only=None):
     genres = list_genres(genres_dir, only)
     base = site["base_url"].rstrip("/")
     base_ctx = {"site": site, "genres": genres, "updated": today.isoformat(), "base": base,
-                "cost_ranking": COST_RANKING if (ROOT / "data" / "cost_ranking.json").exists() else None}
+                "cost_ranking": COST_RANKING if (ROOT / "data" / "cost_ranking.json").exists() else None,
+                "heating": HEATING if (ROOT / "data" / "heating.json").exists() else None}
 
     def write(path, tpl, ld=(), canonical=True, **ctx):
         p = out / path
@@ -245,6 +297,18 @@ def build(genres_dir=None, out=None, only=None):
               genre_ids={g.id for g in genres},
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("電気代がかかる家電ランキング", COST_RANKING)])])
         urls.append(COST_RANKING)
+    # 暖房の燃料代くらべ（data/heating.json は scripts/make_heating.py で作る）
+    hp = ROOT / "data" / "heating.json"
+    if hp.exists():
+        hd = json.loads(hp.read_text(encoding="utf-8"))
+        rank, bands = heating_tables(hd)
+        js = json.dumps({"aircon": hd["aircon"], "oil": hd["oil"], "gas": hd["gas"], "heat_value": hd["heat_value"],
+                         "bands": HEAT_BANDS, "kinds": [{"id": k["id"]} for k in HEAT_KINDS]},
+                        ensure_ascii=False, separators=(",", ":"))
+        write(HEATING, "heating.html", root="", hd=hd, rank=rank, bands=bands, kinds=HEAT_KINDS,
+              hours=8, days=30, js_heating=js.replace("</", "<\\/"),
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("暖房の燃料代くらべ", HEATING)])])
+        urls.append(HEATING)
     write("index.html", "home.html", summary=summary, root="")
     write("about.html", "about.html", root="",
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("計算方法・出典", "about.html")])])
