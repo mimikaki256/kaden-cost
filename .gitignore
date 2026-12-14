@@ -6,3 +6,4 @@ tests/out/
 tests/sample_genres/
 docs/.autodev.lock
 CLAUDE.local.md
+catalog_csv/

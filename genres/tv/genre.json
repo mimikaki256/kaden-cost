@@ -1,0 +1,147 @@
+{
+  "order": 3,
+  "name": "テレビ",
+  "title": "テレビトータルコスト比較",
+  "tagline": "本体価格＋電気代で、本当に安いテレビがわかる",
+  "lead": "テレビは毎日つける家電です。本体の最安値に、使う年数分の電気代を足した<strong>トータルコスト</strong>で比べると、安い機種が入れ替わることがあります。",
+  "kwh_label": "年間消費電力量",
+  "energy_source": "省エネ型製品情報サイト（資源エネルギー庁）に登録された年間消費電力量です。JISの測定条件による値で、見る時間や画面の明るさで実際の電力量は変わります。",
+  "default_unit_price_yen_per_kwh": 31,
+  "default_years": 10,
+  "max_years": 20,
+  "price_history_days": 365,
+  "index_top_n": 10,
+  "class_name": "画面サイズ",
+  "class_field": "size_v",
+  "class_unit": "V型",
+  "class_column_label": "サイズ",
+  "classes": [
+    {
+      "id": "v24",
+      "label": "24V型以下",
+      "min": 0,
+      "max": 29
+    },
+    {
+      "id": "v32",
+      "label": "32V型前後",
+      "min": 30,
+      "max": 39
+    },
+    {
+      "id": "v43",
+      "label": "40〜45V型",
+      "min": 40,
+      "max": 45
+    },
+    {
+      "id": "v50",
+      "label": "48〜52V型",
+      "min": 46,
+      "max": 52
+    },
+    {
+      "id": "v55",
+      "label": "55V型前後",
+      "min": 53,
+      "max": 59
+    },
+    {
+      "id": "v65",
+      "label": "65V型前後",
+      "min": 60,
+      "max": 69
+    },
+    {
+      "id": "v75",
+      "label": "70V型以上",
+      "min": 70,
+      "max": 999
+    }
+  ],
+  "specs": [
+    {
+      "key": "size_v",
+      "label": "画面サイズ",
+      "unit": "V型",
+      "type": "int"
+    },
+    {
+      "key": "annual_kwh",
+      "label": "年間消費電力量",
+      "unit": "kWh",
+      "type": "float"
+    },
+    {
+      "key": "resolution",
+      "label": "画素数",
+      "unit": "",
+      "type": "str"
+    },
+    {
+      "key": "oled",
+      "label": "有機EL",
+      "unit": "",
+      "type": "str"
+    },
+    {
+      "key": "stars",
+      "label": "多段階評価点",
+      "unit": "",
+      "type": "float"
+    }
+  ],
+  "search": {
+    "price_from": 8000,
+    "exclude_words": [
+      "中古",
+      "展示品",
+      "訳あり",
+      "ジャンク",
+      "アウトレット",
+      "部品",
+      "パーツ",
+      "年製",
+      "年式",
+      "併売",
+      "リユース",
+      "USED",
+      "未使用品"
+    ],
+    "accessory_words": [
+      "スタンド",
+      "壁掛け",
+      "金具",
+      "リモコン",
+      "ケーブル",
+      "カバー",
+      "フィルム",
+      "保護",
+      "交換"
+    ],
+    "accessory_price_max": 8000,
+    "min_price": 8000,
+    "min_price_per_class_unit": 200,
+    "exclude_shops": [
+      "リサイクル",
+      "セカンドストリート",
+      "2nd STREET",
+      "お宝",
+      "リユース",
+      "中古",
+      "買取"
+    ],
+    "outlier_ratio": 0.7,
+    "outlier_min_count": 3
+  },
+  "catalog_csv": {
+    "number": 34,
+    "listed_since": "2024-01-01",
+    "fields": {
+      "size_v": "テレビサイズ(V型)",
+      "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",
+      "resolution": "画素数",
+      "oled": "有機EL"
+    }
+  }
+}

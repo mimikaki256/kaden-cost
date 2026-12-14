@@ -108,3 +108,39 @@ rows9 = [dict(maker="maxzen", model=x, capacity_l=121, annual_kwh=290, stars=1.4
 got = {r["model"]: r["variants"] for r in merge_nohyphen_colors(rows9)}
 assert got == {"JR121HM01": "JR121HM01GR JR121HM01WH", "JR139HM01WH": "JR139HM01WH"}, got
 print("OK9")
+
+# 価格取得の間引き：最近価格が取れた機種は毎日、取れていない機種は ROTATE_DAYS 日に1回
+import datetime as _dt  # noqa: E402
+import tempfile  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from common import save_history  # noqa: E402
+from fetch_prices import ROTATE_DAYS, due_today  # noqa: E402
+
+
+class _G:
+    prices_dir = Path(tempfile.mkdtemp())
+
+
+save_history("priced", [{"date": "2026-12-10", "price": 50000}], _G.prices_dir)
+save_history("old", [{"date": "2026-10-01", "price": 50000}], _G.prices_dir)
+assert due_today({"slug": "priced"}, _G, "2026-12-15")
+days = [(_dt.date(2026, 12, 15) + _dt.timedelta(d)).isoformat() for d in range(ROTATE_DAYS * 2)]
+for slug in ("old", "never"):
+    assert sum(due_today({"slug": slug}, _G, d) for d in days) == 2, slug  # 2週間で2回
+print("OK10")
+
+# 一括CSVの取り込み：色コードはまとめ、エアコンの販路記号（AAS/ARS）はまとめない
+from import_csv import build_models  # noqa: E402
+
+
+class _GC(dict):
+    pass
+
+
+gc = _GC(catalog_csv={"fields": {"cool_kw": "", "annual_kwh": ""}}, class_field="cool_kw")
+rows11 = [dict(maker="M", model=x, cool_kw=2.2, annual_kwh=600, listed_on="2026-01-01")
+          for x in ("AN227AAS", "AN227ARS", "XY22-W", "XY22-B", "CCN20BK", "CCN20WH")]
+got, _ = build_models(gc, rows11)
+assert sorted(r["model"] for r in got) == ["AN227AAS", "AN227ARS", "CCN20", "XY22"], [r["model"] for r in got]
+print("OK11")

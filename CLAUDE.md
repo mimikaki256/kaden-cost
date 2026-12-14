@@ -12,9 +12,10 @@
 
 ## サイトの中身
 
-- サイト名「家電トータルコスト比較」。1つのドメインの中にジャンル別のコーナー（`/reizouko/`、今後 `/aircon/`、`/tv/`）を持つ（2026-12-14 複数ジャンル対応に作り直し済み）
+- サイト名「家電トータルコスト比較」。1つのドメインの中にジャンル別のコーナーを持つ。公開中：冷蔵庫 `/reizouko/`・エアコン `/aircon/`・テレビ `/tv/`・冷凍庫 `/freezer/`（エアコン・テレビ・冷凍庫は 2026-12-14 追加。価格は毎日の取得で1週間かけて埋まる）
 - 本体最安値（Yahoo!ショッピング商品検索API v3、毎日自動取得）＋ 消費電力量 × 電気料金単価（初期値31円/kWh、家電公取協の目安単価）× 使用年数（冷蔵庫の初期値10年）でランキング
-- 冷蔵庫の容量帯：〜200L／201〜350L／351〜450L／451〜550L／551L〜（`genres/reizouko/genre.json` の `classes`）
+- 区分（`genre.json` の `classes`）：冷蔵庫 容量5区分／エアコン 冷房能力7区分（2.2〜5.6kW、6.3kW以上）／テレビ 画面サイズ7区分／冷凍庫 容量5区分
+- エアコンは本体のみの価格で比べる（「工事費込」などを含む商品は除外語で外す。2026-12-14 ユーザーがジャンル追加を指示し、下書きの案のまま公開）
 - ページ：サイトのトップ（ジャンル一覧と各容量帯の1位）、ジャンルのトップ `<ジャンル>/index.html`（各容量帯の上位10機種）、容量帯ページ `<ジャンル>/class/*.html`、機種ページ `<ジャンル>/models/*.html`、計算方法・出典 `about.html`、sitemap.xml、robots.txt
 - 価格が7日以上取れない機種はランキングから外し、機種ページは noindex、サイトマップからも除外
 - アフィリエイト：Yahoo!ショッピング（バリューコマース経由）。公開時点ではVC IDなし（Yahoo!の通常リンク）。このサイトをVCにサイト登録したら Secrets の `VC_AFFILIATE_ID` を設定する
@@ -22,13 +23,15 @@
 ## ファイル構成
 
 - `site.json`：サイト全体の設定（サイト名・キャッチコピー・`base_url`）
-- `genres/<ジャンル>/genre.json`：ジャンルの設定（表示文言、`class_field` と `classes`、`specs`、検索設定 `search`）。新ジャンルはこれと `models.csv` を作るだけで追加できる（README「ジャンルを追加する」）
+- `genres/<ジャンル>/genre.json`：ジャンルの設定（表示文言、`class_field` と `classes`、`specs`、検索設定 `search`、一括CSVの取り込み設定 `catalog_csv`）。新ジャンルは genre.json を書いて `python scripts/import_csv.py --genre <id> --download` で models.csv を作るだけ（README「ジャンルを追加する」）
 - `genres/<ジャンル>/models.csv`：機種リスト／`genres/<ジャンル>/prices/*.json`：価格履歴（Actionsが毎日コミット）／`genres/reizouko/catalog/*.txt`：冷蔵庫カタログの書き起こし
 - `scripts/fetch_prices.py`：価格取得。環境変数 `YAHOO_APPID`（必須）、`VC_AFFILIATE_ID`（任意）。ローカルでは `.env`（`.env.example` をコピー、git対象外）から読む。`--genre`／`--limit N`／`--model 型番…`／`--dry-run`（保存せず応答の要点を表示）。1.2秒間隔、429は待って再試行
+- 価格取得の間引き：14日以内に価格が取れた機種は毎日、それ以外（販売終了・未取得）は7日に1回だけ調べる（型番ごとに曜日をずらす。`--all` で全部）。全ジャンル約5,400機種でも1日約1,100リクエスト。429 は約1分待つと解けるため待ち時間を60秒からにした
 - Yahoo! の Client ID は別サイトと共用（2026-12-14 ユーザー申告）。上限は1秒1リクエストなので、両サイトの定期実行の時間を重ねない
 - 公開先：GitHub `mimikaki256/kaden-cost`（public）→ GitHub Pages `https://mimikaki256.github.io/kaden-cost/`（2026-12-14 公開）。`main` への push でもビルド・デプロイが走る（価格取得は毎日の定期実行と手動実行のときだけ）
 - `scripts/build_site.py`：静的サイトを `public/` に生成（Jinja2）。`--genres DIR --out DIR` で別データからビルド
-- `scripts/import_catalog.py`：【冷蔵庫専用】`genres/reizouko/catalog/*.txt` から `genres/reizouko/models.csv` を作る。色違いは基本型番にまとめ、`variants` 列に色コード付き型番を残す
+- `scripts/import_csv.py`：省エネ型製品情報サイトの「登録データ一括ダウンロード」CSV（`catalog_csv/`、git 対象外。2026-12-14 ユーザー了承、以後も自動開発で取り直してよい）から models.csv を作る（全ジャンル共通）。`listed_since` より前に掲載された機種は除外、同じ型番で値が食い違う行は除外、色違いはまとめる（ハイフンなしは色コード表 `COLOR_CODES` にあるものだけ。エアコンの AAS/ARS のような販路記号はまとめない）
+- `scripts/import_catalog.py`：【冷蔵庫専用・旧方式】`genres/reizouko/catalog/*.txt` から `genres/reizouko/models.csv` を作る。色違いは基本型番にまとめ、`variants` 列に色コード付き型番を残す
 - `scripts/common.py`：共通処理（`Genre` クラス、`list_genres`、`load_models` など）
 - `templates/`、`static/style.css`、`static/recalc.js`（単価・年数を変えたときの再計算）：全ジャンル共通の見た目（スマホ優先）
 - `tests/test_match.py`：型番照合のテスト／`tests/make_sample.py`：架空データ（冷蔵庫＋架空エアコンの2ジャンル）でのプレビュー（出力は tests/out/・tests/sample_genres/、コミットしない）
@@ -103,15 +106,22 @@
   - 本番は価格履歴がまだ1日分なので値下がり欄は出ない（2日目以降のデータで自動的に出る）
 - [x] （2026-12-14 完了） 2ジャンル目（エアコン）の準備：省エネ型製品情報サイトの区分を調べ、`genres/aircon/genre.json` の案と models.csv の作り方（取り込みスクリプト）を用意。公開はユーザーの了承後（genre.json の置き場所は `drafts/aircon/` にして本番ビルドに出さない）
   - 済（2026-12-14 auto）：区分は「エアコン2027」（`search.html?cat=エアコン&ty=2027&q=メーカー名`）。電気代は期間消費電力量（冷房＋暖房の合計）で計算、区分は冷房能力（2.2〜5.6kW、6.3kW以上の7区分）。`drafts/aircon/`（genre.json・README・catalog/*.tsv 37行）と `scripts/import_aircon.py` を作成。fetch_prices.py に `--genres DIR` を追加（下書きの dry-run 用）
-  - 決めること・残りは `drafts/aircon/README.md`（工事費込み価格の扱い、販路別型番、一括ダウンロードCSV、トップ・about の冷蔵庫向け文言の共通化）
+  - 2026-12-14 手動：一括CSVで2,923機種を取り込んで本番に追加（drafts/aircon と import_aircon.py は削除）。販路別型番（ダイキン ATA22ASE7 と AN227AASK など）は別機種のまま
 - [x] （2026-12-14 完了）楽天API追加の設計メモ（`docs/rakuten.md`）
   - 公式ドキュメントは作成時 503 で読めず、API の URL・認証（2026年に openapi.rakuten.co.jp＋accessKey へ移行との記事あり）・項目名は「要確認」として書いた。実装前に公式で確認する
+
+- [ ] 炊飯器（一括CSV number=17）：`genres/rice/genre.json` を作り import_csv.py で取り込む。年間消費電力量の列あり。区分は最大炊飯容量（0.54L＝3合／1.0L＝5.5合／1.8L＝1升）。dry-run で数機種確認
+- [ ] 電子レンジ（number=18）：区分は総庫内容量。年間消費電力量の列あり
+- [ ] 電気便座（number=20）：年間消費電力量は「節電機能を使用した場合」と「使用しない場合」の2列。どちらで計算したかを energy_source に明記（案：使用しない場合）。区分は貯湯式／瞬間式（列「区分」）
+- [ ] シーリングライト（照明器具 number=32）：年間消費電力量の列がないため、消費電力(W)×年間点灯時間で計算する。点灯時間の根拠（統一省エネラベルの年間電気代の計算条件など）を公的資料で確認してから。区分は適用畳数（全光束から）。`特性・タイプ` でシーリングだけに絞る。build_site.py に「W×時間」から annual_kwh を作る処理が要る
+- [ ] 冷蔵庫を一括CSVで更新：今の models.csv（カタログ書き起こし＋added.txt）に、CSV にあって未収録の機種を足す（色コード付き型番が多いので base 型番で照合）。手で確認した checked_on は残す
+- [ ] 使用回数で電気代が決まるジャンルの土台：年間消費電力量＝1回あたりの電力量×年間の使用回数、＋水道代（1回の水量×水道単価）を build_site.py・recalc.js・genre.json で扱えるようにする（回数・水道単価の初期値と根拠を about に書く。回数は利用者が変えられる）
+- [ ] 省エネ型製品情報サイトにないジャンル（ユーザー指定、2026-12-14）：食洗機／洗濯機（水道代も含む）／衣類乾燥機／IHクッキングヒーター（工事費込みの価格で比較）／オーブントースター／ホームベーカリー／自動調理鍋（ホットクックなど）／掃除機／コーヒーメーカー。数値はメーカー公式の仕様表で確認できた機種だけ（出典URLと確認日を checked_on に）。1ジャンルずつ、売れ筋メーカーから。公的な統一基準がない値（1回の電力量など）は測定条件がメーカーごとに違う可能性があるので、比較の注意書きを入れる
 
 ### ユーザー待ち（自動開発では進めない）
 
 - バリューコマースにこのサイトを登録し、Secrets に `VC_AFFILIATE_ID` を設定
 - 独自ドメインと Search Console、`site.json` の `base_url`（今は `https://mimikaki256.github.io/kaden-cost`）
-- エアコンの公開可否と、工事費込み価格の扱い（案は本体のみで比較。`drafts/aircon/README.md`）
 - 楽天ウェブサービスのアプリIDと楽天アフィリエイトの登録、表示価格を「Yahoo!と楽天の安いほう」にするか（`docs/rakuten.md`）
 
 ## 決まっていること・提案中のこと

@@ -167,6 +167,21 @@
       "買取"
     ],
     "outlier_ratio": 0.7,
-    "outlier_min_count": 3
+    "outlier_min_count": 3,
+    "min_price_per_class_unit": 12000
+  },
+  "catalog_csv": {
+    "number": 38,
+    "listed_since": "2025-01-01",
+    "fields": {
+      "cool_kw": "冷房・能力(kW)",
+      "heat_kw": "暖房・暖房標準能力(外気7℃)(kW)",
+      "voltage": "電源電圧(V)",
+      "annual_kwh": "期間消費電力量(kWh)",
+      "cool_kwh": "冷房・冷房期間消費電力量(kWh)",
+      "heat_kwh": "暖房・暖房期間消費電力量(kWh)",
+      "apf": "省エネラベリング制度・APF(通年エネルギー消費効率)",
+      "cold_region": "寒冷地仕様"
+    }
   }
 }

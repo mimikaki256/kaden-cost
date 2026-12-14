@@ -204,7 +204,9 @@ def build(genres_dir=None, out=None, only=None):
         gid = g.id
         top = ("トップ", "index.html")
         gcrumb = (g["name"], f"{gid}/index.html")
+        priced = sum(1 for m in models if m["latest"])
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
+              noindex=not priced,
               root="../", groot="", top_n=g.get("index_top_n", 10), full=False,
               ld=[breadcrumb_ld(base, [top, gcrumb])])
         for c in classes:
@@ -221,9 +223,8 @@ def build(genres_dir=None, out=None, only=None):
             write(mpath, "model.html", **gctx, m=m, chart=price_chart_svg(m["history"]),
                   root="../../", groot="../", ld=[breadcrumb_ld(base, crumbs)])
         # 価格が取れている機種だけをサイトマップに載せる（価格なしのページはnoindex）
-        urls += [f"{gid}/"] + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
+        urls += ([f"{gid}/"] if priced else []) + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
             + [f"{gid}/models/{m['slug']}.html" for m in models if m["latest"]]
-        priced = sum(1 for m in models if m["latest"])
         summary.append({"g": g, "count": len(models), "priced": priced,
                         "tops": [(c, c["ranked"][0]) for c in classes if c["ranked"]]})
         print(f"[{gid}] {len(models)} 機種（価格あり {priced}）")

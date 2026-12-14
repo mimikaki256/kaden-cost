@@ -1,0 +1,192 @@
+"""省エネ型製品情報サイトの「登録データ一括ダウンロード」CSV から genres/<ジャンル>/models.csv を作る（全ジャンル共通）。
+
+どの列を使うかは genre.json の "catalog_csv" に書く:
+  "catalog_csv": {
+    "number": 38,                      … ダウンロード画面の製品番号（csvdl.html のラジオボタンの値）
+    "listed_since": "2024-07-01",      … この日以降にサイトに掲載された機種だけ（古い機種は売られていないため）
+    "where": {"列名": ["値", ...]},     … 任意。列の値で絞る
+    "fields": {"annual_kwh": "期間消費電力量(kWh)", "cool_kw": "冷房・能力(kW)", ...}
+  }
+メーカー・型番・愛称・多段階評価点・掲載日は共通の列から取る。
+
+  python scripts/import_csv.py --genre aircon --download   … CSVを取り直して取り込む
+  python scripts/import_csv.py --genre aircon              … catalog_csv/aircon.csv から取り込む
+
+CSV は catalog_csv/（git 対象外）に保存する。同じ型番で値が食い違う行は除外し、色違い（-W、(W)、末尾の英字2〜3文字）は
+性能が同じなら1機種にまとめる（variants 列に元の型番）。手で確認した checked_on は再取り込みでも引き継ぐ。
+"""
+import argparse
+import csv
+import io
+import re
+import sys
+import time
+import unicodedata
+from collections import defaultdict
+from pathlib import Path
+
+import requests
+
+from common import ROOT, list_genres
+
+CSV_DIR = ROOT / "catalog_csv"
+URL = "https://seihinjyoho.go.jp/neo-catalog/data?t=publist&number={}"
+SOURCE = "省エネ型製品情報サイト 登録データ"
+
+COMMON = {"maker": "メーカーまたはブランド", "model": "機種名(型番)", "nickname": "製品愛称",
+          "stars": "多段階評価点", "listed_on": "本サイト掲載日", "flag": "代表機種識別フラグ"}
+
+COLOR = re.compile(r"(\([A-Z0-9]{1,3}\)|-[A-Z]{1,2})$")
+NOHYPHEN_COLOR = re.compile(r"^(.*\d)([A-Z]{2,3})$")
+# ハイフンなしでまとめてよい色コード（エアコンの AAS/ARS のような販路・シリーズ記号はまとめない）
+COLOR_CODES = {"WH", "WT", "BK", "KB", "KW", "GR", "GY", "DGY", "LGY", "BE", "BR", "SV", "RD", "BL", "NV", "PK",
+               "PW", "GD", "CR", "TW", "BW", "DG", "LG"}
+
+
+def download(genre):
+    cfg = genre["catalog_csv"]
+    CSV_DIR.mkdir(exist_ok=True)
+    r = requests.get(URL.format(cfg["number"]), timeout=120)
+    r.raise_for_status()
+    if "csv" not in r.headers.get("Content-Type", ""):
+        sys.exit(f"CSV ではない応答です: {r.headers.get('Content-Type')}")
+    path = CSV_DIR / f"{genre.id}.csv"
+    path.write_bytes(r.content)
+    print(f"ダウンロード → {path}（{len(r.content):,} バイト）")
+    time.sleep(1)
+    return path
+
+
+def jdate(s):
+    """「2026年12月14日」→「2026-12-14」"""
+    m = re.match(r"(\d{4})年(\d{1,2})月(\d{1,2})日", s or "")
+    return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}" if m else ""
+
+
+def to_num(s, typ):
+    s = (s or "").replace(",", "").strip()
+    if s in ("", "-", "－"):
+        return None
+    try:
+        v = float(s)
+    except ValueError:
+        return s if typ == "str" else None
+    return int(v) if typ == "int" else v
+
+
+def read_rows(genre, path):
+    cfg = genre["catalog_csv"]
+    types = {s["key"]: s.get("type", "float") for s in genre["specs"]}
+    text = Path(path).read_bytes().decode("cp932", errors="replace")
+    since = cfg.get("listed_since", "")
+    where = cfg.get("where", {})
+    out, skipped = [], 0
+    for row in csv.DictReader(io.StringIO(text)):
+        if any(row.get(col, "") not in vals for col, vals in where.items()):
+            continue
+        listed = jdate(row.get(COMMON["listed_on"]))
+        if since and (not listed or listed < since):
+            skipped += 1
+            continue
+        r = {"maker": row[COMMON["maker"]].strip(), "model": re.sub(r"\s+", "", unicodedata.normalize("NFKC", row[COMMON["model"]])).upper(),
+             "nickname": row.get(COMMON["nickname"], "").replace("　", " ").strip(),
+             "stars": to_num(row.get(COMMON["stars"]), "float"), "listed_on": listed}
+        for key, col in cfg["fields"].items():
+            r[key] = to_num(row.get(col), types.get(key, "float"))
+        if not r["model"] or r["annual_kwh"] is None or r[genre["class_field"]] is None:
+            continue
+        out.append(r)
+    return out, skipped
+
+
+def build_models(genre, rows):
+    keys = [k for k in genre["catalog_csv"]["fields"]]
+    problems = []
+    by_model = defaultdict(list)
+    for r in rows:
+        by_model[r["model"]].append(r)
+    clean = []
+    for model, rs in by_model.items():
+        uniq = {tuple(r[k] for k in keys) for r in rs}
+        if len(uniq) > 1:
+            problems.append(f"{model}: 同じ型番で値が食い違うため除外")
+            continue
+        clean.append(dict(max(rs, key=lambda r: r["listed_on"]), variants=model))
+
+    def merge(groups):
+        out = []
+        for _, rs in groups.items():
+            if len(rs) >= 2 and len({tuple(r[k] for k in keys) for r in rs}) == 1:
+                out.append(dict(rs[0], model=rs[0]["_base"],
+                                variants=" ".join(sorted(v for r in rs for v in r["variants"].split()))))
+            else:
+                out.extend(rs)
+        return out
+
+    # 「-W」「(W)」の色コード：1つだけでもまとめる（冷蔵庫の取り込みと同じ扱い）
+    groups = defaultdict(list)
+    for r in clean:
+        base = COLOR.sub("", r["model"])
+        r["_base"] = base
+        groups[(r["maker"], base)].append(r)
+    step1 = []
+    for _, rs in groups.items():
+        if len({tuple(r[k] for k in keys) for r in rs}) == 1:
+            step1.append(dict(rs[0], model=rs[0]["_base"],
+                              variants=" ".join(sorted(v for r in rs for v in r["variants"].split()))))
+        else:
+            step1.extend(rs)
+    # ハイフンなしの色コード：2つ以上あって性能が同じときだけまとめる
+    groups, rest = defaultdict(list), []
+    for r in step1:
+        m = NOHYPHEN_COLOR.match(r["model"])
+        if m and r["variants"] == r["model"] and m.group(2) in COLOR_CODES:
+            r["_base"] = m.group(1)
+            groups[(r["maker"], m.group(1))].append(r)
+        else:
+            rest.append(r)
+    out = rest + merge(groups)
+    out.sort(key=lambda r: (r[genre["class_field"]], r["maker"], r["model"]))
+    return out, problems
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--genre", nargs="+", required=True)
+    ap.add_argument("--download", action="store_true", help="CSV を省エネ型製品情報サイトから取り直す")
+    ap.add_argument("--genres", help="ジャンルのフォルダの親（省略時 genres/）")
+    a = ap.parse_args()
+    for g in list_genres(a.genres, only=a.genre):
+        if "catalog_csv" not in g.cfg:
+            print(f"[{g.id}] genre.json に catalog_csv がないため飛ばします")
+            continue
+        path = download(g) if a.download else CSV_DIR / f"{g.id}.csv"
+        if not path.exists():
+            sys.exit(f"{path} がありません。--download を付けて実行してください")
+        rows, skipped = read_rows(g, path)
+        models, problems = build_models(g, rows)
+        got = time.strftime("%Y-%m-%d", time.localtime(path.stat().st_mtime))
+        kept = {}
+        if g.models_csv.exists():
+            with open(g.models_csv, encoding="utf-8", newline="") as f:
+                for row in csv.DictReader(f):
+                    if "確認" in (row.get("checked_on") or "") and SOURCE not in row["checked_on"]:
+                        kept[row["model"]] = row["checked_on"]
+        cols = ["maker", "model"] + [k for k in g["catalog_csv"]["fields"]] + ["stars", "nickname", "listed_on",
+                                                                                "checked_on", "variants"]
+        cols = list(dict.fromkeys(cols))
+        with open(g.models_csv, "w", encoding="utf-8", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(cols)
+            for r in models:
+                r["checked_on"] = kept.get(r["model"]) or f"{got} {SOURCE}"
+                w.writerow(["" if r.get(c) is None else r.get(c) for c in cols])
+        print(f"[{g.id}] {len(models)} 機種を書き出し（CSV {len(rows)} 行、掲載日が古く除外 {skipped} 行）→ {g.models_csv}")
+        for p in problems[:20]:
+            print("  ", p)
+        if len(problems) > 20:
+            print(f"   …ほか {len(problems) - 20} 件")
+
+
+if __name__ == "__main__":
+    main()

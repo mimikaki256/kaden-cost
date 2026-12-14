@@ -3,7 +3,7 @@
 {% block main %}
 <section class="lead">
   <h1>{{ site.site_tagline }}</h1>
-  <p>冷蔵庫のように電気を使い続ける家電は、本体が安くても、使っているあいだの電気代で逆転することがあります。このサイトでは、本体の最安値（毎日自動で取得）に、国の省エネデータから計算した電気代を足した<strong>トータルコスト</strong>で機種を並べています。</p>
+  <p>冷蔵庫やエアコンのように電気を使い続ける家電は、本体が安くても、使っているあいだの電気代で逆転することがあります。このサイトでは、本体の最安値（毎日自動で取得）に、国の省エネデータから計算した電気代を足した<strong>トータルコスト</strong>で機種を並べています。</p>
   <p class="eqline">トータルコスト ＝ 本体最安値 ＋ 消費電力量 × 電気料金単価 × 使用年数</p>
 </section>
 
@@ -17,6 +17,8 @@
     <tr><th>{{ c.label }}</th><td><a href="{{ s.g.id }}/models/{{ m.slug }}.html">{{ m.maker }} {{ m.model }}</a></td><td class="tot">{{ m.total|yen }}円</td></tr>
     {% endfor %}
   </table>
+  {% else %}
+  <p class="muted">価格は毎日少しずつ取得しています。取得でき次第、ランキングに載ります。</p>
   {% endif %}
   <p class="more-link"><a href="{{ s.g.id }}/index.html">{{ s.g.name }}のランキングをすべて見る ›</a></p>
 </section>

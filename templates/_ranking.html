@@ -36,7 +36,7 @@
   <p class="more-link"><a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}の全{{ c.ranked|length }}機種のランキングを見る →</a></p>
   {% endif %}
   {% if c.unpriced %}
-  <p class="muted">ほかに{{ c.unpriced|length }}機種は、在庫ありの新品価格が見つからないため表示していません（生産終了品など）。</p>
+  <p class="muted">ほかに{{ c.unpriced|length }}機種は、在庫ありの新品価格が見つからないため表示していません（生産終了品や、まだ価格を調べていない機種など）。</p>
   {% endif %}
 </section>
 {% endfor %}

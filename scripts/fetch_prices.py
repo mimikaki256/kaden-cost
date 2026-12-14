@@ -6,6 +6,7 @@
   python scripts/fetch_prices.py --limit 5           … 各ジャンルの先頭5機種だけ（お試し）
   python scripts/fetch_prices.py --model NR-B16C3 GR-V41GK … 指定した型番だけ
   --dry-run を付けると価格履歴を保存せず、APIの応答の要点を表示する
+  --all を付けると、価格が取れていない機種も毎日調べる（ふだんは週1回。下の ROTATE_DAYS）
 
 環境変数（ローカルでは .env に書いてもよい）:
   YAHOO_APPID      … Yahoo!デベロッパーネットワークのClient ID（必須）
@@ -18,6 +19,7 @@ import re
 import sys
 import time
 import unicodedata
+import zlib
 
 import requests
 
@@ -26,13 +28,16 @@ from common import list_genres, load_dotenv, load_history, load_models, normaliz
 API = "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch"
 JST = dt.timezone(dt.timedelta(hours=9))
 INTERVAL = 1.2  # APIの上限は1秒1リクエスト
+RECENT_DAYS = 14  # この日数以内に価格が取れた機種は毎日調べる
+ROTATE_DAYS = 7  # それ以外（販売終了など）は、この日数に1回だけ調べる（機種ごとに曜日をずらす）
+WAITS_429 = [60, 60, 120, 240, 240]  # 429 のときの待ち秒数（10〜40秒では解けず、約1分で解けることが多い）
 
 
-def search(params, retries=5):
+def search(params, retries=len(WAITS_429)):
     for i in range(retries):
         r = requests.get(API, params=params, timeout=20)
-        if r.status_code == 429:  # 利用制限 → 10, 20, 40, 80秒と待って再試行
-            wait = 10 * 2 ** i
+        if r.status_code == 429:  # 利用制限 → 待って再試行
+            wait = WAITS_429[i]
             print(f"  [429] {wait}秒待って再試行")
             time.sleep(wait)
             continue
@@ -120,6 +125,15 @@ def pick_for_genre(hits, m, genre):
                          s.get("outlier_ratio", 0), s.get("outlier_min_count", 3))
 
 
+def due_today(m, genre, today):
+    """最近価格が取れた機種は毎日、それ以外は ROTATE_DAYS 日に1回（型番から決まる日）だけ調べる"""
+    day = dt.date.fromisoformat(today)
+    hist = load_history(m["slug"], genre.prices_dir)
+    if hist and (day - dt.date.fromisoformat(hist[-1]["date"])).days <= RECENT_DAYS:
+        return True
+    return zlib.crc32(m["slug"].encode()) % ROTATE_DAYS == day.toordinal() % ROTATE_DAYS
+
+
 def fetch_genre(genre, appid, aff, args, today):
     s = genre["search"]
     models = load_models(genre)
@@ -128,6 +142,10 @@ def fetch_genre(genre, appid, aff, args, today):
         models = [m for m in models if normalize(m["model"]) in want]
     if args.limit:
         models = models[: args.limit]
+    if not (args.model or args.all):
+        total = len(models)
+        models = [m for m in models if due_today(m, genre, today)]
+        print(f"[{genre.id}] 今日調べる機種: {len(models)}/{total}（価格が取れていない機種は{ROTATE_DAYS}日に1回）")
     found = 0
     for m in models:
         params = {
@@ -186,6 +204,7 @@ def main():
     ap.add_argument("--limit", type=int, help="各ジャンルの先頭からこの数の機種だけ取得")
     ap.add_argument("--model", nargs="+", help="指定した型番だけ取得")
     ap.add_argument("--dry-run", action="store_true", help="保存せず応答の要点を表示")
+    ap.add_argument("--all", action="store_true", help="価格が取れていない機種も今日すべて調べる")
     ap.add_argument("--genres", help="ジャンルのフォルダの親（省略時 genres/）。下書きの確認用：--genres drafts --dry-run")
     args = ap.parse_args()
 
