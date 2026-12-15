@@ -173,3 +173,25 @@ hits13 = merge_hits([{"name": "SMP-D12L-W", "price": 200000, "url": "a"}, {"name
 assert [h["url"] for h in hits13] == ["a", "b", "c"]
 assert pick_for_genre(hits13, drum, {"search": {}, "class_field": "type_size"})["url"] == "c"
 print("OK13")
+
+# 短い型番が無関係の商品に一致する場合と、型番入りの付属品・セット品（いずれも 2026-12-14 の実データ）
+from common import GENRES, Genre, slugify  # noqa: E402
+
+for gid, model, maker, size, price, name, want in [
+    ("reizouko", "AF156", "アイリスオーヤマ", 156, 27980, "並行輸入品 ALFA AF156 LU フロントウィンドウレギュレーター 96-07", False),
+    ("reizouko", "AF156", "アイリスオーヤマ", 156, 27980, "冷蔵庫 156L 2ドア AF156-W", True),
+    ("reizouko", "MR-P15M", "三菱電機", 146, 39799, "三菱電機 MR-P15M-B [マットサンドブラック]", True),  # メーカー名だけでもよい
+    ("reizouko", "JR-F15KS", "Haier", 150, 66383, "Haier 冷蔵庫 JR-F15KS(K) JW-U61MK(K) 家電3点セット", False),
+    ("reizouko", "MR-CX37M", "三菱電機", 365, 107600, "三菱 冷蔵庫　MR-CX37K-H 365L　※MR-CX37M-H の前機種", False),
+    ("reizouko", "MR-WZ50M", "三菱電機", 495, 182000, "前モデル特価 三菱 冷蔵庫 MR-WZ50M-W 前モデル特価", True),
+    ("freezer", "ZC100", "SAMKYO", 100, 11000, "贅沢ドリップコーヒー からす麦クッキーギフト(ZC-100)", False),
+    ("tv", "65U85", "iFFALCON", 65, 25282, "TCL iFFALCON 65U85 [65インチ] 互換品 液晶テレビ保護パネル 65型", False),
+    ("tv", "4T-C43GJ1", "シャープ", 43, 18600, "シャープ テレビ用 リモコン 4T-C43GJ1、4T-C43GJ2 対応", False),
+    ("tv", "32WX1", "WIS", 32, 20000, "SWISS 32WX1 腕時計", False),
+]:
+    g14 = Genre(GENRES / gid)
+    m14 = {"model": model, "maker": maker, "variants": "", g14["class_field"]: size}
+    got = pick_for_genre([{"name": name, "price": price, "url": "x"}], m14, g14)
+    assert (got is not None) == want, (model, name)
+assert slugify("センサ-60D") != slugify("60D") == "60d"
+print("OK14")

@@ -11,6 +11,7 @@ import json
 import os
 import re
 import unicodedata
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,8 +70,10 @@ def normalize(text: str) -> str:
 
 def slugify(model: str) -> str:
     t = unicodedata.normalize("NFKC", model).lower()
-    t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
-    return t or "model"
+    s = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+    if re.search(r"[ぁ-んァ-ヶ一-龠]", t):  # 日本語を落とすと「センサ-60D」と「60D」が同じ名前になるため区別を付ける
+        s = f"{s}-{zlib.crc32(t.encode()) % 65536:04x}".strip("-")
+    return s or "model"
 
 
 def _num(v, typ):

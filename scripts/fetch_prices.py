@@ -57,7 +57,9 @@ def model_pattern(model):
 
 # 「（旧型番）同等品」「（旧型番）の後継品」「後継品番:（新型番）」は、その型番ではない商品の説明。
 # 「（型番） 後継品番:…」はその型番の商品なので、後ろに「番」や「:」が続くものは除く
-_REF_AFTER = re.compile(r"\s*(?:[\-(]?\s*[A-Z]{1,3}\s*\)?)?\s*の?\s*(?:同等品|相当品|後継品|後継機種|後継機|後継モデル)(?!番|種|\s*:)")
+_REF_AFTER = re.compile(r"\s*(?:[\-(]?\s*[A-Z]{1,3}\s*\)?)?\s*の?\s*(?:同等品|相当品|後継品|後継機種|後継機|後継モデル)(?!番|種|\s*:)"
+                        # 「※（新型番） の前機種」は旧機種の商品の説明。「前モデル特価」はその機種自身のことなので「の」を必須にする
+                        r"|\s*(?:[\-(]?\s*[A-Z]{1,3}\s*\)?)?\s*の\s*(?:前機種|旧機種|前モデル|旧モデル)")
 _REF_BEFORE = re.compile(r"後継(?:品番|品|機種|機|型番|モデル)?\s*:\s*$")
 
 
@@ -67,8 +69,20 @@ def mentions_model(pattern, name):
                for m in pattern.finditer(name))
 
 
+def mentions_maker(name, makers):
+    """商品名にメーカー名があるか。英字のメーカー名は、ほかの単語の一部（SWISS の中の WIS など）を数えない"""
+    up = name.upper()
+    return any(re.search(r"(?<![A-Z])" + re.escape(x) + r"(?![A-Z])", up) if x.isascii() else x in up for x in makers)
+
+
+def maker_names(m):
+    """機種リストのメーカー名を照合用に分ける（「APEX、QUALL」→ APEX・QUALL）"""
+    names = re.split(r"[、,/・]", unicodedata.normalize("NFKC", m.get("maker") or "").upper())
+    return [x.strip() for x in names if x.strip()]
+
+
 def pick_cheapest(hits, model, exclude_words, accessory_words=(), accessory_price_max=0, min_price=1,
-                  exclude_shops=(), outlier_ratio=0, outlier_min_count=3):
+                  exclude_shops=(), outlier_ratio=0, outlier_min_count=3, require_words=(), makers=()):
     """型番が一致する新品・在庫ありの商品から最安を選ぶ。
     exclude_words … 含むと常に除外（中古など）
     accessory_words … 含み、かつ accessory_price_max 円未満なら付属品とみなして除外
@@ -76,7 +90,9 @@ def pick_cheapest(hits, model, exclude_words, accessory_words=(), accessory_pric
     min_price … これ未満は付属品・誤登録とみなして除外
     exclude_shops … 店名に含むと除外（リサイクルショップなど中古品の店）
     outlier_ratio … 候補が outlier_min_count 件以上あるとき、候補の価格の中央値×この比率
-                    より安いものは除外（専門外の店の誤登録・相場から外れた最安対策。0で無効）"""
+                    より安いものは除外（専門外の店の誤登録・相場から外れた最安対策。0で無効）
+    require_words … 商品名に、このどれか（「冷蔵庫」など）か makers のどれかが必要
+                    （「AF156」「60D」のような短い型番が、車の部品など無関係の商品に一致するため。空なら判定しない）"""
     models = [model] if isinstance(model, str) else list(model)  # 色違いの型番も並べて渡せる
     pats = [model_pattern(x) for x in models]
     ok = []
@@ -85,6 +101,8 @@ def pick_cheapest(hits, model, exclude_words, accessory_words=(), accessory_pric
         if not any(mentions_model(p, name.upper()) for p in pats):
             continue  # 型番が商品名に含まれないものは除外（別機種対策）
         if any(w in name for w in exclude_words):
+            continue
+        if require_words and not (any(w.upper() in name.upper() for w in require_words) or mentions_maker(name, makers)):
             continue
         if not h.get("inStock", True):
             continue
@@ -152,7 +170,8 @@ def pick_for_genre(hits, m, genre):
     s = genre["search"]
     return pick_cheapest(hits, model_names(m), s.get("exclude_words", []), s.get("accessory_words", []),
                          s.get("accessory_price_max", 0), min_price_for(m, genre), s.get("exclude_shops", []),
-                         s.get("outlier_ratio", 0), s.get("outlier_min_count", 3))
+                         s.get("outlier_ratio", 0), s.get("outlier_min_count", 3),
+                         s.get("require_words", []), maker_names(m))
 
 
 def due_today(m, genre, today):
@@ -186,7 +205,8 @@ def fetch_genre(genre, appid, aff, args, today):
             "sort": "+price",
             "results": 50,
             # 安い順だと部品・付属品が上位を埋めて本体が圏外になるため、下限価格を付ける
-            "price_from": s.get("price_from", 15000),
+            # 大型ほど下限を上げる（大型テレビの保護パネルなど、price_from より高い付属品があるため）
+            "price_from": max(s.get("price_from", 15000), min_price_for(m, genre)),
             "image_size": 300,
         }
         if aff:

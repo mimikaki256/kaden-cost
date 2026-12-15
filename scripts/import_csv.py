@@ -160,8 +160,8 @@ def build_models(genre, rows):
 
 
 def color_key(model):
-    """色コード（-W、(W)、_GY、ハイフンなしの WH など）を除いた型番"""
-    m = COLOR.sub("", model)
+    """色コード（-W、(W)、_GY、ハイフンなしの WH など）を除いた型番（大文字・小文字の違いは無視。ICNh5123＝ICNH5123）"""
+    m = COLOR.sub("", model.upper())
     m = re.sub(r"_[A-Z]{1,3}$", "", m)
     nh = NOHYPHEN_COLOR.match(m)
     return nh.group(1) if nh and nh.group(2) in COLOR_CODES else m
@@ -200,7 +200,7 @@ def add_new(genre, models, checked):
             print(f"   {r['model']}: 型番の括弧が対応しないため除外")
             continue
         keys = {color_key(n) for n in names}
-        keys |= {n[:-len(c)] for n in names for c in COLOR_CODES if n.endswith(c)}  # NR-179DRBK → NR-179DR
+        keys |= {n.upper()[:-len(c)] for n in names for c in COLOR_CODES if n.upper().endswith(c)}  # NR-179DRBK → NR-179DR
         if keys & known.keys():
             continue
         base = known.get(color_key(r["model"][:-1])) if r["model"].endswith("L") else None
