@@ -78,6 +78,7 @@
   ],
   "search": {
     "price_from": 15000,
+    "small": {"field": "capacity_l", "max": 100, "search": {"price_from": 8000, "accessory_price_max": 8000}},
     "require_words": ["冷蔵", "冷凍庫"],
     "exclude_words": [
       "中古",

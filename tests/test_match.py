@@ -292,3 +292,21 @@ for name, want in [
 assert pick_cheapest([{"name": "SMP-F41C 冷蔵庫 法人様限定販売", "price": 80000},
                       {"name": "SMP-F41C 冷蔵庫", "price": 90000}], "SMP-F41C", EX)["price"] == 90000
 print("OK20")
+
+# 小型機だけ検索の下限価格を下げる（2026-12-16 の dry-run の実データ。47Lの冷蔵庫と小型の照明）
+from fetch_prices import search_for
+_gs = {x.id: x for x in list_genres()}
+_f, _l = _gs["reizouko"], _gs["light"]
+_m47 = {"maker": "maxzen", "model": "JR047HM01", "capacity_l": 47, "variants": "JR047HM01BK"}
+_hit = [{"name": "冷蔵庫 一人暮らし 47L MAXZEN 小型 1ドア 左右付け替え対応 JR047HM01BK ブラック", "price": 9980}]
+assert search_for(_m47, _f)["price_from"] == 8000
+assert pick_for_genre(_hit, _m47, _f)["price"] == 9980
+assert search_for(dict(_m47, capacity_l=121), _f)["price_from"] == 15000
+assert pick_for_genre(_hit, dict(_m47, capacity_l=121), _f) is None
+_sm = {"maker": "アイリスオーヤマ", "model": "SCL6L-H", "annual_kwh": 7.8, "variants": ""}
+_hit = [{"name": "アイリスオーヤマ SCL6L-H 小型シーリングライト 高効率 電球色", "price": 1590},
+        {"name": "SCL6L-H 用 交換 カバー シーリングライト", "price": 1200}]
+assert pick_for_genre(_hit, _sm, _l)["price"] == 1590
+assert pick_for_genre(_hit, dict(_sm, annual_kwh=74), _l) is None
+assert search_for(_sm, _gs["tv"]) is _gs["tv"]["search"]  # small のないジャンルはそのまま
+print("OK21")

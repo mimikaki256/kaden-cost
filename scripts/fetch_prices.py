@@ -153,10 +153,19 @@ def pick_cheapest(hits, model, exclude_words, accessory_words=(), accessory_pric
     return min(ok, key=lambda h: h["price"]) if ok else None
 
 
+def search_for(m, genre):
+    """その機種に使う検索設定。genre.json の search.small に当てはまる小型機は、下限価格などを差し替える
+    （小型機は本体が安く、ジャンル共通の下限価格だと安い出品が検索から外れるため）"""
+    s = genre["search"]
+    small = s.get("small")
+    size = m.get(small["field"]) if small else None
+    return dict(s, **small["search"]) if size is not None and size <= small["max"] else s
+
+
 def min_price_for(m, genre):
     """その機種で「これより安いのはおかしい」価格。min_price と、
     容量など1単位あたりの下限（冷蔵庫なら1Lあたり100円）×容量 の大きいほう"""
-    s = genre["search"]
+    s = search_for(m, genre)
     floor = s.get("min_price", 1)
     per = s.get("min_price_per_class_unit")
     size = m.get(genre["class_field"])
@@ -195,7 +204,7 @@ def merge_hits(hits):
 
 def pick_for_genre(hits, m, genre):
     """genre.json の search 設定で pick_cheapest を呼ぶ"""
-    s = genre["search"]
+    s = search_for(m, genre)
     return pick_cheapest(hits, model_names(m), s.get("exclude_words", []), s.get("accessory_words", []),
                          s.get("accessory_price_max", 0), min_price_for(m, genre), s.get("exclude_shops", []),
                          s.get("outlier_ratio", 0), s.get("outlier_min_count", 3),
@@ -237,7 +246,7 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
             "results": 50,
             # 安い順だと部品・付属品が上位を埋めて本体が圏外になるため、下限価格を付ける
             # 大型ほど下限を上げる（大型テレビの保護パネルなど、price_from より高い付属品があるため）
-            "price_from": max(s.get("price_from", 15000), min_price_for(m, genre)),
+            "price_from": max(search_for(m, genre).get("price_from", 15000), min_price_for(m, genre)),
             "image_size": 300,
         }
         if aff:
