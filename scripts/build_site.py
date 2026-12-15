@@ -33,6 +33,8 @@ NEAR_N = 2  # 機種ページ：順位の前後それぞれ何機種を比較に
 COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキングのページ
 HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
 REVERSAL = "gyakuten.html"  # 本体が安いのにトータルで高くつく理由（解説）のページ
+KAIKAE = "kaikae.html"  # 買い替えると電気代はいくら変わるか（解説）のページ
+KAIKAE_MIN_RATE = 0.05  # 買い替え：年間電気代の変化がこの割合未満なら「ほとんど変わらない」
 HALF_MIN = 10  # 「安い半分と高い半分」の比較に使う区分の最小機種数
 DEFAULT_RATE = 31  # 電気料金単価の初期値（円/kWh）
 
@@ -245,6 +247,31 @@ def reversal_data(per_genre, cr_cats):
             "n_halves_rev": sum(1 for x in halves if x["cheap_cost"] > x["dear_cost"])}
 
 
+def kaikae_data(d, rate, years_of):
+    """買い替えページ用：data/kaikae.json に年間電気代の差（円、正＝最近の機種のほうが安い）を付ける"""
+    cats = [c for c in d["categories"] if c["classes"]]
+    flat = []
+    for c in cats:
+        for x in c["classes"]:
+            x["diff"] = (x["old"]["median"] - x["new"]["median"]) * rate
+            x["rate"] = x["new"]["median"] / x["old"]["median"] - 1
+            x["spread"] = (x["new"]["p90"] - x["new"]["p10"]) * rate
+            x["kind"] = ("down" if x["rate"] <= -KAIKAE_MIN_RATE else
+                         "up" if x["rate"] >= KAIKAE_MIN_RATE else "flat")
+            flat.append((c, x))
+    count = {k: sum(1 for _, x in flat if x["kind"] == k) for k in ("down", "up", "flat")}
+    cands = [(c, x) for c, x in flat if x["diff"] > 0 and c["genre"] in years_of]
+    best = max(cands, key=lambda t: t[1]["diff"], default=None)
+    return {"new": d["new"], "min_n": d["min_n"], "max_size_shift": d["max_size_shift"], "cats": cats,
+            "all": d["categories"], "ids": {c["genre"] for c in cats}, "n_classes": len(flat),
+            "n_down": count["down"], "n_up": count["up"], "n_flat": count["flat"],
+            "min_rate": round(KAIKAE_MIN_RATE * 100),
+            "n_spread": sum(1 for _, x in flat if x["spread"] > abs(x["diff"])),
+            "aircon_old": next(("〜".join(map(str, c["old"])) for c in cats if c["id"] == "aircon"), ""),
+            "oldest": min(c["old"][0] for c in cats), "downloaded": max(c["downloaded"] for c in cats),
+            "best": {"cat": best[0], "cls": best[1], "years": years_of[best[0]["genre"]]} if best else None}
+
+
 def in_class(c, v):
     """区分に入るか：数値の範囲（min〜max）か、文字列の値（value。温水洗浄便座の貯湯式／瞬間式など）"""
     if v is None:
@@ -329,6 +356,7 @@ def build(genres_dir=None, out=None, only=None):
                 "cost_ranking": COST_RANKING if (ROOT / "data" / "cost_ranking.json").exists() else None,
                 "heating": HEATING if (ROOT / "data" / "heating.json").exists() else None,
                 "reversal": REVERSAL,
+                "kaikae": KAIKAE if (ROOT / "data" / "kaikae.json").exists() else None,
                 # CSS・JS を変えたときにブラウザの古いキャッシュを使わせないための版番号（static/ の中身から作る）
                 "asset_v": asset_version()}
 
@@ -413,6 +441,13 @@ def build(genres_dir=None, out=None, only=None):
     write(REVERSAL, "reversal.html", root="", rv=reversal_data(per_genre, cats), rate=DEFAULT_RATE,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("トータルコストが逆転する理由", REVERSAL)])])
     urls.append(REVERSAL)
+    # 買い替えると電気代はいくら変わるか（data/kaikae.json は scripts/make_kaikae.py で作る）
+    kp = ROOT / "data" / "kaikae.json"
+    if kp.exists():
+        kk = kaikae_data(json.loads(kp.read_text(encoding="utf-8")), DEFAULT_RATE, years_of)
+        write(KAIKAE, "kaikae.html", root="", kk=kk, rate=DEFAULT_RATE, genre_ids={g.id for g in genres},
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("買い替えると電気代はいくら変わるか", KAIKAE)])])
+        urls.append(KAIKAE)
     write("index.html", "home.html", summary=summary, root="")
     write("about.html", "about.html", root="",
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("計算方法・出典", "about.html")])])

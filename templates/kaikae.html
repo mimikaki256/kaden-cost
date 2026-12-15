@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}家電を買い替えると電気代はいくら変わる？ 冷蔵庫・エアコン・テレビなどをデータで比較｜{{ site.site_name }}{% endblock %}
+{% block description %}数年前に登録された機種と最近の機種の年間消費電力量を、同じサイズどうしで比べました。買い替えで電気代が下がった家電と、ほとんど変わらない家電を、国の省エネデータの集計で示します。{% endblock %}
+{% macro signed(v) %}{% if v|round >= 1 %}−{{ v|yen }}円{% elif v|round <= -1 %}＋{{ (-v)|yen }}円{% else %}ほぼ同じ{% endif %}{% endmacro %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 買い替えると電気代はいくら変わるか</p>
+<section class="lead">
+  <h1>家電を買い替えると、電気代はいくら変わる？</h1>
+  <p>国の省エネデータに登録されている機種を、<strong>数年前に掲載された機種</strong>と<strong>最近（{{ kk.new[0] }}〜{{ kk.new[1] }}年）掲載された機種</strong>に分け、同じサイズどうしで年間電気代の中央値を比べました（電気料金単価{{ rate }}円/kWh）。</p>
+  <p>比べられた{{ kk.n_classes }}区分のうち、年間電気代が{{ kk.min_rate }}%以上下がっていたのは<strong>{{ kk.n_down }}区分</strong>、{{ kk.min_rate }}%以上上がっていたのは{{ kk.n_up }}区分、残りの<strong>{{ kk.n_flat }}区分はほとんど変わっていません</strong>。「新しい機種なら電気代が下がる」とは限らず、家電の種類によって違います。</p>
+</section>
+
+<section>
+  <h2>1. 家電・サイズ別の年間電気代の変化</h2>
+  <div class="scroll">
+  <table class="rank rv">
+    <thead><tr><th>家電（サイズ）</th><th class="r">数年前の機種</th><th class="r">最近の機種</th><th class="r">年間の差</th></tr></thead>
+    <tbody>
+    {% for c in kk.cats %}{% for x in c.classes %}
+    <tr>
+      <td class="name">{% if c.genre in genre_ids %}<a href="{{ c.genre }}/class/{{ x.id }}.html"><span class="mk">{{ c.name }}（{{ c.old[0] }}〜{{ c.old[1] }}年と比較）</span><b>{{ x.label }}</b></a>{% else %}<span class="mk">{{ c.name }}（{{ c.old[0] }}〜{{ c.old[1] }}年と比較）</span><b>{{ x.label }}</b>{% endif %}</td>
+      <td class="r">{{ (x.old.median * rate)|yen }}円<br><span class="note">{{ x.old.n|yen }}機種</span></td>
+      <td class="r">{{ (x.new.median * rate)|yen }}円<br><span class="note">{{ x.new.n|yen }}機種</span></td>
+      <td class="r{% if x.kind == 'down' %} tot{% endif %}">{% if x.kind == 'down' %}<b>{{ signed(x.diff) }}</b>{% else %}{{ signed(x.diff) }}{% endif %}<br><span class="note">{{ "%+.0f"|format(x.rate * 100) if (x.rate * 100)|round|abs >= 1 else "±0" }}%</span></td>
+    </tr>
+    {% endfor %}{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">金額は、各時期に掲載された機種の年間消費電力量の中央値から計算しています。「−」は最近の機種のほうが電気代が安いことを示します。中央値どうしの比較なので、特定の機種から買い替えたときの差ではありません。</p>
+  <p class="note">エアコンの「＋」は、最近の機種の性能が落ちたという意味ではありません。今の基準は2022年度に決まったため、{{ kk.aircon_old }}年の掲載分は、今の基準で登録されている一部の機種に限られ、機種の顔ぶれが最近とは違います。</p>
+</section>
+
+<section>
+  <h2>2. 新しさより、機種選びの差のほうが大きいことも</h2>
+  <p>最近掲載された機種の中だけで、電気代の安い機種と高い機種（安いほうから10%目と90%目）の差を出し、上の「時期による差」と並べました。{% if kk.n_spread == kk.n_classes %}比べた<strong>{{ kk.n_classes }}区分のすべてで、{% else %}比べた{{ kk.n_classes }}区分のうち<strong>{{ kk.n_spread }}区分で、{% endif %}最近の機種どうしの差のほうが大きく</strong>なっています。買い替えるときは、新しいかどうかだけでなく、消費電力量を機種ごとに見比べる必要があります。</p>
+  <div class="scroll">
+  <table class="rank rv">
+    <thead><tr><th>家電（サイズ）</th><th class="r">時期による差<br>（年間）</th><th class="r">最近の機種どうしの差<br>（年間）</th></tr></thead>
+    <tbody>
+    {% for c in kk.cats %}{% for x in c.classes %}
+    <tr>
+      <td class="name"><span class="mk">{{ c.name }}</span><b>{{ x.label }}</b></td>
+      <td class="r">{{ x.diff|abs|yen }}円</td>
+      <td class="r">{{ x.spread|yen }}円</td>
+    </tr>
+    {% endfor %}{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>3. 電気代の差で、買い替え代の元は取れる？</h2>
+  <p>まだ使える家電を買い替える場合は、次の式で考えられます。</p>
+  <p class="eqline">元が取れる年数 ＝ 新しい機種の本体価格 ÷ 年間電気代の差</p>
+  {% set b = kk.best %}
+  {% if b %}<p>上の表で電気代の下がり幅が最も大きいのは、{{ b.cat.name }}の{{ b.cls.label }}で年{{ b.cls.diff|yen }}円です。{{ b.years }}年（{{ b.cat.name }}の使用年数の目安）使い続けても、電気代の差は合計{{ (b.cls.diff * b.years)|yen }}円です。新しい機種の本体価格がこれより高ければ、<strong>電気代の差だけでは買い替え代を取り戻せません</strong>。</p>{% endif %}
+  <p>一方、故障や寿命でどのみち買い替えるなら、比べるのは「新しい機種どうし」の本体価格と電気代です。その計算は{% for g in genres if g.id in kk.ids %}<a href="{{ g.id }}/index.html">{{ g.name }}</a>{% if not loop.last %}・{% endif %}{% endfor %}などの各ランキングにあります。考え方は<a href="{{ reversal }}">本体が安いのにトータルで高くつく理由</a>で説明しています。</p>
+</section>
+
+<section>
+  <h2>4. 10年以上前の家電とは、カタログの数字で比べられない</h2>
+  <p>消費電力量の測り方は、途中で変わっています。古いカタログや本体のラベルの数字と、今の機種の数字をそのまま引き算しても、正しい差にはなりません。</p>
+  <ul>
+    <li><b>冷蔵庫</b>：2015年にJISの測定方法が改正されました（<a href="https://www.cao.go.jp/consumer/iinkai/2015/205/doc/20151106_shiryou1_3.pdf" rel="noopener">日本電機工業会の資料</a>）。</li>
+    <li><b>エアコン</b>：今の基準（壁掛形は2027年度目標）は2013年版のJISで計算し、それより前の基準は2005年版のJISで計算しています（<a href="https://www.cao.go.jp/consumer/iinkai/2022/379/doc/20220916_shiryou2-6.pdf" rel="noopener">消費者委員会の資料</a>）。</li>
+    <li><b>テレビ</b>：今の基準（2026年度目標）は1日5.1時間、それより前の基準は1日4.5時間の視聴で計算しています（<a href="https://www.cao.go.jp/consumer/iinkai/2021/349/doc/20210805_shiryou1_8.pdf" rel="noopener">消費者委員会の資料</a>）。</li>
+  </ul>
+  <p>このページでは、家電の種類ごとに同じ目標年度の基準で登録された値だけを使っています。そのため、比べられるのは最も古くて{{ kk.oldest }}年の掲載分までです。それより古い家電からの買い替えでどれだけ変わるかは、このデータでは分かりません。</p>
+</section>
+
+<section>
+  <h2>集計の方法と注意</h2>
+  <ul>
+    <li>出典：<a href="https://seihinjyoho.go.jp/csvdl.html" rel="noopener">省エネ型製品情報サイト（資源エネルギー庁）の登録データ</a>（{{ kk.downloaded }}取得）。時期ごとに、同じ型番は1件として数えています。</li>
+    <li>時期は、発売日ではなく「本サイト掲載日」で分けています。掲載日は発売日と同じとは限らず、前から売られていた機種が後から掲載されていることもあります。</li>
+    <li>「数年前」の時期は、今と同じ基準の値がまとまって登録されている時期を家電ごとに選んでいます。登録が残っている機種だけの集計で、売れた台数は反映していません。</li>
+    <li>どちらかの時期が{{ kk.min_n }}機種未満の区分と、サイズの中央値が{{ (kk.max_size_shift * 100)|round|int }}%より大きくずれている区分は、正しく比べられないため外しました。外した区分：{% for c in kk.all if c.excluded %}{{ c.name }}（{% for x in c.excluded %}{{ x.label }}{% if not loop.last %}、{% endif %}{% endfor %}）{% if not loop.last %}／{% endif %}{% endfor %}。</li>
+    <li>消費電力量は決められた条件で測った値です。実際の電気代は、使う時間・季節・地域・設定・契約プランと、使っている家電の状態で変わります。</li>
+  </ul>
+</section>
+{% endblock %}
