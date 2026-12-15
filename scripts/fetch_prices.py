@@ -78,6 +78,18 @@ _PART_BEFORE = re.compile(r"(?:適応|適合|適用)(?:機種|品番|型番)|(?<
 _PART_AFTER = re.compile(r"(?:-[A-Z0-9]{1,4})?" + _SUFFIX + r"(?:[、,・/]\s*[A-Z0-9\-]{5,}\s*)*[】≫》\])]?\s*(?:専用|用(?!途)|に?(?:適合|適応))")
 
 
+# だれでも新品として買えるとは限らない出品。個人は買えない「法人様限定販売」「事業者様限定」「個人宅不可」と、
+# アウトレットと同じ扱いにする開封品・箱の傷み・展示品。「個人宅配送可」「未開封」や、保証だけの「修理対応(法人限定)」は除外しない
+_RESTRICTED = re.compile(r"(?<!対応\()法人様?(?:・店舗様?)?(?:限定|のみ|専用|宛|届|または|又は)|(?:事業者|業者)様?(?:限定|のみ|専用|宛)"
+                         r"|個人宅(?:様)?(?:へ|への|は)?\s*(?:の)?(?:配送|配達|お届け)?(?:は)?\s*(?:不可|NG|できません|出来ません)"
+                         r"|(?<!未)開封(?:のみ|済|品)|外箱不良|箱\s*(?:きず|キズ|傷|破れ|やぶれ|潰れ|つぶれ|不良|痛み|傷み)|展示(?:モデル|機|処分)")
+
+
+def is_restricted(name):
+    """購入者が限られる出品や、開封品・外箱不良品などか（商品名は NFKC 済みのもの）"""
+    return bool(_RESTRICTED.search(name))
+
+
 def mentions_model(pattern, name):
     """商品名（NFKC・大文字）に、その商品自身の型番として一致する箇所があるか"""
     return any(not _REF_AFTER.match(name, m.end()) and not _REF_BEFORE.search(name[:m.start()])
@@ -116,7 +128,7 @@ def pick_cheapest(hits, model, exclude_words, accessory_words=(), accessory_pric
         name = unicodedata.normalize("NFKC", h.get("name", ""))
         if not any(mentions_model(p, name.upper()) for p in pats):
             continue  # 型番が商品名に含まれないものは除外（別機種対策）
-        if any(w in name for w in exclude_words):
+        if any(w in name for w in exclude_words) or is_restricted(name):
             continue
         if require_words and not (any(w.upper() in name.upper() for w in require_words) or mentions_maker(name, makers)):
             continue

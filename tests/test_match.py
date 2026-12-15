@@ -268,3 +268,27 @@ with tempfile.TemporaryDirectory() as _d:
 assert [r["model"] for r in _rows] == ["X-2"] and len(_dropped) == 1
 assert _g["catalog_csv"]["listed_since"] == "2023-01-01"
 print("OK19")
+
+# 個人が買えない出品と、開封品・外箱不良品（2026-12-15 の定期取得の実データ）
+from fetch_prices import is_restricted
+for name, want in [
+    ("LGC45120 シーリングライト 〜10畳 法人様限定販売", True),
+    ("ハイセンス 32A4S 32型 液晶テレビ メーカー直送 法人限定 代引不可", True),
+    ("MSZ-GV5626S-W 18畳 三菱電機 エアコン【法人・店舗限定】", True),
+    ("AY-U28DM シャープ 直送 旧品番AY-T28DM 法人届限定価格", True),
+    ("★当日出荷 事業者様限定★ 三菱『 MSZ-KXV2526-W 』エアコン", True),
+    ("【事業者様宛 送料無料】三菱電機MSZ-GV4025S-W", True),
+    ("アイリスオーヤマ 【別途送料】【個人宅不可】 冷凍冷蔵庫 401L IRSN-40A-S", True),
+    ("【法人または西濃運輸引き取り】三菱 エアコン 8畳 MSZ-KXV2526-W", True),
+    ("個人宅配送可 MSZ-AXV3625-W ルームエアコン 12畳用", False),
+    ("ソニー 55V型 法人向けブラビア FW-55BT31K【3年保証・オンサイト修理対応(法人限定)】", False),
+    ("LG 有機ELテレビ OLED55C6PJA【外箱不良品】", True),
+    ("【新品(開封のみ・箱きず・やぶれ)】 炊飯器 SR-N310E-W", True),
+    ("新品・未開封・展示モデル 電子レンジ NE-BS9D-WJ", True),
+    ("新品未開封品 電子レンジ NE-BS9D-WJ", False),
+    ("冷凍ごみ箱 におわんぽい 20L CCN-FTB20", False),
+]:
+    assert is_restricted(name) == want, name
+assert pick_cheapest([{"name": "SMP-F41C 冷蔵庫 法人様限定販売", "price": 80000},
+                      {"name": "SMP-F41C 冷蔵庫", "price": 90000}], "SMP-F41C", EX)["price"] == 90000
+print("OK20")
