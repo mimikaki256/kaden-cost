@@ -62,10 +62,16 @@ _REF_AFTER = re.compile(r"\s*(?:[\-(]?\s*[A-Z]{1,3}\s*\)?)?\s*の?\s*(?:同等�
                         r"|\s*(?:[\-(]?\s*[A-Z]{1,3}\s*\)?)?\s*の\s*(?:前機種|旧機種|前モデル|旧モデル)")
 _REF_BEFORE = re.compile(r"後継(?:品番|品|機種|機|型番|モデル)?\s*:\s*$")
 
+# 「便ふた 適応機種:（型番）、（型番）…」「（型番）用 リモコン」は交換部品の説明。「適応機種」より後ろの型番はすべて部品の対象とみなす。
+# 「対応機種」は「Wi-Fi対応機種 （型番）」のように本体の説明にも使うため、前に言葉が続かないときだけ
+_PART_BEFORE = re.compile(r"(?:適応|適合|適用)(?:機種|品番|型番)|(?<!\w)対応(?:機種|品番|型番)")
+_PART_AFTER = re.compile(r"\s*(?:[\-(]\s*[A-Z]{1,3}\s*\)?)?\s*(?:専用|用(?!途)|に?(?:適合|適応))")
+
 
 def mentions_model(pattern, name):
     """商品名（NFKC・大文字）に、その商品自身の型番として一致する箇所があるか"""
     return any(not _REF_AFTER.match(name, m.end()) and not _REF_BEFORE.search(name[:m.start()])
+               and not _PART_AFTER.match(name, m.end()) and not _PART_BEFORE.search(name[:m.start()])
                for m in pattern.finditer(name))
 
 

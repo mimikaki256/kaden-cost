@@ -195,3 +195,17 @@ for gid, model, maker, size, price, name, want in [
     assert (got is not None) == want, (model, name)
 assert slugify("センサ-60D") != slugify("60D") == "60d"
 print("OK14")
+
+# 交換部品の商品名にある「適応機種（型番）」「（型番）用」は、その型番の本体ではない（先頭の1件は 2026-12-15 の実データをもとにしたもの）
+for model, name, want in [
+    ("TCF8GM44", "TCM7944 #NW1 (ホワイト) TOTOウォシュレット 便ふた組品 フタ 適応機種 TCF8GM34、TCF8GM44", False),
+    ("TCF8GM44", "TOTO ウォシュレット 便ふた 適応機種:TCF8GM44", False),
+    ("TCF8GM44", "TOTO ウォシュレット TCF8GM44 #NW1 ホワイト", True),
+    ("SMP-7S1", "洗濯機 糸くずフィルター 対応機種 SMP-7S1", False),
+    ("SMP-7S1", "WI-FI対応機種 SMP-7S1 ドラム式洗濯機", True),
+    ("SMP-7S1", "SMP-7S1-W用 給水ホース", False),
+    ("SMP-7S1", "SMP-7S1 専用 架台", False),
+    ("SMP-8DL", "SMP-8DL 8畳用 シーリングライト", True),
+]:
+    assert mentions_model(model_pattern(model), name) == want, (model, name)
+print("OK15")
