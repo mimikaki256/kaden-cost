@@ -1,0 +1,142 @@
+{
+  "order": 10,
+  "name": "洗濯機",
+  "title": "洗濯機トータルコスト比較",
+  "tagline": "本体価格＋電気代＋水道代で、本当に安い洗濯機がわかる",
+  "lead": "洗濯機は1回ごとに電気と水を使い、洗濯だけなら電気代より水道代のほうが大きくかかります。本体の最安値に、使う年数分の電気代と水道代を足した<strong>トータルコスト</strong>で比べます。",
+  "kwh_label": "年間消費電力量",
+  "energy_source": "メーカー公式サイトの仕様表に載っている「定格洗濯時」（洗濯容量いっぱいを標準コースで洗って脱水まで）の消費電力量・標準使用水量に、年間の使用回数を掛けた値です。乾燥の電気代は含みません（ドラム式の洗濯乾燥時の消費電力量は機種ページに載せています）。50Hzと60Hzで値が違う機種は50Hzの値です。洗濯容量が大きい機種ほど1回の水量も多いため、比較は同じ区分の中での目安です。",
+  "usage": {
+    "kwh_field": "kwh_per_use",
+    "water_field": "water_l_per_use",
+    "uses_label": "年間の使用回数",
+    "default_uses": 365,
+    "uses_source": "1日1回×365日。製品評価技術基盤機構（NITE）「生活・行動パターン情報」の洗濯機の使用頻度（平成26年度調査、1,434人）で、夏・冬とも最も多い答えが週7回でした（https://www.nite.go.jp/chem/risk/exp_3_8_3.pdf）。真ん中の人の答え（中央値）は夏が週7回、冬が週5回です。回答者本人が洗濯する回数のため、使い方に合わせて変えて計算できます。",
+    "default_water_yen_per_m3": 311,
+    "water_source": "上水道の全国平均の供給単価173.90円/m³（日本水道協会「水道統計」令和5年度。大阪府の資料 https://www.pref.osaka.lg.jp/documents/126909/p20-21_suidouryoukinn.pdf に記載）＋下水道の全国平均の使用料単価137.3円/m³（令和5年度決算。総務省「下水道事業の現状等」令和7年7月 https://www.soumu.go.jp/main_content/001022599.pdf）の合計約311円/m³。いずれも1m³あたりの料金収入の全国平均で、基本料金を含みます。料金は地域によって大きく違うため、お住まいの単価に変えて計算できます。"
+  },
+  "default_unit_price_yen_per_kwh": 31,
+  "default_years": 10,
+  "years_basis": "平均使用年数",
+  "years_short": "内閣府「消費動向調査」（2026年3月調査）の電気洗濯機の平均使用年数10.1年をもとにしています。",
+  "years_source": "内閣府「消費動向調査」2026年3月調査の、買い替えをした世帯の電気洗濯機の平均使用年数10.1年を四捨五入しています（https://www.esri.cao.go.jp/jp/stat/shouhi/kekkanogaiyou2026.pdf）。",
+  "max_years": 20,
+  "price_history_days": 365,
+  "index_top_n": 10,
+  "class_name": "種類・洗濯容量",
+  "class_field": "type_size",
+  "class_unit": "",
+  "class_column_label": "種類・容量",
+  "classes": [
+    {
+      "id": "v7",
+      "label": "縦型 7kg以下",
+      "value": "縦型 7kg以下"
+    },
+    {
+      "id": "v9",
+      "label": "縦型 8〜9kg",
+      "value": "縦型 8〜9kg"
+    },
+    {
+      "id": "v10",
+      "label": "縦型 10kg以上",
+      "value": "縦型 10kg以上"
+    },
+    {
+      "id": "drum",
+      "label": "ドラム式",
+      "value": "ドラム式"
+    }
+  ],
+  "specs": [
+    {
+      "key": "type_size",
+      "label": "種類・容量",
+      "unit": "",
+      "type": "str"
+    },
+    {
+      "key": "capacity_kg",
+      "label": "洗濯容量",
+      "unit": "kg",
+      "type": "int"
+    },
+    {
+      "key": "kwh_per_use",
+      "label": "1回の消費電力量（洗濯のみ）",
+      "unit": "kWh",
+      "type": "float"
+    },
+    {
+      "key": "water_l_per_use",
+      "label": "1回の使用水量（洗濯のみ）",
+      "unit": "L",
+      "type": "float"
+    },
+    {
+      "key": "minutes",
+      "label": "洗濯の目安時間",
+      "unit": "分",
+      "type": "int"
+    },
+    {
+      "key": "dry_kwh_per_use",
+      "label": "洗濯乾燥1回の消費電力量（標準乾燥）",
+      "unit": "kWh",
+      "type": "float"
+    }
+  ],
+  "search": {
+    "price_from": 15000,
+    "exclude_words": [
+      "中古",
+      "展示品",
+      "訳あり",
+      "ジャンク",
+      "アウトレット",
+      "部品",
+      "パーツ",
+      "年製",
+      "年式",
+      "併売",
+      "リユース",
+      "USED",
+      "未使用品",
+      "ふるさと納税",
+      "工事費込",
+      "取付"
+    ],
+    "accessory_words": [
+      "洗濯槽クリーナー",
+      "洗剤",
+      "給水ホース",
+      "排水ホース",
+      "ホース",
+      "フィルター",
+      "糸くず",
+      "かさ上げ",
+      "防水パン",
+      "洗濯パン",
+      "置き台",
+      "カバー",
+      "マット",
+      "ラック",
+      "交換",
+      "交換用"
+    ],
+    "accessory_price_max": 15000,
+    "min_price": 15000,
+    "exclude_shops": [
+      "リサイクル",
+      "セカンドストリート",
+      "2nd STREET",
+      "お宝",
+      "リユース",
+      "中古",
+      "買取"
+    ],
+    "outlier_ratio": 0.6,
+    "outlier_min_count": 3
+  }
+}
