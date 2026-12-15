@@ -19,7 +19,7 @@
 {% endfor %}<link rel="stylesheet" href="{{ root }}static/style.css?v={{ asset_v }}">
 </head>
 <body>
-<div class="pr">当サイトはアフィリエイト広告（PR）を利用しています{% if site.amazon_tag %}（Yahoo!ショッピング・Amazonアソシエイトなど）{% endif %}。</div>
+<div class="pr">当サイトはアフィリエイト広告（PR）を利用しています{% if site.amazon_tag %}（Yahoo!ショッピング・Amazonアソシエイト{% if site.moshimo_rakuten_id %}・楽天市場{% endif %}など）{% endif %}。</div>
 <header class="site">
   <div class="bar">
     <a href="{{ root }}index.html" class="logo"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13.2 2.5 5.5 13.3h5.6l-1.3 8.2 7.7-10.8h-5.6l1.3-8.2Z" fill="#fff"/></svg></span><span class="ttl">{{ site.site_name }}<small>本体の最安値＋電気代で比べる</small></span></a>
@@ -39,7 +39,7 @@
 <footer class="site">
   <div class="in">
     <p class="name">{{ site.site_name }}</p>
-    <p>価格はYahoo!ショッピングの在庫あり新品の最安値（{{ updated }} 時点、送料・ポイント除く）。購入前に販売ページで最新情報をご確認ください。{% if site.amazon_tag %}Amazonの価格は当サイトでは記録・表示していません。{% endif %}</p>
+    <p>価格はYahoo!ショッピングの在庫あり新品の最安値（{{ updated }} 時点、送料・ポイント除く）。購入前に販売ページで最新情報をご確認ください。Amazonと楽天市場の価格は当サイトでは記録・表示していません。</p>
     {% if g is defined and g.source_is_maker %}<p>省エネ性能の出典：各メーカーの公式サイトの仕様表をもとに当サイトで計算（出典のURLは機種ページに記載）</p>{% else %}<p>省エネ性能の出典：<a href="https://seihinjyoho.go.jp/" rel="noopener">省エネ型製品情報サイト（資源エネルギー庁）</a>をもとに当サイトで加工・計算</p>{% endif %}
     {% if site.amazon_tag %}<p>Amazonのアソシエイトとして、{{ site.site_name }}は適格販売により収入を得ています。</p>{% endif %}
     <p><!-- Begin Yahoo! JAPAN Web Services Attribution Snippet --><a href="https://developer.yahoo.co.jp/sitemap/">Webサービス by Yahoo! JAPAN</a><!-- End Yahoo! JAPAN Web Services Attribution Snippet --></p>

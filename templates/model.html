@@ -17,8 +17,9 @@
   <div class="ctas">
     {% if m.latest %}<a class="buy" href="{{ m.latest.url }}" rel="sponsored nofollow noopener" target="_blank">Yahoo!ショッピングで見る</a>{% endif %}
     <a class="buy amz" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank">Amazonで本体価格を比べる</a>
+    <a class="buy amz" href="{{ m|rakuten }}" rel="sponsored nofollow noopener" referrerpolicy="no-referrer-when-downgrade" target="_blank">楽天市場で本体価格を比べる</a>
   </div>
-  <p class="note">{% if m.latest %}上の最安値はYahoo!ショッピングの価格です。{% endif %}Amazonの価格は当サイトでは記録していません。ボタンからAmazonの検索結果で型番を確かめて比べてください。</p>
+  <p class="note">{% if m.latest %}上の最安値はYahoo!ショッピングの価格です。{% endif %}Amazonと楽天市場の価格は当サイトでは記録していません。ボタンから検索結果を開き、型番を確かめて比べてください。</p>
 </div>
 
 <section>

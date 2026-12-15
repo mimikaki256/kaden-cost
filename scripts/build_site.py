@@ -45,6 +45,18 @@ def amazon_url(m, tag=""):
     return "https://www.amazon.co.jp/s?" + urllib.parse.urlencode(q)
 
 
+def rakuten_url(m, a_id=""):
+    """楽天市場の検索リンク（メーカー名＋型番）。a_id があれば、もしもアフィリエイトの転送URLで包む。
+    p_id・pc_id・pl_id は、もしもの楽天市場プロモーションの値（2026-12-15 に転送を確認）。
+    もしもの規約は広告リンクの無断改変を禁じているため、URL の自動生成の許可を得るまで a_id は入れない。"""
+    word = f"{m['maker']} {m['model']}".replace("/", " ")
+    url = f"https://search.rakuten.co.jp/search/mall/{urllib.parse.quote(word, safe='')}/"
+    if not a_id:
+        return url
+    q = {"a_id": a_id, "p_id": "54", "pc_id": "54", "pl_id": "616", "url": url}
+    return "https://af.moshimo.com/af/c/click?" + urllib.parse.urlencode(q)
+
+
 def asset_version():
     import hashlib
     h = hashlib.sha1()
@@ -310,6 +322,7 @@ def build(genres_dir=None, out=None, only=None):
     env.filters["yen"] = yen
     env.filters["num"] = num
     env.filters["amazon"] = lambda m: amazon_url(m, site.get("amazon_tag", ""))
+    env.filters["rakuten"] = lambda m: rakuten_url(m, site.get("moshimo_rakuten_id", ""))
     genres = list_genres(genres_dir, only)
     base = site["base_url"].rstrip("/")
     base_ctx = {"site": site, "genres": genres, "updated": today.isoformat(), "base": base,

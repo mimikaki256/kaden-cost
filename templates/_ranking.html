@@ -19,7 +19,7 @@
     {% for m in c.ranked[:top_n] %}
     <tr data-slug="{{ m.slug }}">
       <td class="no"><span data-r="{{ loop.index }}">{{ loop.index }}</span></td>
-      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a><br><a class="amzmini" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank">Amazonで比べる</a></td>
+      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a><br><a class="amzmini" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank" aria-label="Amazonで比べる">Amazon<span class="hide-sp">で比べる</span></a> <a class="amzmini" href="{{ m|rakuten }}" rel="sponsored nofollow noopener" referrerpolicy="no-referrer-when-downgrade" target="_blank" aria-label="楽天で比べる">楽天<span class="hide-sp">で比べる</span></a></td>
       <td class="r hide-sp">{{ m[g.class_field]|num }}{{ g.class_unit }}</td>
       <td class="r">{{ m.latest.price|yen }}円</td>
       <td class="r ac hide-sp">{{ m.annual_cost|yen }}円</td>

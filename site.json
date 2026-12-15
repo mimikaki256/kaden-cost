@@ -2,5 +2,6 @@
   "site_name": "家電トータルコスト比較",
   "site_tagline": "本体価格＋電気代で、本当に安い家電がわかる",
   "base_url": "https://mimikaki256.github.io/kaden-cost",
-  "amazon_tag": "kadencost-22"
+  "amazon_tag": "kadencost-22",
+  "moshimo_rakuten_id": ""
 }
