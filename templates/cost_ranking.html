@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}電気代がかかる家電ランキング｜年間電気代の目安を国の省エネデータで比較｜{{ site.site_name }}{% endblock %}
-{% block description %}エアコン・冷蔵庫・テレビなど{{ cats|length }}種類の家電の年間電気代の目安を、省エネ型製品情報サイト（資源エネルギー庁）に登録された{{ total|yen }}機種の消費電力量から計算してランキング。サイズ別の内訳と、同じ種類の中での差も。{% endblock %}
+{% block description %}エアコン・冷蔵庫・テレビなど{{ cats|length }}種類の家電の年間電気代の目安を、省エネ型製品情報サイト（資源エネルギー庁）の登録データとメーカーの仕様表にある{{ total|yen }}機種の消費電力量から計算してランキング。サイズ別の内訳と、同じ種類の中での差も。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 電気代がかかる家電ランキング</p>
 <section class="lead">
   <h1>電気代がかかる家電ランキング</h1>
-  <p>家電の種類ごとに、国の省エネデータに登録されている機種（{{ since_jp }}以降に掲載の{{ total|yen }}機種）の消費電力量を集計し、<strong>年間電気代の目安（中央値）</strong>の高い順に並べました。同じ種類でも、機種やサイズで電気代は大きく変わります。</p>
+  <p>家電の種類ごとに、国の省エネデータに登録されている機種（{{ since_jp }}以降に掲載の{{ n_listed|yen }}機種）{% if total > n_listed %}と、メーカー公式の仕様表で確認した機種（{{ (total - n_listed)|yen }}機種）{% endif %}の消費電力量を集計し、<strong>年間電気代の目安（中央値）</strong>の高い順に並べました。同じ種類でも、機種やサイズで電気代は大きく変わります。</p>
   <p class="eqline">年間電気代 ＝ 年間消費電力量（kWh） × 電気料金単価（<span class="js-rate">{{ rate }}</span>円/kWh）</p>
   <p class="note">電気料金単価：<input type="number" id="rate" value="{{ rate }}" min="1" max="100" step="0.1" inputmode="decimal" style="width:5em"> 円/kWh（変えると下の金額を計算し直します）</p>
 </section>
@@ -18,7 +18,7 @@
     {% for c in cats %}
     <tr>
       <td class="no"><span data-r="{{ loop.index }}">{{ loop.index }}</span></td>
-      <td class="name"><a href="#{{ c.id }}"><b>{{ c.name }}</b></a></td>
+      <td class="name"><a href="#{{ c.id }}"><b>{{ c.name }}</b></a>{% if c.assumed %}<br><span class="mk">{{ c.assumed }}で計算</span>{% endif %}</td>
       <td class="r tot"><span class="js-yen" data-kwh="{{ c.median }}">{{ (c.median * rate)|yen }}</span>円
         <div class="bar"><i style="width:{{ (100 * c.median / max_median)|round(1) }}%"></i></div></td>
       <td class="r hide-sp"><span class="js-yen" data-kwh="{{ c.p10 }}">{{ (c.p10 * rate)|yen }}</span>〜<span class="js-yen" data-kwh="{{ c.p90 }}">{{ (c.p90 * rate)|yen }}</span>円</td>
@@ -27,7 +27,7 @@
     {% endfor %}
     </tbody>
   </table>
-  <p class="note">年間電気代の目安は、登録機種の年間消費電力量の中央値から計算しています。「安い機種〜高い機種」は、電気代の安いほうから10%目と90%目の機種の値です。登録されている機種の数で集計しており、売れている台数の多さは反映していません。</p>
+  <p class="note">年間電気代の目安は、集計した機種の年間消費電力量の中央値から計算しています。「安い機種〜高い機種」は、電気代の安いほうから10%目と90%目の機種の値です。機種の数で集計しており、売れている台数の多さは反映していません。</p>
 </section>
 
 {% for c in cats %}
@@ -55,10 +55,12 @@
   <h2>集計の方法と注意</h2>
   <ul>
     <li>出典：<a href="https://seihinjyoho.go.jp/csvdl.html" rel="noopener">省エネ型製品情報サイト（資源エネルギー庁）の登録データ</a>（{{ downloaded }}取得）。{{ since_jp }}以降に掲載された機種を、型番ごとに1件として集計しています。</li>
-    <li>消費電力量は、JISなどで決められた条件で測った値です。実際の電気代は、使う時間・季節・地域・設定・契約プランで変わります。</li>
-    <li>省エネ型製品情報サイトに年間の消費電力量が登録されていない家電（洗濯機・照明など）は、このランキングに入っていません。</li>
+    {% for c in cats if c.source == "models" %}{% if loop.first %}<li>{% endif %}{{ c.name }}{% if not loop.last %}・{% else %}は省エネ型製品情報サイトに登録がないため、メーカー公式サイトの仕様表で1回の消費電力量を確認できた機種だけを集計しています。調べたメーカーが限られ、市場全体の分布ではありません。</li>{% endif %}{% endfor %}
+    {% for c in cats if c.assumed %}{% if loop.first %}<li>{% endif %}{{ c.name }}{% if not loop.last %}・{% else %}は、使う時間や回数を決めて計算しています。使う時間や回数が半分なら、電気代もおよそ半分です。</li>{% endif %}{% endfor %}
+    <li>消費電力量は、決められた条件で測った値や、それをもとに計算した値です。実際の電気代は、使う時間・季節・地域・設定・契約プランで変わります。</li>
+    <li>1回や年間の消費電力量を公的なデータやメーカーの仕様表で確認できていない家電（IHクッキングヒーター・掃除機・トースターなど）は、このランキングに入っていません。</li>
     {% if heating %}<li>灯油・ガスの暖房器具は年間の使用量が登録されていないため、<a href="{{ heating }}">暖房の燃料代くらべ</a>で1時間あたりの燃料代を比べています。</li>{% endif %}
-    <li>使用年数の目安は、エアコン・冷蔵庫・テレビは内閣府の消費動向調査の平均使用年数、それ以外はメーカーの補修用性能部品の保有期間です（<a href="about.html#years">使用年数の根拠</a>）。</li>
+    <li>使用年数の目安は、エアコン・冷蔵庫・テレビ・洗濯機は内閣府の消費動向調査の平均使用年数、シーリングライトは業界団体などが示す交換の目安、それ以外はメーカーの補修用性能部品の保有期間です（<a href="about.html#years">使用年数の根拠</a>）。</li>
     <li>電気料金単価の初期値{{ rate }}円/kWhは、公益社団法人 全国家庭電気製品公正取引協議会の目安単価です。</li>
   </ul>
 </section>

@@ -2,6 +2,8 @@
 
 省エネ型製品情報サイトの一括CSV（catalog_csv/、git 対象外）から、家電の種類ごとに
 登録機種の年間消費電力量の分布（中央値・下位10%・上位10%など）を集計する。
+CSV にない家電（食洗機・洗濯機）は genres/<ジャンル>/models.csv（メーカー公式の仕様表）から、
+1回の消費電力量 × genre.json の年間使用回数で集計する（source: "models"）。
 電気代（円）への換算はビルド時に site.json の単価で行う。
 
   python scripts/import_csv.py --genre … --download などで catalog_csv/ を最新にしてから
@@ -18,7 +20,7 @@ import time
 import unicodedata
 from pathlib import Path
 
-from common import GENRES, ROOT
+from common import GENRES, ROOT, Genre, load_models
 
 CSV_DIR = ROOT / "catalog_csv"
 OUT = ROOT / "data" / "cost_ranking.json"
@@ -26,6 +28,8 @@ SINCE = "2023-01-01"  # この日以降にサイトに掲載された機種だ�
 ANNUAL = "省エネラベリング制度・年間消費電力量(kWh/年)"
 
 # file: catalog_csv のファイル名（拡張子なし）、number: 一括ダウンロードの製品番号
+# hours / where: 年間消費電力量の列がなく、消費電力(W)×時間で計算する家電（照明）と、列の値での絞り込み
+# assumed: 使う時間・回数を決めて計算した家電（ページに明記し、解説ページの「同じ条件で測った値」の比較には使わない）
 # classes: 種類の中の内訳（サイズ別など）。genre があればそのジャンルの genre.json の区分を使う
 CATEGORIES = [
     {"id": "aircon", "name": "エアコン", "file": "aircon", "number": 38, "kwh": "期間消費電力量(kWh)",
@@ -43,6 +47,14 @@ CATEGORIES = [
      "kwh_note": "年間消費電力量（炊飯・保温・予約・待機の合計、省エネ法の算定条件）", "size": "最大炊飯容量(L)", "genre": "rice"},
     {"id": "microwave", "name": "電子レンジ", "file": "microwave", "number": 18, "kwh": ANNUAL,
      "kwh_note": "年間消費電力量（レンジ・オーブン・待機の合計、省エネ法の算定条件）", "size": "総庫内容量(L)", "genre": "microwave"},
+    {"id": "light", "name": "シーリングライト", "file": "light", "number": 32, "kwh": "消費電力(W)", "hours": 2000,
+     "where": {"特性・タイプ": "シーリング", "使用光源・種類": "LED"}, "assumed": "年2,000時間の点灯",
+     "kwh_note": "消費電力（W、最も明るくしたとき）×年2,000時間（1日約5.5時間。省エネ型製品情報サイトの照明器具の目安電気料金と同じ条件）",
+     "size": "特性・取り替えの目安", "genre": "light"},
+    {"id": "dishwasher", "name": "食洗機", "source": "models", "genre": "dishwasher",
+     "kwh_note": "メーカー公式の仕様表にある1回の消費電力量×年{uses}回（1日1回）。水道代は含みません。コースなどの測定条件はメーカー・機種ごとに違うことがあります"},
+    {"id": "washer", "name": "洗濯機", "source": "models", "genre": "washer",
+     "kwh_note": "メーカー公式の仕様表にある1回の消費電力量（定格洗濯時）×年{uses}回（1日1回）。乾燥の電気代と水道代は含みません"},
 ]
 
 
@@ -91,20 +103,33 @@ def collect(cat):
     for row in csv.DictReader(io.StringIO(text)):
         if jdate(row.get("本サイト掲載日")) < SINCE:
             continue
+        if any(row.get(col) != v for col, v in cat.get("where", {}).items()):
+            continue
         model = re.sub(r"\s+", "", unicodedata.normalize("NFKC", row.get("機種名(型番)", ""))).upper()
         kwh = num(row.get(cat["kwh"]))
         if not model or kwh is None or kwh <= 0:
             continue
+        if "hours" in cat:
+            kwh = round(kwh * cat["hours"] / 1000, 1)
         size = row.get(cat["size"], "").strip()
         seen[(row.get("メーカーまたはブランド", ""), model)] = (kwh, size)  # 同じ型番（色・販路違い）は1件に
     got = time.strftime("%Y-%m-%d", time.localtime(path.stat().st_mtime))
     return list(seen.values()), got
 
 
+def collect_models(cat):
+    """メーカー公式の仕様表から作った models.csv（1回の消費電力量×年間の使用回数）"""
+    g = Genre(GENRES / cat["genre"])
+    uses = g["usage"]["default_uses"]
+    cat["kwh_note"] = cat["kwh_note"].format(uses=uses)
+    cat["assumed"] = f"年{uses}回の使用"
+    return [(round(m["annual_kwh"], 1), str(m[g["class_field"]])) for m in load_models(g)], None
+
+
 def main():
     out = {"since": SINCE, "categories": []}
     for cat in CATEGORIES:
-        rows, got = collect(cat)
+        rows, got = (collect_models if cat.get("source") == "models" else collect)(cat)
         if not rows:
             print(f"[{cat['id']}] データなし")
             continue
@@ -117,7 +142,7 @@ def main():
                 vals = [k for k, s in rows if num(s) is not None and c["min"] <= num(s) <= c["max"]]
             if vals:
                 breakdown.append({"label": c["label"], "id": c.get("id"), **stats(vals)})
-        entry = {k: cat[k] for k in ("id", "name", "number", "kwh_note")}
+        entry = {k: cat[k] for k in ("id", "name", "number", "kwh_note", "source", "assumed") if k in cat}
         entry.update({"genre": cat.get("genre"), "downloaded": got, **stats([k for k, _ in rows]),
                       "classes": breakdown})
         out["categories"].append(entry)

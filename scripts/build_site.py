@@ -237,7 +237,8 @@ def reversal_data(per_genre, cr_cats):
         # 機種数が最も多いサイズ（「〜以上」の最後の区分は幅が広いので除く）
         cands = (cat.get("classes") or [])[:-1] or (cat.get("classes") or [])
         cls = max(cands, key=lambda x: x["n"], default=None)
-        if not cls or cat.get("genre") not in years_of:
+        # 使う時間・回数を決めて計算した家電（照明・食洗機・洗濯機）は「同じ条件で測った値」ではないので除く
+        if not cls or cat.get("assumed") or cat.get("genre") not in years_of:
             continue
         spreads.append({"cat": cat, "cls": cls, "years": years_of[cat["genre"]]})
     # 実例：「同じ能力」がはっきりしているエアコン（区分＝冷房能力）で、総額の差が最も大きいもの
@@ -421,7 +422,8 @@ def build(genres_dir=None, out=None, only=None):
         y, mo, d = cr["since"].split("-")
         write(COST_RANKING, "cost_ranking.html", root="", cats=cats, rate=DEFAULT_RATE, years_of=years_of,
               total=sum(c["n"] for c in cats), max_median=max(c["median"] for c in cats),
-              since_jp=f"{int(y)}年{int(mo)}月", downloaded=max(c["downloaded"] for c in cats),
+              since_jp=f"{int(y)}年{int(mo)}月", downloaded=max(c["downloaded"] for c in cats if c["downloaded"]),
+              n_listed=sum(c["n"] for c in cats if c.get("source") != "models"),
               genre_ids={g.id for g in genres},
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("電気代がかかる家電ランキング", COST_RANKING)])])
         urls.append(COST_RANKING)
