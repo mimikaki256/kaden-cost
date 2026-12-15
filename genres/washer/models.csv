@@ -38,15 +38,15 @@ maker,model,type_size,capacity_kg,kwh_per_use,water_l_per_use,minutes,dry_kwh_pe
 パナソニック,NA-LX113DL,ドラム式,11,0.068,78,31,0.96,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX113DL_spec.html（定格洗濯時）,
 パナソニック,NA-LX113EL,ドラム式,11,0.068,78,31,0.945,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX113EL_spec.html（定格洗濯時）,
 パナソニック,NA-LX123FL,ドラム式,12,0.068,83,32,0.94,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX123FL_spec.html（定格洗濯時）,
-パナソニック,NA-LX125DL,ドラム式,12,0.068,83,32,0.96,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX125DL_spec.html（定格洗濯時）,
-パナソニック,NA-LX125EL,ドラム式,12,0.068,83,32,0.945,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX125EL_spec.html（定格洗濯時）,
-パナソニック,NA-LX125FL,ドラム式,12,0.068,83,32,0.94,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX125FL_spec.html（定格洗濯時）,
-パナソニック,NA-LX127DL,ドラム式,12,0.068,83,32,0.89,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX127DL_spec.html（定格洗濯時）,
-パナソニック,NA-LX127EL,ドラム式,12,0.068,83,32,0.8,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX127EL_spec.html（定格洗濯時）,
-パナソニック,NA-LX127FL,ドラム式,12,0.068,83,32,0.8,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX127FL_spec.html（定格洗濯時）,
-パナソニック,NA-LX129DL,ドラム式,12,0.068,83,32,0.89,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX129DL_spec.html（定格洗濯時）,
-パナソニック,NA-LX129EL,ドラム式,12,0.068,83,32,0.8,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX129EL_spec.html（定格洗濯時）,
-パナソニック,NA-LX129FL,ドラム式,12,0.068,83,32,0.8,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX129FL_spec.html（定格洗濯時）,
+パナソニック,NA-LX125DL,ドラム式,12,0.068,83,32,0.96,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX125DL_spec.html（定格洗濯時）。右開き NA-LX125DR は同じ製品ページ https://panasonic.jp/wash/products/NA-LX125DL.html に掲載,NA-LX125DL NA-LX125DR
+パナソニック,NA-LX125EL,ドラム式,12,0.068,83,32,0.945,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX125EL_spec.html（定格洗濯時）。右開き NA-LX125ER は同じ製品ページ https://panasonic.jp/wash/products/NA-LX125EL.html に掲載,NA-LX125EL NA-LX125ER
+パナソニック,NA-LX125FL,ドラム式,12,0.068,83,32,0.94,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX125FL_spec.html（定格洗濯時）。右開き NA-LX125FR は同じ製品ページ https://panasonic.jp/wash/products/NA-LX125FL.html に掲載,NA-LX125FL NA-LX125FR
+パナソニック,NA-LX127DL,ドラム式,12,0.068,83,32,0.89,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX127DL_spec.html（定格洗濯時）。右開き NA-LX127DR は同じ製品ページ https://panasonic.jp/wash/products/NA-LX127DL.html に掲載,NA-LX127DL NA-LX127DR
+パナソニック,NA-LX127EL,ドラム式,12,0.068,83,32,0.8,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX127EL_spec.html（定格洗濯時）。右開き NA-LX127ER は同じ製品ページ https://panasonic.jp/wash/products/NA-LX127EL.html に掲載,NA-LX127EL NA-LX127ER
+パナソニック,NA-LX127FL,ドラム式,12,0.068,83,32,0.8,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX127FL_spec.html（定格洗濯時）。右開き NA-LX127FR は同じ製品ページ https://panasonic.jp/wash/products/NA-LX127FL.html に掲載,NA-LX127FL NA-LX127FR
+パナソニック,NA-LX129DL,ドラム式,12,0.068,83,32,0.89,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX129DL_spec.html（定格洗濯時）。右開き NA-LX129DR は同じ製品ページ https://panasonic.jp/wash/products/NA-LX129DL.html に掲載,NA-LX129DL NA-LX129DR
+パナソニック,NA-LX129EL,ドラム式,12,0.068,83,32,0.8,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX129EL_spec.html（定格洗濯時）。右開き NA-LX129ER は同じ製品ページ https://panasonic.jp/wash/products/NA-LX129EL.html に掲載,NA-LX129EL NA-LX129ER
+パナソニック,NA-LX129FL,ドラム式,12,0.068,83,32,0.8,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-LX129FL_spec.html（定格洗濯時）。右開き NA-LX129FR は同じ製品ページ https://panasonic.jp/wash/products/NA-LX129FL.html に掲載,NA-LX129FL NA-LX129FR
 パナソニック,NA-SD10BCL,ドラム式,10,0.07,78,33,1.98,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-SD10BCL_spec.html（定格洗濯時）,
 パナソニック,NA-SD10HBL,ドラム式,10,0.07,78,33,1.98,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-SD10HBL_spec.html（定格洗濯時）,
 パナソニック,NA-SD10HCL,ドラム式,10,0.07,78,33,1.98,2026-12-15 メーカー公式の仕様表 https://panasonic.jp/wash/p-db/NA-SD10HCL_spec.html（定格洗濯時）,

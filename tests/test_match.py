@@ -160,3 +160,16 @@ for model, name, want in [
 ]:
     assert mentions_model(model_pattern(model), name) == want, (model, name)
 print("OK12")
+
+# search.query_variants のジャンルでは variants の型番（右開きなど）も検索し、重なった商品は1つにまとめる
+from fetch_prices import merge_hits, pick_for_genre, query_names  # noqa: E402
+
+drum = {"model": "SMP-D12L", "variants": "SMP-D12L SMP-D12R"}
+assert query_names(drum, {"search": {}}) == ["SMP-D12L"]
+assert query_names(drum, {"search": {"query_variants": True}}) == ["SMP-D12L", "SMP-D12R"]
+assert query_names({"model": "SMP-V7", "variants": ""}, {"search": {"query_variants": True}}) == ["SMP-V7"]
+hits13 = merge_hits([{"name": "SMP-D12L-W", "price": 200000, "url": "a"}, {"name": "SMP-D12L/SMP-D12R", "price": 210000, "url": "b"},
+                     {"name": "SMP-D12L/SMP-D12R", "price": 210000, "url": "b"}, {"name": "SMP-D12R-W", "price": 190000, "url": "c"}])
+assert [h["url"] for h in hits13] == ["a", "b", "c"]
+assert pick_for_genre(hits13, drum, {"search": {}, "class_field": "type_size"})["url"] == "c"
+print("OK13")

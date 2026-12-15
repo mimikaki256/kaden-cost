@@ -129,6 +129,24 @@ def model_names(m):
     return names
 
 
+def query_names(m, genre):
+    """検索する型番。ふだんは基本型番だけ。genre.json の search.query_variants が true なら variants の型番も1つずつ検索する
+    （ドラム式洗濯機の右開きのように、基本型番の検索では出てこない型番があるため。リクエスト数はその分増える）"""
+    return model_names(m) if genre["search"].get("query_variants") else [m["model"]]
+
+
+def merge_hits(hits):
+    """複数の検索結果をつなげたとき、同じ商品（URL）の重なりを除く"""
+    seen, out = set(), []
+    for h in hits:
+        key = h.get("url")
+        if key and key in seen:
+            continue
+        seen.add(key)
+        out.append(h)
+    return out
+
+
 def pick_for_genre(hits, m, genre):
     """genre.json の search 設定で pick_cheapest を呼ぶ"""
     s = genre["search"]
@@ -174,15 +192,21 @@ def fetch_genre(genre, appid, aff, args, today):
         if aff:
             params.update({"affiliate_type": "vc", "affiliate_id": aff})
         try:
-            data = search(params)
+            hits, total_hits = [], 0
+            for i, q in enumerate(query_names(m, genre)):
+                if i:
+                    time.sleep(INTERVAL)
+                data = search(dict(params, query=q))
+                hits += data.get("hits", [])
+                total_hits += data.get("totalResultsAvailable") or 0
         except Exception as e:  # 1機種の失敗で全体を止めない
             print(f"[error] {m['model']}: {e}")
             time.sleep(INTERVAL)
             continue
 
-        hits = data.get("hits", [])
+        hits = merge_hits(hits)
         if args.dry_run:
-            print(f"--- {m['model']}: totalResultsAvailable={data.get('totalResultsAvailable')} 取得{len(hits)}件")
+            print(f"--- {m['model']}: totalResultsAvailable={total_hits} 取得{len(hits)}件")
             for h in hits[:5]:
                 print(f"    {h.get('price')}円 {h.get('name', '')[:60]}")
                 print(f"      url={h.get('url', '')[:120]}")

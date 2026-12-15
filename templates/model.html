@@ -73,7 +73,7 @@
   {% for sp in g.specs %}{% if m[sp.key] is not none and m[sp.key] != "" %}
   <tr><th>{{ sp.label }}</th><td>{{ m[sp.key]|num }}{{ sp.unit }}</td></tr>
   {% endif %}{% endfor %}
-  {% if m.variants and m.variants != m.model %}<tr><th>色違いの型番</th><td>{{ m.variants }}</td></tr>{% endif %}
+  {% if m.variants and m.variants != m.model %}<tr><th>色・ドアの開きなどが違う型番</th><td>{{ m.variants }}</td></tr>{% endif %}
   {% if m.checked_on %}<tr><th>省エネデータの出典</th><td>{{ m.checked_on }}</td></tr>{% endif %}
 </table>
 </section>
