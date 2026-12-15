@@ -223,3 +223,25 @@ with mock.patch.object(fetch_prices, "search", return_value={"hits": []}) as s16
     fetch_prices.fetch_genre(Genre(GENRES / "reizouko"), "x", None, args16, "2026-12-16")
     assert s16.call_count == 2
 print("OK16")
+
+# 新機種の説明にある旧品番、仕様違いの元になった型番、部品の対象の型番（2026-12-15 の定期取得の実データ）
+for model, name, want in [
+    ("MSZ-R2225", "三菱 ルームエアコン【MSZ-R2226 W】ピュアホワイト 2026年 (旧品番 MSZ-R2225 W)", False),
+    ("MSZ-R2226", "三菱 ルームエアコン【MSZ-R2226 W】ピュアホワイト 2026年 (旧品番 MSZ-R2225 W)", True),
+    ("MR-CX37N", "三菱 冷蔵庫 MR-CX37K-H(マットアンバーグレー) ※MR-CX37N-H の旧型", False),
+    ("MR-CX37K", "三菱 冷蔵庫 MR-CX37K-H(マットアンバーグレー) ※MR-CX37N-H の旧型", True),
+    ("CS-226DJR", "CS-226DJ-W セット エアコン 6畳用 (CS-226DJRの兄弟機種)", False),
+    ("MSZ-ZW5626S", "エアコン 18畳 MSZ-ZXV5626S-W MSZ-ZW5626Sと同等機種", False),
+    ("LEDH8200A01W", "LEDH8207A02W-LD LEDシーリングライト LEDH8200A01W-LDの後継", False),
+    ("TW-137XH6R", "東芝 TW-137XE6R(W) ルナホワイト TW-137XH6R(W)ベースのオリジナルモデル", False),
+    ("75C6K", "TCL 75V型 液晶テレビ 75C69K 送料無料75C6Kをベースに仕様変更したオリジナルモデル", False),
+    ("HH-SF0052N", "HH-SF0052N ベースライト 昼白色", True),
+    ("SR-CR10B", "ARE50-N97 内釜 炊飯器用【SR-CR10B/SR-CR10Z1用】", False),
+    ("LEC-AH69PCS", "照明【LEC-AH69PCS、LEC-AH89PCS】用リモコン【IR-C02HR】", False),
+    ("CL12DL", "リモコン RL-C1≪CL8DL-C1・CL12DL-FE2・CL12DL-C1・CL14DL-C1専用≫", False),
+    ("SMP-8DL", "【SMP-8DL】 8畳用 シーリングライト", True),
+    ("SMP-8DL", "SMP-8DL/8畳用 シーリングライト", True),
+    ("SMP-8DL", "SMP-8DL 後継品番:SMP-9DL", True),
+]:
+    assert mentions_model(model_pattern(model), name) == want, (model, name)
+print("OK17")
