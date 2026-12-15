@@ -144,3 +144,19 @@ rows11 = [dict(maker="M", model=x, cool_kw=2.2, annual_kwh=600, listed_on="2026-
 got, _ = build_models(gc, rows11)
 assert sorted(r["model"] for r in got) == ["AN227AAS", "AN227ARS", "CCN20", "XY22"], [r["model"] for r in got]
 print("OK11")
+
+# 「旧型番の同等品・後継品」と書かれた別機種の商品は、旧型番の商品として採用しない
+from fetch_prices import mentions_model, model_pattern  # noqa: E402
+
+for model, name, want in [
+    ("JW-U45B", "ハイアール JW-HS45C-W 全自動洗濯機 JW-U45B同等品", False),
+    ("JW-HS45C", "ハイアール JW-HS45C-W 全自動洗濯機 JW-U45B同等品", True),
+    ("S635ATCP", "ダイキン S636ATCP-W エアコン (S635ATCP-W 後継品)", False),
+    ("AS-CH225S", "ゼネラル AS-CH226T エアコン (AS-CH225S の後継品)", False),
+    ("AS-CH226T", "ゼネラル AS-CH226T エアコン (AS-CH225S の後継品)", True),
+    ("RAS-MJ2225S", "6畳用 RAS-MJ2225S(W) 後継品番:RAS-MJ2226S(W)", True),
+    ("RAS-MJ2226S", "6畳用 RAS-MJ2225S(W) 後継品番:RAS-MJ2226S(W)", False),
+    ("NP-TH4", "NP-TH4-W 食洗機 NP-TH4の後継機ではありません NP-TH4", True),
+]:
+    assert mentions_model(model_pattern(model), name) == want, (model, name)
+print("OK12")

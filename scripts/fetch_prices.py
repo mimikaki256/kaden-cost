@@ -55,6 +55,18 @@ def model_pattern(model):
     return re.compile(r"(?<![A-Z0-9])" + sep.join(re.escape(c) for c in chars) + r"(?![A-Z0-9])(?![\-‐－_]\d)")
 
 
+# 「（旧型番）同等品」「（旧型番）の後継品」「後継品番:（新型番）」は、その型番ではない商品の説明。
+# 「（型番） 後継品番:…」はその型番の商品なので、後ろに「番」や「:」が続くものは除く
+_REF_AFTER = re.compile(r"\s*(?:[\-(]?\s*[A-Z]{1,3}\s*\)?)?\s*の?\s*(?:同等品|相当品|後継品|後継機種|後継機|後継モデル)(?!番|種|\s*:)")
+_REF_BEFORE = re.compile(r"後継(?:品番|品|機種|機|型番|モデル)?\s*:\s*$")
+
+
+def mentions_model(pattern, name):
+    """商品名（NFKC・大文字）に、その商品自身の型番として一致する箇所があるか"""
+    return any(not _REF_AFTER.match(name, m.end()) and not _REF_BEFORE.search(name[:m.start()])
+               for m in pattern.finditer(name))
+
+
 def pick_cheapest(hits, model, exclude_words, accessory_words=(), accessory_price_max=0, min_price=1,
                   exclude_shops=(), outlier_ratio=0, outlier_min_count=3):
     """型番が一致する新品・在庫ありの商品から最安を選ぶ。
@@ -70,7 +82,7 @@ def pick_cheapest(hits, model, exclude_words, accessory_words=(), accessory_pric
     ok = []
     for h in hits:
         name = unicodedata.normalize("NFKC", h.get("name", ""))
-        if not any(p.search(name.upper()) for p in pats):
+        if not any(mentions_model(p, name.upper()) for p in pats):
             continue  # 型番が商品名に含まれないものは除外（別機種対策）
         if any(w in name for w in exclude_words):
             continue
