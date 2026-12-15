@@ -39,7 +39,7 @@
 {% endif %}
 <section>
 <h2>省エネデータの出典</h2>
-<p>消費電力量は、<a href="https://seihinjyoho.go.jp/">省エネ型製品情報サイト</a>（資源エネルギー庁）が公開しているデータをもとにしています。</p>
+<p>消費電力量は、<a href="https://seihinjyoho.go.jp/">省エネ型製品情報サイト</a>（資源エネルギー庁）が公開しているデータをもとにしています。{% if genres|selectattr("cfg.source_is_maker")|list %}このサイトに登録がない家電（{% for x in genres if x.cfg.source_is_maker %}{{ x.name }}{% if not loop.last %}・{% endif %}{% endfor %}）は、メーカー公式サイトの仕様表の値です。{% endif %}</p>
 <dl class="sources">
 {% for x in genres %}
   <dt>{{ x.name }}</dt>
