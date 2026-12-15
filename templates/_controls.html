@@ -18,3 +18,4 @@
   </form>
   <div class="foot">電気料金単価の初期値{{ rate }}円/kWhは、家電公取協の目安単価です。<br>使用年数の初期値{{ g.default_years }}年：{% if g.years_short %}{{ g.years_short }}{% else %}{{ g.name }}の{{ g.years_basis or "目安" }}です。{% endif %}（<a href="{{ root }}about.html#years">詳しく</a>）{% if usage %}<br>{{ usage.uses_label }}の初期値{{ usage.default_uses }}回{% if usage.water_field %}・水道料金単価の初期値{{ usage.default_water_yen_per_m3 }}円/m³{% endif %}（<a href="{{ root }}about.html#usage">根拠</a>）{% endif %}<br>{% if usage %}どれも{% else %}どちらも{% endif %}自分の使い方に合わせて変えられます。{% if reversal %}<a href="{{ root }}{{ reversal }}">本体が安いのにトータルで高くなるのはなぜ？</a>{% endif %}</div>
 </div>
+{% if g.caution %}<p class="caution">{{ g.caution|safe }}</p>{% endif %}

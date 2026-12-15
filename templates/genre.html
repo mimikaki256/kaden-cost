@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ g.title }}｜{{ g.class_name }}別トータルコストランキング｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ g.tagline }}。本体の最安値と年間電気代を合算し、{{ g.class_name }}ごとにランキング。価格は毎日自動更新。{% endblock %}
+{% block description %}{{ g.tagline }}。本体の最安値と{% if usage and usage.water_field %}電気代・水道代{% else %}年間電気代{% endif %}を合算し、{{ g.class_name }}ごとにランキング。価格は毎日自動更新。{% endblock %}
 {% block head %}{% if noindex %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › {{ g.name }}</p>
