@@ -28,8 +28,8 @@
 - `site.json`：サイト全体の設定（サイト名・キャッチコピー・`base_url`）
 - `genres/<ジャンル>/genre.json`：ジャンルの設定（表示文言、`class_field` と `classes`、`specs`、検索設定 `search`、一括CSVの取り込み設定 `catalog_csv`）。新ジャンルは genre.json を書いて `python scripts/import_csv.py --genre <id> --download` で models.csv を作るだけ（README「ジャンルを追加する」）
 - `genres/<ジャンル>/models.csv`：機種リスト／`genres/<ジャンル>/prices/*.json`：価格履歴（Actionsが毎日コミット）／`genres/reizouko/catalog/*.txt`：冷蔵庫カタログの書き起こし
-- `scripts/fetch_prices.py`：価格取得。環境変数 `YAHOO_APPID`（必須）、`VC_AFFILIATE_ID`（任意）。ローカルでは `.env`（`.env.example` をコピー、git対象外）から読む。`--genre`／`--limit N`／`--model 型番…`／`--dry-run`（保存せず応答の要点を表示）。1.2秒間隔、429は待って再試行
-- 価格取得の間引き：14日以内に価格が取れた機種は毎日、それ以外（販売終了・未取得）は7日に1回だけ調べる（型番ごとに曜日をずらす。`--all` で全部）。全ジャンル約5,400機種でも1日約1,100リクエスト。429 は約1分待つと解けるため待ち時間を60秒からにした
+- `scripts/fetch_prices.py`：価格取得。環境変数 `YAHOO_APPID`（必須）、`VC_AFFILIATE_ID`（任意）。ローカルでは `.env`（`.env.example` をコピー、git対象外）から読む。`--genre`／`--limit N`／`--model 型番…`／`--dry-run`（保存せず応答の要点を表示）。2秒間隔（1.2秒では約30件ごとに429で60秒止まったため。2026-12-16）、429は待って再試行。240分（`MAX_MINUTES`）を過ぎたら残りをやめて、取得済みの分を保存して終える
+- 価格取得の間引き：14日以内に価格が取れた機種は毎日、それ以外（販売終了・未取得）は7日に1回だけ調べる（型番ごとに曜日をずらす。`--all` で全部）。全ジャンル約8,700機種のうち、2026-12-16 時点で1日約1,830機種を調べる。429 は約1分待つと解けるため待ち時間を60秒からにした
 - Yahoo! の Client ID は別サイトと共用（2026-12-14 ユーザー申告）。上限は1秒1リクエストなので、両サイトの定期実行の時間を重ねない
 - 公開先：GitHub `mimikaki256/kaden-cost`（public）→ GitHub Pages `https://mimikaki256.github.io/kaden-cost/`（2026-12-14 公開）。`main` への push でもビルド・デプロイが走る（価格取得は毎日の定期実行と手動実行のときだけ）
 - `scripts/build_site.py`：静的サイトを `public/` に生成（Jinja2）。`--genres DIR --out DIR` で別データからビルド

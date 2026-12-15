@@ -27,7 +27,8 @@ from common import list_genres, load_dotenv, load_history, load_models, normaliz
 
 API = "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch"
 JST = dt.timezone(dt.timedelta(hours=9))
-INTERVAL = 1.2  # APIの上限は1秒1リクエスト
+INTERVAL = 2.0  # 公式の上限は1秒1リクエストだが、1.2秒間隔では約30件ごとに429になり60秒待っていた（2026-12-14 のログ）
+MAX_MINUTES = 240  # これを過ぎたら残りの機種をやめて終える（GitHub Actions は6時間で打ち切られ、取得済みの価格も保存されないため）
 RECENT_DAYS = 14  # この日数以内に価格が取れた機種は毎日調べる
 ROTATE_DAYS = 7  # それ以外（販売終了など）は、この日数に1回だけ調べる（機種ごとに曜日をずらす）
 WAITS_429 = [60, 60, 120, 240, 240]  # 429 のときの待ち秒数（10〜40秒では解けず、約1分で解けることが多い）
@@ -189,7 +190,7 @@ def due_today(m, genre, today):
     return zlib.crc32(m["slug"].encode()) % ROTATE_DAYS == day.toordinal() % ROTATE_DAYS
 
 
-def fetch_genre(genre, appid, aff, args, today):
+def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
     s = genre["search"]
     models = load_models(genre)
     if args.model:
@@ -202,7 +203,10 @@ def fetch_genre(genre, appid, aff, args, today):
         models = [m for m in models if due_today(m, genre, today)]
         print(f"[{genre.id}] 今日調べる機種: {len(models)}/{total}（価格が取れていない機種は{ROTATE_DAYS}日に1回）")
     found = 0
-    for m in models:
+    for i_model, m in enumerate(models):
+        if time.monotonic() > deadline:
+            print(f"[時間切れ] {genre.id}: 残り{len(models) - i_model}機種は調べずに終える")
+            break
         params = {
             "appid": appid,
             "query": m["model"],
@@ -270,6 +274,7 @@ def main():
     ap.add_argument("--genres", help="ジャンルのフォルダの親（省略時 genres/）。下書きの確認用：--genres drafts --dry-run")
     args = ap.parse_args()
 
+    sys.stdout.reconfigure(line_buffering=True)  # Actions のログに1行ずつ時刻が付くように
     load_dotenv()
     appid = os.environ.get("YAHOO_APPID")
     if not appid:
@@ -279,8 +284,9 @@ def main():
     genres = list_genres(args.genres, only=args.genre)
     if not genres:
         sys.exit("ジャンルが見つかりません")
+    deadline = time.monotonic() + MAX_MINUTES * 60
     for g in genres:
-        fetch_genre(g, appid, aff, args, today)
+        fetch_genre(g, appid, aff, args, today, deadline)
 
 
 if __name__ == "__main__":

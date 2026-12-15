@@ -25,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 価格取得の実行中に push したビルドは後で動くため、push 時点ではなく最新の main（新しい価格入り）を使う
 
       - uses: actions/setup-python@v5
         with:

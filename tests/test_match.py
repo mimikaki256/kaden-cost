@@ -209,3 +209,17 @@ for model, name, want in [
 ]:
     assert mentions_model(model_pattern(model), name) == want, (model, name)
 print("OK15")
+
+# 制限時間を過ぎたら、APIを呼ばずに残りの機種をやめる
+import types  # noqa: E402
+from unittest import mock  # noqa: E402
+
+import fetch_prices  # noqa: E402
+
+args16 = types.SimpleNamespace(model=None, limit=2, all=True, dry_run=True)
+with mock.patch.object(fetch_prices, "search", return_value={"hits": []}) as s16, mock.patch.object(fetch_prices.time, "sleep"):
+    fetch_prices.fetch_genre(Genre(GENRES / "reizouko"), "x", None, args16, "2026-12-16", deadline=0)
+    assert s16.call_count == 0
+    fetch_prices.fetch_genre(Genre(GENRES / "reizouko"), "x", None, args16, "2026-12-16")
+    assert s16.call_count == 2
+print("OK16")
