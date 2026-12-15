@@ -245,3 +245,26 @@ for model, name, want in [
 ]:
     assert mentions_model(model_pattern(model), name) == want, (model, name)
 print("OK17")
+
+# 「（型番）の流通違いモデル」は別型番の商品の説明
+for model, name, want in [
+    ("OLS32WD20", "ORION オリオン OLS32WD20C 32V型 液晶テレビ 【OLS32WD20の流通違いモデル】32インチ", False),
+    ("OLS32WD20", "ORION オリオン OLS32WD20 32V型 ハイビジョン 液晶テレビ", True),
+]:
+    assert mentions_model(model_pattern(model), name) == want, (model, name)
+print("OK18")
+
+# 古い掲載分に値の違う同じ型番があれば、listed_since で絞った後でも除外する
+import tempfile
+from import_csv import COMMON, drop_old_conflicts, read_rows
+_g = {"class_field": "cap", "specs": [], "catalog_csv": {"listed_since": "2023-01-01", "fields": {"cap": "容量", "annual_kwh": "電力"}}}
+_cols = [COMMON["maker"], COMMON["model"], COMMON["listed_on"], "容量", "電力"]
+_lines = [_cols, ["A", "X-1", "2024年04月24日", "231", "295"], ["A", "X-1", "2020年01月10日", "231", "326"],
+          ["A", "X-2", "2024年04月24日", "200", "300"], ["A", "X-2", "2020年01月10日", "200", "300"]]
+with tempfile.TemporaryDirectory() as _d:
+    _p = Path(_d) / "x.csv"
+    _p.write_bytes("\n".join(",".join(x) for x in _lines).encode("cp932"))
+    _rows, _dropped = drop_old_conflicts(_g, _p, read_rows(_g, _p)[0])
+assert [r["model"] for r in _rows] == ["X-2"] and len(_dropped) == 1
+assert _g["catalog_csv"]["listed_since"] == "2023-01-01"
+print("OK19")

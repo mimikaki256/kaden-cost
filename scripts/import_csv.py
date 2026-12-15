@@ -108,6 +108,26 @@ def read_rows(genre, path):
     return out, skipped
 
 
+def drop_old_conflicts(genre, path, rows):
+    """listed_since より前の掲載分に、同じ型番で大きさ・年間消費電力量が違う登録がある機種を除く。
+    （例：IRSN-23A-S は2020年掲載が326kWh、2024年掲載が295kWh で、どちらの商品が売られているか区別できない）"""
+    cfg = genre["catalog_csv"]
+    if not cfg.get("listed_since"):
+        return rows, []
+    since = cfg["listed_since"]
+    cfg["listed_since"] = ""
+    try:
+        everything, _ = read_rows(genre, path)
+    finally:
+        cfg["listed_since"] = since
+    values = defaultdict(set)
+    for r in everything:
+        values[r["model"]].add((r[genre["class_field"]], r["annual_kwh"]))
+    kept = [r for r in rows if len(values[r["model"]]) == 1]
+    dropped = sorted({r["model"] for r in rows if len(values[r["model"]]) > 1})
+    return kept, [f"{m}: 同じ型番で値が食い違うため除外（古い掲載分を含む）" for m in dropped]
+
+
 def build_models(genre, rows):
     keys = [k for k in genre["catalog_csv"]["fields"]]
     problems = []
@@ -238,7 +258,9 @@ def main():
         if not path.exists():
             sys.exit(f"{path} がありません。--download を付けて実行してください")
         rows, skipped = read_rows(g, path)
+        rows, old_problems = drop_old_conflicts(g, path, rows)
         models, problems = build_models(g, rows)
+        problems = old_problems + problems
         got = time.strftime("%Y-%m-%d", time.localtime(path.stat().st_mtime))
         if g["catalog_csv"].get("add_new_only") and g.models_csv.exists():
             add_new(g, models, f"{got} {SOURCE}")
