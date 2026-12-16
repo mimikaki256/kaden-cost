@@ -13,9 +13,9 @@
    "name": "TVS REGZA 液晶テレビ REGZA(レグザ) ［40V型 / Bluetooth対応 / ハイビジョン / YouTube対応］40V35S"
   },
   {
-   "slug": "40v35t",
-   "rank": 5,
-   "name": "レグザ TVS REGZA 液晶テレビ 40V型 40V35T（宅配）"
+   "slug": "24v35n",
+   "rank": 3,
+   "name": "TVS REGZA 液晶テレビ REGZA レグザ V35Nシリーズ [ 24V型 / ハイビジョン / YouTube 対応 ] 24V35N  24v35n"
   },
   {
    "slug": "lt-40fgx-f1",
@@ -23,434 +23,444 @@
    "name": "テレビ 液晶テレビ tv 40v 40型 スマートテレビ GoogleTV 音声検索 FHD Wチューナー アイリスオーヤマ LT-40FGX-F1 安心延長保証対象"
   },
   {
+   "slug": "40v35t",
+   "rank": 7,
+   "name": "TVS REGZA　液晶テレビ REGZA レグザ V35T 40V型 フルハイビジョン YouTube対応 Bluetooth対応　40V35T（標準設置無料）"
+  },
+  {
    "slug": "32v35t",
-   "rank": 11,
+   "rank": 10,
    "name": "レグザ TVS REGZA 液晶テレビ 32V型 32V35T（宅配）"
   },
   {
    "slug": "tv-65w90b",
-   "rank": 12,
+   "rank": 11,
    "name": "パナソニック TV-65W90B 65型 高輝度 4K液晶テレビ VIERA 【DD】"
   },
   {
    "slug": "32a4s",
-   "rank": 16,
+   "rank": 15,
    "name": "液晶テレビ スマートテレビ ネット動画対応 外付けHDD録画 ハイセンス Hisense 32インチ 32型 32A4S"
   },
   {
    "slug": "k-32w840",
-   "rank": 18,
+   "rank": 16,
    "name": "ソニー K32W840 32V型液晶テレビ 高画質フルハイビジョン ブラビア"
   },
   {
-   "slug": "24v35n",
-   "rank": 19,
-   "name": "東証上場の安心企業/REGZA 24インチ ハイビジョン液晶テレビ REGZA 24V35N　Youtube PrimeVideo Netflix ABEMA Hulu対応"
-  },
-  {
    "slug": "40s25t",
-   "rank": 21,
+   "rank": 19,
    "name": "レグザ TVS REGZA 液晶テレビ 40V型 40S25T（宅配）"
   },
   {
    "slug": "55u8r",
-   "rank": 28,
+   "rank": 25,
    "name": "(標準設置無料 設置Aエリアのみ) ハイセンス 55V型 Mini LED液晶テレビ［BS・CS 4Kチューナー内蔵］ Hisense U8R 55U8R 返品種別A"
   },
   {
    "slug": "50e350s",
-   "rank": 29,
+   "rank": 26,
    "name": "TVS REGZA 50V型4Kチューナー内蔵4K対応液晶テレビ 50E350S 【送料無料】配送のみ 設置なし 軒先渡し"
   },
   {
    "slug": "40s51k",
-   "rank": 33,
+   "rank": 30,
    "name": "TCL スマート液晶テレビ 40V型 40S51K 地上・BS・110度CSデジタル フルハイビジョン"
   },
   {
    "slug": "lt-40fsx-f1",
-   "rank": 35,
+   "rank": 32,
    "name": "テレビ 液晶テレビ 40型 フルハイビジョン Wチューナー 裏番組録画 HDD録画 2台目 セカンドテレビ 寝室 個室 シンプル tv アイリスオーヤマ LT-40FSX-F1 *"
   },
   {
    "slug": "32v35n",
-   "rank": 37,
+   "rank": 34,
    "name": "東芝 32V型 液晶テレビ ハイビジョン液晶レグザ V35Nシリーズ スタンダードモデル 32V35N REGZA"
   },
   {
    "slug": "55z770s",
-   "rank": 40,
+   "rank": 36,
    "name": "レグザ TVS REGZA 4K液晶テレビ MiniLED 55V型 55Z770S（宅配）"
   },
   {
    "slug": "32s25s",
-   "rank": 41,
+   "rank": 37,
    "name": "TVS REGZA 液晶テレビ REGZA(レグザ) ［32V型 / フルハイビジョン］ 32S25S"
   },
   {
    "slug": "2t-c43ge2",
-   "rank": 42,
+   "rank": 38,
    "name": "シャープ AQUOS 2T-C43GE2 43インチ 液晶テレビ フルハイビジョン 液晶 43V型 低反射 高画質 録画"
   },
   {
    "slug": "50m550s",
-   "rank": 43,
+   "rank": 39,
    "name": "東証上場の安心企業/REGZA  4K液晶スマートテレビ Airplay対応　REGZA 50M550S [50インチ]/Youtube PrimeVideo Netflix ABEMA TVer対応"
   },
   {
    "slug": "24v35s",
-   "rank": 44,
+   "rank": 40,
    "name": "TVS REGZA 液晶テレビ REGZA(レグザ) ［24V型 / Bluetooth対応 / ハイビジョン / YouTube対応］ 24V35S"
   },
   {
    "slug": "65c55s",
-   "rank": 47,
+   "rank": 43,
    "name": "(標準設置無料 設置Aエリアのみ) ハイセンス 65V型 液晶テレビ［BS・CS 4Kチューナー内蔵］ Hisense C55S 65C55S 返品種別A"
   },
   {
    "slug": "sp-20tvd-01",
-   "rank": 53,
+   "rank": 49,
    "name": "テレビ 20型 simplus シングルチューナー 1波 地デジ HD 液晶テレビ シンプラス SP-20TVD-01 VAパネル 録画 スタンド付き レビュー報告でテレビ用クリーナー"
   },
   {
    "slug": "43z670r",
-   "rank": 54,
+   "rank": 50,
    "name": "レグザ 液晶テレビ 43インチ 4K液晶 ブラック 43Z670R"
   },
   {
    "slug": "32s51k",
-   "rank": 56,
+   "rank": 52,
    "name": "テレビ 32型 液晶テレビ TCL 32インチ 32S51K 32V型 地上・BS・110度CSデジタル フルハイビジョン 薄型 量子ドット FHD HDR10 GoogleTV ネット動画 サブスク"
   },
   {
+   "slug": "32s5k",
+   "rank": 54,
+   "name": "TCL 【メーカー再調整品】32FS5K 32V型 フルハイビジョン液晶テレビ 【32S5K 32S51K同等品】"
+  },
+  {
    "slug": "55p6k",
-   "rank": 58,
+   "rank": 55,
    "name": "TCL 55P6K 55V型 4K液晶テレビ GoogleTV搭載【送料無料※お届けは玄関先まで】"
   },
   {
    "slug": "tv-32n50c",
-   "rank": 60,
+   "rank": 57,
    "name": "パナソニック 32V型 フルハイビジョン液晶テレビ Panasonic VIERA(ビエラ) N50C TV-32N50C 返品種別A"
   },
   {
    "slug": "55z890s",
-   "rank": 61,
+   "rank": 58,
    "name": "テレビ 55型 液晶テレビ TVS REGZA 55インチ TV 55Z890S Z8 series 55V型 地上・BS・CS 4Kチューナー内蔵 /タイムシフトマシン搭載 Mini LED液晶テレビ 新生活"
   },
   {
    "slug": "tv-32s60c",
-   "rank": 62,
+   "rank": 59,
    "name": "パナソニック TV-32S60C 32V型 ハイビジョン液晶テレビ リモコン音声認識 地デジ・BS・CSチューナー内蔵"
   },
   {
    "slug": "40v35n",
-   "rank": 63,
+   "rank": 60,
    "name": "テレビ 40型 液晶テレビ TVS REGZA レグザ 40インチ TV 40V型 40V35N 地上・BS・CSデジタル ハイビジョン 新生活 エクプラ特選"
   },
   {
    "slug": "k-55xr50",
-   "rank": 64,
+   "rank": 61,
    "name": "【無料長期保証】ソニー K55XR50 55V型 4K液晶テレビ ブラビア Mini LEDバックライト搭載"
   },
   {
-   "slug": "j50ch06",
-   "rank": 65,
-   "name": "テレビ 50型 液晶テレビ MAXZEN 50インチ TV J50CH06 フルハイビジョン 50V ゲームモード搭載 ダブルチューナー マクスゼン 新生活 エクプラ特選"
-  },
-  {
    "slug": "85c55s",
-   "rank": 69,
+   "rank": 64,
    "name": "(標準設置無料 設置Aエリアのみ) ハイセンス 85V型 液晶テレビ［BS・CS 4Kチューナー内蔵］ Hisense C55S 85C55S 返品種別A"
   },
   {
    "slug": "tv-43w80c",
-   "rank": 71,
+   "rank": 66,
    "name": "【長期5年保証付】パナソニック(Panasonic) TV-43W80C 43V型 4K液晶テレビ VIERA ビエラ Fire TV"
   },
   {
    "slug": "32s25t",
-   "rank": 73,
+   "rank": 68,
    "name": "レグザ TVS REGZA 液晶テレビ 32V型 32S25T（宅配）"
   },
   {
    "slug": "43z890s",
-   "rank": 74,
+   "rank": 69,
    "name": "レグザ TVS REGZA 4K液晶テレビ 43V型 MiniLED 倍速対応 43Z890S（宅配）"
   },
   {
    "slug": "40c35r",
-   "rank": 76,
+   "rank": 71,
    "name": "テレビ 40型 液晶テレビ ハイセンス 40インチ TV 40C35R C35Rシリーズ 40V型 地上・BS・110度CSデジタル フルハイビジョン Hisense 新生活 エクプラ特選"
   },
   {
    "slug": "65c6k",
-   "rank": 77,
+   "rank": 72,
    "name": "テレビ 65インチ 65型 TCL 65C6K 65V型 LED液晶 地上・BS・110度CSデジタル 4Kチューナー内蔵 薄型 4K量子ドットMini HVAパネル 高輝度HDR GoogleTV サブスク"
   },
   {
    "slug": "ols24wd10s",
-   "rank": 78,
+   "rank": 73,
    "name": "ORION（オリオン） OLS24WD10S 24V型　ハイビジョン スマートテレビ（Google TV）"
   },
   {
    "slug": "2t-c32gf1",
-   "rank": 80,
+   "rank": 75,
    "name": "シャープ 32V型ハイビジョン液晶テレビ AQUOS 2T-C32GF1  【送料無料】【配送のみ 設置なし 軒先渡し】"
   },
   {
    "slug": "2t-c43gf2",
-   "rank": 81,
+   "rank": 76,
    "name": "★SHARP / シャープ AQUOS 2T-C43GF2 [43インチ]【薄型テレビ】【送料無料】"
   },
   {
    "slug": "43c55s",
-   "rank": 82,
+   "rank": 77,
    "name": "(標準設置無料 設置Aエリアのみ) ハイセンス 43V型 液晶テレビ［BS・CS 4Kチューナー内蔵］ Hisense C55S 43C55S 返品種別A"
   },
   {
    "slug": "43p6k",
-   "rank": 83,
+   "rank": 78,
    "name": "テレビ 43型 液晶 4K インチ P6Kシリーズ HDR BS CSチューナー Google 43P6K TCL"
   },
   {
    "slug": "40s25s",
-   "rank": 85,
+   "rank": 80,
    "name": "レグザ(REGZA) ハイビジョン液晶テレビ 40V型 レグザ S2シリーズ エントリーモデル 40S25S ブラック系 配送のみ/設置工事なし"
   },
   {
    "slug": "50z770s",
-   "rank": 88,
-   "name": "レグザ TVS REGZA 4K液晶テレビ MiniLED 量子ドット 50V型 50Z770S（宅配）"
+   "rank": 83,
+   "name": "レグザ TVS REGZA 4K液晶テレビ MiniLED  50V型 50Z770S（宅配）"
   },
   {
    "slug": "j24ch06",
-   "rank": 90,
+   "rank": 84,
    "name": "テレビ 24型 液晶テレビ MAXZEN 24インチ TV J24CH06 Wチューナー 裏録画 地上・BS・110度CSデジタル ハイビジョン 新生活 単身 エクプラ特選"
   },
   {
    "slug": "24v35t",
-   "rank": 91,
+   "rank": 85,
    "name": "TVS REGZA　液晶テレビ REGZA レグザ V35T 24V型 ハイビジョン YouTube対応 Bluetooth対応　24V35T"
   },
   {
    "slug": "4t-c55hn2",
-   "rank": 96,
+   "rank": 90,
    "name": "★SHARP / シャープ AQUOS 4K 4T-C55HN2 [55インチ]【薄型テレビ】【送料無料】"
   },
   {
    "slug": "50z890s",
-   "rank": 107,
+   "rank": 101,
    "name": "テレビ 50型 液晶テレビ TVS REGZA 50インチ TV 50Z890S Z8 series 50V型 地上・BS・CS 4Kチューナー内蔵 /タイムシフトマシン搭載 Mini LED液晶テレビ 新生活"
   },
   {
    "slug": "mv32ch07",
-   "rank": 108,
+   "rank": 102,
    "name": "テレビ 32型 液晶テレビ MAXZEN 32インチ TV MV32CH07 32V型 Googleテレビ 地上・BS・110度CSデジタル ハイビジョン HDR 新生活/srm"
   },
   {
    "slug": "kj-43x81l",
-   "rank": 109,
+   "rank": 103,
    "name": "SONY 43V型4Kチューナー内蔵4K対応液晶テレビ BRAVIA KJ-43X81L 【送料無料】【配送のみ 設置なし 軒先渡し】"
   },
   {
    "slug": "tv-55w90b",
-   "rank": 110,
+   "rank": 104,
    "name": "PANASONIC TV-55W90B VIERA（ビエラ） W90Bシリーズ 55V型地上・BS・110度CSデジタル 4Kチューナー内蔵 液晶テレビ"
   },
   {
    "slug": "50u8r",
-   "rank": 111,
+   "rank": 105,
    "name": "Hisense　50V型 Mini LED液晶テレビ　50U8R"
   },
   {
    "slug": "tv-43g80b",
-   "rank": 112,
+   "rank": 106,
    "name": "パナソニック VIERA TV-43G80B [43V型 4K液晶テレビ FireTV搭載]"
   },
   {
    "slug": "tv-24n50c",
-   "rank": 117,
+   "rank": 111,
    "name": "パナソニック 24V型 ハイビジョン液晶テレビ Panasonic VIERA(ビエラ) N50C TV-24N50C 返品種別A"
   },
   {
    "slug": "tv-50w80a",
-   "rank": 120,
+   "rank": 114,
    "name": "TV-50W80A  パナソニック Panasonic LED液晶テレビ ビエラ VIERA 地上・BS・110度CSデジタル 4Kチューナー内蔵 FireTV搭載 2024年エントリーモデル"
   },
   {
    "slug": "55c55s",
-   "rank": 121,
+   "rank": 115,
    "name": "(標準設置無料 設置Aエリアのみ) ハイセンス 55V型 液晶テレビ［BS・CS 4Kチューナー内蔵］ Hisense C55S 55C55S 返品種別A"
   },
   {
    "slug": "lch1916hm",
-   "rank": 123,
+   "rank": 116,
    "name": "ユニテク　液晶テレビ 19V型 ハイビジョン　LCH1916HM"
   },
   {
    "slug": "40a4s",
-   "rank": 127,
+   "rank": 120,
    "name": "液晶テレビ スマートテレビ ネット動画対応 外付けHDD録画 ハイセンス Hisense 40インチ 40型 40A4S"
   },
   {
    "slug": "43z770s",
-   "rank": 133,
+   "rank": 126,
    "name": "REGZA 43Z770S 43V型 4K Mini LED液晶テレビ ダブルウィンドウ機能 4K衛星放送 地上デジ BS・110度CSデジタルチューナー内蔵"
   },
   {
    "slug": "2t-c19ge1",
-   "rank": 136,
+   "rank": 129,
    "name": "シャープ AQUOS 2T-C19GE1 [19インチ] Y通常配送商品"
   },
   {
    "slug": "lt-32wgx-f1",
-   "rank": 137,
+   "rank": 130,
    "name": "テレビ 液晶テレビ 32v 型 tv スマートテレビ GoogleTV 音声検索 HD ハイビジョン Wチューナー 32 アイリスオーヤマ LT-32WGX-F1 *"
   },
   {
    "slug": "40s25r",
-   "rank": 144,
+   "rank": 137,
    "name": "東証上場の安心企業/REGZA 40V型ハイビジョン液晶テレビ REGZA 40S25R 外付けHDD 裏番組録画/沖縄、離島は配送不可"
   },
   {
    "slug": "43m550s",
-   "rank": 147,
+   "rank": 140,
    "name": "東証上場の安心企業/東芝 REGZA 43インチ 4K液晶スマートテレビ Airplay対応　REGZA 43M550S/沖縄、離島は配送不可"
   },
   {
    "slug": "50g60k",
-   "rank": 148,
+   "rank": 141,
    "name": "TCL 4K液晶テレビ 50V型 50G60K-JP 地上・BS・110度CSデジタル"
   },
   {
    "slug": "50z670r",
-   "rank": 151,
+   "rank": 144,
    "name": "東芝(TOSHIBA)(トウシバ) REGZA 50Z670R テレビ [50インチ]"
   },
   {
    "slug": "kj-43x83l",
-   "rank": 155,
+   "rank": 148,
    "name": "SONY BRAVIA KJ-43X83L [43インチ] Y通常配送商品"
   },
   {
    "slug": "55u8s",
-   "rank": 156,
+   "rank": 149,
    "name": "ハイセンス　Mini LED液晶テレビ U8S 55V型 4K対応 4Kチューナー内蔵 YouTube対応 Bluetooth対応　55U8S（標準設置無料）"
   },
   {
    "slug": "50ys6a",
-   "rank": 157,
+   "rank": 150,
    "name": "ハイセンス(Hisense) 50YS6A 4K液晶テレビ 50V型 4Kチューナー内蔵 YS6Aシリーズ"
   },
   {
    "slug": "65m550s",
-   "rank": 159,
+   "rank": 152,
    "name": "TVS REGZA 65M550S 65V型 地上・BS・110度CSデジタル 4Kチューナー内蔵 液晶テレビ"
   },
   {
    "slug": "lt-32wsx-f1",
-   "rank": 161,
+   "rank": 154,
    "name": "テレビ 液晶テレビ 32v 32型 tv TV スマート化 アイリスオーヤマ LT-32WSX-F1 安心延長保証対象"
   },
   {
    "slug": "tv-65x97c",
-   "rank": 163,
+   "rank": 156,
    "name": "パナソニック TV-65X97C[標準配送設置無料/パナソニック5年無料延長保証対象]ビエラ4K液晶テレビ TV-65X97C"
   },
   {
    "slug": "55z870n",
-   "rank": 164,
+   "rank": 157,
    "name": "テレビ 55型 液晶テレビ TVS REGZA レグザ 55インチ TV 55Z870N 4Kチューナー内蔵 Z870N series 55V型 地上・BS・110度CSデジタル 新生活 エクプラ特選"
   },
   {
    "slug": "55zx3s",
-   "rank": 165,
+   "rank": 159,
    "name": "TVS REGZA 55ZX3S 55V型 地上・BS・110度CSデジタル 4Kチューナー内蔵 液晶テレビ"
   },
   {
    "slug": "tv-50w95c",
-   "rank": 166,
+   "rank": 160,
    "name": "(長期無料保証/配送設置無料) Panasonic（パナソニック） TV-50W95C 50V型　4Kチューナー内蔵液晶テレビ　VIERA（ビエラ）"
   },
   {
    "slug": "65z875r",
-   "rank": 167,
+   "rank": 161,
    "name": "【無料長期保証】REGZA 65Z875R 65V型MiniLED液晶テレビ Z875Rシリーズ"
   },
   {
    "slug": "tv-50w90b",
-   "rank": 170,
+   "rank": 164,
    "name": "【長期5年保証付】パナソニック(Panasonic) TV-50W90B VIERA 4K 50V型 液晶テレビ Fire TV"
   },
   {
    "slug": "65z770s",
-   "rank": 173,
+   "rank": 167,
    "name": "(長期無料保証/配送設置無料) REGZA（レグザ） 65Z770S 65V型　4Kチューナー内蔵液晶テレビ　4K Mini LED液晶レグザ Z7 series Z770S"
   },
   {
    "slug": "55z875r",
-   "rank": 178,
+   "rank": 172,
    "name": "【無料長期保証】REGZA 55Z875R 55V型MiniLED液晶テレビ Z875Rシリーズ"
   },
   {
    "slug": "tv-55w93c",
-   "rank": 179,
+   "rank": 173,
    "name": "パナソニック Panasonic 4K液晶テレビ MiniLED 55V型 TV-55W93C（宅配）"
   },
   {
    "slug": "tv-50w80b",
-   "rank": 182,
+   "rank": 176,
    "name": "TV-50W80B パナソニック Panasonic ビエラ VIERA 50V型 4Kチューナー内蔵 液晶テレビ W80B 薄型"
   },
   {
    "slug": "kj-50x81l",
-   "rank": 186,
+   "rank": 180,
    "name": "SONY 50V型4Kチューナー内蔵4K対応液晶テレビ BRAVIA KJ-50X81L 【送料無料】【配送のみ 設置なし 軒先渡し】"
   },
   {
    "slug": "2t-c24gf1",
-   "rank": 187,
+   "rank": 181,
    "name": "SHARP　薄型テレビ　AQUOS 2T-C24GF1 [24インチ]"
   },
   {
    "slug": "mvu55ch07",
-   "rank": 189,
+   "rank": 183,
    "name": "テレビ 55型 液晶テレビ MAXZEN 55インチ TV MVU55CH07 55V型 Googleテレビ 地上・BS・110度CSデジタル 4K対応 HDR 新生活 エクプラ特選"
   },
   {
    "slug": "tv-40s60c",
-   "rank": 190,
+   "rank": 184,
    "name": "パナソニック TV-40S60C 40V型 ハイビジョン液晶テレビ リモコン音声認識 地デジ・BS・CSチューナー内蔵"
   },
   {
    "slug": "2t-c24ge1",
-   "rank": 191,
+   "rank": 185,
    "name": "SHARP　薄型テレビ　AQUOS 2T-C24GE1 [24インチ]"
   },
   {
    "slug": "oled55b5pja",
-   "rank": 192,
+   "rank": 186,
    "name": "LGエレクトロニクス テレビ 55インチ 4K有機ELテレビ 55V YouTube/Bluetooth対応 OLED55B5PJA LG"
   },
   {
    "slug": "50c55s",
-   "rank": 194,
+   "rank": 188,
    "name": "50C55S ハイセンス C55Sシリーズ 4K液晶スマートテレビ 50V型 地上 BS/CSデジタル 4Kチューナー 時間指定不可"
   },
   {
    "slug": "tv-43w80b",
-   "rank": 195,
+   "rank": 189,
    "name": "4K液晶テレビ  TV-43W80B    43V型  ビエラ  4Kチューナー内蔵 パナソニック"
   },
   {
    "slug": "55c65k",
-   "rank": 196,
+   "rank": 190,
    "name": "TCL(ティーシーエル) 55C65K 55V型 量子ドット4K MiniLED液晶テレビ C6Kシリーズ GoogleTV ONKYO 2.1 Hi-Fi システム"
   },
   {
    "slug": "mvu75ch07",
-   "rank": 197,
+   "rank": 191,
    "name": "テレビ 75型 液晶テレビ MAXZEN 75インチ TV MVU75CH07 75V型 Googleテレビ 地上・BS・110度CSデジタル 4K対応 HDR 新生活 エクプラ特選"
+  },
+  {
+   "slug": "4t-c42gq2",
+   "rank": 196,
+   "name": "シャープ 有機ELテレビ 4T-C42GQ2 42v型 AQUOS OLED"
+  },
+  {
+   "slug": "43e350r",
+   "rank": 200,
+   "name": "テレビ 43型 液晶テレビ TVS REGZA レグザ 43インチ TV 43E350R E3シリーズ 43V型 地上デジタル・BS・110度CS 4K内蔵 新生活 エクプラ特選"
   }
  ]
 }
