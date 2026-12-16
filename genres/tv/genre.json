@@ -153,6 +153,7 @@
   "catalog_csv": {
     "number": 34,
     "listed_since": "2024-01-01",
+    "older_models": ["4T-C42DJ1", "4T-C43FN2", "4T-C50CH1", "4T-C50DL1", "4T-C55FN2", "4T-C70EN1", "50M550L", "50M550M", "75M550L", "KJ-55X75WL", "TH-43MR770"],
     "fields": {
       "size_v": "テレビサイズ(V型)",
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",

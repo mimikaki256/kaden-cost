@@ -469,3 +469,21 @@ assert pick_cheapest(hits28, "S716ATAV", [], outlier_ratio=0.7)["price"] == 2798
 hits28b = [hits28[0], hits28[1], {"name": "DAIKIN S716ATAV-W エアコン", "price": 403414, "inStock": True}]
 assert pick_cheapest(hits28b, "S716ATAV", [], outlier_ratio=0.7)["price"] == 403414
 print("OK28")
+
+# 掲載日が listed_since より前でも、older_models に書いた機種だけは取り込む（2026-12-17）
+import tempfile
+from import_csv import build_models, older_models, read_rows
+_cols = ["メーカーまたはブランド", "機種名(型番)", "製品愛称", "多段階評価点", "本サイト掲載日", "代表機種識別フラグ", "L", "kWh"]
+_rows = [["A社", "NEW-100-W", "", "3.0", "2025年01月10日", "", "100", "200"], ["A社", "OLD-90-W", "", "3.0", "2020年03月01日", "", "90", "210"],
+         ["A社", "OLD-90-B", "", "3.0", "2020年03月01日", "", "90", "210"], ["A社", "OLD-80", "", "3.0", "2020年03月01日", "", "80", "220"],
+         ["A社", "BAD-70", "", "3.0", "2019年03月01日", "", "70", "230"], ["A社", "BAD-70", "", "3.0", "2020年03月01日", "", "70", "260"]]
+with tempfile.TemporaryDirectory() as _d:
+    _p = Path(_d) / "x.csv"
+    _p.write_bytes("\r\n".join(",".join(r) for r in [_cols] + _rows).encode("cp932"))
+    _g = {"catalog_csv": {"listed_since": "2024-01-01", "fields": {"capacity_l": "L", "annual_kwh": "kWh"}},
+          "specs": [{"key": "capacity_l", "type": "float"}], "class_field": "capacity_l"}
+    _new, _ = build_models(_g, read_rows(_g, _p)[0])
+    assert [m["model"] for m in _new] == ["NEW-100"]
+    _old = older_models(_g, _p, _new, {"OLD-90", "BAD-70", "NEW-100"})
+    assert [(m["model"], m["variants"]) for m in _old] == [("OLD-90", "OLD-90-B OLD-90-W")]
+print("OK29")

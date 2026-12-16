@@ -136,6 +136,7 @@
   "catalog_csv": {
     "number": 29,
     "listed_since": "2022-01-01",
+    "older_models": ["ACF-121", "IUSD-6B", "IUSD-9B", "IUSN-27A", "JF100ML01WH", "JF150ML01WH", "JF200ML01WH", "NR-FZ120D", "YF-U91", "YF-WU30"],
     "fields": {
       "capacity_l": "定格内容積(L)",
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",

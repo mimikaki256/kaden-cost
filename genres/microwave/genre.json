@@ -123,6 +123,7 @@
   "catalog_csv": {
     "number": 18,
     "listed_since": "2023-01-01",
+    "older_models": ["AX-AJ1", "AX-XJ1", "DR-F282", "MRK-F250TSV", "RE-TM18", "RE-TS171"],
     "fields": {
       "capacity_l": "総庫内容量(L)",
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",

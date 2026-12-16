@@ -130,6 +130,7 @@
   "catalog_csv": {
     "number": 28,
     "listed_since": "2023-01-01",
+    "older_models": ["JR112ML01GM", "JR112ML01WH", "JR117ML01GM", "NR-A50D", "NR-A80D", "PRR-082D", "PRR-122D"],
     "add_new_only": true,
     "fields": {
       "capacity_l": "定格内容積(L)・合計",

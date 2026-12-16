@@ -187,6 +187,7 @@
   "catalog_csv": {
     "number": 38,
     "listed_since": "2025-01-01",
+    "older_models": ["AS-V634R2W", "AS-Z905S2W", "CS-225DFL", "CS-225DGX", "CS-805DHX2", "IAF-2207M", "IHF-3608G"],
     "fields": {
       "cool_kw": "冷房・能力(kW)",
       "heat_kw": "暖房・暖房標準能力(外気7℃)(kW)",

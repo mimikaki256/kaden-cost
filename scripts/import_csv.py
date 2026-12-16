@@ -4,6 +4,7 @@
   "catalog_csv": {
     "number": 38,                      … ダウンロード画面の製品番号（csvdl.html のラジオボタンの値）
     "listed_since": "2024-07-01",      … この日以降にサイトに掲載された機種だけ（古い機種は売られていないため）
+    "older_models": ["NR-FZ120D", ...], … 任意。掲載日が listed_since より前でも載せる機種（今も売れているもの。popular_missing.py が調べて足す）
     "where": {"列名": ["値", ...]},     … 任意。列の値で絞る
     "fields": {"annual_kwh": "期間消費電力量(kWh)", "cool_kw": "冷房・能力(kW)", ...},
     "annual_kwh_from_watts": {"watts": "watt", "hours": 2000}   … 任意。年間消費電力量の列がないとき W×時間 で作る
@@ -79,11 +80,11 @@ def to_num(s, typ):
     return int(v) if typ == "int" else round(v, 2)
 
 
-def read_rows(genre, path):
+def read_rows(genre, path, all_dates=False):
     cfg = genre["catalog_csv"]
     types = {s["key"]: s.get("type", "float") for s in genre["specs"]}
     text = Path(path).read_bytes().decode("cp932", errors="replace")
-    since = cfg.get("listed_since", "")
+    since = "" if all_dates else cfg.get("listed_since", "")
     where = cfg.get("where", {})
     conv = cfg.get("annual_kwh_from_watts")
     out, skipped = [], 0
@@ -114,12 +115,7 @@ def drop_old_conflicts(genre, path, rows):
     cfg = genre["catalog_csv"]
     if not cfg.get("listed_since"):
         return rows, []
-    since = cfg["listed_since"]
-    cfg["listed_since"] = ""
-    try:
-        everything, _ = read_rows(genre, path)
-    finally:
-        cfg["listed_since"] = since
+    everything, _ = read_rows(genre, path, all_dates=True)
     values = defaultdict(set)
     for r in everything:
         values[r["model"]].add((r[genre["class_field"]], r["annual_kwh"]))
@@ -177,6 +173,16 @@ def build_models(genre, rows):
     out = rest + merge(groups)
     out.sort(key=lambda r: (r[genre["class_field"]], r["maker"], r["model"]))
     return out, problems
+
+
+def older_models(genre, path, models, only=None):
+    """掲載日が listed_since より前の機種のうち、models に入っていないもの。
+    only（型番の集まり）を渡すとその機種だけ返す。値が食い違う型番は build_models が除く"""
+    rows, _ = read_rows(genre, path, all_dates=True)
+    every, _ = build_models(genre, rows)
+    known = {v for m in models for v in [m["model"]] + m["variants"].split()}
+    out = [m for m in every if not known & {m["model"], *m["variants"].split()}]
+    return out if only is None else [m for m in out if m["model"] in only]
 
 
 def color_key(model):
@@ -261,6 +267,11 @@ def main():
         rows, old_problems = drop_old_conflicts(g, path, rows)
         models, problems = build_models(g, rows)
         problems = old_problems + problems
+        wanted = set(g["catalog_csv"].get("older_models", []))
+        if wanted:
+            older = older_models(g, path, models, wanted)
+            models = sorted(models + older, key=lambda r: (r[g["class_field"]], r["maker"], r["model"]))
+            print(f"[{g.id}] 掲載日が古いが今も売れている {len(older)} 機種を追加（指定 {len(wanted)}）")
         got = time.strftime("%Y-%m-%d", time.localtime(path.stat().st_mtime))
         if g["catalog_csv"].get("add_new_only") and g.models_csv.exists():
             add_new(g, models, f"{got} {SOURCE}")
