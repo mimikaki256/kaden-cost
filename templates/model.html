@@ -17,7 +17,7 @@
 
 <div class="pricebox">
   {% if m.latest %}
-  {% if m.latest.image %}<a class="thumb" href="{{ m.latest.url }}" rel="sponsored nofollow noopener" target="_blank"><img src="{{ m.latest.image }}" alt="{{ m.maker }} {{ m.model }} の写真" width="300" height="300" onerror="this.parentNode.remove()"></a>{% endif %}
+  {% if m.latest.image %}{% set other = m.latest.image_shop and m.latest.image_shop != m.latest.shop %}<{% if other %}span{% else %}a href="{{ m.latest.url }}" rel="sponsored nofollow noopener" target="_blank"{% endif %} class="thumb"><img src="{{ m.latest.image }}" alt="{{ m.maker }} {{ m.model }} の写真" width="300" height="300" onerror="this.parentNode.remove()"></{% if other %}span{% else %}a{% endif %}>{% endif %}
   <p class="big">本体最安値（在庫あり新品）<b>{{ m.latest.price|yen }}<small>円</small></b></p>
   <p class="muted">{{ m.latest.shop }}／{{ m.latest.date }} 時点{% if m.low30 %}・直近30日の範囲 {{ m.low30|yen }}〜{{ m.high30|yen }}円{% endif %}</p>
   {% else %}
@@ -28,7 +28,7 @@
     <a class="buy amz" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank">Amazonで本体価格を比べる</a>
     <a class="buy amz" href="{{ m|rakuten }}" rel="sponsored nofollow noopener" referrerpolicy="no-referrer-when-downgrade" target="_blank">楽天市場で本体価格を比べる</a>
   </div>
-  <p class="note">{% if m.latest %}上の最安値{% if m.latest.image %}と写真{% endif %}は、Yahoo!ショッピングの出品（{{ m.latest.shop }}）のものです。{% if m.latest.image %}写真は色やセット内容が実際と違うことがあります。{% endif %}{% endif %}Amazonと楽天市場の価格は当サイトでは記録していません。ボタンから検索結果を開き、型番を確かめて比べてください。</p>
+  <p class="note">{% if m.latest %}{% set other = m.latest.image and m.latest.image_shop and m.latest.image_shop != m.latest.shop %}上の最安値{% if m.latest.image and not other %}と写真{% endif %}は、Yahoo!ショッピングの出品（{{ m.latest.shop }}）のものです。{% if other %}写真は、同じ型番の別の出品（{{ m.latest.image_shop }}）のものです。{% endif %}{% if m.latest.image %}写真は色やセット内容が実際と違うことがあります。{% endif %}{% endif %}Amazonと楽天市場の価格は当サイトでは記録していません。ボタンから検索結果を開き、型番を確かめて比べてください。</p>
 </div>
 
 <section>

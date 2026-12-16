@@ -15,7 +15,6 @@
 """
 import argparse
 import datetime as dt
-import hashlib
 import os
 import re
 import sys
@@ -26,6 +25,7 @@ import zlib
 import requests
 
 from common import list_genres, load_dotenv, load_history, load_models, normalize, popular_slugs, save_history
+from photos import choose_photo
 from price_report import write_report
 
 API = "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch"
@@ -36,13 +36,6 @@ RECENT_DAYS = 14  # この日数以内に価格が取れた機種は毎日調べ
 ROTATE_DAYS = 7  # それ以外（販売終了など）は、この日数に1回だけ調べる（機種ごとに曜日をずらす）
 WAITS_429 = [60, 60, 120, 240, 240]  # 429 のときの待ち秒数（10〜40秒では解けず、約1分で解けることが多い）
 
-
-# 商品の写真ではない画像（146pxの中身のMD5）。写真なしとして扱い、サイトではジャンルのアイコンを出す
-NOT_PHOTO = {
-    "094ad2a15649ae0044ee195e7e1dfd87", "a24c1c1ace0929cab0b04cd2bbb5df66",  # NO IMAGE
-    "6d3755efb715bdc002f26cdcd04f3ca5",  # Hisense のロゴだけ
-    "3f845cf8cb9cb55f9b13c12e779282f2",  # 画像準備中
-}
 
 COUNTS = {"429": 0}  # 実行中に429になった回数（docs/price-report.md に載せる）
 
@@ -112,21 +105,6 @@ def mentions_model(pattern, name):
                for m in pattern.finditer(name))
 
 
-def photo_url(hit, history, get=requests.get):
-    """出品の写真のURL。写真がない・ロゴだけの出品は None。
-    前回と同じURLなら調べ直さず、変わったときだけ小さい画像を1枚取って確かめる（画像は保存しない）"""
-    url = (hit.get("exImage") or {}).get("url") or (hit.get("image") or {}).get("medium")
-    if not url or (history and history[-1].get("image") == url):
-        return url or None
-    try:
-        r = get(url.replace("/i/j/", "/i/g/"), timeout=10)
-        if r.status_code != 200 or hashlib.md5(r.content).hexdigest() in NOT_PHOTO:
-            return None
-    except requests.RequestException:
-        pass  # 確かめられないときは写真ありとみなす（表示できなければページ側で消える）
-    return url
-
-
 def lists_sibling(name, models):
     """「NW-VJ10 NW-VJ18」のように、大きさ違いの同じシリーズの型番をすぐ隣に並べた商品か（name は NFKC・大文字）。
     選択式の商品で、表示価格は安いほうの機種の値段のことが多いため、どちらの機種の価格にも使わない"""
@@ -156,9 +134,9 @@ def maker_names(m):
     return [x.strip() for x in names if x.strip()]
 
 
-def pick_cheapest(hits, model, exclude_words, accessory_words=(), accessory_price_max=0, min_price=1,
+def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max=0, min_price=1,
                   exclude_shops=(), outlier_ratio=0, outlier_min_count=3, require_words=(), makers=()):
-    """型番が一致する新品・在庫ありの商品から最安を選ぶ。
+    """型番が一致する新品・在庫ありの商品だけを返す。
     exclude_words … 含むと常に除外（中古など）
     accessory_words … 含み、かつ accessory_price_max 円未満なら付属品とみなして除外
                       （本体の商品名にも「ガラス棚」などが入るため、価格で区別する）
@@ -199,6 +177,12 @@ def pick_cheapest(hits, model, exclude_words, accessory_words=(), accessory_pric
         n = len(prices)
         median = prices[n // 2] if n % 2 else (prices[n // 2 - 1] + prices[n // 2]) / 2
         ok = [h for h in ok if h["price"] >= median * outlier_ratio]
+    return ok
+
+
+def pick_cheapest(*args, **kw):
+    """matching の条件に合う商品のうち、いちばん安いもの"""
+    ok = matching(*args, **kw)
     return min(ok, key=lambda h: h["price"]) if ok else None
 
 
@@ -251,13 +235,18 @@ def merge_hits(hits):
     return out
 
 
-def pick_for_genre(hits, m, genre):
-    """genre.json の search 設定で pick_cheapest を呼ぶ"""
+def matching_for_genre(hits, m, genre):
+    """genre.json の search 設定で matching を呼ぶ"""
     s = search_for(m, genre)
-    return pick_cheapest(hits, model_names(m), s.get("exclude_words", []), s.get("accessory_words", []),
-                         s.get("accessory_price_max", 0), min_price_for(m, genre), s.get("exclude_shops", []),
-                         s.get("outlier_ratio", 0), s.get("outlier_min_count", 3),
-                         s.get("require_words", []), maker_names(m))
+    return matching(hits, model_names(m), s.get("exclude_words", []), s.get("accessory_words", []),
+                    s.get("accessory_price_max", 0), min_price_for(m, genre), s.get("exclude_shops", []),
+                    s.get("outlier_ratio", 0), s.get("outlier_min_count", 3),
+                    s.get("require_words", []), maker_names(m))
+
+
+def pick_for_genre(hits, m, genre):
+    ok = matching_for_genre(hits, m, genre)
+    return min(ok, key=lambda h: h["price"]) if ok else None
 
 
 def has_recent(history, today):
@@ -265,12 +254,16 @@ def has_recent(history, today):
     return bool(history) and (dt.date.fromisoformat(today) - dt.date.fromisoformat(history[-1]["date"])).days <= RECENT_DAYS
 
 
+def rotation_day(m, today):
+    """型番から決まる、ROTATE_DAYS 日に1回の当番の日か"""
+    return zlib.crc32(m["slug"].encode()) % ROTATE_DAYS == dt.date.fromisoformat(today).toordinal() % ROTATE_DAYS
+
+
 def due_today(m, genre, today):
     """最近価格が取れた機種は毎日、それ以外は ROTATE_DAYS 日に1回（型番から決まる日）だけ調べる"""
-    day = dt.date.fromisoformat(today)
     if has_recent(load_history(m["slug"], genre.prices_dir), today):
         return True
-    return zlib.crc32(m["slug"].encode()) % ROTATE_DAYS == day.toordinal() % ROTATE_DAYS
+    return rotation_day(m, today)
 
 
 def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
@@ -332,21 +325,28 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
             for h in hits[:5]:
                 print(f"    {h.get('price')}円 {h.get('name', '')[:60]}")
                 print(f"      url={h.get('url', '')[:120]}")
-        best = pick_for_genre(hits, m, genre)
+        ok = matching_for_genre(hits, m, genre)
+        best = min(ok, key=lambda h: h["price"]) if ok else None
         history = [h for h in load_history(m["slug"], genre.prices_dir) if h["date"] != today]
         checks[m["slug"]] = {"status": "ok" if best else "none", "recent": has_recent(history, today)}
         if best:
             found += 1
+            # 写真は同じ検索結果の中から選ぶ（API は増えない）。選び直すのは、前の写真の出品が消えたときと週1回だけ
+            image, image_shop = choose_photo(ok, best, m.get("maker"), history[-1] if history else None,
+                                             recheck=args.dry_run or rotation_day(m, today))
             history.append({
                 "date": today,
                 "price": best["price"],
                 "name": best.get("name", "")[:120],  # 何を拾ったか後で確かめるため
                 "url": best.get("url"),
                 "shop": (best.get("seller") or {}).get("name"),
-                "image": photo_url(best, history),
+                "image": image,
+                "image_shop": image_shop,  # 写真の出品の店（最安値の店と違うことがある）
                 "review_rate": (best.get("review") or {}).get("rate"),
                 "review_count": (best.get("review") or {}).get("count"),
             })
+            if args.dry_run:
+                print(f"    写真: {image_shop} {image}（最安値の店: {(best.get('seller') or {}).get('name')}、候補{len(ok)}件）")
             print(f"[ok] {m['model']}: {best['price']:,}円" + (f" {best.get('name', '')[:60]}" if args.dry_run else ""))
         else:
             print(f"[none] {m['model']}: 該当なし")

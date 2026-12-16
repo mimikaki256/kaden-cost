@@ -384,16 +384,52 @@ with tempfile.TemporaryDirectory() as _tmp:
     assert [r["date"] for r in load_runs(_out)] == ["2026-01-10", "2026-01-01"]
 print("OK25")
 
-# 写真：前回と同じURLなら調べない。NO IMAGE などの画像は写真なしにする
+# 写真：公式ショップ → 宣伝文字の少ない写真 → 最安値の店、の順に選ぶ
+import io as _io  # noqa: E402
 import types  # noqa: E402
-import fetch_prices as _fp  # noqa: E402
-_hit = {"exImage": {"url": "https://item-shopping.c.yimg.jp/i/j/a_1"}, "image": {"medium": "m"}}
+import photos as _ph  # noqa: E402
+from PIL import Image as _Im, ImageDraw as _Dr  # noqa: E402
+
+
+def _png(banner):
+    im = _Im.new("RGB", (146, 146), "white")
+    d = _Dr.Draw(im)
+    d.rectangle((50, 20, 96, 126), fill=(60, 60, 60))
+    if banner:
+        d.rectangle((0, 0, 146, 30), fill=(220, 0, 0))
+        d.rectangle((0, 116, 146, 146), fill=(0, 60, 220))
+    b = _io.BytesIO()
+    im.save(b, "PNG")
+    return b.getvalue()
+
+
+def _hit(i, price, shop):
+    return {"exImage": {"url": f"https://item-shopping.c.yimg.jp/i/j/{i}"}, "price": price, "seller": {"name": shop}}
+
+
 _calls = []
-def _get(body, code=200):
-    return lambda u, timeout: (_calls.append(u), types.SimpleNamespace(status_code=code, content=body))[1]
-assert _fp.photo_url(_hit, [{"image": _hit["exImage"]["url"]}], _get(b"x")) == _hit["exImage"]["url"] and not _calls
-assert _fp.photo_url(_hit, [], _get(b"x")) == _hit["exImage"]["url"] and _calls == ["https://item-shopping.c.yimg.jp/i/g/a_1"]
-assert _fp.photo_url(_hit, [], _get(b"x", 404)) is None and _fp.photo_url({}, [], _get(b"x")) is None
-_fp.NOT_PHOTO.add(_fp.hashlib.md5(b"logo").hexdigest())
-assert _fp.photo_url(_hit, [{"image": None}], _get(b"logo")) is None
+_body = {"a": _png(True), "b": _png(False), "c": _png(False), "x": _png(True) + b"x"}
+def _get(u, timeout):
+    _calls.append(u)
+    k = u.rsplit("/", 1)[1]
+    return types.SimpleNamespace(status_code=200 if k in _body else 404, content=_body.get(k, b""))
+
+
+_u = "https://item-shopping.c.yimg.jp/i/j/"
+assert _ph.clutter(_body["b"]) < .2 < 1 < _ph.clutter(_body["a"])
+_a, _b, _c = _hit("a", 100, "店A"), _hit("b", 200, "店B"), _hit("c", 300, "シャープ公式ストア")
+assert _ph.choose_photo([_a, _b], _a, "シャープ", get=_get) == (_u + "b", "店B")  # 文字の少ない写真
+assert _ph.choose_photo([_a, _b, _c], _a, "シャープ", get=_get)[1] == "シャープ公式ストア"  # 公式が優先
+assert _ph.choose_photo([_a, _b, _c], _a, "日立", get=_get)[1] == "店B"  # ほかのメーカーの公式は優先しない
+assert _ph.choose_photo([_b, _c], _b, "日立", get=_get)[1] == "店B"  # 同じくらいなら最安値の店
+_x = _hit("x", 300, "シャープ公式ストア")
+assert _ph.choose_photo([_a, _b, _x], _a, "シャープ", get=_get)[1] == "店B"  # 宣伝文字だらけの公式写真は優先しない
+_calls.clear()
+_prev = {"image": _u + "b", "image_shop": "店B"}
+assert _ph.choose_photo([_a, _b], _a, "シャープ", _prev, recheck=False, get=_get)[1] == "店B" and not _calls  # 選び直さない
+assert _ph.choose_photo([_a], _a, "シャープ", _prev, recheck=False, get=_get)[1] == "店A"  # 出品が消えたら選び直す
+assert _ph.choose_photo([_hit("z", 1, "店")], _hit("z", 1, "店"), "シャープ", get=_get) == (None, None)  # 画像がない
+_ph.NOT_PHOTO.add(_ph.hashlib.md5(_body["b"]).hexdigest())
+assert _ph.choose_photo([_a, _b], _a, "シャープ", get=_get)[1] == "店A"  # 登録済みの「写真ではない画像」は使わない
+assert not _ph.is_official("パナソニックショップ山田", "パナソニック") and _ph.is_official("アイリスプラザ Yahoo!店", "アイリスオーヤマ")
 print("OK26")
