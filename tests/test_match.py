@@ -433,3 +433,19 @@ _ph.NOT_PHOTO.add(_ph.hashlib.md5(_body["b"]).hexdigest())
 assert _ph.choose_photo([_a, _b], _a, "シャープ", get=_get)[1] == "店A"  # 登録済みの「写真ではない画像」は使わない
 assert not _ph.is_official("パナソニックショップ山田", "パナソニック") and _ph.is_official("アイリスプラザ Yahoo!店", "アイリスオーヤマ")
 print("OK26")
+
+# 2026-12-16 の定期取得で見つかった誤り：品番の後ろの「#NW1」、「（新型番）の前品番」、「相当品 （別の型番）」
+for model, name, want in [
+    ("TCF8CM57", "在庫あり[TCF8CKM01#NW1]TOTO ウォシュレット 〈TCF8CM57#NW1の後継品〉", False),
+    ("TCF8CKM01", "在庫あり[TCF8CKM01#NW1]TOTO ウォシュレット 〈TCF8CM57#NW1の後継品〉", True),
+    ("TCF8FK57", "TOTO 温水洗浄便座 ウォシュレット TCF8FK57#SC1 返品種別B", True),
+    ("AS-AH566T2", "富士通ゼネラル AS-AH565S2(W) ルームエアコン【AS-AH566T2 の前品番】", False),
+    ("LGB52604LE1", "LSEB2080KLE1 シーリングライト FHC20形 相当品 LGB52604LE1", False),
+    ("LSEB2080KLE1", "LSEB2080KLE1 シーリングライト FHC20形 相当品 LGB52604LE1", True),
+    ("LGB51455LE1", "LGB51455LE1 パナソニック 60形電球相当 拡散", True),
+]:
+    assert mentions_model(model_pattern(model), name) == want, (model, name)
+for name, want in [("法人様直送 アップライトフリーザー 161L 法人様倉庫納めのみ可", True), ("象印 [箱難ありB]豪熱大火力 NW-YD10", True),
+                   ("三菱 MSZ-R2826 メーカー直送", False)]:
+    assert is_restricted(name) == want, name
+print("OK27")
