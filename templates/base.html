@@ -16,7 +16,10 @@
 <meta name="twitter:card" content="summary">
 {% block head %}{% endblock %}
 {% for x in ld %}<script type="application/ld+json">{{ x|safe }}</script>
-{% endfor %}<link rel="stylesheet" href="{{ root }}static/style.css?v={{ asset_v }}">
+{% endfor %}<link rel="icon" href="{{ root }}static/favicon.ico?v={{ asset_v }}" sizes="48x48">
+<link rel="icon" href="{{ root }}static/favicon.svg?v={{ asset_v }}" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="{{ root }}static/apple-touch-icon.png?v={{ asset_v }}">
+<link rel="stylesheet" href="{{ root }}static/style.css?v={{ asset_v }}">
 </head>
 <body>
 <div class="pr">当サイトはアフィリエイト広告（PR）を利用しています{% if site.amazon_tag %}（Yahoo!ショッピング・Amazonアソシエイト{% if site.moshimo_rakuten_id %}・楽天市場{% endif %}など）{% endif %}。</div>
