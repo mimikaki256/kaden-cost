@@ -449,3 +449,15 @@ for name, want in [("法人様直送 アップライトフリーザー 161L 法�
                    ("三菱 MSZ-R2826 メーカー直送", False)]:
     assert is_restricted(name) == want, name
 print("OK27")
+
+# 同じ業者が複数の店に出した同じ商品（商品名も価格も同じ）は、相場の計算では1件と数える（2026-12-16 S716ATAV）
+hits28 = [
+    {"name": "エアコン 23畳用 ダイキン 2026年モデル S716ATAV-W", "price": 279800, "inStock": True},
+    {"name": "ダイキン ルームエアコン S716ATAV-W(-C) 23畳程度", "price": 403414, "inStock": True},
+    {"name": "ダイキン ルームエアコン S716ATAV-W(-C) 23畳程度", "price": 403414, "inStock": True},
+]
+assert pick_cheapest(hits28, "S716ATAV", [], outlier_ratio=0.7)["price"] == 279800
+# 同じ価格でも商品名が違えば別の店の出品なので、相場として数える
+hits28b = [hits28[0], hits28[1], {"name": "DAIKIN S716ATAV-W エアコン", "price": 403414, "inStock": True}]
+assert pick_cheapest(hits28b, "S716ATAV", [], outlier_ratio=0.7)["price"] == 403414
+print("OK28")

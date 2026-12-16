@@ -172,8 +172,10 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
         if price < accessory_price_max and any(w in name for w in accessory_words):
             continue
         ok.append(h)
-    if outlier_ratio and len(ok) >= outlier_min_count:
-        prices = sorted(h["price"] for h in ok)
+    # 同じ業者が複数の店に出している同じ商品（商品名も価格も同じ）は、相場の計算では1件と数える。
+    # 重ねて数えると高いほうに偏り、正しい最安値を相場外れとして捨てるため
+    prices = sorted(price for _, price in {(h.get("name", ""), h["price"]) for h in ok})
+    if outlier_ratio and len(prices) >= outlier_min_count:
         n = len(prices)
         median = prices[n // 2] if n % 2 else (prices[n // 2 - 1] + prices[n // 2]) / 2
         ok = [h for h in ok if h["price"] >= median * outlier_ratio]
