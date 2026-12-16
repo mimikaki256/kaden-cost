@@ -32,7 +32,7 @@ DROP_MIN_YEN = 1000  # 値下がり：この金額以上下がったものだけ
 POPULAR_DAYS = 7  # 人気順がこれより古ければ表示しない
 POPULAR_N = 5  # 人気の機種：区分ごとに出す数
 DUP_N = 5  # 人気の機種のうち、総額の安い順でもこの順位以内なら行に色と「人気も安さも上位」を付ける（recalc.js にも同じ値）
-NEAR_N = 2  # 機種ページ：順位の前後それぞれ何機種を比較に出すか
+NEAR_N = 5  # 機種ページ：総額の順位が近い機種の表に、この機種も含めて何機種を出すか
 COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキングのページ
 HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
 REVERSAL = "gyakuten.html"  # 本体が安いのにトータルで高くつく理由（解説）のページ
@@ -323,9 +323,11 @@ def prepare_genre(genre, today, models_path=None):
                 diff_cost = base["annual_cost"] - m["annual_cost"]
                 m["vs"] = {"base": base, "diff_price": diff_price, "diff_cost": diff_cost,
                            "payback": diff_price / diff_cost if diff_cost > 0 else None}
-        for i, m in enumerate(priced):  # 総額の順位が近い機種（前後 NEAR_N 機種）
+        for i, m in enumerate(priced):  # 総額の順位が近い機種（この機種を真ん中に NEAR_N 機種。上位・下位の端では、その側に寄せて数をそろえる）
             m["rank"] = i + 1
-            m["near"] = [x for x in priced[max(0, i - NEAR_N): i + NEAR_N + 1] if x is not m]
+            m["rank_of"] = len(priced)
+            start = max(0, min(i - NEAR_N // 2, len(priced) - NEAR_N))
+            m["near"] = priced[start: start + NEAR_N]
         classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})
     drops = sorted([m for m in models if m["drop"] and m["cls"]], key=lambda m: -m["drop"]["rate"])
     return models, classes, drops

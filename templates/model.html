@@ -6,6 +6,14 @@
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {% if m.cls %}<a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}</a> › {% endif %}{{ m.model }}</p>
 <h1>{{ m.maker }} {{ m.model }}</h1>
+{% if m.rank %}
+<p class="rankline">
+  <span class="rk" data-r="{{ m.rank }}">総額の安さ<b>{{ m.rank }}</b>位</span>
+  {% if m.pop_rank %}<span class="rk" data-r="{{ m.pop_rank }}">人気<b>{{ m.pop_rank }}</b>位</span>{% endif %}
+  {% if m.pop_rank and m.rank <= dup_n %}<span class="dup">★ 人気も安さも上位</span>{% endif %}
+  <small>{{ m.cls.label }}で価格のある{{ m.rank_of }}機種中（{{ years }}年使った場合）{% if m.pop_rank and m.rank <= dup_n %}。「人気も安さも上位」は、人気の上位5機種のうち、総額の安い順でも{{ dup_n }}位以内の機種です{% endif %}</small>
+</p>
+{% endif %}
 
 <div class="pricebox">
   {% if m.latest %}
@@ -41,22 +49,22 @@
 {% endif %}
 </section>
 
-{% if m.near %}
+{% if m.near and m.near|length > 1 %}
 <section>
 <h2>{{ years }}年総額が近い機種</h2>
-<p class="note">同じ{{ g.class_name }}（{{ m.cls.label }}）で、{{ years }}年総額の順位が前後の機種です。この機種は{{ m.rank }}位。</p>
+<p class="note">同じ{{ g.class_name }}（{{ m.cls.label }}）で、{{ years }}年総額の順位が近い機種です。色の付いた行がこの機種（{{ m.rank }}位）です。</p>
 <div class="tablewrap">
 <table class="rank near">
   <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r">{{ years }}年総額</th><th class="r">この機種との差</th></tr></thead>
   <tbody>
   {% for x in m.near %}
-  <tr>
+  <tr{% if x is sameas m %} class="me"{% endif %}>
     <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
-    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a></td>
+    <td class="name">{% if x is sameas m %}<span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a>{% endif %}</td>
     <td class="r hide-sp">{{ x[g.class_field]|num }}{{ g.class_unit }}</td>
     <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>
-    <td class="r">{% if x.total >= m.total %}+{{ (x.total - m.total)|yen }}{% else %}−{{ (m.total - x.total)|yen }}{% endif %}円</td>
+    <td class="r">{% if x is sameas m %}<b class="metag">この機種</b>{% else %}{% if x.total >= m.total %}+{{ (x.total - m.total)|yen }}{% else %}−{{ (m.total - x.total)|yen }}{% endif %}円{% endif %}</td>
   </tr>
   {% endfor %}
   </tbody>

@@ -165,6 +165,8 @@ table.rank td.ac { color: var(--ink2); }
 .amzmini:hover { color: var(--ink); border-color: var(--ink2); }
 /* 総額の内訳の棒（本体＋電気代）：1機種2行のうちの2行目 */
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 10px; font-size: 12px; color: var(--ink2); }
+.legend .bk { flex-basis: 100%; line-height: 1.6; }
+.legend .dup { display: inline-block; margin: 0 4px 0 0; padding: 0 8px; font-size: 11.5px; line-height: 20px; }
 .legend .k::before { content: ""; display: inline-block; width: 12px; height: 8px; border-radius: 2px; margin-right: 6px; }
 .legend .p::before, .cbar .p { background: var(--brand); }
 .legend .e::before, .cbar .e { background: var(--run); }
@@ -191,6 +193,18 @@ table.rv td .note { font-size: 11px; }
 .more-link a:hover { text-decoration: underline; }
 
 /* 機種ページ */
+/* 機種ページの上部の順位と、比較表の「この機種」の行 */
+.rankline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
+.rk { padding: 0 14px; border-radius: 999px; font-size: 14px; line-height: 34px; font-weight: 700; white-space: nowrap; color: var(--brand-d); background: #fff; box-shadow: inset 0 0 0 1.5px var(--brand); }
+.rk b { margin: 0 2px 0 6px; font-size: 20px; vertical-align: -1px; }
+.rk[data-r="1"] { color: #fff; background: var(--gold); box-shadow: none; }
+.rk[data-r="2"] { color: #fff; background: var(--silver); box-shadow: none; }
+.rk[data-r="3"] { color: #fff; background: var(--bronze); box-shadow: none; }
+.rankline .dup { display: block; margin: 0; line-height: 34px; padding: 0 12px; }
+.rankline small { flex-basis: 100%; font-size: 12.5px; color: var(--muted); }
+table.near tr.me > td { background: var(--brand-50); }
+table.near tr.me > td.no { box-shadow: inset 4px 0 0 var(--brand); }
+.metag { color: var(--brand-d); white-space: nowrap; }
 .pricebox { padding: 22px 24px; margin: 14px 0 0; display: flow-root; }
 .thumb { float: right; width: 200px; margin: 0 0 8px 18px; border-radius: var(--radius-s); border: 1px solid var(--line); overflow: hidden; }
 .thumb img { display: block; width: 100%; height: auto; }
@@ -239,7 +253,8 @@ h2.sub { margin-top: 24px; font-size: 16px; }
 .genre table.tops td { padding: 8px 6px; font-size: 13.5px; line-height: 1.45; }
 .genre table.tops td a { text-decoration: none; color: var(--ink); }
 .genre table.tops td a:hover { color: var(--brand); text-decoration: underline; }
-.genre table.tops td.tot { text-align: right; color: var(--brand); font-weight: 700; white-space: nowrap; padding-right: 0; }
+.genre table.tops td.tot { text-align: right; color: var(--brand); font-weight: 700; font-size: 17px; line-height: 1.35; white-space: nowrap; padding-right: 0; }
+.genre table.tops td.tot small { display: block; font-size: 12px; font-weight: 400; color: var(--ink2); }
 .genre .more-link { margin-top: 10px; }
 .soon { color: var(--muted); font-size: 13px; border: 1px dashed var(--line2); border-radius: var(--radius-s); padding: 10px 14px; margin-top: 24px; }
 
@@ -304,6 +319,13 @@ table.heat-bands td, table.heat-bands th { white-space: nowrap; }
   table.near td.name { min-width: 5.5em; }
   table.near td.no .ph { width: 44px; height: 44px; }
   td.wp .ph { width: 38px; height: 38px; margin-right: 8px; }
+  /* トップの各1位：区分名を上の段にして、型番が切れないようにする */
+  .genre table.tops tr { display: grid; grid-template-columns: 1fr auto; align-items: center; border-bottom: 1px solid var(--line); padding: 7px 0; }
+  .genre table.tops tr:last-child { border-bottom: 0; }
+  .genre table.tops th { grid-column: 1 / -1; width: auto; padding: 0 0 3px; border: 0; text-align: left; }
+  .genre table.tops td { padding: 0; border: 0; }
+  .genre table.tops td.tot { padding-left: 8px; }
+  .genre table.tops td.wp a:not(.ph) { overflow-wrap: anywhere; }
   table.rank td.name { min-width: 6.5em; }
   table.rank td.name b { font-size: 13.5px; }
   table.rank td.tot b { font-size: 14px; }

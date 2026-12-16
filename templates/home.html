@@ -21,9 +21,9 @@
   <h2>{{ icon(s.g.id) }}<a href="{{ s.g.id }}/index.html">{{ s.g.name }}</a><span class="count">収録{{ s.count|yen }}機種・価格あり{{ s.priced|yen }}機種・{{ s.g.default_years }}年で計算</span></h2>
   {% if s.tops %}
   <table class="tops">
-    <caption>{{ s.g.class_name }}ごとの1位（{{ s.g.default_years }}年総額）</caption>
+    <caption>{{ s.g.class_name }}ごとの1位（大きい数字が{{ s.g.default_years }}年総額）</caption>
     {% for c, m in s.tops %}
-    <tr><th>{{ c.label }}</th><td class="wp">{{ photo(m, s.g.id, s.g.id ~ "/models/" ~ m.slug ~ ".html") }}<a href="{{ s.g.id }}/models/{{ m.slug }}.html">{{ m.maker }} {{ m.model }}</a></td><td class="tot">{{ m.total|yen }}円</td></tr>
+    <tr><th>{{ c.label }}</th><td class="wp">{{ photo(m, s.g.id, s.g.id ~ "/models/" ~ m.slug ~ ".html") }}<a href="{{ s.g.id }}/models/{{ m.slug }}.html">{{ m.maker }} {{ m.model }}</a></td><td class="tot">{{ m.total|yen }}円<small>本体 {{ m.latest.price|yen }}円</small></td></tr>
     {% endfor %}
   </table>
   {% else %}

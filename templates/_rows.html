@@ -2,7 +2,7 @@
 {% from "_icons.html" import icon %}
 {# 機種の写真（Yahoo!ショッピングの出品画像を配信元から表示。保存・加工はしない）。写真がなければジャンルのアイコン #}
 {% macro photo(m, gid, href) %}<a class="ph" href="{{ href }}" tabindex="-1" aria-hidden="true">{% if m.latest and m.latest.image %}<img src="{{ m.latest.image|thumb }}" alt="" width="64" height="64" loading="lazy" decoding="async" onerror="this.remove()">{% else %}{{ icon(gid) }}{% endif %}</a>{% endmacro %}
-{% macro legend(cost_word, years) %}<p class="legend"><span class="k p">本体</span><span class="k e">{{ cost_word }}（<span class="yrs">{{ years }}</span>年分）</span></p>{% endmacro %}
+{% macro legend(cost_word, years, both=False) %}<p class="legend"><span class="k p">本体</span><span class="k e">{{ cost_word }}（<span class="yrs">{{ years }}</span>年分）</span>{% if both %}<span class="bk"><span class="dup">★ 人気も安さも上位</span> 人気の上位5機種のうち、総額の安い順でも{{ dup_n }}位以内の機種</span>{% endif %}</p>{% endmacro %}
 
 {# dup：人気と総額の両方で上位の帯ラベル。tr.both（1行目）の次の行でだけ見える #}
 {# 総額の内訳の棒（1機種2行のうちの2行目）。vs は人気機種の表だけ：同じ区分の総額1位との差 #}
