@@ -128,10 +128,22 @@ def mentions_maker(name, makers):
     return any(re.search(r"(?<![A-Z])" + re.escape(x) + r"(?![A-Z])", up) if x.isascii() else x in up for x in makers)
 
 
+# 商品名が「PANASONIC NP-TCR5-W」のように英字（またはカナ）のメーカー名だけのことがあるため、別の書き方も認める。
+# ほかの物の名前にもなる語（TIGER・CORONA・アクア・MITSUBISHI など）は、無関係の商品に一致しやすいので入れない
+MAKER_ALIASES = {
+    "パナソニック": ("PANASONIC",), "東芝": ("TOSHIBA",), "日立": ("HITACHI",), "シャープ": ("SHARP",),
+    "ダイキン工業": ("ダイキン", "DAIKIN"), "三菱電機": ("MITSUBISHI ELECTRIC",), "ハイセンス": ("HISENSE",),
+    "HAIER": ("ハイアール",), "ハイアール": ("HAIER",), "アイリスオーヤマ": ("IRIS OHYAMA",), "ソニー": ("SONY",),
+    "ZOJIRUSHI": ("象印",), "タイガー魔法瓶": ("タイガー",), "MAXZEN": ("マクスゼン",), "ツインバード": ("TWINBIRD",),
+    "ドウシシャ": ("DOSHISHA",), "LIXIL": ("リクシル", "INAX"), "山善": ("YAMAZEN",),
+}
+
+
 def maker_names(m):
     """機種リストのメーカー名を照合用に分ける（「APEX、QUALL」→ APEX・QUALL）"""
     names = re.split(r"[、,/・]", unicodedata.normalize("NFKC", m.get("maker") or "").upper())
-    return [x.strip() for x in names if x.strip()]
+    names = [x.strip() for x in names if x.strip()]
+    return names + [a for x in names for a in MAKER_ALIASES.get(x, ())]
 
 
 def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max=0, min_price=1,

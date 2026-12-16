@@ -313,6 +313,14 @@ assert pick_for_genre(_hit, dict(_sm, annual_kwh=74), _l) is None
 assert search_for(_sm, _gs["tv"]) is _gs["tv"]["search"]  # small のないジャンルはそのまま
 print("OK21")
 
+# 英字のメーカー名だけの商品名も、メーカー名ありとみなす（2026-12-17 「PANASONIC NP-TCR5-W [ホワイト]」）
+from fetch_prices import maker_names, mentions_maker  # noqa: E402
+
+for maker, name, want in [("パナソニック", "PANASONIC NP-TCR5-W [ホワイト]", True), ("ハイアール", "Haier JW-U61C-W", True),
+                          ("パナソニック", "TOSHIBA NP-TCR5-W", False), ("シャープ", "SHARPEN ES-GE5J", False)]:
+    assert mentions_maker(name, maker_names({"maker": maker})) == want, (maker, name)
+print("OK29")
+
 # 人気順：ランキングの商品から収録機種を拾う（部品・型番なしは飛ばし、同じ機種は最初の順位、二重の型番は長いほう）
 from fetch_popular import popular_items  # noqa: E402
 
