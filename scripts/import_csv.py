@@ -5,6 +5,7 @@
     "number": 38,                      … ダウンロード画面の製品番号（csvdl.html のラジオボタンの値）
     "listed_since": "2024-07-01",      … この日以降にサイトに掲載された機種だけ（古い機種は売られていないため）
     "older_models": ["NR-FZ120D", ...], … 任意。掲載日が listed_since より前でも載せる機種（今も売れているもの。popular_missing.py が調べて足す）
+    "exclude_models": ["TEST"],  … 任意。登録データにあるが載せない型番（実在しないもの）
     "where": {"列名": ["値", ...]},     … 任意。列の値で絞る
     "fields": {"annual_kwh": "期間消費電力量(kWh)", "cool_kw": "冷房・能力(kW)", ...},
     "annual_kwh_from_watts": {"watts": "watt", "hours": 2000}   … 任意。年間消費電力量の列がないとき W×時間 で作る
@@ -103,6 +104,8 @@ def read_rows(genre, path, all_dates=False):
         if conv:  # 年間消費電力量の列がないジャンル（照明）：消費電力(W)×年間の使用時間
             w = r.get(conv["watts"])
             r["annual_kwh"] = round(w * conv["hours"] / 1000, 1) if isinstance(w, (int, float)) else None
+        if r["model"] in cfg.get("exclude_models", ()):  # 登録データにある、実在しない型番（「TEST」など）
+            continue
         if not r["model"] or r["annual_kwh"] is None or r[genre["class_field"]] is None:
             continue
         out.append(r)

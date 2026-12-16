@@ -487,3 +487,17 @@ with tempfile.TemporaryDirectory() as _d:
     _old = older_models(_g, _p, _new, {"OLD-90", "BAD-70", "NEW-100"})
     assert [(m["model"], m["variants"]) for m in _old] == [("OLD-90", "OLD-90-B OLD-90-W")]
 print("OK29")
+
+# 本体の商品名にも付属品の言葉が入るジャンルは、body_pattern（庫内容量・畳数）に当たれば本体とみなす（2026-12-17）
+_genres = {g.id: g for g in list_genres()}
+for gid, model, name, price, want in [
+    ("microwave", "IMB-T178", "アイリスオーヤマ 電子レンジ 単機能 一人暮らし 17L 小型 ターンテーブル IMB-T178-W ホワイト", 9300, True),
+    ("microwave", "MRO-FA4001", "MRO-FA4001 日立 電子レンジ 丸皿 ターンテーブル HITACHI", 6220, False),
+    ("light", "CEA8DL-7.0", "アイリスオーヤマ シーリングライト 8畳 調光調色 リモコン付き CEA8DL-7.0", 2980, True),
+    ("light", "HH-CM0834A", "パナソニック HH-CM0834A シーリングライト リモコン 純正品", 2750, False),
+]:
+    s = _genres[gid]["search"]
+    got = pick_cheapest([{"name": name, "price": price, "inStock": True}], model, s["exclude_words"], s["accessory_words"],
+                        s["accessory_price_max"], s["min_price"], body_pattern=s["body_pattern"])
+    assert bool(got) == want, name
+print("OK30")

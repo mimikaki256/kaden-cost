@@ -147,7 +147,8 @@ def maker_names(m):
 
 
 def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max=0, min_price=1,
-                  exclude_shops=(), outlier_ratio=0, outlier_min_count=3, require_words=(), makers=()):
+                  exclude_shops=(), outlier_ratio=0, outlier_min_count=3, require_words=(), makers=(),
+             body_pattern=None):
     """型番が一致する新品・在庫ありの商品だけを返す。
     exclude_words … 含むと常に除外（中古など）
     accessory_words … 含み、かつ accessory_price_max 円未満なら付属品とみなして除外
@@ -157,7 +158,9 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
     outlier_ratio … 候補が outlier_min_count 件以上あるとき、候補の価格の中央値×この比率
                     より安いものは除外（専門外の店の誤登録・相場から外れた最安対策。0で無効）
     require_words … 商品名に、このどれか（「冷蔵庫」など）か makers のどれかが必要
-                    （「AF156」「60D」のような短い型番が、車の部品など無関係の商品に一致するため。空なら判定しない）"""
+                    （「AF156」「60D」のような短い型番が、車の部品など無関係の商品に一致するため。空なら判定しない）
+    body_pattern … 商品名がこの正規表現に当たれば本体とみなし、accessory_words では除外しない
+                   （「電子レンジ 17L ターンテーブル」のように、本体の商品名にも付属品の言葉が入るジャンル用）"""
     models = [model] if isinstance(model, str) else list(model)  # 色違いの型番も並べて渡せる
     pats = [model_pattern(x) for x in models]
     ok = []
@@ -181,7 +184,8 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
         price = h.get("price")
         if not isinstance(price, int) or price < min_price:
             continue
-        if price < accessory_price_max and any(w in name for w in accessory_words):
+        if (price < accessory_price_max and any(w in name for w in accessory_words)
+                and not (body_pattern and re.search(body_pattern, name))):
             continue
         ok.append(h)
     # 同じ業者が複数の店に出している同じ商品（商品名も価格も同じ）は、相場の計算では1件と数える。
@@ -255,7 +259,7 @@ def matching_for_genre(hits, m, genre):
     return matching(hits, model_names(m), s.get("exclude_words", []), s.get("accessory_words", []),
                     s.get("accessory_price_max", 0), min_price_for(m, genre), s.get("exclude_shops", []),
                     s.get("outlier_ratio", 0), s.get("outlier_min_count", 3),
-                    s.get("require_words", []), maker_names(m))
+                    s.get("require_words", []), maker_names(m), s.get("body_pattern"))
 
 
 def pick_for_genre(hits, m, genre):

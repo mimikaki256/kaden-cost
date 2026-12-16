@@ -128,6 +128,7 @@
     "outlier_min_count": 3
   },
   "catalog_csv": {
+    "exclude_models": ["TEST"],
     "number": 28,
     "listed_since": "2023-01-01",
     "older_models": ["JR112ML01GM", "JR112ML01WH", "JR117ML01GM", "NR-A50D", "NR-A80D", "PRR-082D", "PRR-122D"],

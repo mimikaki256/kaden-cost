@@ -106,6 +106,7 @@
       "マット"
     ],
     "accessory_price_max": 15000,
+    "body_pattern": "\\d{2}\\s*(?:L|リットル)",
     "min_price": 5000,
     "min_price_per_class_unit": 250,
     "exclude_shops": [
