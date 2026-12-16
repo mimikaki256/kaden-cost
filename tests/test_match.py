@@ -509,3 +509,22 @@ assert suspicious([_r("a", "A社"), _r("a", "A社"), _r("b", "B社")]) == []  # 
 assert [(t, len(x)) for t, x in suspicious([_r("a", "A社"), _r("a", "B社"), _r("c", "C社"), _r("c", "C社"), _r("c", "C社"),
                                             _r("d", "D社", .02)])] == [("同じ画像", 2), ("同じ画像", 3), ("白くない部分が少ない", 1)]
 print("OK31")
+
+# 定期取得が日付をまたいで抜けても、抜けた日の当番の機種を次の回で調べる（2026-12-17）
+from fetch_prices import rotation_dates
+assert rotation_dates(None, "2026-12-18") == ["2026-12-18"]  # 記録なし
+assert rotation_dates("2026-12-17", "2026-12-18") == ["2026-12-18"]  # 毎日動いているとき
+assert rotation_dates("2026-12-18", "2026-12-18") == ["2026-12-18"]  # 同じ日の2回目
+assert rotation_dates("2026-12-16", "2026-12-18") == ["2026-12-17", "2026-12-18"]  # 1日抜けた
+assert rotation_dates("2026-12-15", "2026-12-18") == ["2026-12-16", "2026-12-17"]  # 2日抜けたら2回に分けて追いつく
+assert rotation_dates("2026-12-17", "2026-12-19") == ["2026-12-18", "2026-12-19"]
+assert rotation_dates("2026-11-01", "2026-12-18") == ["2026-12-12", "2026-12-13"]  # 長く止まっていたら1周分だけ
+with tempfile.TemporaryDirectory() as _d:
+    _g32 = types.SimpleNamespace(prices_dir=Path(_d))
+    _m32 = [{"slug": f"m{i}"} for i in range(200)]
+    _due = lambda days: {m["slug"] for m in _m32 if due_today(m, _g32, "2026-12-18", days)}
+    assert _due(["2026-12-17", "2026-12-18"]) == _due(["2026-12-17"]) | _due(["2026-12-18"]) > _due(["2026-12-18"])
+    _rep = Path(_d) / "r.md"
+    write_report([], "2026-12-18", 1, 0, path=_rep, rotated="2026-12-17")
+    assert load_runs(_rep)[0]["rotated"] == "2026-12-17"
+print("OK32")

@@ -26,14 +26,15 @@ import requests
 
 from common import list_genres, load_dotenv, load_history, load_models, normalize, popular_slugs, save_history
 from photos import choose_photo
-from price_report import write_report
+from price_report import load_runs, write_report
 
 API = "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch"
 JST = dt.timezone(dt.timedelta(hours=9))
 INTERVAL = 2.0  # 公式の上限は1秒1リクエストだが、1.2秒間隔では約30件ごとに429になり60秒待っていた（2026-12-14 のログ）
-MAX_MINUTES = 240  # これを過ぎたら残りの機種をやめて終える（GitHub Actions は6時間で打ち切られ、取得済みの価格も保存されないため）
+MAX_MINUTES = 300  # これを過ぎたら残りの機種をやめて終える（GitHub Actions は6時間で打ち切られ、取得済みの価格も保存されないため）
 RECENT_DAYS = 14  # この日数以内に価格が取れた機種は毎日調べる
 ROTATE_DAYS = 7  # それ以外（販売終了など）は、この日数に1回だけ調べる（機種ごとに曜日をずらす）
+CATCH_UP_DAYS = 2  # 定期取得が抜けた日の当番の機種を、次の回で一緒に調べるときの上限（当番の日数。多いと MAX_MINUTES に収まらない）
 WAITS_429 = [60, 60, 120, 240, 240]  # 429 のときの待ち秒数（10〜40秒では解けず、約1分で解けることが多い）
 
 
@@ -277,15 +278,28 @@ def rotation_day(m, today):
     return zlib.crc32(m["slug"].encode()) % ROTATE_DAYS == dt.date.fromisoformat(today).toordinal() % ROTATE_DAYS
 
 
-def due_today(m, genre, today):
+def rotation_dates(covered, today):
+    """今回調べる当番の日付。covered … 前回までに調べ終えた当番の日付（記録がなければ None）
+
+    GitHub Actions の定期実行は何時間も遅れ、日付をまたいで丸1日抜けることがある。今日の当番だけを調べると、
+    抜けた日の機種が2週間調べられないため、続きの日付から調べる。1回で追いつかない分は次の回に回す。
+    """
+    day = dt.date.fromisoformat(today)
+    last = dt.date.fromisoformat(covered) if covered else day - dt.timedelta(days=1)
+    behind = min(max((day - last).days, 1), ROTATE_DAYS)  # 1周分より古い抜けは、どの機種も当番が回ってくるので追わない
+    return [(day - dt.timedelta(days=i)).isoformat() for i in range(behind - 1, -1, -1)][:CATCH_UP_DAYS]
+
+
+def due_today(m, genre, today, rotation=None):
     """最近価格が取れた機種は毎日、それ以外は ROTATE_DAYS 日に1回（型番から決まる日）だけ調べる"""
     if has_recent(load_history(m["slug"], genre.prices_dir), today):
         return True
-    return rotation_day(m, today)
+    return any(rotation_day(m, d) for d in rotation or [today])
 
 
-def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
-    """1ジャンル分を調べて保存する。返り値は（全機種, 調べた結果, 時間切れか）"""
+def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=None):
+    """1ジャンル分を調べて保存する。rotation … 今回調べる当番の日付（省略時は今日だけ）。返り値は（全機種, 調べた結果, 時間切れか）"""
+    rotation = rotation or [today]
     models = all_models = load_models(genre)
     checks, timeout = {}, False
     if args.model:
@@ -301,7 +315,7 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
     elif not (args.model or args.all):
         total = len(models)
         hot = popular_slugs(genre, models)  # 人気機種の表に載る機種は、価格がまだなくても毎日調べる
-        models = [m for m in models if m["slug"] in hot or due_today(m, genre, today)]
+        models = [m for m in models if m["slug"] in hot or due_today(m, genre, today, rotation)]
         print(f"[{genre.id}] 今日調べる機種: {len(models)}/{total}（価格が取れていない機種は{ROTATE_DAYS}日に1回）")
     found = 0
     for i_model, m in enumerate(models):
@@ -351,7 +365,7 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
             found += 1
             # 写真は同じ検索結果の中から選ぶ（API は増えない）。選び直すのは、前の写真の出品が消えたときと週1回だけ
             image, image_shop = choose_photo(ok, best, m.get("maker"), history[-1] if history else None,
-                                             recheck=args.dry_run or rotation_day(m, today))
+                                             recheck=args.dry_run or any(rotation_day(m, d) for d in rotation))
             history.append({
                 "date": today,
                 "price": best["price"],
@@ -397,16 +411,22 @@ def main():
     genres = list_genres(args.genres, only=args.genre)
     if not genres:
         sys.exit("ジャンルが見つかりません")
+    # 全ジャンルの定期取得か（一部の機種だけの取得では、要約も当番の記録も書き換えない）
+    full = not (args.genre or args.limit or args.model or args.dry_run or args.popular or args.genres)
+    rotation = [today]
+    if full:
+        runs = load_runs()
+        rotation = rotation_dates((runs[0].get("rotated") or runs[0]["date"]) if runs else None, today)
+        print(f"当番の日付: {'・'.join(rotation)}")
     start = time.monotonic()
     results, timeout = [], False
     for g in genres:
-        models, checks, cut = fetch_genre(g, appid, aff, args, today, start + MAX_MINUTES * 60)
+        models, checks, cut = fetch_genre(g, appid, aff, args, today, start + MAX_MINUTES * 60, rotation)
         results.append((g, models, checks))
         timeout = timeout or cut
-    # 要約は全ジャンルの定期取得のときだけ（一部の機種だけの取得で上書きしない）
-    if not (args.genre or args.limit or args.model or args.dry_run or args.popular or args.genres):
+    if full:
         try:
-            write_report(results, today, (time.monotonic() - start) / 60, COUNTS["429"], timeout)
+            write_report(results, today, (time.monotonic() - start) / 60, COUNTS["429"], timeout, rotated=rotation[-1])
         except Exception as e:  # 要約の失敗で、取得済みの価格のコミットを止めない
             print(f"[error] 要約を書けなかった: {e!r}")
 
