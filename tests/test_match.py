@@ -338,3 +338,13 @@ assert not lists_sibling("東芝 ER-S6C-W 単機能レンジ （前機種：ER-S
 assert not lists_sibling("アクア AQR-J14A-K 「AQR-14A」 のJoshinオリジナルモデル", ["AQR-J14A"])
 assert not lists_sibling("タイガー JRI-G100KO JRI-G100 圧力IH", ["JRI-G100KO"])
 print("OK23")
+
+# 区分の追加条件（where）：登録データの「〜8畳」に混ざる小型の照明を、明るさで分ける
+from common import class_of  # noqa: E402
+_gl = {"class_field": "tatami", "classes": [
+    {"id": "j8", "value": "～8畳", "where": {"field": "lumen", "min": 2700}},
+    {"id": "small", "value": "～8畳", "where": {"field": "lumen", "max": 2699}}]}
+assert class_of(_gl, {"tatami": "～8畳", "lumen": 2700})["id"] == "j8"
+assert class_of(_gl, {"tatami": "～8畳", "lumen": 600})["id"] == "small"
+assert class_of(_gl, {"tatami": "～8畳", "lumen": None}) is None
+print("OK24")

@@ -20,7 +20,7 @@ import time
 import unicodedata
 from pathlib import Path
 
-from common import GENRES, ROOT, Genre, load_models
+from common import GENRES, ROOT, Genre, in_where, load_models
 
 CSV_DIR = ROOT / "catalog_csv"
 OUT = ROOT / "data" / "cost_ranking.json"
@@ -94,13 +94,16 @@ def genre_classes(gid):
     if not p.exists():
         return None
     cfg = json.loads(p.read_text(encoding="utf-8"))
-    keys = ("label", "id", "min", "max", "value")  # value は文字列で分ける区分（便座の貯湯式／瞬間式など）
+    keys = ("label", "id", "min", "max", "value", "where")  # value は文字列で分ける区分（便座の貯湯式／瞬間式など）
     return [{k: c[k] for k in keys if k in c} for c in cfg["classes"]]
 
 
 def collect(cat):
     path = CSV_DIR / f"{cat['file']}.csv"
     text = path.read_bytes().decode("cp932", errors="replace")
+    # 区分の追加条件（where）に使う列（例：照明の明るさ）
+    fields = Genre(GENRES / cat["genre"])["catalog_csv"]["fields"] if cat.get("genre") and not cat.get("classes") else {}
+    wheres = {c["where"]["field"] for c in genre_classes(cat["genre"]) if "where" in c} if fields else set()
     seen = {}
     for row in csv.DictReader(io.StringIO(text)):
         if jdate(row.get("本サイト掲載日")) < SINCE:
@@ -114,7 +117,7 @@ def collect(cat):
         if "hours" in cat:
             kwh = round(kwh * cat["hours"] / 1000, 1)
         size = row.get(cat["size"], "").strip()
-        seen[(row.get("メーカーまたはブランド", ""), model)] = (kwh, size)  # 同じ型番（色・販路違い）は1件に
+        seen[(row.get("メーカーまたはブランド", ""), model)] = (kwh, size, {f: num(row.get(fields[f])) for f in wheres})  # 同じ型番（色・販路違い）は1件に
     got = time.strftime("%Y-%m-%d", time.localtime(path.stat().st_mtime))
     return list(seen.values()), got
 
@@ -125,7 +128,7 @@ def collect_models(cat):
     uses = g["usage"]["default_uses"]
     cat["kwh_note"] = cat["kwh_note"].format(uses=uses)
     cat["assumed"] = f"年{uses}回の使用"
-    return [(round(m["annual_kwh"], 1), str(m[g["class_field"]])) for m in load_models(g)], None
+    return [(round(m["annual_kwh"], 1), str(m[g["class_field"]]), m) for m in load_models(g)], None
 
 
 def main():
@@ -139,13 +142,14 @@ def main():
         breakdown = []
         for c in classes:
             if "value" in c:
-                vals = [k for k, s in rows if s == c["value"]]
+                vals = [k for k, s, x in rows if s == c["value"] and in_where(c, x.get)]
             else:
-                vals = [k for k, s in rows if num(s) is not None and c["min"] <= num(s) <= c["max"]]
+                vals = [k for k, s, x in rows
+                        if num(s) is not None and c["min"] <= num(s) <= c["max"] and in_where(c, x.get)]
             if vals:
                 breakdown.append({"label": c["label"], "id": c.get("id"), **stats(vals)})
         entry = {k: cat[k] for k in ("id", "name", "number", "kwh_note", "source", "assumed") if k in cat}
-        entry.update({"genre": cat.get("genre"), "downloaded": got, **stats([k for k, _ in rows]),
+        entry.update({"genre": cat.get("genre"), "downloaded": got, **stats([k for k, *_ in rows]),
                       "classes": breakdown})
         out["categories"].append(entry)
         print(f"[{cat['id']}] {len(rows)} 機種 中央値 {entry['median']} kWh/年")

@@ -135,8 +135,18 @@ def in_class(c, v):
     return c["min"] <= v <= c["max"]
 
 
+def in_where(c, get):
+    """区分の追加条件（where：別の列の min・max。照明の小型機を明るさで分けるなど）に合うか。get は列名から値を返す関数"""
+    w = c.get("where")
+    if not w:
+        return True
+    v = get(w["field"])
+    return v is not None and w.get("min", float("-inf")) <= v <= w.get("max", float("inf"))
+
+
 def class_of(genre, m):
-    return next((c for c in genre["classes"] if in_class(c, m[genre["class_field"]])), None)
+    return next((c for c in genre["classes"]
+                 if in_class(c, m[genre["class_field"]]) and in_where(c, m.get)), None)
 
 
 def load_popular(genre):

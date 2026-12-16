@@ -53,7 +53,7 @@ python scripts/build_site.py               # 本番ビルド → public/
 2. `genre.json` を作る。`genres/reizouko/genre.json` をコピーして、次の項目を書き換える
    - `name`・`title`・`tagline`・`lead`・`kwh_label`（例：エアコンは「期間消費電力量」）・`energy_source`（出典がメーカー公式なら `source_is_maker: true` も書く。フッターと計算方法ページの出典表記が変わる）
    - `default_years`（使用年数の初期値）と `years_basis`・`years_short`・`years_source`（その根拠。`years_short` はランキングの計算式の下に出す1文、`years_source` は計算方法ページの詳しい説明。内閣府「消費動向調査」の平均使用年数、なければメーカーの補修用性能部品の保有期間）
-   - `class_field`（ランキングを分ける列。例：エアコンなら `tatami`）・`class_name`・`class_unit`・`class_column_label`・`classes`
+   - `class_field`（ランキングを分ける列。例：エアコンなら `tatami`）・`class_name`・`class_unit`・`class_column_label`・`classes`（別の列の条件も付けるときは、区分に `"where": {"field": 列名, "min": …, "max": …}` を書く。例：照明の小型機を明るさで分ける）
    - `specs`（機種ページに出すスペックの列。`type` が `int`／`float` の列は数値として読む）
    - `search`（検索の下限価格・除外語・付属品とみなす語）
    - `popular_category`（「人気の機種」の表に使う Yahoo!ショッピングのカテゴリID。書かなければ表は出ない。`python scripts/fetch_popular.py --genre <フォルダ名> --dry-run` で、本体が並ぶカテゴリか確かめる）

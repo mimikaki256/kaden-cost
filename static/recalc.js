@@ -51,8 +51,7 @@
     document.querySelectorAll('table.rank[data-pop]').forEach(t => {
       update(t, cost, years).filter(x => x.d).forEach(({ br, d, tot }) => {
         const over = tot - best[d.c];
-        const el = br.querySelector('.vsd');
-        if (el) el.textContent = over < 0.5 ? 'です' : 'より ＋' + fmt(over) + '円';
+        br.querySelector('.vsd').textContent = over < 0.5 ? 'です' : 'より ＋' + fmt(over) + '円';
       });
     });
   }
