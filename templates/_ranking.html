@@ -2,6 +2,12 @@
 {% for c in classes %}
 <section class="cls" id="{{ c.id }}">
   <h2>{{ c.label }}<span class="count">価格あり{{ c.ranked|length }}機種</span></h2>
+  {% set cost_word = "電気代＋水道代" if usage and usage.water_field else "電気代" %}
+  {% if c.ranked %}{{ legend(cost_word, years) }}{% endif %}
+  {% if c.popular %}
+  {% include "_popular.html" %}
+  <h3>総額の安い順<span class="count"><span class="yrs">{{ years }}</span>年使った場合</span></h3>
+  {% endif %}
   {% if c.insight %}
   <p class="insight">
     {% if c.insight.same %}
@@ -13,9 +19,7 @@
   </p>
   {% endif %}
   {% if c.ranked %}
-  {% set cost_word = "電気代＋水道代" if usage and usage.water_field else "電気代" %}
   {% set bar_max = c.ranked[:top_n][-1].total %}
-  {{ legend(cost_word, years) }}
   <div class="tablewrap">
   <table class="rank" data-cls="{{ c.id }}">
     <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r">本体最安値</th><th class="r hide-sp">年間{% if usage and usage.water_field %}電気代＋水道代{% else %}電気代{% endif %}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>

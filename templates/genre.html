@@ -12,10 +12,9 @@
 {% include "_controls.html" %}
 
 <nav class="toc">
-{% if popular %}<a href="#popular">人気の機種</a>{% endif %}{% for c in classes %}<a href="#{{ c.id }}">{{ c.label }}</a>{% endfor %}{% if drops %}<a href="#drops">値下がり</a>{% endif %}
+{% for c in classes %}<a href="#{{ c.id }}">{{ c.label }}</a>{% endfor %}{% if drops %}<a href="#drops">値下がり</a>{% endif %}
 </nav>
 
-{% include "_popular.html" %}
 {% include "_ranking.html" %}
 
 {% if drops %}

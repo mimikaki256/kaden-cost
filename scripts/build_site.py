@@ -30,8 +30,7 @@ DROP_DAYS = 7  # 値下がり：最新価格を、その前の何日間の最高
 DROP_MIN_RATE = 0.03  # 値下がり：この割合以上下がったものだけ載せる
 DROP_MIN_YEN = 1000  # 値下がり：この金額以上下がったものだけ載せる
 POPULAR_DAYS = 7  # 人気順がこれより古ければ表示しない
-POPULAR_N = 5  # 人気の機種：ジャンルのトップに出す数
-POPULAR_CLASS_N = 3  # 同：区分のページに出す数
+POPULAR_N = 5  # 人気の機種：区分ごとに出す数
 NEAR_N = 2  # 機種ページ：順位の前後それぞれ何機種を比較に出すか
 COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキングのページ
 HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
@@ -402,15 +401,16 @@ def build(genres_dir=None, out=None, only=None):
         ])
         pop = popular_models(g, models, classes, today)
 
-        def pop_top(n, cid=None):
-            xs = [m for m in pop["items"] if cid in (None, m["cls"]["id"])][:n] if pop else []
-            return {**pop, "items": xs} if len(xs) >= 2 else None  # 1機種だけでは比較にならない
+        for c in classes:  # 人気の機種は区分ごとに分ける（大きさの違う機種を並べても選べないため）
+            xs = [m for m in pop["items"] if m["cls"]["id"] == c["id"]][:POPULAR_N] if pop else []
+            c["popular"] = xs if len(xs) >= 2 else []  # 1機種だけでは比較にならない
+        pop_date = pop["date_jp"] if pop else None
         gid = g.id
         top = ("トップ", "index.html")
         gcrumb = (g["name"], f"{gid}/index.html")
         priced = sum(1 for m in models if m["latest"])
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
-              noindex=not priced, popular=pop_top(POPULAR_N), c_page=False,
+              noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=g.get("index_top_n", 10), full=False,
               ld=[breadcrumb_ld(base, [top, gcrumb])])
         for c in classes:
@@ -419,7 +419,7 @@ def build(genres_dir=None, out=None, only=None):
             if c["ranked"]:
                 ld.append(itemlist_ld(base, gid, c["ranked"], f"{c['label']}の{g['name']} トータルコストランキング"))
             write(cpath, "class.html", **gctx, c=c, classes=[c], js_data=js_data,
-                  popular=pop_top(POPULAR_CLASS_N, c["id"]), c_page=True,
+                  pop_date=pop_date,
                   root="../../", groot="../", top_n=10**6, full=True, ld=ld)
         for m in models:
             mpath = f"{gid}/models/{m['slug']}.html"

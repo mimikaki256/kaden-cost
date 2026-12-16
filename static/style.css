@@ -156,7 +156,10 @@ table.rank tbody tr:hover + tr.br td, table.rank tbody tr:has(+ tr.br:hover) td 
 .pop td.no span { color: var(--brand-d); box-shadow: inset 0 0 0 1.5px var(--brand); }
 .br .vs { display: block; font-size: 12px; color: var(--ink2); }
 .br .vsd { font-weight: 700; }
-.pop .note { margin-top: 12px; }
+.popnote { margin: 10px 0 0; }
+.cls h3 { margin: 26px 0 10px; font-size: 15.5px; }
+.cls .legend + h3 { margin-top: 14px; }
+.cls h3 .count { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--muted); }
 /* 解説ページの表：スマホで横にはみ出さないよう折り返す */
 table.rv td, table.rv td.name b, table.rv thead th { white-space: normal; }
 table.rv td a { word-break: break-all; }
