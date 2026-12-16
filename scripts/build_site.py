@@ -364,6 +364,8 @@ def build(genres_dir=None, out=None, only=None):
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape())
     env.filters["yen"] = yen
     env.filters["num"] = num
+    # 表の小さい写真は146px（APIの image.medium と同じ大きさ）、機種ページは300px（exImage）
+    env.filters["thumb"] = lambda u: u.replace("item-shopping.c.yimg.jp/i/j/", "item-shopping.c.yimg.jp/i/g/")
     env.filters["amazon"] = lambda m: amazon_url(m, site.get("amazon_tag", ""))
     env.filters["rakuten"] = lambda m: rakuten_url(m, site.get("moshimo_rakuten_id", ""))
     genres = list_genres(genres_dir, only)

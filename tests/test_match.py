@@ -383,3 +383,17 @@ with tempfile.TemporaryDirectory() as _tmp:
     assert "エラーで調べられなかった機種：1" in _t and "| 架空家電 | 小 | 10/20（50%）" in _t
     assert [r["date"] for r in load_runs(_out)] == ["2026-01-10", "2026-01-01"]
 print("OK25")
+
+# 写真：前回と同じURLなら調べない。NO IMAGE などの画像は写真なしにする
+import types  # noqa: E402
+import fetch_prices as _fp  # noqa: E402
+_hit = {"exImage": {"url": "https://item-shopping.c.yimg.jp/i/j/a_1"}, "image": {"medium": "m"}}
+_calls = []
+def _get(body, code=200):
+    return lambda u, timeout: (_calls.append(u), types.SimpleNamespace(status_code=code, content=body))[1]
+assert _fp.photo_url(_hit, [{"image": _hit["exImage"]["url"]}], _get(b"x")) == _hit["exImage"]["url"] and not _calls
+assert _fp.photo_url(_hit, [], _get(b"x")) == _hit["exImage"]["url"] and _calls == ["https://item-shopping.c.yimg.jp/i/g/a_1"]
+assert _fp.photo_url(_hit, [], _get(b"x", 404)) is None and _fp.photo_url({}, [], _get(b"x")) is None
+_fp.NOT_PHOTO.add(_fp.hashlib.md5(b"logo").hexdigest())
+assert _fp.photo_url(_hit, [{"image": None}], _get(b"logo")) is None
+print("OK26")

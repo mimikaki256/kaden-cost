@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_rows.html" import photo %}
 {% block description %}{{ site.site_tagline }}。{% for s in summary %}{{ s.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}を、本体の最安値（毎日自動更新）と国の省エネデータから計算した電気代の合計で比較。{% endblock %}
 {% block main %}
 <section class="hero">
@@ -22,7 +23,7 @@
   <table class="tops">
     <caption>{{ s.g.class_name }}ごとの1位（{{ s.g.default_years }}年総額）</caption>
     {% for c, m in s.tops %}
-    <tr><th>{{ c.label }}</th><td><a href="{{ s.g.id }}/models/{{ m.slug }}.html">{{ m.maker }} {{ m.model }}</a></td><td class="tot">{{ m.total|yen }}円</td></tr>
+    <tr><th>{{ c.label }}</th><td class="wp">{{ photo(m, s.g.id, s.g.id ~ "/models/" ~ m.slug ~ ".html") }}<a href="{{ s.g.id }}/models/{{ m.slug }}.html">{{ m.maker }} {{ m.model }}</a></td><td class="tot">{{ m.total|yen }}円</td></tr>
     {% endfor %}
   </table>
   {% else %}

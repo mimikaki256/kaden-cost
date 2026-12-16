@@ -1,5 +1,5 @@
 {# 区分 c の人気の機種（_ranking.html から読み込む。並びは人気順で、総額の順位とは別の表） #}
-{% from "_rows.html" import bar_row %}
+{% from "_rows.html" import bar_row, photo %}
 {% set pop_max = c.popular|map(attribute="total")|max %}
   <h3>人気の機種<span class="count">人気順の上位{{ c.popular|length }}機種</span></h3>
   <div class="tablewrap pop">
@@ -8,7 +8,7 @@
     <tbody>
     {% for m in c.popular %}
     <tr data-slug="{{ m.slug }}">
-      <td class="no"><span>{{ loop.index }}</span></td>
+      <td class="no" rowspan="2"><span>{{ loop.index }}</span>{{ photo(m, g.id, groot ~ "models/" ~ m.slug ~ ".html") }}</td>
       <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
       <td class="r hide-sp">{{ m[g.class_field]|num }}{{ g.class_unit }}</td>
       <td class="r">{{ m.latest.price|yen }}円</td>

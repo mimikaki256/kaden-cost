@@ -15,6 +15,7 @@
 """
 import argparse
 import datetime as dt
+import hashlib
 import os
 import re
 import sys
@@ -35,6 +36,13 @@ RECENT_DAYS = 14  # この日数以内に価格が取れた機種は毎日調べ
 ROTATE_DAYS = 7  # それ以外（販売終了など）は、この日数に1回だけ調べる（機種ごとに曜日をずらす）
 WAITS_429 = [60, 60, 120, 240, 240]  # 429 のときの待ち秒数（10〜40秒では解けず、約1分で解けることが多い）
 
+
+# 商品の写真ではない画像（146pxの中身のMD5）。写真なしとして扱い、サイトではジャンルのアイコンを出す
+NOT_PHOTO = {
+    "094ad2a15649ae0044ee195e7e1dfd87", "a24c1c1ace0929cab0b04cd2bbb5df66",  # NO IMAGE
+    "6d3755efb715bdc002f26cdcd04f3ca5",  # Hisense のロゴだけ
+    "3f845cf8cb9cb55f9b13c12e779282f2",  # 画像準備中
+}
 
 COUNTS = {"429": 0}  # 実行中に429になった回数（docs/price-report.md に載せる）
 
@@ -102,6 +110,21 @@ def mentions_model(pattern, name):
     return any(not _REF_AFTER.match(name, m.end()) and not _REF_BEFORE.search(name[:m.start()])
                and not _PART_AFTER.match(name, m.end()) and not _PART_BEFORE.search(name[:m.start()])
                for m in pattern.finditer(name))
+
+
+def photo_url(hit, history, get=requests.get):
+    """出品の写真のURL。写真がない・ロゴだけの出品は None。
+    前回と同じURLなら調べ直さず、変わったときだけ小さい画像を1枚取って確かめる（画像は保存しない）"""
+    url = (hit.get("exImage") or {}).get("url") or (hit.get("image") or {}).get("medium")
+    if not url or (history and history[-1].get("image") == url):
+        return url or None
+    try:
+        r = get(url.replace("/i/j/", "/i/g/"), timeout=10)
+        if r.status_code != 200 or hashlib.md5(r.content).hexdigest() in NOT_PHOTO:
+            return None
+    except requests.RequestException:
+        pass  # 確かめられないときは写真ありとみなす（表示できなければページ側で消える）
+    return url
 
 
 def lists_sibling(name, models):
@@ -320,7 +343,7 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
                 "name": best.get("name", "")[:120],  # 何を拾ったか後で確かめるため
                 "url": best.get("url"),
                 "shop": (best.get("seller") or {}).get("name"),
-                "image": (best.get("exImage") or {}).get("url") or (best.get("image") or {}).get("medium"),
+                "image": photo_url(best, history),
                 "review_rate": (best.get("review") or {}).get("rate"),
                 "review_count": (best.get("review") or {}).get("count"),
             })

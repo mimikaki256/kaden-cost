@@ -41,7 +41,8 @@
     // 総額のランキング：安い順に並べ替える
     document.querySelectorAll('table.rank[data-cls]').forEach(t => {
       update(t, cost, years).sort((a, b) => a.tot - b.tot).forEach(({ r, br }, i) => {
-        r.querySelector('.no').innerHTML = '<span data-r="' + (i + 1) + '">' + (i + 1) + '</span>';
+        const no = r.querySelector('.no span');
+        no.dataset.r = no.textContent = i + 1;
         t.tBodies[0].append(r, br);
       });
     });

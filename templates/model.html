@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_rows.html" import photo %}
 {% block title %}{{ m.maker }} {{ m.model }} の最安値と電気代・{{ years }}年トータルコスト｜{{ site.site_name }}{% endblock %}
 {% block description %}{{ m.maker }} {{ m.model }}（{{ m[g.class_field]|num }}{{ g.class_unit }}）の本体最安値の推移、年間電気代、{{ years }}年使った場合のトータルコストを毎日更新。{% endblock %}
 {% block head %}{% if not m.latest %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
@@ -8,7 +9,7 @@
 
 <div class="pricebox">
   {% if m.latest %}
-  {% if m.latest.image %}<img src="{{ m.latest.image }}" alt="{{ m.maker }} {{ m.model }}" class="thumb" loading="lazy">{% endif %}
+  {% if m.latest.image %}<a class="thumb" href="{{ m.latest.url }}" rel="sponsored nofollow noopener" target="_blank"><img src="{{ m.latest.image }}" alt="{{ m.maker }} {{ m.model }} の写真" width="300" height="300" onerror="this.parentNode.remove()"></a>{% endif %}
   <p class="big">本体最安値（在庫あり新品）<b>{{ m.latest.price|yen }}<small>円</small></b></p>
   <p class="muted">{{ m.latest.shop }}／{{ m.latest.date }} 時点{% if m.low30 %}・直近30日の範囲 {{ m.low30|yen }}〜{{ m.high30|yen }}円{% endif %}</p>
   {% else %}
@@ -19,7 +20,7 @@
     <a class="buy amz" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank">Amazonで本体価格を比べる</a>
     <a class="buy amz" href="{{ m|rakuten }}" rel="sponsored nofollow noopener" referrerpolicy="no-referrer-when-downgrade" target="_blank">楽天市場で本体価格を比べる</a>
   </div>
-  <p class="note">{% if m.latest %}上の最安値はYahoo!ショッピングの価格です。{% endif %}Amazonと楽天市場の価格は当サイトでは記録していません。ボタンから検索結果を開き、型番を確かめて比べてください。</p>
+  <p class="note">{% if m.latest %}上の最安値{% if m.latest.image %}と写真{% endif %}は、Yahoo!ショッピングの出品（{{ m.latest.shop }}）のものです。{% if m.latest.image %}写真は色やセット内容が実際と違うことがあります。{% endif %}{% endif %}Amazonと楽天市場の価格は当サイトでは記録していません。ボタンから検索結果を開き、型番を確かめて比べてください。</p>
 </div>
 
 <section>
@@ -46,14 +47,14 @@
 <p class="note">同じ{{ g.class_name }}（{{ m.cls.label }}）で、{{ years }}年総額の順位が前後の機種です。この機種は{{ m.rank }}位。</p>
 <div class="tablewrap">
 <table class="rank near">
-  <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r">本体最安値</th><th class="r">{{ years }}年総額</th><th class="r">この機種との差</th></tr></thead>
+  <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r">{{ years }}年総額</th><th class="r">この機種との差</th></tr></thead>
   <tbody>
   {% for x in m.near %}
   <tr>
-    <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span></td>
+    <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
     <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a></td>
     <td class="r hide-sp">{{ x[g.class_field]|num }}{{ g.class_unit }}</td>
-    <td class="r">{{ x.latest.price|yen }}円</td>
+    <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>
     <td class="r">{% if x.total >= m.total %}+{{ (x.total - m.total)|yen }}{% else %}−{{ (m.total - x.total)|yen }}{% endif %}円</td>
   </tr>

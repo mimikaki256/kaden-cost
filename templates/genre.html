@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_rows.html" import photo %}
 {% block title %}{{ g.title }}｜{{ g.class_name }}別トータルコストランキング｜{{ site.site_name }}{% endblock %}
 {% block description %}{{ g.tagline }}。本体の最安値と{% if usage and usage.water_field %}電気代・水道代{% else %}年間電気代{% endif %}を合算し、{{ g.class_name }}ごとにランキング。価格は毎日自動更新。{% endblock %}
 {% block head %}{% if noindex %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
@@ -27,7 +28,7 @@
     <tbody>
     {% for m in drops %}
     <tr>
-      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
+      <td class="name wp">{{ photo(m, g.id, groot ~ "models/" ~ m.slug ~ ".html") }}<a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
       <td class="r hide-sp">{{ m.cls.label }}</td>
       <td class="r">{{ m.latest.price|yen }}円</td>
       <td class="r down">−{{ m.drop.drop|yen }}円<small>（{{ "%.0f"|format(m.drop.rate * 100) }}%）</small></td>

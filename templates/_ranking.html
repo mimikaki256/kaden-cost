@@ -1,4 +1,4 @@
-{% from "_rows.html" import legend, bar_row %}
+{% from "_rows.html" import legend, bar_row, photo %}
 {% for c in classes %}
 <section class="cls" id="{{ c.id }}">
   <h2>{{ c.label }}<span class="count">価格あり{{ c.ranked|length }}機種</span></h2>
@@ -26,7 +26,7 @@
     <tbody>
     {% for m in c.ranked[:top_n] %}
     <tr data-slug="{{ m.slug }}">
-      <td class="no"><span data-r="{{ loop.index }}">{{ loop.index }}</span></td>
+      <td class="no" rowspan="2"><span data-r="{{ loop.index }}">{{ loop.index }}</span>{{ photo(m, g.id, groot ~ "models/" ~ m.slug ~ ".html") }}</td>
       <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
       <td class="r hide-sp">{{ m[g.class_field]|num }}{{ g.class_unit }}</td>
       <td class="r">{{ m.latest.price|yen }}円</td>
