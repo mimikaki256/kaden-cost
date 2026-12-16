@@ -18,7 +18,8 @@ import requests
 # 点数だけでは白い家電とロゴだけの画像を見分けられないので、見つけたらここに足す
 NOT_PHOTO = {
     "094ad2a15649ae0044ee195e7e1dfd87", "a24c1c1ace0929cab0b04cd2bbb5df66",  # NO IMAGE
-    "6d3755efb715bdc002f26cdcd04f3ca5",  # Hisense のロゴだけ
+    "4c993c4bf0a6b072b2b86af495a886a5",  # NO IMAGE
+    "6d3755efb715bdc002f26cdcd04f3ca5", "945092efc8964f3808c64779b4266b87",  # Hisense のロゴだけ
     "3f845cf8cb9cb55f9b13c12e779282f2",  # 画像準備中
 }
 MAX_CANDIDATES = 10  # 1機種で比べる写真の数（最安値から順に）

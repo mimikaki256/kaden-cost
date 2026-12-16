@@ -501,3 +501,11 @@ for gid, model, name, price, want in [
                         s["accessory_price_max"], s["min_price"], body_pattern=s["body_pattern"])
     assert bool(got) == want, name
 print("OK30")
+
+# 写真の点検：違うメーカーで同じ画像、3機種以上で同じ画像、白くない部分が少ない画像だけを怪しいとする（2026-12-17）
+from check_photos import suspicious
+_r = lambda md5, maker, ink=.5: {"md5": md5, "maker": maker, "genre": "g", "ink": ink}
+assert suspicious([_r("a", "A社"), _r("a", "A社"), _r("b", "B社")]) == []  # 同じシリーズの2機種は正常
+assert [(t, len(x)) for t, x in suspicious([_r("a", "A社"), _r("a", "B社"), _r("c", "C社"), _r("c", "C社"), _r("c", "C社"),
+                                            _r("d", "D社", .02)])] == [("同じ画像", 2), ("同じ画像", 3), ("白くない部分が少ない", 1)]
+print("OK31")
