@@ -27,7 +27,7 @@
     {% for m in c.ranked[:top_n] %}
     <tr data-slug="{{ m.slug }}">
       <td class="no" rowspan="2"><span data-r="{{ loop.index }}">{{ loop.index }}</span>{{ photo(m, g.id, groot ~ "models/" ~ m.slug ~ ".html") }}</td>
-      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
+      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a>{% if m.pop_rank %}<span class="dup">人気{{ m.pop_rank }}位</span>{% endif %}</td>
       <td class="r hide-sp">{{ m[g.class_field]|num }}{{ g.class_unit }}</td>
       <td class="r">{{ m.latest.price|yen }}円</td>
       <td class="r ac hide-sp">{{ m.annual_cost|yen }}円</td>

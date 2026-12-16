@@ -142,6 +142,12 @@ table.rank td.name a { text-decoration: none; color: var(--ink); }
 table.rank td.name a:hover b { color: var(--brand); text-decoration: underline; }
 table.rank td.name .mk { display: block; font-size: 11px; color: var(--muted); }
 table.rank td.name b { font-weight: 700; white-space: nowrap; font-size: 14.5px; }
+table[data-pop] td.name > a, table[data-cls] td.name > a { margin-right: 8px; }
+/* 人気と総額の両方で上位の機種の印。総額の1〜3位は塗りつぶし */
+.dup { display: inline-block; margin-top: 3px; padding: 0 7px; border-radius: 999px; font-size: 11px; line-height: 18px; font-weight: 700; white-space: nowrap; color: var(--brand-d); background: var(--brand-50); box-shadow: inset 0 0 0 1px var(--brand-100); }
+.dup[hidden] { display: none; }
+.dup i { font-style: normal; }
+.dup[data-r="1"], .dup[data-r="2"], .dup[data-r="3"] { background: var(--brand); color: #fff; box-shadow: none; }
 table.rank td.tot, table.rank td.tot b { color: var(--brand); }
 table.rank td.tot b { font-size: 15.5px; }
 table.rank tbody tr:hover td { background: #f7faf9; }
@@ -290,6 +296,8 @@ table.heat-bands td, table.heat-bands th { white-space: nowrap; }
   td.no .ph { width: 52px; height: 52px; }
   table.rank td.name b { white-space: normal; overflow-wrap: anywhere; }
   table.near td.name { min-width: 5.5em; }
+  table[data-pop] td.name > a, table[data-cls] td.name > a { margin-right: 0; display: block; }
+  .dup { padding: 0 5px; font-size: 10.5px; }
   table.near td.no .ph { width: 44px; height: 44px; }
   td.wp .ph { width: 38px; height: 38px; margin-right: 8px; }
   table.rank td.name { min-width: 6.5em; }

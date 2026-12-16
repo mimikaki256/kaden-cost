@@ -3,6 +3,7 @@
 // 使用回数で電気代が決まるジャンルは kpu（kWh/回）・wpu（L/回）もあり、#uses（回/年）・#water（円/m³）で計算する
 (function () {
   const byslug = Object.fromEntries(DATA.map(d => [d.slug, d]));
+  const DUP_N = 10; // build_site.py の DUP_N と同じ値
   const fmt = n => Math.round(n).toLocaleString('ja-JP');
   const rateEl = document.getElementById('rate');
   const yearsEl = document.getElementById('years');
@@ -39,10 +40,12 @@
       : d.kwh * rate;
     document.querySelectorAll('.yrs').forEach(e => e.textContent = years);
     // 総額のランキング：安い順に並べ替える
+    const pos = {};
     document.querySelectorAll('table.rank[data-cls]').forEach(t => {
       update(t, cost, years).sort((a, b) => a.tot - b.tot).forEach(({ r, br }, i) => {
         const no = r.querySelector('.no span');
         no.dataset.r = no.textContent = i + 1;
+        pos[r.dataset.slug] = i + 1;
         t.tBodies[0].append(r, br);
       });
     });
@@ -50,9 +53,14 @@
     const best = {};
     DATA.forEach(d => { if (d.c) best[d.c] = Math.min(best[d.c] ?? Infinity, d.price + cost(d) * years); });
     document.querySelectorAll('table.rank[data-pop]').forEach(t => {
-      update(t, cost, years).filter(x => x.d).forEach(({ br, d, tot }) => {
+      update(t, cost, years).filter(x => x.d).forEach(({ r, br, d, tot }) => {
         const over = tot - best[d.c];
         br.querySelector('.vsd').textContent = over < 0.5 ? 'です' : 'より ＋' + fmt(over) + '円';
+        // 総額の表でも DUP_N 位以内なら「総額の安さ○位」の印を出す
+        const dup = r.querySelector('.dup');
+        const p = pos[d.slug];
+        dup.hidden = !(p <= DUP_N);
+        if (p) dup.dataset.r = dup.querySelector('i').textContent = p;
       });
     });
   }

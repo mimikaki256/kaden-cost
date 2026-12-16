@@ -31,6 +31,7 @@ DROP_MIN_RATE = 0.03  # 値下がり：この割合以上下がったものだ�
 DROP_MIN_YEN = 1000  # 値下がり：この金額以上下がったものだけ載せる
 POPULAR_DAYS = 7  # 人気順がこれより古ければ表示しない
 POPULAR_N = 5  # 人気の機種：区分ごとに出す数
+DUP_N = 10  # 人気の機種のうち、総額の安い順でもこの順位以内なら「総額の安さ○位」の印を付ける（recalc.js にも同じ値）
 NEAR_N = 2  # 機種ページ：順位の前後それぞれ何機種を比較に出すか
 COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキングのページ
 HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
@@ -364,6 +365,7 @@ def build(genres_dir=None, out=None, only=None):
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape())
     env.filters["yen"] = yen
     env.filters["num"] = num
+    env.globals["dup_n"] = DUP_N
     # 表の小さい写真は146px（APIの image.medium と同じ大きさ）、機種ページは300px（exImage）
     env.filters["thumb"] = lambda u: u.replace("item-shopping.c.yimg.jp/i/j/", "item-shopping.c.yimg.jp/i/g/")
     env.filters["amazon"] = lambda m: amazon_url(m, site.get("amazon_tag", ""))
@@ -406,6 +408,8 @@ def build(genres_dir=None, out=None, only=None):
         for c in classes:  # 人気の機種は区分ごとに分ける（大きさの違う機種を並べても選べないため）
             xs = [m for m in pop["items"] if m["cls"]["id"] == c["id"]][:POPULAR_N] if pop else []
             c["popular"] = xs if len(xs) >= 2 else []  # 1機種だけでは比較にならない
+            for i, m in enumerate(c["popular"]):
+                m["pop_rank"] = i + 1  # 総額の表に「人気○位」の印を出す
         pop_date = pop["date_jp"] if pop else None
         gid = g.id
         top = ("トップ", "index.html")
