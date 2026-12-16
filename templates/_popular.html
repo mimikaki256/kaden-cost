@@ -1,0 +1,29 @@
+{# 人気機種のトータルコスト比較（並びは人気順。総額のランキングとは別の表） #}
+{% if popular and popular["items"] %}
+{% from "_rows.html" import legend, bar_row %}
+{% set cost_word = "電気代＋水道代" if usage and usage.water_field else "電気代" %}
+{% set bar_max = popular["items"]|map(attribute="total")|max %}
+<section class="cls pop" id="popular">
+  <h2>人気の機種のトータルコスト<span class="count">人気順の上位{{ popular["items"]|length }}機種</span></h2>
+  {{ legend(cost_word, years) }}
+  <div class="tablewrap">
+  <table class="rank" data-pop>
+    <thead><tr><th>人気</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
+    <tbody>
+    {% for m in popular["items"] %}
+    <tr data-slug="{{ m.slug }}">
+      <td class="no"><span>{{ loop.index }}</span></td>
+      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}{% if not c_page %}・{{ m.cls.label }}{% endif %}</span><b>{{ m.model }}</b></a></td>
+      <td class="r hide-sp">{{ m[g.class_field]|num }}{{ g.class_unit }}</td>
+      <td class="r">{{ m.latest.price|yen }}円</td>
+      <td class="r ac hide-sp">{{ m.annual_cost|yen }}円</td>
+      <td class="r tot"><b>{{ m.total|yen }}円</b></td>
+    </tr>
+    {{- bar_row(m, bar_max, cost_word, years, none if g.popular_no_diff else m.over_best, g.class_name) }}
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">人気順は、Yahoo!ショッピングの注文した人の数やレビュー評価などをもとにした順位から、収録機種で価格が取れたものを集計しています（{{ popular.date_jp }}時点）。総額の安い順ではありません。（<a href="{{ root }}about.html#popular">調べ方</a>）</p>
+</section>
+{% endif %}

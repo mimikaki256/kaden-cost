@@ -34,6 +34,13 @@ jobs:
 
       - run: pip install requests jinja2
 
+      - name: 人気順を取得
+        if: github.event_name != 'push'
+        continue-on-error: true   # 取れなくても価格の取得は続ける（前回の popular.json を使う）
+        env:
+          YAHOO_APPID: ${{ secrets.YAHOO_APPID }}
+        run: python scripts/fetch_popular.py
+
       - name: 価格を取得
         if: github.event_name != 'push'
         env:
@@ -46,7 +53,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add genres/*/prices
+          git add genres/*/prices genres/*/popular.json
           git diff --cached --quiet || git commit -m "価格更新 $(TZ=Asia/Tokyo date +%F)"
           git pull --rebase origin main
           git push

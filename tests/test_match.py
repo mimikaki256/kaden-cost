@@ -216,7 +216,7 @@ from unittest import mock  # noqa: E402
 
 import fetch_prices  # noqa: E402
 
-args16 = types.SimpleNamespace(model=None, limit=2, all=True, dry_run=True)
+args16 = types.SimpleNamespace(popular=False, model=None, limit=2, all=True, dry_run=True)
 with mock.patch.object(fetch_prices, "search", return_value={"hits": []}) as s16, mock.patch.object(fetch_prices.time, "sleep"):
     fetch_prices.fetch_genre(Genre(GENRES / "reizouko"), "x", None, args16, "2026-12-16", deadline=0)
     assert s16.call_count == 0
@@ -310,3 +310,31 @@ assert pick_for_genre(_hit, _sm, _l)["price"] == 1590
 assert pick_for_genre(_hit, dict(_sm, annual_kwh=74), _l) is None
 assert search_for(_sm, _gs["tv"]) is _gs["tv"]["search"]  # small のないジャンルはそのまま
 print("OK21")
+
+# 人気順：ランキングの商品から収録機種を拾う（部品・型番なしは飛ばし、同じ機種は最初の順位、二重の型番は長いほう）
+from fetch_popular import popular_items  # noqa: E402
+
+
+def _row(rank, name, price):
+    return {"rank": rank, "seller": {"name": "架空ストア"},
+            "item_information": {"name": name, "regular_price": price, "bargain_price": None}}
+
+
+_g = {"class_field": "capacity_l", "search": {"exclude_words": ["中古"], "accessory_words": ["マット"],
+      "accessory_price_max": 15000, "min_price": 5000, "require_words": ["冷蔵"]}}
+_ms = [{"slug": s.lower(), "maker": "サンプル電機", "model": s, "capacity_l": 160} for s in ("SMP-D16F", "SMP-D16FB", "SMP-F41C")]
+_rows = [_row(1, "冷蔵庫マット SMP-F41C 対応", 2980), _row(2, "冷蔵庫 一人暮らし 87L", 21800),
+         _row(3, "冷蔵庫 162L SMP-D16FB ブラック", 34800), _row(4, "サンプル電機 冷蔵庫 SMP-F41C-W", 98000),
+         _row(5, "サンプル電機 冷蔵庫 SMP-F41C", 97000), _row(6, "冷蔵庫 SMP-D16F", 33000)]
+assert [(x["slug"], x["rank"]) for x in popular_items(_rows, _ms, _g)] == [("smp-d16fb", 3), ("smp-f41c", 4), ("smp-d16f", 6)]
+print("OK22")
+
+# 大きさ違いの型番を並べた選択式の商品は、どちらの価格か分からないので使わない
+from fetch_prices import lists_sibling  # noqa: E402
+assert lists_sibling("象印 炊飯器 5.5合 一升 NW-VJ10 NW-VJ18 極め炊き", ["NW-VJ18"])
+assert lists_sibling("象印 炊飯器 NW-VJ10-BA/NW-VJ18-BA", ["NW-VJ10"])
+assert not lists_sibling("日立 RAS-AJ2226S(W)(RAS-AJ2226S-W+RAC-AJ2226S)", ["RAS-AJ2226S"])
+assert not lists_sibling("東芝 ER-S6C-W 単機能レンジ （前機種：ER-S6B）", ["ER-S6C"])
+assert not lists_sibling("アクア AQR-J14A-K 「AQR-14A」 のJoshinオリジナルモデル", ["AQR-J14A"])
+assert not lists_sibling("タイガー JRI-G100KO JRI-G100 圧力IH", ["JRI-G100KO"])
+print("OK23")

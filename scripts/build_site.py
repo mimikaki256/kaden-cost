@@ -22,13 +22,16 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from common import ROOT, list_genres, load_history, load_models, load_site
+from common import ROOT, class_of, list_genres, load_history, load_models, load_popular, load_site
 
 JST = dt.timezone(dt.timedelta(hours=9))
 STALE_DAYS = 7  # これより古い価格は「価格情報なし」扱い
 DROP_DAYS = 7  # 値下がり：最新価格を、その前の何日間の最高値と比べるか
 DROP_MIN_RATE = 0.03  # 値下がり：この割合以上下がったものだけ載せる
 DROP_MIN_YEN = 1000  # 値下がり：この金額以上下がったものだけ載せる
+POPULAR_DAYS = 7  # 人気順がこれより古ければ表示しない
+POPULAR_N = 5  # 人気の機種：ジャンルのトップに出す数
+POPULAR_CLASS_N = 3  # 同：区分のページに出す数
 NEAR_N = 2  # 機種ページ：順位の前後それぞれ何機種を比較に出すか
 COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキングのページ
 HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
@@ -273,20 +276,10 @@ def kaikae_data(d, rate, years_of):
             "best": {"cat": best[0], "cls": best[1], "years": years_of[best[0]["genre"]]} if best else None}
 
 
-def in_class(c, v):
-    """区分に入るか：数値の範囲（min〜max）か、文字列の値（value。温水洗浄便座の貯湯式／瞬間式など）"""
-    if v is None:
-        return False
-    if "value" in c:
-        return v == c["value"]
-    return c["min"] <= v <= c["max"]
-
-
 def prepare_genre(genre, today, models_path=None):
     """1ジャンル分の機種に価格・電気代・総額を付け、容量帯ごとのランキングを作る"""
     rate = genre["default_unit_price_yen_per_kwh"]
     years = genre["default_years"]
-    field = genre["class_field"]
     usage = genre.get("usage")
     water_rate = usage.get("default_water_yen_per_m3", 0) if usage else 0
     models = load_models(genre, models_path)
@@ -305,7 +298,7 @@ def prepare_genre(genre, today, models_path=None):
         recent = [e["price"] for e in hist[-30:] if e.get("price")]
         m["low30"] = min(recent) if recent else None
         m["high30"] = max(recent) if recent else None
-        m["cls"] = next((c for c in genre["classes"] if in_class(c, m[field])), None)
+        m["cls"] = class_of(genre, m)
         m["vs"] = None
         m["near"] = []
         m["rank"] = None
@@ -336,6 +329,29 @@ def prepare_genre(genre, today, models_path=None):
         classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})
     drops = sorted([m for m in models if m["drop"] and m["cls"]], key=lambda m: -m["drop"]["rate"])
     return models, classes, drops
+
+
+def popular_models(genre, models, classes, today):
+    """人気順（popular.json）のうち、価格が取れている機種を人気順に並べ、同じ区分の総額1位との差 over_best を付ける。
+    同じ出品を指す二重の機種（色違いの型番など）は1つにする"""
+    data = load_popular(genre)
+    if not data or (today - dt.date.fromisoformat(data["fetched"])).days > POPULAR_DAYS:
+        return None
+    by = {m["slug"]: m for m in models}
+    best = {c["id"]: c["ranked"][0]["total"] for c in classes if c["ranked"]}
+    items, urls = [], set()
+    for x in data["items"]:
+        m = by.get(x["slug"])
+        if not m or m["total"] is None or not m["cls"]:
+            continue
+        url = m["latest"].get("url")
+        if url and url in urls:
+            continue
+        urls.add(url)
+        m["over_best"] = m["total"] - best[m["cls"]["id"]]
+        items.append(m)
+    d = dt.date.fromisoformat(data["ranking_date"])
+    return {"items": items, "date_jp": f"{d.year}年{d.month}月{d.day}日"}
 
 
 def build(genres_dir=None, out=None, only=None):
@@ -380,15 +396,21 @@ def build(genres_dir=None, out=None, only=None):
         # ブラウザ側で単価・年数（使用回数・水道単価）を変えて再計算するためのデータ
         js_data = json.dumps([
             {"slug": m["slug"], "kwh": m["annual_kwh"], "price": m["latest"]["price"] if m["latest"] else None,
+             "c": m["cls"]["id"] if m["cls"] else None,
              **({"kpu": m["kwh_per_use"], "wpu": m["water_per_use"]} if usage else {})}
             for m in models if m["latest"]
         ])
+        pop = popular_models(g, models, classes, today)
+
+        def pop_top(n, cid=None):
+            xs = [m for m in pop["items"] if cid in (None, m["cls"]["id"])][:n] if pop else []
+            return {**pop, "items": xs} if len(xs) >= 2 else None  # 1機種だけでは比較にならない
         gid = g.id
         top = ("トップ", "index.html")
         gcrumb = (g["name"], f"{gid}/index.html")
         priced = sum(1 for m in models if m["latest"])
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
-              noindex=not priced,
+              noindex=not priced, popular=pop_top(POPULAR_N), c_page=False,
               root="../", groot="", top_n=g.get("index_top_n", 10), full=False,
               ld=[breadcrumb_ld(base, [top, gcrumb])])
         for c in classes:
@@ -397,6 +419,7 @@ def build(genres_dir=None, out=None, only=None):
             if c["ranked"]:
                 ld.append(itemlist_ld(base, gid, c["ranked"], f"{c['label']}の{g['name']} トータルコストランキング"))
             write(cpath, "class.html", **gctx, c=c, classes=[c], js_data=js_data,
+                  popular=pop_top(POPULAR_CLASS_N, c["id"]), c_page=True,
                   root="../../", groot="../", top_n=10**6, full=True, ld=ld)
         for m in models:
             mpath = f"{gid}/models/{m['slug']}.html"

@@ -112,7 +112,7 @@ def history(base, rng, today):
     for i in range(60, -1, -1):
         p = max(base * 0.9, p * rng.uniform(0.985, 1.01))
         hist.append({"date": (today - dt.timedelta(days=i)).isoformat(), "price": int(p // 10 * 10),
-                     "url": "https://example.com/", "shop": "架空ストア", "image": None})
+                     "url": f"https://example.com/{base}", "shop": "架空ストア", "image": None})
     return hist
 
 
@@ -152,6 +152,12 @@ def main():
         for mk, md, pn, kwh, wl, price in DISH:
             w.writerow([mk, md, pn, kwh, wl, "架空データ"])
             save_history(slugify(md), history(price, rng, today), g / "prices")
+
+    # 人気の機種（架空の順位。DMY-3000 は価格なしなので表示されない）
+    for gid, models in {"reizouko": ["TST-400E", "DMY-3000", "SMP-F41C", "SMP-F15A"], "dish": ["TST-DW5", "DMY-D3"]}.items():
+        (GENRES / gid / "popular.json").write_text(json.dumps(
+            {"fetched": today.isoformat(), "ranking_date": today.isoformat(),
+             "items": [{"slug": slugify(x), "rank": i, "name": x} for i, x in enumerate(models, 1)]}), encoding="utf-8")
 
     build_site.build(GENRES, HERE / "out")
 

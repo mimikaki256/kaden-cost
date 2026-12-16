@@ -45,6 +45,7 @@ class Genre:
         self.id = self.dir.name
         self.models_csv = self.dir / "models.csv"
         self.prices_dir = self.dir / "prices"
+        self.popular_json = self.dir / "popular.json"
 
     def __getitem__(self, key):
         return self.cfg[key]
@@ -123,6 +124,41 @@ def apply_usage(row, usage, uses):
     w = row.get(wf) if wf else None
     row["water_per_use"] = float(w) if w not in (None, "") else None
     row["annual_water_l"] = row["water_per_use"] * uses if row["water_per_use"] is not None else None
+
+
+def in_class(c, v):
+    """区分に入るか：数値の範囲（min〜max）か、文字列の値（value。温水洗浄便座の貯湯式／瞬間式など）"""
+    if v is None:
+        return False
+    if "value" in c:
+        return v == c["value"]
+    return c["min"] <= v <= c["max"]
+
+
+def class_of(genre, m):
+    return next((c for c in genre["classes"] if in_class(c, m[genre["class_field"]])), None)
+
+
+def load_popular(genre):
+    """人気順（scripts/fetch_popular.py が作る）。なければ None"""
+    p = genre.popular_json
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def popular_slugs(genre, models, top=10, per_class=5):
+    """毎日価格を調べる人気機種：ジャンル全体の上位と、区分ごとの上位（価格が取れない機種もあるので、表示する数より多め）"""
+    data = load_popular(genre)
+    if not data:
+        return set()
+    by = {m["slug"]: m for m in models}
+    slugs = [x["slug"] for x in data["items"] if x["slug"] in by]
+    out, n = set(slugs[:top]), {}
+    for s in slugs:
+        c = class_of(genre, by[s])
+        if c and n.get(c["id"], 0) < per_class:
+            n[c["id"]] = n.get(c["id"], 0) + 1
+            out.add(s)
+    return out
 
 
 def price_file(slug: str, prices_dir: Path) -> Path:

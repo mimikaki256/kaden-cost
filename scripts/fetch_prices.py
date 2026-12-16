@@ -6,6 +6,7 @@
   python scripts/fetch_prices.py --limit 5           … 各ジャンルの先頭5機種だけ（お試し）
   python scripts/fetch_prices.py --model NR-B16C3 GR-V41GK … 指定した型番だけ
   --dry-run を付けると価格履歴を保存せず、APIの応答の要点を表示する
+  --popular を付けると、人気機種（popular.json）のうち今日の価格がないものだけ調べる
   --all を付けると、価格が取れていない機種も毎日調べる（ふだんは週1回。下の ROTATE_DAYS）
 
 環境変数（ローカルでは .env に書いてもよい）:
@@ -23,7 +24,7 @@ import zlib
 
 import requests
 
-from common import list_genres, load_dotenv, load_history, load_models, normalize, save_history
+from common import list_genres, load_dotenv, load_history, load_models, normalize, popular_slugs, save_history
 
 API = "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch"
 JST = dt.timezone(dt.timedelta(hours=9))
@@ -34,9 +35,9 @@ ROTATE_DAYS = 7  # それ以外（販売終了など）は、この日数に1回
 WAITS_429 = [60, 60, 120, 240, 240]  # 429 のときの待ち秒数（10〜40秒では解けず、約1分で解けることが多い）
 
 
-def search(params, retries=len(WAITS_429)):
+def search(params, retries=len(WAITS_429), api=API):
     for i in range(retries):
-        r = requests.get(API, params=params, timeout=20)
+        r = requests.get(api, params=params, timeout=20)
         if r.status_code == 429:  # 利用制限 → 待って再試行
             wait = WAITS_429[i]
             print(f"  [429] {wait}秒待って再試行")
@@ -97,6 +98,23 @@ def mentions_model(pattern, name):
                for m in pattern.finditer(name))
 
 
+def lists_sibling(name, models):
+    """「NW-VJ10 NW-VJ18」のように、大きさ違いの同じシリーズの型番をすぐ隣に並べた商品か（name は NFKC・大文字）。
+    選択式の商品で、表示価格は安いほうの機種の値段のことが多いため、どちらの機種の価格にも使わない"""
+    own = {normalize(x) for x in models}
+    for x in models:
+        prefix = re.match(r"[A-Z]{2,}(?:-[A-Z]+)?", unicodedata.normalize("NFKC", x).upper())
+        if not prefix:
+            continue
+        tok = re.escape(prefix.group()) + r"-?\d[A-Z0-9\-]*"
+        for m in re.finditer(rf"(?<![A-Z0-9])(?=({tok})[\s,、/・]+({tok}))", name):
+            a, b = normalize(m.group(1)), normalize(m.group(2))
+            da, db = (re.search(r"\d+", t).group() for t in (a, b))
+            if da != db and any(a.startswith(o) or b.startswith(o) for o in own):
+                return True
+    return False
+
+
 def mentions_maker(name, makers):
     """商品名にメーカー名があるか。英字のメーカー名は、ほかの単語の一部（SWISS の中の WIS など）を数えない"""
     up = name.upper()
@@ -129,6 +147,8 @@ def pick_cheapest(hits, model, exclude_words, accessory_words=(), accessory_pric
         if not any(mentions_model(p, name.upper()) for p in pats):
             continue  # 型番が商品名に含まれないものは除外（別機種対策）
         if any(w in name for w in exclude_words) or is_restricted(name):
+            continue
+        if lists_sibling(name.upper(), models):
             continue
         if require_words and not (any(w.upper() in name.upper() for w in require_words) or mentions_maker(name, makers)):
             continue
@@ -228,9 +248,15 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
         models = [m for m in models if normalize(m["model"]) in want]
     if args.limit:
         models = models[: args.limit]
-    if not (args.model or args.all):
+    if args.popular:
+        hot = popular_slugs(genre, models)
+        models = [m for m in models if m["slug"] in hot
+                  and (load_history(m["slug"], genre.prices_dir) or [{"date": ""}])[-1]["date"] != today]
+        print(f"[{genre.id}] 人気機種のうち今日の価格がないもの: {len(models)}")
+    elif not (args.model or args.all):
         total = len(models)
-        models = [m for m in models if due_today(m, genre, today)]
+        hot = popular_slugs(genre, models)  # 人気機種の表に載る機種は、価格がまだなくても毎日調べる
+        models = [m for m in models if m["slug"] in hot or due_today(m, genre, today)]
         print(f"[{genre.id}] 今日調べる機種: {len(models)}/{total}（価格が取れていない機種は{ROTATE_DAYS}日に1回）")
     found = 0
     for i_model, m in enumerate(models):
@@ -300,6 +326,7 @@ def main():
     ap.add_argument("--limit", type=int, help="各ジャンルの先頭からこの数の機種だけ取得")
     ap.add_argument("--model", nargs="+", help="指定した型番だけ取得")
     ap.add_argument("--dry-run", action="store_true", help="保存せず応答の要点を表示")
+    ap.add_argument("--popular", action="store_true", help="人気機種のうち今日の価格がないものだけ調べる")
     ap.add_argument("--all", action="store_true", help="価格が取れていない機種も今日すべて調べる")
     ap.add_argument("--genres", help="ジャンルのフォルダの親（省略時 genres/）。下書きの確認用：--genres drafts --dry-run")
     args = ap.parse_args()

@@ -6,6 +6,7 @@
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {{ c.label }}</p>
 <h1>{{ c.label }}の{{ g.name }} トータルコストランキング</h1>
 {% include "_controls.html" %}
+{% include "_popular.html" %}
 {% include "_ranking.html" %}
 {% endblock %}
 {% block scripts %}{% include "_recalc.html" %}{% endblock %}
