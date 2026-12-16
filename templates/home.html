@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block description %}{{ site.site_tagline }}。{% for s in summary %}{{ s.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}を、本体の最安値（毎日自動更新）と国の省エネデータから計算した電気代の合計で比較。{% endblock %}
 {% block main %}
 <section class="hero">
@@ -16,7 +17,7 @@
 <div class="genres">
 {% for s in summary %}
 <section class="genre card">
-  <h2><a href="{{ s.g.id }}/index.html">{{ s.g.name }}</a><span class="count">収録{{ s.count|yen }}機種・価格あり{{ s.priced|yen }}機種・{{ s.g.default_years }}年で計算</span></h2>
+  <h2>{{ icon(s.g.id) }}<a href="{{ s.g.id }}/index.html">{{ s.g.name }}</a><span class="count">収録{{ s.count|yen }}機種・価格あり{{ s.priced|yen }}機種・{{ s.g.default_years }}年で計算</span></h2>
   {% if s.tops %}
   <table class="tops">
     <caption>{{ s.g.class_name }}ごとの1位（{{ s.g.default_years }}年総額）</caption>

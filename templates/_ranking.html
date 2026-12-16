@@ -12,6 +12,9 @@
   </p>
   {% endif %}
   {% if c.ranked %}
+  {% set cost_word = "電気代＋水道代" if usage and usage.water_field else "電気代" %}
+  {% set bar_max = c.ranked[:top_n][-1].total %}
+  <p class="legend"><span class="k p">本体</span><span class="k e">{{ cost_word }}（<span class="yrs">{{ years }}</span>年分）</span></p>
   <div class="tablewrap">
   <table class="rank" data-cls="{{ c.id }}">
     <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r">本体最安値</th><th class="r hide-sp">年間{% if usage and usage.water_field %}電気代＋水道代{% else %}電気代{% endif %}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
@@ -19,11 +22,18 @@
     {% for m in c.ranked[:top_n] %}
     <tr data-slug="{{ m.slug }}">
       <td class="no"><span data-r="{{ loop.index }}">{{ loop.index }}</span></td>
-      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a><br><a class="amzmini" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank" aria-label="Amazonで比べる">Amazon<span class="hide-sp">で比べる</span></a> <a class="amzmini" href="{{ m|rakuten }}" rel="sponsored nofollow noopener" referrerpolicy="no-referrer-when-downgrade" target="_blank" aria-label="楽天で比べる">楽天<span class="hide-sp">で比べる</span></a></td>
+      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
       <td class="r hide-sp">{{ m[g.class_field]|num }}{{ g.class_unit }}</td>
       <td class="r">{{ m.latest.price|yen }}円</td>
       <td class="r ac hide-sp">{{ m.annual_cost|yen }}円</td>
       <td class="r tot"><b>{{ m.total|yen }}円</b></td>
+    </tr>
+    <tr class="br">
+      <td></td>
+      <td colspan="5">
+        <span class="cbar" aria-hidden="true"><i class="p" style="width:{{ "%.1f"|format(m.latest.price / bar_max * 100) }}%"></i><i class="e" style="width:{{ "%.1f"|format(m.annual_cost * years / bar_max * 100) }}%"></i></span>
+        <span class="sub"><span class="run">{{ cost_word }}<span class="yrs">{{ years }}</span>年分 <span class="acy">{{ (m.annual_cost * years)|yen }}</span>円</span><span class="shops"><a class="amzmini" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank" aria-label="Amazonで比べる">Amazon<span class="hide-sp">で比べる</span></a> <a class="amzmini" href="{{ m|rakuten }}" rel="sponsored nofollow noopener" referrerpolicy="no-referrer-when-downgrade" target="_blank" aria-label="楽天で比べる">楽天<span class="hide-sp">で比べる</span></a></span></span>
+      </td>
     </tr>
     {% endfor %}
     </tbody>

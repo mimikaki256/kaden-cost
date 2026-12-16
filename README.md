@@ -61,7 +61,8 @@ python scripts/build_site.py               # 本番ビルド → public/
    - **省エネ型製品情報サイトにあるジャンル**：`genre.json` に `catalog_csv`（ダウンロード画面の製品番号 `number`、`listed_since`、使う列 `fields`）を書いて `python scripts/import_csv.py --genre <フォルダ名> --download`。`genres/tv/genre.json` が例
    - それ以外：手で作る。必須の列は `maker`、`model`、`annual_kwh`（`usage` のジャンルは `kwh_field` の列）、`class_field` に書いた列。ほかに `specs` の列、`checked_on`（出典）、`variants`（色違いの型番）。ドアの開きが違う型番など、基本型番の検索では出てこない型番を variants に書くジャンルは、genre.json の `search` に `"query_variants": true` を書くと1つずつ検索する（リクエスト数は増える）
 4. `python scripts/fetch_prices.py --genre <フォルダ名> --limit 5 --dry-run` で検索結果を確認し、`search` の設定を調整
-5. 価格は毎日の取得で入る（価格が取れていない機種は7日に1回だけ調べるので、全機種が一巡するのに1週間かかる）
+5. `templates/_icons.html` にジャンルのアイコン（24×24の線画、キーはフォルダ名）を1つ足す（ないと稲妻の印になる）
+6. 価格は毎日の取得で入る（価格が取れていない機種は7日に1回だけ調べるので、全機種が一巡するのに1週間かかる）
 
 ## 冷蔵庫の収録データ
 
