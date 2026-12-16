@@ -3,7 +3,7 @@
 // 使用回数で電気代が決まるジャンルは kpu（kWh/回）・wpu（L/回）もあり、#uses（回/年）・#water（円/m³）で計算する
 (function () {
   const byslug = Object.fromEntries(DATA.map(d => [d.slug, d]));
-  const DUP_N = 10; // build_site.py の DUP_N と同じ値
+  const DUP_N = 5; // build_site.py の DUP_N と同じ値
   const fmt = n => Math.round(n).toLocaleString('ja-JP');
   const rateEl = document.getElementById('rate');
   const yearsEl = document.getElementById('years');
@@ -46,6 +46,7 @@
         const no = r.querySelector('.no span');
         no.dataset.r = no.textContent = i + 1;
         pos[r.dataset.slug] = i + 1;
+        r.classList.toggle('both', !!r.dataset.poprank && i < DUP_N); // 人気も総額も上位
         t.tBodies[0].append(r, br);
       });
     });
@@ -56,11 +57,9 @@
       update(t, cost, years).filter(x => x.d).forEach(({ r, br, d, tot }) => {
         const over = tot - best[d.c];
         br.querySelector('.vsd').textContent = over < 0.5 ? 'です' : 'より ＋' + fmt(over) + '円';
-        // 総額の表でも DUP_N 位以内なら「総額の安さ○位」の印を出す
-        const dup = r.querySelector('.dup');
         const p = pos[d.slug];
-        dup.hidden = !(p <= DUP_N);
-        if (p) dup.dataset.r = dup.querySelector('i').textContent = p;
+        r.classList.toggle('both', p <= DUP_N); // 人気も総額も上位
+        if (p) br.querySelector('.dup i').textContent = p;
       });
     });
   }

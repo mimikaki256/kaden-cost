@@ -31,7 +31,7 @@ DROP_MIN_RATE = 0.03  # 値下がり：この割合以上下がったものだ�
 DROP_MIN_YEN = 1000  # 値下がり：この金額以上下がったものだけ載せる
 POPULAR_DAYS = 7  # 人気順がこれより古ければ表示しない
 POPULAR_N = 5  # 人気の機種：区分ごとに出す数
-DUP_N = 10  # 人気の機種のうち、総額の安い順でもこの順位以内なら「総額の安さ○位」の印を付ける（recalc.js にも同じ値）
+DUP_N = 5  # 人気の機種のうち、総額の安い順でもこの順位以内なら行に色と「人気も安さも上位」を付ける（recalc.js にも同じ値）
 NEAR_N = 2  # 機種ページ：順位の前後それぞれ何機種を比較に出すか
 COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキングのページ
 HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
@@ -409,7 +409,7 @@ def build(genres_dir=None, out=None, only=None):
             xs = [m for m in pop["items"] if m["cls"]["id"] == c["id"]][:POPULAR_N] if pop else []
             c["popular"] = xs if len(xs) >= 2 else []  # 1機種だけでは比較にならない
             for i, m in enumerate(c["popular"]):
-                m["pop_rank"] = i + 1  # 総額の表に「人気○位」の印を出す
+                m["pop_rank"] = i + 1  # 総額の表でも「人気も安さも上位」を出す
         pop_date = pop["date_jp"] if pop else None
         gid = g.id
         top = ("トップ", "index.html")
