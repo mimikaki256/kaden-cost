@@ -25,6 +25,7 @@ import zlib
 import requests
 
 from common import list_genres, load_dotenv, load_history, load_models, normalize, popular_slugs, save_history
+from price_report import write_report
 
 API = "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch"
 JST = dt.timezone(dt.timedelta(hours=9))
@@ -35,10 +36,14 @@ ROTATE_DAYS = 7  # それ以外（販売終了など）は、この日数に1回
 WAITS_429 = [60, 60, 120, 240, 240]  # 429 のときの待ち秒数（10〜40秒では解けず、約1分で解けることが多い）
 
 
+COUNTS = {"429": 0}  # 実行中に429になった回数（docs/price-report.md に載せる）
+
+
 def search(params, retries=len(WAITS_429), api=API):
     for i in range(retries):
         r = requests.get(api, params=params, timeout=20)
         if r.status_code == 429:  # 利用制限 → 待って再試行
+            COUNTS["429"] += 1
             wait = WAITS_429[i]
             print(f"  [429] {wait}秒待って再試行")
             time.sleep(wait)
@@ -231,18 +236,23 @@ def pick_for_genre(hits, m, genre):
                          s.get("require_words", []), maker_names(m))
 
 
+def has_recent(history, today):
+    """最近（RECENT_DAYS 日以内）に価格が取れた機種か"""
+    return bool(history) and (dt.date.fromisoformat(today) - dt.date.fromisoformat(history[-1]["date"])).days <= RECENT_DAYS
+
+
 def due_today(m, genre, today):
     """最近価格が取れた機種は毎日、それ以外は ROTATE_DAYS 日に1回（型番から決まる日）だけ調べる"""
     day = dt.date.fromisoformat(today)
-    hist = load_history(m["slug"], genre.prices_dir)
-    if hist and (day - dt.date.fromisoformat(hist[-1]["date"])).days <= RECENT_DAYS:
+    if has_recent(load_history(m["slug"], genre.prices_dir), today):
         return True
     return zlib.crc32(m["slug"].encode()) % ROTATE_DAYS == day.toordinal() % ROTATE_DAYS
 
 
 def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
-    s = genre["search"]
-    models = load_models(genre)
+    """1ジャンル分を調べて保存する。返り値は（全機種, 調べた結果, 時間切れか）"""
+    models = all_models = load_models(genre)
+    checks, timeout = {}, False
     if args.model:
         want = {normalize(x) for x in args.model}
         models = [m for m in models if normalize(m["model"]) in want]
@@ -262,6 +272,7 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
     for i_model, m in enumerate(models):
         if time.monotonic() > deadline:
             print(f"[時間切れ] {genre.id}: 残り{len(models) - i_model}機種は調べずに終える")
+            timeout = True
             break
         params = {
             "appid": appid,
@@ -287,6 +298,7 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
                 total_hits += data.get("totalResultsAvailable") or 0
         except Exception as e:  # 1機種の失敗で全体を止めない
             print(f"[error] {m['model']}: {e}")
+            checks[m["slug"]] = {"status": "error", "recent": has_recent(load_history(m["slug"], genre.prices_dir), today)}
             time.sleep(INTERVAL)
             continue
 
@@ -298,6 +310,7 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
                 print(f"      url={h.get('url', '')[:120]}")
         best = pick_for_genre(hits, m, genre)
         history = [h for h in load_history(m["slug"], genre.prices_dir) if h["date"] != today]
+        checks[m["slug"]] = {"status": "ok" if best else "none", "recent": has_recent(history, today)}
         if best:
             found += 1
             history.append({
@@ -318,6 +331,7 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf")):
             save_history(m["slug"], history, genre.prices_dir)
         time.sleep(INTERVAL)
     print(f"完了[{genre.id}]: {found}/{len(models)} 機種の価格を取得")
+    return all_models, checks, timeout
 
 
 def main():
@@ -341,9 +355,18 @@ def main():
     genres = list_genres(args.genres, only=args.genre)
     if not genres:
         sys.exit("ジャンルが見つかりません")
-    deadline = time.monotonic() + MAX_MINUTES * 60
+    start = time.monotonic()
+    results, timeout = [], False
     for g in genres:
-        fetch_genre(g, appid, aff, args, today, deadline)
+        models, checks, cut = fetch_genre(g, appid, aff, args, today, start + MAX_MINUTES * 60)
+        results.append((g, models, checks))
+        timeout = timeout or cut
+    # 要約は全ジャンルの定期取得のときだけ（一部の機種だけの取得で上書きしない）
+    if not (args.genre or args.limit or args.model or args.dry_run or args.popular or args.genres):
+        try:
+            write_report(results, today, (time.monotonic() - start) / 60, COUNTS["429"], timeout)
+        except Exception as e:  # 要約の失敗で、取得済みの価格のコミットを止めない
+            print(f"[error] 要約を書けなかった: {e!r}")
 
 
 if __name__ == "__main__":

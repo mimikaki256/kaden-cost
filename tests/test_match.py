@@ -348,3 +348,36 @@ assert class_of(_gl, {"tatami": "～8畳", "lumen": 2700})["id"] == "j8"
 assert class_of(_gl, {"tatami": "～8畳", "lumen": 600})["id"] == "small"
 assert class_of(_gl, {"tatami": "～8畳", "lumen": None}) is None
 print("OK24")
+
+# 定期取得の要約：分母を分けて数え、前回からの取得率の急落と価格の急変を拾う
+import json as _json  # noqa: E402
+import tempfile  # noqa: E402
+from pathlib import Path  # noqa: E402
+from common import Genre, save_history  # noqa: E402
+from price_report import load_runs, write_report  # noqa: E402
+with tempfile.TemporaryDirectory() as _tmp:
+    _d = Path(_tmp) / "sample"
+    _d.mkdir()
+    (_d / "genre.json").write_text(_json.dumps({"name": "架空家電", "class_field": "size", "classes": [
+        {"id": "s", "label": "小", "min": 0, "max": 10}, {"id": "l", "label": "大", "min": 11, "max": 99}]}), encoding="utf-8")
+    _gr, _out = Genre(_d), Path(_tmp) / "report.md"
+    _mm = [{"slug": f"m{i}", "model": f"M{i}", "maker": "架空A" if i < 30 else "架空B", "size": 5 if i < 20 else 50} for i in range(40)]
+    for _m in _mm[:30]:
+        save_history(_m["slug"], [{"date": "2026-01-01", "price": 10000, "name": "x"}], _gr.prices_dir)
+    write_report([(_gr, _mm, {m["slug"]: {"status": "ok", "recent": True} for m in _mm[:30]})], "2026-01-01", 10.4, 2, path=_out)
+    _t = _out.read_text(encoding="utf-8")
+    assert "今日取れた：30/30（100%）" in _t and "価格あり：30/40（75%）" in _t and "前回の記録がない" in _t
+    # 9日後：10機種だけ取れ、うち1機種は半額。残りは7日を過ぎて「価格あり」から外れる
+    for _i, _m in enumerate(_mm[:10]):
+        save_history(_m["slug"], [{"date": "2026-01-01", "price": 10000}, {"date": "2026-01-10", "price": 5000 if _i == 0 else 9900,
+                                  "name": "a|b <!-- x -->"}], _gr.prices_dir)
+    _ck = {m["slug"]: {"status": "ok" if i < 10 else "none", "recent": True} for i, m in enumerate(_mm[:30])}
+    _ck["m35"] = {"status": "error", "recent": False}
+    for _ in range(2):  # 同じ日に2回動いても、その日の記録は1つ
+        write_report([(_gr, _mm, _ck)], "2026-01-10", 120, 0, True, path=_out)
+    _t = _out.read_text(encoding="utf-8")
+    assert "75% → 25%" in _t and "100% → 33%" in _t and "途中で取得を終えた" in _t
+    assert "価格の急変（直前の価格から30%以上）：1機種" in _t and "-50% | a／b ＜!-- x --＞ |" in _t
+    assert "エラーで調べられなかった機種：1" in _t and "| 架空家電 | 小 | 10/20（50%）" in _t
+    assert [r["date"] for r in load_runs(_out)] == ["2026-01-10", "2026-01-01"]
+print("OK25")
