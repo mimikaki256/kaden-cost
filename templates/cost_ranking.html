@@ -36,7 +36,7 @@
   {% set yrs = years_of.get(c.genre) %}
   <p>同じ{{ c.name }}でも、電気代の安い機種と高い機種（10%目と90%目）で、年間<strong><span class="js-yen" data-kwh="{{ c.p90 - c.p10 }}">{{ ((c.p90 - c.p10) * rate)|yen }}</span>円</strong>{% if yrs %}、使用年数の目安{{ yrs }}年で<strong><span class="js-yen" data-kwh="{{ (c.p90 - c.p10) * yrs }}">{{ ((c.p90 - c.p10) * rate * yrs)|yen }}</span>円</strong>{% endif %}の差があります。</p>
   {% if c.classes %}
-  <table class="tops">
+  <table class="tops nums">
     <thead><tr><th>サイズなど</th><th>年間電気代の目安</th><th class="hide-sp">安い機種〜高い機種</th><th class="hide-sp">機種数</th></tr></thead>
     {% for x in c.classes %}
     <tr><th>{% if c.genre in genre_ids and x.id %}<a href="{{ c.genre }}/class/{{ x.id }}.html">{{ x.label }}</a>{% else %}{{ x.label }}{% endif %}</th>

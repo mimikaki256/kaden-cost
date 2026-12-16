@@ -16,7 +16,7 @@
 <section id="years">
 <h2>使用年数の初期値と根拠</h2>
 <p>家電は種類によって使われる年数が違うため、使用年数の初期値をジャンルごとに決めています。内閣府の消費動向調査に平均使用年数がある家電はその値を、ない家電はメーカーが修理用の部品を持つ期間を使っています。</p>
-<table class="tops">
+<table class="tops basis">
   <thead><tr><th>家電</th><th>初期値</th><th>根拠</th></tr></thead>
   {% for x in genres %}
   <tr><th>{{ x.name }}</th><td class="tot">{{ x.default_years }}年</td><td>{{ x.years_source or "" }}</td></tr>
@@ -29,7 +29,7 @@
 <section id="usage">
 <h2>使用回数・水道料金単価の初期値と根拠</h2>
 <p>使うたびに電気（と水）を使う家電は、年間消費電力量 ＝ 1回あたりの電力量 × 年間の使用回数、水道代 ＝ 1回あたりの水量 × 年間の使用回数 × 水道料金単価で計算しています。使用回数と水道料金単価は各ランキングのページで変更できます。</p>
-<table class="tops">
+<table class="tops basis">
   <thead><tr><th>家電</th><th>初期値</th><th>根拠</th></tr></thead>
   {% for x in ug %}{% set u = x.cfg.usage %}
   <tr><th>{{ x.name }}</th><td class="tot">年{{ u.default_uses }}回{% if u.water_field %}<br>{{ u.default_water_yen_per_m3 }}円/m³{% endif %}</td><td>{{ u.uses_source }}{% if u.water_field %}<br>{{ u.water_source }}{% endif %}</td></tr>

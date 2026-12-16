@@ -76,8 +76,8 @@ h2 a:hover { color: var(--brand); }
 .gicon { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--brand-50); color: var(--brand); }
 .gicon svg { width: 25px; height: 25px; display: block; }
 .lead h1 { display: flex; align-items: center; gap: 12px; }
-.genre h2 { align-items: center; }
-.genre h2::before { display: none; }
+.genres .genre h2 { align-items: center; }
+.genres .genre h2::before { display: none; }
 
 /* カード：本文のまとまりごとに白いカードにする */
 .card, main > section, .pricebox, .formula {
@@ -152,6 +152,11 @@ table.rank tbody tr:hover + tr.br td, table.rank tbody tr:has(+ tr.br:hover) td 
 .cbar i { display: block; min-width: 2px; border-radius: 2px; }
 .br .sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; margin-top: 3px; }
 .br .run { font-size: 12px; color: var(--muted); }
+/* 人気の機種の表（並びは人気順） */
+.pop td.no span { color: var(--brand-d); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.br .vs { display: block; font-size: 12px; color: var(--ink2); }
+.br .vsd { font-weight: 700; }
+.pop .note { margin-top: 12px; }
 /* 解説ページの表：スマホで横にはみ出さないよう折り返す */
 table.rv td, table.rv td.name b, table.rv thead th { white-space: normal; }
 table.rv td a { word-break: break-all; }
@@ -200,22 +205,27 @@ h2.sub { margin-top: 24px; font-size: 16px; }
 .genres { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 16px; }
 .genres > section.genre { padding: 20px 20px 16px; display: flex; flex-direction: column; }
 .genre h2 { margin-bottom: 6px; }
-.genre h2 .count { flex-basis: 100%; }
+.genre h2 .count { flex-basis: 100%; padding-left: 14px; }
+.genres .genre h2 .count { padding-left: 0; }
 .genre table.tops { margin-bottom: auto; }
 .genre table.tops caption { text-align: left; font-size: 12px; color: var(--muted); padding: 0 0 4px; }
 .genre table.tops th { width: 40%; font-weight: 400; font-size: 12.5px; color: var(--muted); padding: 8px 6px 8px 0; line-height: 1.45; }
 .genre table.tops td { padding: 8px 6px; font-size: 13.5px; line-height: 1.45; }
 .genre table.tops td a { text-decoration: none; color: var(--ink); }
 .genre table.tops td a:hover { color: var(--brand); text-decoration: underline; }
-.genre table.tops td.tot { overflow-wrap: normal; text-align: right; color: var(--brand); font-weight: 700; white-space: nowrap; padding-right: 0; }
+.genre table.tops td.tot { text-align: right; color: var(--brand); font-weight: 700; white-space: nowrap; padding-right: 0; }
 .genre .more-link { margin-top: 10px; }
 .soon { color: var(--muted); font-size: 13px; border: 1px dashed var(--line2); border-radius: var(--radius-s); padding: 10px 14px; margin-top: 24px; }
 
 /* 一般の表（tops） */
 table.tops th { font-weight: 400; color: var(--ink2); }
 table.tops td.tot { color: var(--brand); font-weight: 700; white-space: nowrap; }
-table.tops td { overflow-wrap: anywhere; } /* 根拠の欄の長いURLで横にはみ出さないように */
-table.tops tr > th:first-child { min-width: 5.5em; }
+/* 計算方法ページの根拠の表：長いURLで横にはみ出さないように */
+table.basis td:last-child { overflow-wrap: anywhere; }
+table.basis tr > th:first-child { min-width: 5.5em; }
+/* 数字の列が並ぶ表（電気代ランキングの内訳）：見出しと数字を右にそろえ、数字の途中で折り返さない */
+.genre table.nums th, .genre table.nums td { width: auto; white-space: nowrap; text-align: right; padding: 8px 0 8px 14px; }
+.genre table.nums th:first-child { width: 34%; white-space: normal; text-align: left; padding-left: 0; }
 
 /* 計算方法 */
 dl.sources { margin: 0; }
@@ -259,12 +269,13 @@ table.heat-bands td, table.heat-bands th { white-space: nowrap; }
   h2 { font-size: 17px; }
   main > section, .pricebox { padding: 18px 14px; }
   .genres > section.genre { padding: 18px 14px 14px; }
-  table.rank th.hide-sp, table.rank td.hide-sp, .amzmini .hide-sp { display: none; }
+  table.rank th.hide-sp, table.rank td.hide-sp, table.nums .hide-sp, .amzmini .hide-sp { display: none; }
   table.rank th, table.rank td { padding: 9px 5px; font-size: 12.5px; }
   table.rank td.no { width: 2.4em; }
   table.rank td.name { min-width: 6.5em; }
   table.rank td.name b { font-size: 13.5px; }
   table.rank td.tot b { font-size: 14px; }
+  .genre table.nums th:first-child { width: 60%; }
   .thumb { width: 96px; }
   .big b { font-size: 28px; }
   .ctas { flex-direction: column; }
