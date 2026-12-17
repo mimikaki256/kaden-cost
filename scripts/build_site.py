@@ -15,6 +15,7 @@
 import argparse
 import datetime as dt
 import json
+import os
 import shutil
 import statistics
 import urllib.parse
@@ -48,6 +49,14 @@ def amazon_url(m, tag=""):
     if tag:
         q["tag"] = tag
     return "https://www.amazon.co.jp/s?" + urllib.parse.urlencode(q)
+
+
+def yahoo_url(url, aff=""):
+    """Yahoo!ショッピングの商品リンク。aff（環境変数 VC_AFFILIATE_ID。「…&vc_url=」で終わるURL）があれば、
+    ID を設定する前に取得した普通のリンクも、API が返すものと同じ形のアフィリエイトリンクにする"""
+    if url and aff.endswith("vc_url=") and urllib.parse.urlsplit(url).netloc == "store.shopping.yahoo.co.jp":
+        return aff + urllib.parse.quote(url, safe="")
+    return url
 
 
 def rakuten_url(m, a_id=""):
@@ -371,6 +380,7 @@ def build(genres_dir=None, out=None, only=None):
     # 表の小さい写真は146px（APIの image.medium と同じ大きさ）、機種ページは300px（exImage）
     env.filters["thumb"] = lambda u: u.replace("item-shopping.c.yimg.jp/i/j/", "item-shopping.c.yimg.jp/i/g/")
     env.filters["amazon"] = lambda m: amazon_url(m, site.get("amazon_tag", ""))
+    env.filters["yahoo"] = lambda url: yahoo_url(url, os.environ.get("VC_AFFILIATE_ID", ""))
     env.filters["rakuten"] = lambda m: rakuten_url(m, site.get("moshimo_rakuten_id", ""))
     genres = list_genres(genres_dir, only)
     base = site["base_url"].rstrip("/")

@@ -618,3 +618,16 @@ for _fake in (lambda *a, **k: _Bad37(), _fail37):
     finally:
         _rq37.get = _get37
 print("OK37")
+
+# Yahoo!のリンク：VC の ID があれば API が返すものと同じ形で包む。包み済み・ほかのサイトはそのまま（2026-12-17）
+from build_site import yahoo_url as _yu38
+
+_aff38 = "https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=1&pid=2&vc_url="
+_u38 = "https://store.shopping.yahoo.co.jp/shop/fr-51w.html"
+_w38 = _aff38 + "https%3A%2F%2Fstore.shopping.yahoo.co.jp%2Fshop%2Ffr-51w.html"
+assert _yu38(_u38, _aff38) == _w38
+assert _yu38(_w38, _aff38) == _w38
+assert _yu38(_u38, "") == _u38
+assert _yu38("https://example.com/", _aff38) == "https://example.com/"
+assert _yu38(None, _aff38) is None
+print("OK38")

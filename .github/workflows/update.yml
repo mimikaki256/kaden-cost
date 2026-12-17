@@ -60,6 +60,8 @@ jobs:
           git push
 
       - name: サイトを生成
+        env:
+          VC_AFFILIATE_ID: ${{ secrets.VC_AFFILIATE_ID }}   # 以前に取得した普通のリンクも報酬付きにする
         run: python scripts/build_site.py
 
       - uses: actions/upload-pages-artifact@v3
