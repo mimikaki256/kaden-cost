@@ -195,7 +195,8 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
     min_price … これ未満は付属品・誤登録とみなして除外
     exclude_shops … 店名に含むと除外（リサイクルショップなど中古品の店）
     outlier_ratio … 候補が outlier_min_count 件以上あるとき、候補の価格の中央値×この比率
-                    より安いものは除外（専門外の店の誤登録・相場から外れた最安対策。0で無効）
+                    より安いものは除外（専門外の店の誤登録・相場から外れた最安対策。0で無効）。
+                    ただし別の業者が近い価格で売っていれば残す（is_corroborated）
     require_words … 商品名に、このどれか（「冷蔵庫」など）か makers のどれかが必要
                     （「AF156」「60D」のような短い型番が、車の部品など無関係の商品に一致するため。空なら判定しない）
     body_pattern … 商品名がこの正規表現に当たれば本体とみなし、accessory_words では除外しない
@@ -234,8 +235,24 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
     if outlier_ratio and len(prices) >= outlier_min_count:
         n = len(prices)
         median = prices[n // 2] if n % 2 else (prices[n // 2 - 1] + prices[n // 2]) / 2
-        ok = [h for h in ok if h["price"] >= median * outlier_ratio]
+        ok = [h for h in ok if h["price"] >= median * outlier_ratio
+              or (h["price"] >= median * OUTLIER_FLOOR and is_corroborated(h, ok))]
     return ok
+
+
+# 相場より安くても、別の業者が近い価格で売っていれば誤登録ではないとみなす（DLBN821 の 20,950円・21,259円を
+# 捨てて 29,980円を最安値にしていたため。2026-12-17）。中央値×OUTLIER_FLOOR 未満は、何件あっても認めない
+OUTLIER_FLOOR = 0.5
+OUTLIER_NEAR = 0.1
+
+
+def is_corroborated(h, hits):
+    """h と近い価格（差が OUTLIER_NEAR 以内）の出品が、hits の中に別の店・別の商品名であるか。
+    同じ業者が複数の店に出すと商品名が同じになるので、店と商品名の両方が違うものだけを数える"""
+    def shop(x):
+        return (x.get("seller") or {}).get("name") or ""
+    return any(shop(o) and shop(h) and shop(o) != shop(h) and o.get("name") != h.get("name")
+               and abs(o["price"] - h["price"]) <= OUTLIER_NEAR * max(o["price"], h["price"]) for o in hits)
 
 
 def pick_cheapest(*args, **kw):

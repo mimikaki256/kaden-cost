@@ -577,3 +577,19 @@ for name, model, url, want in [
     got = pick_cheapest([{"name": name, "price": 100000, "inStock": True, "url": url}], model, [])
     assert bool(got) == want, (name, model)
 print("OK35")
+
+# 相場より安くても、別の業者が近い価格で売っていれば正しい価格とみなす（DLBN821 の実例。2026-12-17）
+def _h36(name, price, shop):
+    return {"name": name + " DLBN821", "price": price, "inStock": True, "seller": {"name": shop}}
+
+
+_high36 = [_h36(f"温水洗浄便座 {i}", p, f"店{i}") for i, p in enumerate([29980, 29980, 30580, 31000, 32000])]
+_a36, _b36 = _h36("アサヒ衛陶 便座", 20950, "A店"), _h36("サンウォッシュ", 21259, "B店")
+_pick36 = lambda low: pick_cheapest(low + _high36, "DLBN821", [], outlier_ratio=.7)["price"]
+assert _pick36([_a36, _b36]) == 20950
+assert _pick36([_a36]) == 29980  # 1件だけなら相場外れ
+assert _pick36([_a36, dict(_a36, seller={"name": "A店 2号店"})]) == 29980  # 商品名が同じ＝同じ業者の別の店
+assert _pick36([_a36, dict(_b36, price=20900, seller={"name": "A店"})]) == 29980  # 同じ店の別の出品
+assert _pick36([_h36("便座", 17000, "A店"), _b36]) == 21259  # 価格が離れている17,000円は捨てる
+assert _pick36([_h36("便座", 9000, "A店"), _h36("洗浄便座", 9100, "B店")]) == 29980  # 中央値の半分未満は認めない
+print("OK36")
