@@ -5,7 +5,7 @@
     "number": 38,                      … ダウンロード画面の製品番号（csvdl.html のラジオボタンの値）
     "listed_since": "2024-07-01",      … この日以降にサイトに掲載された機種だけ（古い機種は売られていないため）
     "older_models": ["NR-FZ120D", ...], … 任意。掲載日が listed_since より前でも載せる機種（今も売れているもの。popular_missing.py が調べて足す）
-    "corrections": {"型番": {"capacity_l": 670}},  … 任意。登録データの明らかな誤記を直す値（null は空欄。根拠は CLAUDE.md に書く）
+    "corrections": {"型番": {"capacity_l": 670}},  … 任意。登録データの明らかな誤記を直す値（null は空欄。型番は色コード付きの登録どおりに書く。根拠は CLAUDE.md に書く）
   "exclude_models": ["TEST"],  … 任意。登録データにあるが載せない型番（実在しないもの、便座単体ではない便器の部品など）
     "where": {"列名": ["値", ...]},     … 任意。列の値で絞る
     "fields": {"annual_kwh": "期間消費電力量(kWh)", "cool_kw": "冷房・能力(kW)", ...},
