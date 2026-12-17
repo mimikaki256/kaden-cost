@@ -342,6 +342,19 @@ def prepare_genre(genre, today, models_path=None):
     return models, classes, drops
 
 
+def contenders(genre, ranked, n):
+    """総額の上位n機種のほかに、単価・年数・使用回数・水道単価を変えると上位nに入りうる機種（総額の安い順）。
+    本体価格・電力量・水量のどれも同じか良く、どれかは良い機種が n 以上ある機種は、どう変えても入らないので外す"""
+    def key(m):
+        if genre.get("usage"):
+            return m["latest"]["price"], m["kwh_per_use"], m["water_per_use"] or 0
+        return m["latest"]["price"], m["annual_kwh"]
+
+    keys = [key(m) for m in ranked]
+    return [m for m, k in zip(ranked[n:], keys[n:])
+            if sum(1 for o in keys if o != k and all(a <= b for a, b in zip(o, k))) < n]
+
+
 def popular_models(genre, models, classes, today):
     """人気順（popular.json）のうち、価格が取れている機種を人気順に並べ、同じ区分の総額1位との差 over_best を付ける。
     同じ出品を指す二重の機種（色違いの型番など）は1つにする"""
@@ -427,9 +440,12 @@ def build(genres_dir=None, out=None, only=None):
         top = ("トップ", "index.html")
         gcrumb = (g["name"], f"{gid}/index.html")
         priced = sum(1 for m in models if m["latest"])
+        top_n = g.get("index_top_n", 10)
+        for c in classes:  # 年数などを変えたときに recalc.js が入れ替える、隠しておく行
+            c["more"] = contenders(g, c["ranked"], top_n)
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               noindex=not priced, pop_date=pop_date,
-              root="../", groot="", top_n=g.get("index_top_n", 10), full=False,
+              root="../", groot="", top_n=top_n, full=False,
               ld=[breadcrumb_ld(base, [top, gcrumb])])
         for c in classes:
             cpath = f"{gid}/class/{c['id']}.html"

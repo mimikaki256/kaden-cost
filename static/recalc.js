@@ -11,24 +11,24 @@
   const waterEl = document.getElementById('water');
   if (!rateEl || !yearsEl) return;
   // 1機種は2行（tr[data-slug] と、その次の内訳の棒 tr.br）。棒の長さは表の中の最大の総額を100%とする
-  function update(t, cost, years) {
-    const rows = [...t.tBodies[0].rows].filter(r => r.dataset.slug).map(r => {
+  function read(t, cost, years) {
+    return [...t.querySelectorAll('tr[data-slug]')].map(r => {
       const d = byslug[r.dataset.slug];
       const br = r.nextElementSibling;
       if (!d) return { tot: Infinity, r, br };
       const ac = cost(d);
-      const tot = d.price + ac * years;
+      return { tot: d.price + ac * years, r, br, d, ac, run: ac * years };
+    });
+  }
+  function draw(rows) {
+    const max = Math.max(1, ...rows.map(x => x.tot).filter(isFinite));
+    rows.filter(x => x.d).forEach(({ r, br, d, ac, tot, run }) => {
       r.querySelector('.ac').textContent = fmt(ac) + '円';
       r.querySelector('.tot').innerHTML = '<b>' + fmt(tot) + '円</b>';
-      return { tot, r, br, d, run: ac * years };
-    });
-    const max = Math.max(1, ...rows.map(x => x.tot).filter(isFinite));
-    rows.filter(x => x.d).forEach(({ br, d, run }) => {
       br.querySelector('.cbar .p').style.width = d.price / max * 100 + '%';
       br.querySelector('.cbar .e').style.width = run / max * 100 + '%';
       br.querySelector('.acy').textContent = fmt(run);
     });
-    return rows;
   }
   function recalc() {
     const rate = parseFloat(rateEl.value) || 0;
@@ -39,22 +39,28 @@
       ? (d.kpu * rate + (d.wpu || 0) / 1000 * water) * uses
       : d.kwh * rate;
     document.querySelectorAll('.yrs').forEach(e => e.textContent = years);
-    // 総額のランキング：安い順に並べ替える
+    // 総額のランキング：安い順に並べ替える。ジャンルのトップは上位だけを見せ、残りの候補は2つ目の tbody（hidden）に置く
     const pos = {};
     document.querySelectorAll('table.rank[data-cls]').forEach(t => {
-      update(t, cost, years).sort((a, b) => a.tot - b.tot).forEach(({ r, br }, i) => {
+      const [main, more] = t.tBodies;
+      const top = more ? Number(t.dataset.top) : Infinity;
+      const rows = read(t, cost, years).sort((a, b) => a.tot - b.tot);
+      draw(rows.slice(0, top));
+      rows.forEach(({ r, br }, i) => {
         const no = r.querySelector('.no span');
         no.dataset.r = no.textContent = i + 1;
         pos[r.dataset.slug] = i + 1;
         r.classList.toggle('both', !!r.dataset.poprank && i < DUP_N); // 人気も総額も上位
-        t.tBodies[0].append(r, br);
+        (i < top ? main : more).append(r, br);
       });
     });
     // 人気の機種：並びは人気順のまま、同じ区分の総額1位との差を出し直す
     const best = {};
     DATA.forEach(d => { if (d.c) best[d.c] = Math.min(best[d.c] ?? Infinity, d.price + cost(d) * years); });
     document.querySelectorAll('table.rank[data-pop]').forEach(t => {
-      update(t, cost, years).filter(x => x.d).forEach(({ r, br, d, tot }) => {
+      const rows = read(t, cost, years).filter(x => x.d);
+      draw(rows);
+      rows.forEach(({ r, br, d, tot }) => {
         const over = tot - best[d.c];
         br.querySelector('.vsd').textContent = over < 0.5 ? 'です' : 'より ＋' + fmt(over) + '円';
         const p = pos[d.slug];
