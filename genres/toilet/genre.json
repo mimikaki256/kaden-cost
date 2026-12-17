@@ -122,7 +122,7 @@
     "number": 20,
     "listed_since": "2021-01-01",
     "exclude_models": ["DWT-ZA182", "DWT-ZA186", "DWT-ZB182", "DWT-ZB186", "DWT-ZC181", "DWV-K213G", "DWV-K213GL"],
-    "older_models": ["CW-D11", "CW-D11S", "CW-D12", "CW-KA21", "CW-KA22", "CW-KB22", "CW-RAA2", "CW-RG1", "CW-RG10", "CW-RG2", "CW-RG20", "CW-RT2", "CW-US210", "DLNC221UB", "EW9013", "SCS-S300"],
+    "older_models": ["CW-D11", "CW-D11S", "CW-D12", "CW-KA21", "CW-KA22", "CW-KB22", "CW-RAA2", "CW-RG1", "CW-RG10", "CW-RG2", "CW-RG20", "CW-RT2", "CW-RT20", "CW-US210", "DLNC221UB", "EW9013", "EW9100", "EW9110", "SCS-S300"],
     "where": {
       "区分": [
         "貯湯式",

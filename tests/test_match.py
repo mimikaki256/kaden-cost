@@ -643,3 +643,13 @@ assert not _ml39("冷凍庫(～150L) AQF-SFA8R-K", 76, 1.8)
 assert not _ml39("大容量 冷凍室97L 冷蔵庫 HM2G01", 371, 1.8)
 assert not _ml39("アクア AQR-S26A-DS 3ドア 冷蔵庫 362 L", 262, 1.8)
 print("OK39")
+
+# 型番に3桁の枝番を付けた部品の品番と、型番だけを並べた部品の出品（2026-12-18 日立の炊飯器の蒸気口）と、外箱破損
+from fetch_prices import is_part_listing as _pl40, is_restricted as _ir40
+
+assert _pl40("【●在庫あり!】 【〇】 RZ-V100DM-002 RZ-V100DM 日立 炊飯器 クチクミ(ジョウキコウR) 002 【純正品・新品】", ["RZ-V100DM"])
+assert _pl40("(在庫あり)RZ-W100DM RZ-W100DM-003 日立 炊飯器 クチクミ(ジョウキコウ) 003", ["RZ-W100DM"])
+assert not _pl40("日立 炊飯器 RZ-V100DM-K 5.5合", ["RZ-V100DM"])
+assert not _pl40("杉半 瞬間式 HY-003S 温水洗浄便座", ["HY-003S"])
+assert _ir40("【外箱破損/在庫あり】SHARP 過熱水蒸気オーブンレンジ RE-WF232-B")
+print("OK40")

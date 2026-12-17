@@ -121,7 +121,7 @@
   "catalog_csv": {
     "number": 17,
     "listed_since": "2024-01-01",
-    "older_models": ["JBH-G101", "JBH-G181", "JBH-G182W", "JBS-B055KL", "JPI-X100KX", "JPI-X100WX", "JPI-X180KX", "JPV-C100KG", "JPV-C180KG", "NL-DB10", "NL-DB18", "NL-DT10", "NP-XB10", "NP-XB18", "NW-YA10", "RB-65B", "RC-PD10"],
+    "older_models": ["JBH-G101", "JBH-G102W", "JBH-G181", "JBH-G182W", "JBS-B055KL", "JJ-M32B", "JPI-X100KX", "JPI-X100WX", "JPI-X180KX", "JPV-C100KG", "JPV-C180KG", "KS-CF05D", "KS-S10J", "NL-DB10", "NL-DB18", "NL-DT10", "NP-XB10", "NP-XB18", "NS-NH05", "NW-YA10", "RB-65B", "RC-PD10", "SRC-35", "SRC-55", "YJB-300"],
     "fields": {
       "capacity_l": "最大炊飯容量(L)",
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",

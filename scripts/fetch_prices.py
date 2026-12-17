@@ -104,7 +104,7 @@ _PART_AFTER = re.compile(r"(?:-[A-Z0-9]{1,4})?" + _SUFFIX + r"(?:[、,・/]\s*[A
 _RESTRICTED = re.compile(r"(?<!対応\()法人様?(?:・店舗様?)?(?:限定|のみ|専用|宛|届|直送|倉庫|または|又は)|(?:事業者|業者)様?(?:限定|のみ|専用|宛)"
                          r"|(?:支店|営業所|センター)(?:で(?:の)?)?(?:引き?取り?|止め?)(?:限定|のみ)"
                          r"|個人宅(?:様)?(?:へ|への|は)?\s*(?:の)?(?:配送|配達|お届け)?(?:は)?\s*(?:不可|NG|できません|出来ません)"
-                         r"|家電\s*セット|(?<!未)開封(?:のみ|済|品)|外箱不良|箱難|箱\s*(?:きず|キズ|傷|破れ|やぶれ|潰れ|つぶれ|不良|痛み|傷み)|展示(?:モデル|機|処分)")
+                         r"|家電\s*セット|(?<!未)開封(?:のみ|済|品)|外箱不良|箱難|箱\s*(?:きず|キズ|傷|破損|破れ|やぶれ|潰れ|つぶれ|不良|痛み|傷み)|展示(?:モデル|機|処分)")
 
 
 def is_restricted(name):
@@ -117,6 +117,13 @@ def mentions_model(pattern, name):
     return any(not _REF_AFTER.match(name, m.end()) and not _REF_BEFORE.search(name[:m.start()])
                and not _PART_AFTER.match(name, m.end()) and not _PART_BEFORE.search(name[:m.start()])
                for m in pattern.finditer(name))
+
+
+def is_part_listing(name, models):
+    """「RZ-V100DM-002 RZ-V100DM 日立 炊飯器 クチクミ」のように、型番に3桁の枝番を付けた部品の品番を書いた商品か
+    （name は NFKC・大文字）。型番だけも並べて書かれるので、型番の一致だけでは本体と区別できない"""
+    return any(re.search(r"(?<![A-Z0-9])" + r"[\s\-]?".join(re.escape(c) for c in normalize(x)) + r"-\d{3}(?![A-Z0-9])", name)
+               for x in models)
 
 
 def lists_sibling(name, models):
@@ -213,7 +220,7 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
             continue  # 型番が商品名に含まれないものは除外（別機種対策）
         if any(w in name for w in exclude_words) or is_restricted(name):
             continue
-        if (lists_sibling(name.upper(), models) or lists_voltages(name.upper())
+        if (is_part_listing(name.upper(), models) or lists_sibling(name.upper(), models) or lists_voltages(name.upper())
                 or url_is_successor(h.get("url"), models) or _OUTLET_URL.search(unquote(h.get("url") or ""))):
             continue
         if require_words and not (any(w.upper() in name.upper() for w in require_words) or mentions_maker(name, makers)):
