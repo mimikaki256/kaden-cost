@@ -680,3 +680,15 @@ for _n in ("【交換工事費込み】三菱電機 SRT-S377U エコキュート
 _c42 = {"where": {"field": "cold_region", "value": "寒冷地用"}}
 assert _iw42(_c42, {"cold_region": "寒冷地用"}.get) and not _iw42(_c42, _m42.get)
 print("OK42")
+
+# まとめ売りの出品は、1個の価格で比べる LED電球では使わない（2026-12-18）
+from fetch_prices import is_multi_pack as _mp43, query_names as _qn43
+
+for _n in ("LED電球 2個セット LDA7N-G-6T6", "10個セット NVC LDA4L-G-E17/K40AR", "LED電球 E17 2個パック", "OHM LDA4L-G AG58 2P", "LDA7L-G/K60V1 ×10"):
+    assert _mp43(_n), _n
+for _n in ("東芝 LED電球 LDA7L-G/K60V1 (1個)", "LDA7N-G-6T6 E26 60形 810lm", "LDA7D-G/K6 2個以上で送料無料", "NVC A形 40W相当 2700K E17 LDA4L-G-E17/K40AR",
+           "パナソニック LDA7D-G/K6 7.0W 60形 LDA7DGK6"):
+    assert not _mp43(_n), _n
+assert _qn43({"model": "LDA4L-GAG58", "query": "LDA4L-G AG58"}, {"search": {}}) == ["LDA4L-G AG58"]
+assert _qn43({"model": "SRT-S377U"}, {"search": {}}) == ["SRT-S377U"]
+print("OK43")

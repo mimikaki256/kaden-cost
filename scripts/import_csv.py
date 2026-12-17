@@ -8,9 +8,11 @@
     "corrections": {"型番": {"capacity_l": 670}},  … 任意。登録データの明らかな誤記を直す値（null は空欄。型番は色コード付きの登録どおりに書く。根拠は CLAUDE.md に書く）
   "exclude_models": ["TEST"],  … 任意。登録データにあるが載せない型番（実在しないもの、便座単体ではない便器の部品など）
     "where": {"列名": ["値", ...]},     … 任意。列の値で絞る
+    "exclude_pattern": "2個|\\dP\\b",   … 任意。「型番 愛称」がこの正規表現に当たる行は載せない（電球の2個セットの型番など）
     "fields": {"annual_kwh": "期間消費電力量(kWh)", "cool_kw": "冷房・能力(kW)", ...},
     "annual_kwh_from_watts": {"watts": "watt", "hours": 2000}   … 任意。年間消費電力量の列がないとき W×時間 で作る
     "value_map": {"cold_region": {"-": "一般地用", "○": "寒冷地用"}}   … 任意。文字列の列の値を読みやすい言葉に置き換える（null は空欄）
+    "query_column": true               … 任意。型番の途中の空白を残した検索用の列 query を作る（OHM の電球「LDA4L-G AG58」など）
     "merge_colors": false              … 任意。型番の末尾の「-W」などを色違いとみなしてまとめるのをやめる（エコキュートの -BS は耐塩害、-K は寒冷地用）
     "add_new_only": true               … 任意。今の models.csv は書き換えず、未収録の機種だけ末尾に足す（冷蔵庫：カタログ書き起こしを残すため）
   }
@@ -95,6 +97,9 @@ def read_rows(genre, path, all_dates=False):
     for row in csv.DictReader(io.StringIO(text)):
         if any(row.get(col, "") not in vals for col, vals in where.items()):
             continue
+        if cfg.get("exclude_pattern") and re.search(cfg["exclude_pattern"], unicodedata.normalize(
+                "NFKC", f"{row[COMMON['model']].strip()} {row.get(COMMON['nickname'], '')}")):
+            continue
         listed = jdate(row.get(COMMON["listed_on"]))
         if since and (not listed or listed < since):
             skipped += 1
@@ -102,6 +107,8 @@ def read_rows(genre, path, all_dates=False):
         r = {"maker": row[COMMON["maker"]].strip(), "model": re.sub(r"\s+", "", unicodedata.normalize("NFKC", row[COMMON["model"]]).translate(DASHES)).upper(),
              "nickname": row.get(COMMON["nickname"], "").replace("　", " ").strip(),
              "stars": to_num(row.get(COMMON["stars"]), "float"), "listed_on": listed}
+        if cfg.get("query_column"):  # 空白を詰めた「LDA4L-GAG58」では検索に出ないので、空白入りの型番も残す
+            r["query"] = " ".join(unicodedata.normalize("NFKC", row[COMMON["model"]]).translate(DASHES).upper().split())
         for key, col in cfg["fields"].items():
             r[key] = to_num(row.get(col), types.get(key, "float"))
             names = cfg.get("value_map", {}).get(key)
@@ -299,6 +306,8 @@ def main():
                         kept[row["model"]] = row["checked_on"]
         cols = ["maker", "model"] + [k for k in g["catalog_csv"]["fields"]] + ["annual_kwh", "stars", "nickname", "listed_on",
                                                                                 "checked_on", "variants"]
+        if g["catalog_csv"].get("query_column"):
+            cols.append("query")
         cols = list(dict.fromkeys(cols))
         with open(g.models_csv, "w", encoding="utf-8", newline="") as f:
             w = csv.writer(f)

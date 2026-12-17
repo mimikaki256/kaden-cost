@@ -45,7 +45,7 @@ DEFAULT_RATE = 31  # 電気料金単価の初期値（円/kWh）
 
 def amazon_url(m, tag=""):
     """Amazon の検索リンク（メーカー名＋型番）。Amazon の価格は取得・記録・表示しない（アソシエイトの規約）"""
-    q = {"k": f"{m['maker']} {m['model']}"}
+    q = {"k": f"{m['maker']} {(m.get('query') or m['model'])}"}
     if tag:
         q["tag"] = tag
     return "https://www.amazon.co.jp/s?" + urllib.parse.urlencode(q)
@@ -63,7 +63,7 @@ def rakuten_url(m, a_id=""):
     """楽天市場の検索リンク（メーカー名＋型番）。a_id があれば、もしもアフィリエイトの転送URLで包む。
     p_id・pc_id・pl_id は、もしもの楽天市場プロモーションの値（2026-12-15 に転送を確認）。
     もしもの規約は広告リンクの無断改変を禁じているため、URL の自動生成の許可を得るまで a_id は入れない。"""
-    word = f"{m['maker']} {m['model']}".replace("/", " ")
+    word = f"{m['maker']} {(m.get('query') or m['model'])}".replace("/", " ")
     url = f"https://search.rakuten.co.jp/search/mall/{urllib.parse.quote(word, safe='')}/"
     if not a_id:
         return url

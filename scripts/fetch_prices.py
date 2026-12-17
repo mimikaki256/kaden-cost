@@ -305,7 +305,7 @@ def model_names(m):
 def query_names(m, genre):
     """検索する型番。ふだんは基本型番だけ。genre.json の search.query_variants が true なら variants の型番も1つずつ検索する
     （ドラム式洗濯機の右開きのように、基本型番の検索では出てこない型番があるため。リクエスト数はその分増える）"""
-    return model_names(m) if genre["search"].get("query_variants") else [m["model"]]
+    return model_names(m) if genre["search"].get("query_variants") else [m.get("query") or m["model"]]
 
 
 def merge_hits(hits):
@@ -337,11 +337,23 @@ def has_other_suffix(name, models):
     return bool(found) and all(re.match(r"[\-‐－][A-Z]", up[m.end():]) for m in found)
 
 
+# 「2個セット」「10個入」「2P」「×10」など。「(1個)」や「2個以上で送料無料」「10個まで」は1個売りなので除かない
+_MULTI_PACK = re.compile(r"(?<![\d.])(?:[2-9]|[1-9]\d+)\s*(?:個|コ(?!ー)|ヶ|ケ(?!ー)|球|本|点|P(?![A-Z0-9])|PCS|パック)(?!\s*(?:以上|まで|から|以内|購入))"
+                         r"|[×X*]\s*(?:[2-9]|[1-9]\d+)(?![\d.A-Z])|(?:まとめ買い|ケース(?:販売|売り)|セット(?:品|販売))")
+
+
+def is_multi_pack(name):
+    """2個以上をまとめた出品か（genre.json の search.single_only）。電球のように1個の価格で比べるジャンル用"""
+    return bool(_MULTI_PACK.search(unicodedata.normalize("NFKC", name).upper()))
+
+
 def matching_for_genre(hits, m, genre):
     """genre.json の search 設定で matching を呼ぶ"""
     s = search_for(m, genre)
     if s.get("strict_suffix"):
         hits = [h for h in hits if not has_other_suffix(h.get("name", ""), model_names(m))]
+    if s.get("single_only"):
+        hits = [h for h in hits if not is_multi_pack(h.get("name", ""))]
     if s.get("max_liters_ratio"):
         hits = [h for h in hits if not is_much_larger(h.get("name", ""), m["capacity_l"], s["max_liters_ratio"])]
     return matching(hits, model_names(m), s.get("exclude_words", []), s.get("accessory_words", []),
@@ -444,6 +456,7 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
             for h in hits[:5]:
                 print(f"    {h.get('price')}円 {h.get('name', '')[:60]}")
                 print(f"      url={h.get('url', '')[:120]}")
+                print(f"      カテゴリ={(h.get('genreCategory') or {}).get('id')} {(h.get('genreCategory') or {}).get('name')}")
         ok = matching_for_genre(hits, m, genre)
         best = min(ok, key=lambda h: h["price"]) if ok else None
         history = [h for h in load_history(m["slug"], genre.prices_dir) if h["date"] != today]

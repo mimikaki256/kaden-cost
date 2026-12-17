@@ -1,0 +1,264 @@
+{
+  "order": 13,
+  "popular_category": 49248,
+  "name": "LED電球",
+  "title": "LED電球 トータルコスト比較",
+  "tagline": "本体価格＋電気代で、本当に安いLED電球がわかる",
+  "lead": "LED電球は本体が安いので、使う年数分の電気代のほうが高くなることがよくあります。1個あたりの最安値に電気代を足した<strong>トータルコスト</strong>で比べます。",
+  "kwh_label": "年間消費電力量",
+  "energy_source": "省エネ型製品情報サイト（資源エネルギー庁）に登録された消費電力（W）に、<strong>年間の点灯時間2,000時間（1日あたり約5.5時間）</strong>を掛けた値です。同サイトのLED電球の年間の目安電気料金も、登録データの全製品で2,000時間の計算と一致します。区分は、口金の大きさ（E26・E17）と明るさ（全光束）です。「○W形」は、登録された製品名にある○W形と全光束の対応をもとにした目安です。",
+  "caution": "<strong>1個あたりの価格で比べています。</strong>2個セットなど、まとめ売りの商品と型番は載せていません（1個あたりでは、まとめ売りのほうが安いことがあります）。<strong>本体価格に送料は含みません。</strong>LED電球は送料のほうが本体より高いことがあるので、販売ページで確かめてください。光の色（電球色・昼白色など）、光の広がり方、調光器や密閉器具に使えるかどうかが違う機種も同じ表に並びます。",
+  "default_unit_price_yen_per_kwh": 31,
+  "default_years": 10,
+  "years_basis": "定格寿命の下限",
+  "years_short": "LED電球は使用年数の公的な調査がないため、載せている機種で最も短い定格寿命（20,000時間）を年2,000時間で割った10年にしています。",
+  "years_source": "LED電球は使用年数の公的な調査がないため、省エネ型製品情報サイトに登録された定格寿命をもとにしています。このページには定格寿命が20,000時間以上の機種だけを載せ、その下限を年2,000時間の点灯で割った10年を初期値にしました。登録が最も多い40,000時間は、同じ計算で20年にあたります。定格寿命は保証値ではなく、使う環境によって短くなることがあります。",
+  "max_years": 20,
+  "price_history_days": 365,
+  "index_top_n": 10,
+  "class_name": "口金と明るさ",
+  "class_field": "lumen",
+  "class_unit": "lm",
+  "class_column_label": "全光束",
+  "classes": [
+    {
+      "id": "e26-s",
+      "label": "E26 485lm未満（40W形より暗い）",
+      "min": 0,
+      "max": 484,
+      "where": {
+        "field": "base",
+        "value": "E26"
+      }
+    },
+    {
+      "id": "e26-40",
+      "label": "E26 485〜809lm（40W形〜）",
+      "min": 485,
+      "max": 809,
+      "where": {
+        "field": "base",
+        "value": "E26"
+      }
+    },
+    {
+      "id": "e26-60",
+      "label": "E26 810〜1,519lm（60W形〜）",
+      "min": 810,
+      "max": 1519,
+      "where": {
+        "field": "base",
+        "value": "E26"
+      }
+    },
+    {
+      "id": "e26-100",
+      "label": "E26 1,520lm以上（100W形〜）",
+      "min": 1520,
+      "max": 99999,
+      "where": {
+        "field": "base",
+        "value": "E26"
+      }
+    },
+    {
+      "id": "e17-s",
+      "label": "E17 440lm未満（40W形より暗い）",
+      "min": 0,
+      "max": 439,
+      "where": {
+        "field": "base",
+        "value": "E17"
+      }
+    },
+    {
+      "id": "e17-40",
+      "label": "E17 440〜759lm（40W形〜）",
+      "min": 440,
+      "max": 759,
+      "where": {
+        "field": "base",
+        "value": "E17"
+      }
+    },
+    {
+      "id": "e17-60",
+      "label": "E17 760lm以上（60W形〜）",
+      "min": 760,
+      "max": 99999,
+      "where": {
+        "field": "base",
+        "value": "E17"
+      }
+    }
+  ],
+  "specs": [
+    {
+      "key": "base",
+      "label": "口金",
+      "unit": "",
+      "type": "str"
+    },
+    {
+      "key": "lumen",
+      "label": "全光束",
+      "unit": "lm",
+      "type": "int"
+    },
+    {
+      "key": "watt",
+      "label": "消費電力",
+      "unit": "W",
+      "type": "float"
+    },
+    {
+      "key": "annual_kwh",
+      "label": "年間消費電力量（年2,000時間点灯）",
+      "unit": "kWh",
+      "type": "float"
+    },
+    {
+      "key": "efficiency",
+      "label": "エネルギー消費効率",
+      "unit": "lm/W",
+      "type": "float"
+    },
+    {
+      "key": "color",
+      "label": "光の色",
+      "unit": "",
+      "type": "str"
+    },
+    {
+      "key": "life_h",
+      "label": "定格寿命",
+      "unit": "時間",
+      "type": "int"
+    },
+    {
+      "key": "sealed",
+      "label": "密閉器具への対応",
+      "unit": "",
+      "type": "str"
+    }
+  ],
+  "search": {
+    "price_from": 100,
+    "min_price": 100,
+    "single_only": true,
+    "strict_suffix": true,
+    "require_words": [
+      "電球",
+      "LED",
+      "ランプ"
+    ],
+    "exclude_words": [
+      "中古",
+      "展示品",
+      "訳あり",
+      "ジャンク",
+      "アウトレット",
+      "年製",
+      "年式",
+      "リユース",
+      "USED",
+      "未使用品",
+      "ふるさと納税",
+      "リファービッシュ",
+      "再生品",
+      "互換",
+      "点セット",
+      "旧型番",
+      "廃番",
+      "B級品",
+      "個セット",
+      "補修用",
+      "保守用"
+    ],
+    "accessory_words": [],
+    "accessory_price_max": 0,
+    "exclude_shops": [
+      "リサイクル",
+      "セカンドストリート",
+      "2nd STREET",
+      "お宝",
+      "リユース",
+      "中古",
+      "買取"
+    ],
+    "outlier_ratio": 0.5,
+    "outlier_min_count": 3
+  },
+  "catalog_csv": {
+    "number": 33,
+    "merge_colors": false,
+    "query_column": true,
+    "exclude_pattern": "2個|\\dP\\b|V\\dR?P\\b|[NL]2P",
+    "exclude_models": [
+      "LDA4L-H-E17",
+      "LDF13D-G-E26",
+      "LDF13L-G-E26",
+      "LDF4D-G-E17",
+      "LDF4D-G-E26",
+      "LDF4L-G-E17",
+      "LDF4L-G-E26",
+      "LDF7D-G-E17",
+      "LDF7D-G-E26",
+      "LDF7L-G-E17",
+      "LDF7L-G-E26",
+      "LDF7N-G-E26",
+      "LDR4L-W",
+      "LDR4L-W-E17",
+      "LDR4N-W",
+      "LDR4N-W-E17",
+      "LDR6L-W",
+      "LDR6N-W",
+      "LDT1L-G-E17",
+      "ZALB26N100"
+    ],
+    "where": {
+      "使用ランプ・種類": [
+        "LED"
+      ],
+      "使用ランプ・口金": [
+        "E26",
+        "E17"
+      ],
+      "特性・定格寿命": [
+        "20000",
+        "25000",
+        "30000",
+        "40000",
+        "45000",
+        "100000",
+        "300000"
+      ]
+    },
+    "fields": {
+      "base": "使用ランプ・口金",
+      "lumen": "全光束(lm)",
+      "watt": "消費電力(W)",
+      "efficiency": "省エネラベリング制度・エネルギー消費効率(lm/W)",
+      "color": "使用ランプ・光源色",
+      "life_h": "特性・定格寿命",
+      "sealed": "特性・密閉対応"
+    },
+    "value_map": {
+      "color": {
+        "L電球色": "電球色",
+        "N昼白色": "昼白色",
+        "D昼光色": "昼光色",
+        "WW温白色": "温白色",
+        "W白色": "白色"
+      },
+      "sealed": {
+        "○": "対応",
+        "-": null
+      }
+    },
+    "annual_kwh_from_watts": {
+      "watts": "watt",
+      "hours": 2000
+    }
+  }
+}
