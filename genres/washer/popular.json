@@ -1,231 +1,301 @@
 {
- "fetched": "2026-12-16",
- "ranking_date": "2026-12-16",
+ "fetched": "2026-12-17",
+ "ranking_date": "2026-12-17",
  "items": [
   {
-   "slug": "aw-7gm4",
+   "slug": "aqw-dms10a",
    "rank": 2,
-   "name": "東芝 TOSHIBA 7.0kg 全自動洗濯機 ピュアホワイト AW-7GM4-W(大型商品 / 設置・リサイクル希望の場合は別途料金および配達日・時間指定不可)〈AW7GM4-W〉"
+   "name": "AQUA ドラム式洗濯機 左開き 洗濯10kg 乾燥5kg 幅59.5cm お湯洗い 泡フルウォッシュ まっ直ぐドラム AQW-DMS10A（LK） ブラック系【DD】"
   },
   {
-   "slug": "aw-10gm3",
-   "rank": 6,
-   "name": "(長期無料保証/配送設置無料) 東芝（TOSHIBA） AW-10GM3(W) 全自動洗濯機 ピュアホワイト 洗濯容量：10.0kg"
-  },
-  {
-   "slug": "aw-45ga4",
-   "rank": 12,
-   "name": "(標準設置無料 設置Aエリアのみ) 東芝 4.5kg 全自動洗濯機 ピュアホワイト TOSHIBA AW-45GA4-W 返品種別A"
-  },
-  {
-   "slug": "aw-6ga4",
-   "rank": 14,
-   "name": "(標準設置無料 設置Aエリアのみ) 東芝 6.0kg 全自動洗濯機 ピュアホワイト TOSHIBA AW-6GA4-W 返品種別A"
-  },
-  {
-   "slug": "na-f7b5",
-   "rank": 19,
-   "name": "洗濯機 縦型 7kg 全自動洗濯機 パナソニック NA-F7B5-C ライトベージュ Panasonic 新生活 一人暮らし エクプラ特選"
-  },
-  {
-   "slug": "tw-127xp5l",
-   "rank": 23,
-   "name": "東芝 TOSHIBA ドラム式洗濯乾燥機 洗濯12kg 乾燥7kg 左開き グランホワイト TW-127XP5L-W( 大型配送対象商品 )"
+   "slug": "aw-7gm4",
+   "rank": 3,
+   "name": "東芝　TOSHIBA　全自動洗濯機 洗濯7.0kg ピュアホワイト　AW-7GM4-W（標準設置無料）"
   },
   {
    "slug": "na-fa10k6",
-   "rank": 33,
+   "rank": 10,
    "name": "パナソニック 全自動洗濯機 洗濯：10kg 幅59.2cm ダウンジャケットコース スゴ落ち泡洗浄 パワフル立体水流 NA-FA10K6-W ホワイト系"
   },
   {
+   "slug": "aw-6ga4",
+   "rank": 12,
+   "name": "東芝 全自動洗濯機 洗濯：6.0kg 簡易乾燥 幅55.5cm Wシャワー洗浄 スピードコース 部屋干しモード AW-6GA4(W) ホワイト系"
+  },
+  {
    "slug": "es-tx6k",
-   "rank": 36,
+   "rank": 17,
    "name": "シャープ 縦型洗濯機 洗濯6.5kg 乾燥3.5kg 穴なし槽 ガンコつけおきコース ES-TX6K-W ホワイト系【DD】"
   },
   {
-   "slug": "aw-7dh6",
-   "rank": 39,
-   "name": "東芝 全自動洗濯機 洗濯 7kg 幅55.5cm 抗菌ウルトラファインバブル洗浄W Ag＋抗菌水ユニット内蔵 自動お掃除 AW-7DH6(W) ホワイト系"
+   "slug": "aw-10gm3",
+   "rank": 20,
+   "name": "東芝 AW-10GM3(W) 全自動洗濯機 10kg ピュアホワイト AW10GM3(W)"
   },
   {
-   "slug": "na-lx127fl",
-   "rank": 41,
-   "name": "パナソニック Panasonic ドラム式洗濯乾燥機 洗濯12kg 乾燥6kg 右開き マットホワイト NA-LX127FR-W(大型)"
-  },
-  {
-   "slug": "na-fa12v6",
-   "rank": 44,
-   "name": "(標準設置無料 設置Aエリアのみ) パナソニック 12.0kg 全自動洗濯機 ホワイト Panasonic NA-FA12V6-W 返品種別A"
+   "slug": "es-gv8l",
+   "rank": 21,
+   "name": "シャープ　SHARP　全自動洗濯機 洗濯8.0kg 穴なし槽 ホワイト系　ES-GV8L-W（標準設置無料）"
   },
   {
    "slug": "es-ge7k",
-   "rank": 45,
+   "rank": 23,
    "name": "(標準設置無料 設置Aエリアのみ) シャープ 7.0kg 全自動洗濯機 ホワイト系 SHARP ES-GE7K-W 返品種別A"
   },
   {
+   "slug": "na-fa8k6",
+   "rank": 24,
+   "name": "パナソニック 全自動洗濯機 洗濯：8kg 幅59.2cm ダウンジャケットコース スゴ落ち泡洗浄 パワフル立体水流 NA-FA8K6-W ホワイト系"
+  },
+  {
+   "slug": "na-lx129fl",
+   "rank": 25,
+   "name": "パナソニック Panasonic ドラム式洗濯乾燥機 洗濯12kg 乾燥6kg 左開き マットホワイト NA-LX129FL-W(大型)"
+  },
+  {
+   "slug": "jw-u61c",
+   "rank": 28,
+   "name": "洗濯機 縦型 6kg 全自動洗濯機 ハイアール JW-U61C(W) ホワイト Haier 新生活 一人暮らし エクプラ特選"
+  },
+  {
+   "slug": "na-fa8h6",
+   "rank": 32,
+   "name": "パナソニック 全自動洗濯機 洗濯：8kg 幅55.8cm ダウンジャケットコース スゴ落ち泡洗浄 バック操作パネル NA-FA8H6-W ホワイト系"
+  },
+  {
+   "slug": "aw-45ga4",
+   "rank": 35,
+   "name": "東芝 全自動洗濯機 洗濯：4.5kg 簡易乾燥 幅55.5cm Wシャワー洗浄 デカ文字操作パネル AW-45GA4(W) ホワイト系"
+  },
+  {
+   "slug": "na-f5b6",
+   "rank": 37,
+   "name": "パナソニック 全自動洗濯機 洗濯5kg 幅55.6cm ビッグウェーブ洗浄 槽洗浄コース からみほぐし NA-F5B6-H グレー系"
+  },
+  {
+   "slug": "hw-k60j",
+   "rank": 39,
+   "name": "洗濯機 縦型 6kg 全自動洗濯機 ハイセンス HW-K60J Hisense 新生活 一人暮らし 単身 エクプラ特選"
+  },
+  {
+   "slug": "na-f7b5",
+   "rank": 50,
+   "name": "洗濯機 縦型 7kg 全自動洗濯機 パナソニック NA-F7B5-C ライトベージュ Panasonic 新生活 一人暮らし エクプラ特選"
+  },
+  {
+   "slug": "na-f6b5",
+   "rank": 60,
+   "name": "洗濯機 縦型 6kg 全自動洗濯機 パナソニック NA-F6B5-C ライトベージュ Panasonic 新生活 一人暮らし エクプラ特選"
+  },
+  {
+   "slug": "na-sx80pcl",
+   "rank": 61,
+   "name": "【無料長期保証】パナソニック ドラム式洗濯機 NA-SX80PCL-W 左開き 洗濯8kg 乾燥4kg ヒートポンプ乾燥 液体洗剤・柔軟剤 自動投入 ホワイト系"
+  },
+  {
+   "slug": "tw-137xp6l",
+   "rank": 69,
+   "name": "東芝 TOSHIBA ドラム式洗濯乾燥機  洗濯13.0kg 乾燥7.0kg 右開き ルナホワイト TW-137XP6R-W(大型)"
+  },
+  {
+   "slug": "aw-7dh6",
+   "rank": 71,
+   "name": "東芝 全自動洗濯機 洗濯 7kg 幅55.5cm 抗菌ウルトラファインバブル洗浄W Ag＋抗菌水ユニット内蔵 自動お掃除 AW-7DH6(W) ホワイト系"
+  },
+  {
+   "slug": "hw-dg75j",
+   "rank": 73,
+   "name": "ハイセンス　全自動洗濯機 洗濯7.5kg　HW-DG75J（標準設置無料）"
+  },
+  {
+   "slug": "na-lx127fl",
+   "rank": 74,
+   "name": "パナソニック Panasonic ドラム式洗濯乾燥機 洗濯12kg 乾燥6kg 右開き マットホワイト NA-LX127FR-W(大型)"
+  },
+  {
+   "slug": "aw-10dhb6",
+   "rank": 75,
+   "name": "東芝　TOSHIBA　全自動洗濯機 洗濯10.0kg ZABOON グランホワイト　AW-10DHB6-W（標準設置無料）"
+  },
+  {
+   "slug": "na-fa12v6",
+   "rank": 78,
+   "name": "(標準設置無料 設置Aエリアのみ) パナソニック 12.0kg 全自動洗濯機 ホワイト Panasonic NA-FA12V6-W 返品種別A"
+  },
+  {
+   "slug": "na-fa10h6",
+   "rank": 81,
+   "name": "パナソニック 全自動洗濯機 洗濯：10kg 幅59.2cm ダウンジャケットコース スゴ落ち泡洗浄 ビッグサークル投入口 NA-FA10H6-W ホワイト系"
+  },
+  {
+   "slug": "aw-9dhb6",
+   "rank": 84,
+   "name": "東芝 全自動洗濯機 洗濯 9kg 幅60cm 抗菌ウルトラファインバブル洗浄W 新型パルセーター採用 ほぐせる脱水 AW-9DHB6(W) ホワイト系"
+  },
+  {
+   "slug": "aqw-sd12a",
+   "rank": 86,
+   "name": "(長期無料保証/配送設置無料) AQUA（アクア） AQW-SD12A-L(W) ドラム式洗濯乾燥機　まっ直ぐドラム ホワイト"
+  },
+  {
+   "slug": "aw-5ga4",
+   "rank": 87,
+   "name": "洗濯機 縦型 5kg 全自動洗濯機 東芝 AW-5GA4(W) ピュアホワイト TOSHIBA 新生活 一人暮らし 単身 エクプラ特選"
+  },
+  {
    "slug": "hw-g70xl",
-   "rank": 49,
+   "rank": 88,
    "name": "ハイセンス　全自動洗濯機 洗濯7.0kg 洗剤自動投入 コンパクト ブラック　HW-G70XL-B（標準設置無料）"
   },
   {
    "slug": "na-fa7h6",
-   "rank": 50,
+   "rank": 89,
    "name": "Panasonic パナソニック 全自動洗濯機 FAシリーズ スゴ落ち泡洗浄 7 kg ナチュラルベージュ NA-FA7H6-C"
   },
   {
-   "slug": "es-gv8l",
-   "rank": 53,
-   "name": "シャープ　SHARP　全自動洗濯機 洗濯8.0kg 穴なし槽 ホワイト系　ES-GV8L-W（標準設置無料）"
-  },
-  {
-   "slug": "es-tx8l",
-   "rank": 56,
-   "name": "シャープ 縦型乾燥洗濯機 洗濯8kg 乾燥 4.5kg 穴なしサイクロン洗浄 パワフルドルフィンNEXT ESTX8L ホワイト系"
-  },
-  {
-   "slug": "es-7s2",
-   "rank": 57,
-   "name": "シャープ ドラム式洗濯乾燥機 左開き 洗濯7kg 乾燥3.5kg 洗濯槽自動お掃除 プラズマクラスター除菌乾燥 ES7S2 ホワイト系【DD】"
-  },
-  {
-   "slug": "aw-10dhb6",
-   "rank": 59,
-   "name": "東芝 全自動洗濯機 洗濯 10kg 幅63.7cm 抗菌ウルトラファインバブル洗浄W ほぐせる脱水 洗濯槽自動お掃除 AW-10DHB6(W) ホワイト系"
-  },
-  {
-   "slug": "hw-k55l",
-   "rank": 62,
-   "name": "洗濯機 5.5kg 縦型 全自動洗濯機 ハイセンス HW-K55L 最短10分洗濯 洗濯 脱水"
-  },
-  {
-   "slug": "na-f5b5",
-   "rank": 65,
-   "name": "PANASONIC NA-F5B5-H ライトグレー 全自動洗濯機 (洗濯5.0kg)"
-  },
-  {
-   "slug": "aw-5ga4",
-   "rank": 68,
-   "name": "東芝 全自動洗濯機 洗濯：5.0kg 簡易乾燥 幅55.5cm Wシャワー洗浄 スピードコース 部屋干しモード AW-5GA4(W) ホワイト系"
-  },
-  {
-   "slug": "na-lx129fl",
-   "rank": 69,
-   "name": "パナソニック Panasonic ドラム式洗濯乾燥機 洗濯12kg 乾燥6kg 右開き サンドグレージュ NA-LX129FR-C(大型)"
-  },
-  {
-   "slug": "es-8xs1",
-   "rank": 75,
-   "name": "シャープ ES-8XS1-HL [グレイングレー] 大型配送商品"
-  },
-  {
-   "slug": "na-fa8k6",
-   "rank": 78,
-   "name": "パナソニック 全自動洗濯機 洗濯：8kg 幅59.2cm ダウンジャケットコース スゴ落ち泡洗浄 パワフル立体水流 NA-FA8K6-W ホワイト系"
-  },
-  {
-   "slug": "jw-fp8b",
-   "rank": 82,
-   "name": "Haier JW-FP8B-W ドラム式洗濯乾燥機 左開き 洗濯8kg・乾燥4kg 幅59.5cm ケア乾燥モード搭載 ヒーター乾燥 ホワイト"
-  },
-  {
-   "slug": "tw-84gs5l",
-   "rank": 84,
-   "name": "洗濯機 ドラム式 8kg ドラム式洗濯乾燥機 東芝 ZABOON TW-84GS5L(W) モーニングホワイト 乾燥4kg 左開き コンパクト TOSHIBA 新生活 エクプラ特選"
-  },
-  {
-   "slug": "es-sw11k",
-   "rank": 88,
-   "name": "洗濯機 縦型 11kg 全自動洗濯機 シャープ ES-SW11K-W ホワイト系 穴なし槽 SHARP 新生活 エクプラ特選"
-  },
-  {
-   "slug": "es-gv10l",
-   "rank": 91,
-   "name": "シャープ　SHARP　全自動洗濯機 洗濯10.0kg 穴なし槽 ホワイト系　ES-GV10L-W（標準設置無料）"
-  },
-  {
-   "slug": "tw-137xm6l",
-   "rank": 103,
-   "name": "東芝 TW-137XM6L(W) ルナホワイト ZABOON ドラム式洗濯乾燥機 (洗濯13.0kg/乾燥7.0kg) 左開き"
-  },
-  {
-   "slug": "aw-9dpb6",
-   "rank": 104,
-   "name": "東芝 AW-9DPB6(W) グランホワイト ZABOON 全自動洗濯機 (洗濯9.0kg)"
-  },
-  {
-   "slug": "na-fa10h6",
-   "rank": 105,
-   "name": "(長期無料保証/配送設置無料) Panasonic（パナソニック） NA-FA10H6-W 全自動洗濯機 ホワイト 洗濯容量：10.0kg"
-  },
-  {
-   "slug": "na-fa8h6",
-   "rank": 106,
-   "name": "PANASONIC NA-FA8H6-W ホワイト 全自動洗濯機 (8.0kg)"
-  },
-  {
-   "slug": "na-sd10hcl",
-   "rank": 107,
-   "name": "(標準設置無料 設置Aエリアのみ) パナソニック 10.0kg ドラム式洗濯乾燥機(左開き)マットホワイト Panasonic SDシリーズ NA-SD10HCL-W 返品種別A"
+   "slug": "na-lx129el",
+   "rank": 90,
+   "name": "パナソニック ドラム式洗濯乾燥機 12kg 洗剤自動投入・ナノイーX搭載 右開き NA-LX129ER-C サンドグレージュ"
   },
   {
    "slug": "es-pt11l",
+   "rank": 92,
+   "name": "シャープ　SHARP　縦型洗濯乾燥機 洗濯11.0kg 乾燥6.0kg ヒーター乾燥(排気タイプ) プラズマクラスター 穴なし槽 シルバー系　ES-PT11L-S（標準設置無料）"
+  },
+  {
+   "slug": "hw-k45l",
+   "rank": 93,
+   "name": "洗濯機 4.5kg 縦型 全自動洗濯機 ハイセンス HW-K45L 最短10分洗濯 洗濯 脱水"
+  },
+  {
+   "slug": "es-7s2",
+   "rank": 95,
+   "name": "シャープ ドラム式洗濯乾燥機 左開き 洗濯7kg 乾燥3.5kg 洗濯槽自動お掃除 プラズマクラスター除菌乾燥 ES7S2 ホワイト系【DD】"
+  },
+  {
+   "slug": "aw-8dhb6",
+   "rank": 96,
+   "name": "東芝 全自動洗濯機 洗濯 8kg 幅60cm 抗菌ウルトラファインバブル洗浄W 新型パルセーター採用 ほぐせる脱水 AW-8DHB6(W) ホワイト系"
+  },
+  {
+   "slug": "es-tx8l",
+   "rank": 99,
+   "name": "シャープ 縦型乾燥洗濯機 洗濯8kg 乾燥 4.5kg 穴なしサイクロン洗浄 パワフルドルフィンNEXT ESTX8L ホワイト系"
+  },
+  {
+   "slug": "hw-t60j",
+   "rank": 104,
+   "name": "ハイセンス　全自動洗濯機 洗濯6.0kg ホワイト　HW-T60J（標準設置無料）"
+  },
+  {
+   "slug": "hwf-d120xl",
+   "rank": 105,
+   "name": "ハイセンス　ドラム式洗濯乾燥機 (左開き) 洗濯12.0kg 乾燥6.0kg ヒートポンプ乾燥 洗剤自動投入 温水洗浄 ホワイト　HWF-D120XL-W（標準設置無料）"
+  },
+  {
+   "slug": "aqw-vp12b",
+   "rank": 107,
+   "name": "アクア　AQUA　全自動洗濯機 洗濯12.0kg 洗剤自動投入 泡フルウォッシュ ホワイト　AQW-VP12B-W（標準設置無料）"
+  },
+  {
+   "slug": "jw-fp8b",
    "rank": 110,
-   "name": "(標準設置無料 設置Aエリアのみ) シャープ 11.0kg 洗濯乾燥機 シルバー系 SHARP ES-PT11L-S 返品種別A"
+   "name": "ハイアール　ドラム式洗濯乾燥機 (左開き) 洗濯8.0kg 乾燥4.0kg ヒーター乾燥(水冷・除湿) ホワイト　JW-FP8B-W（標準設置無料）"
+  },
+  {
+   "slug": "hw-k55l",
+   "rank": 111,
+   "name": "洗濯機 5.5kg 縦型 全自動洗濯機 ハイセンス HW-K55L 最短10分洗濯 洗濯 脱水"
+  },
+  {
+   "slug": "es-gv7l",
+   "rank": 112,
+   "name": "【設置＋リサイクル】シャープ(SHARP) ES-GV7L-W ホワイト系 穴なし槽シリーズ 全自動洗濯機 上開き 洗濯7kg"
+  },
+  {
+   "slug": "na-f5b5",
+   "rank": 118,
+   "name": "PANASONIC NA-F5B5-H ライトグレー 全自動洗濯機 (洗濯5.0kg)"
+  },
+  {
+   "slug": "jw-u50c",
+   "rank": 131,
+   "name": "【設置＋リサイクル＋長期保証】ハイアール(Haier) JW-U50C-W ホワイト 全自動洗濯機 上開き 洗濯5kg"
+  },
+  {
+   "slug": "tw-84gs5l",
+   "rank": 140,
+   "name": "洗濯機 ドラム式 8kg ドラム式洗濯乾燥機 東芝 ZABOON TW-84GS5L(W) モーニングホワイト 乾燥4kg 左開き コンパクト TOSHIBA 新生活 エクプラ特選"
+  },
+  {
+   "slug": "es-gv10l",
+   "rank": 145,
+   "name": "シャープ　SHARP　全自動洗濯機 洗濯10.0kg 穴なし槽 ホワイト系　ES-GV10L-W（標準設置無料）"
+  },
+  {
+   "slug": "es-sw11k",
+   "rank": 146,
+   "name": "洗濯機 縦型 11kg 全自動洗濯機 シャープ ES-SW11K-W ホワイト系 穴なし槽 SHARP 新生活 エクプラ特選"
+  },
+  {
+   "slug": "tw-127xp5l",
+   "rank": 154,
+   "name": "東芝 TW-127XP5L(T)【左開き】洗濯12kg/乾燥7kg/ドラム式洗濯乾燥機 ZABOON ボルドーブラウン TW-127XP5L-T【標準設置料金込】"
+  },
+  {
+   "slug": "tw-137xm6l",
+   "rank": 159,
+   "name": "東芝 TW-137XM6L(W) ルナホワイト ZABOON ドラム式洗濯乾燥機 (洗濯13.0kg/乾燥7.0kg) 左開き"
+  },
+  {
+   "slug": "na-sd10hcl",
+   "rank": 161,
+   "name": "(標準設置無料 設置Aエリアのみ) パナソニック 10.0kg ドラム式洗濯乾燥機(左開き)マットホワイト Panasonic SDシリーズ NA-SD10HCL-W 返品種別A"
   },
   {
    "slug": "jw-hd100a",
-   "rank": 111,
+   "rank": 163,
    "name": "Haier JW-HD100A-W 洗濯機 10kg ホワイト JWHD100AW"
   },
   {
    "slug": "aw-10vp4",
-   "rank": 115,
+   "rank": 167,
    "name": "(標準設置無料 設置Aエリアのみ) 東芝 10.0kg 洗濯乾燥機 ボルドーブラウン TOSHIBA ZABOON AW-10VP4-T 返品種別A"
   },
   {
-   "slug": "aw-9dhb6",
-   "rank": 122,
-   "name": "東芝 ZABOON 9kg 洗濯機 縦型 抗菌 ウルトラファインバブル洗浄W 全自動 低振動 TOSHIBA AW-9DHB6(W) AW-9DHB6 グランホワイト 標準設置費込"
-  },
-  {
    "slug": "na-fa8k5",
-   "rank": 128,
+   "rank": 179,
    "name": "Panasonic(パナソニック) NA-FA8K5-W ホワイト 洗濯機"
   },
   {
+   "slug": "es-sv8k",
+   "rank": 180,
+   "name": "洗濯機 縦型 8kg 全自動洗濯機 シャープ ES-SV8K-W ホワイト系 穴なし槽 SHARP 新生活 エクプラ特選"
+  },
+  {
    "slug": "aqw-v9b",
-   "rank": 130,
+   "rank": 181,
    "name": "(標準設置無料 設置Aエリアのみ) アクア 9.0kg 全自動洗濯機 ホワイト AQUA AQW-V9B-W 返品種別A"
   },
   {
-   "slug": "na-f5b6",
-   "rank": 136,
-   "name": "パナソニック 全自動洗濯機 洗濯5kg 幅55.6cm ビッグウェーブ洗浄 槽洗浄コース からみほぐし NA-F5B6-H グレー系"
-  },
-  {
    "slug": "na-f7pb5",
-   "rank": 140,
+   "rank": 190,
    "name": "パナソニック 全自動洗濯機(洗濯容量7kg) NA-F7PB5-W(ホワイト)"
   },
   {
-   "slug": "tw-137xp6l",
-   "rank": 148,
-   "name": "東芝 TOSHIBA ドラム式洗濯乾燥機  洗濯13.0kg 乾燥7.0kg 左開き ナイトグレー TW-137XP6L-H(大型)"
+   "slug": "jw-ud70b",
+   "rank": 194,
+   "name": "(標準設置無料 設置Aエリアのみ) ハイアール 7.0kg 全自動洗濯機 ホワイト Haier JW-UD70B-W 返品種別A"
   },
   {
-   "slug": "es-12x1",
-   "rank": 173,
-   "name": "洗濯機 シャープ ES-12X1-WL [マットホワイト] ★大型家財便 ドライバー2名でご指定の場所までお運び致します。 ※お客様のお手伝いは不要です。"
+   "slug": "jw-ud80b",
+   "rank": 195,
+   "name": "Haier インバーター洗濯機 上開き 洗濯 8.0kg 乾燥3kg 高濃度スパイラル洗浄 しわケア脱水 JW-UD80B-W ホワイト系"
   },
   {
-   "slug": "tw-127xh4l",
-   "rank": 178,
-   "name": "東芝 ドラム式洗濯乾燥機 ZABOON 洗剤 柔軟剤 自動投入 TW-127XH4R(W) グランホワイト[右開き][12kg/7kg] 省エネ 低騒音 送料無料"
-  },
-  {
-   "slug": "hwf-d120xl",
-   "rank": 200,
-   "name": "ハイセンス ドラム式洗濯機 左開き 洗濯12kg 乾燥6kg 幅59.8cm 温水洗浄 水平ドラム 自動投入 HWF-D120XL-W ホワイト系 ヒートポンプ"
+   "slug": "hw-kd80l",
+   "rank": 199,
+   "name": "洗濯機 縦型 8kg 全自動洗濯機 ハイセンス HW-KD80L スリム 大容量 低騒音インバーター Hisense 新生活 エクプラ特選"
   }
  ]
 }
