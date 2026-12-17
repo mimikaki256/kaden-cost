@@ -3,6 +3,7 @@
   python scripts/popular_missing.py                 … 一括CSVのあるジャンルを全部（1ジャンル2リクエスト）
   python scripts/popular_missing.py --genre freezer … 指定したジャンルだけ
   python scripts/popular_missing.py --cheap 10      … 人気順の代わりに、カテゴリの安い順の出品（50件×10ページ）から探す
+  python scripts/popular_missing.py --genre tv --cheap 19 --from 24800 … 前回見た「○円まで」の続きから探す
   python scripts/popular_missing.py --write         … 見つけた機種を genre.json の catalog_csv.older_models に足す
 
 listed_since（掲載日の足切り）は販売終了の機種を省くためのものだが、掲載が古くても売れ続けている機種がある。
@@ -24,11 +25,11 @@ def keyed(models):
     return [(m, [normalize(x) for x in model_names(m)]) for m in models]
 
 
-def cheap_rows(appid, genre, pages):
+def cheap_rows(appid, genre, pages, start_price=0):
     """カテゴリの出品を安い順に見て、人気順（fetch_rows）と同じ形の並びにする。
     安い機種は総額の順位に効くのに、人気の上位200商品には入らないことが多いため"""
     s = genre["search"]
-    low = min(s.get("price_from", 5000), s.get("small", {}).get("search", {}).get("price_from", 10**9))
+    low = start_price or min(s.get("price_from", 5000), s.get("small", {}).get("search", {}).get("price_from", 10**9))
     out = []
     for page in range(pages):
         hits = search({"appid": appid, "genre_category_id": genre["popular_category"], "in_stock": "true", "condition": "new",
@@ -75,8 +76,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--genre", nargs="+")
     ap.add_argument("--cheap", type=int, metavar="PAGES", help="人気順の代わりに、安い順の出品を50件×PAGES 見る（最大19。API は1000件目まで）")
+    ap.add_argument("--from", dest="start_price", type=int, default=0, metavar="円",
+                    help="--cheap で見始める価格。1回で見られるのは950件までなので、前回の「○円まで」を渡すと続きを見られる（--genre は1つだけ）")
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
+    if a.start_price and (not a.cheap or len(a.genre or []) != 1):
+        ap.error("--from は --cheap と、--genre を1つだけ指定したときに使う")
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
     load_dotenv()
     appid = os.environ.get("YAHOO_APPID") or sys.exit("YAHOO_APPID が未設定です")
@@ -84,7 +89,7 @@ def main():
         path = CSV_DIR / f"{g.id}.csv"
         if not g.get("popular_category") or "catalog_csv" not in g.cfg or not path.exists():
             continue
-        rows = cheap_rows(appid, g, min(a.cheap, 19)) if a.cheap else fetch_rows(appid, g)[0]
+        rows = cheap_rows(appid, g, min(a.cheap, 19), a.start_price) if a.cheap else fetch_rows(appid, g)[0]
         found = find_missing(g, rows, path)
         last = f"（{rows[-1]['item_information']['regular_price']}円まで）" if a.cheap and rows else ""
         print(f"[{g.id}] {'安い順' if a.cheap else '人気順'}の{len(rows)}商品{last}に出ているのに未収録 {len(found)} 機種")
