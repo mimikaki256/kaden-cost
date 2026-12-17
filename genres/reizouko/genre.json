@@ -133,7 +133,7 @@
     "corrections": {"R-GZC67X-XH": {"capacity_l": 670}, "R-GZC67X-XHJ": {"capacity_l": 670}},
     "number": 28,
     "listed_since": "2023-01-01",
-    "older_models": ["AR-49", "AR-49L", "AR-521", "HR-A45S", "IRSD-5A", "IRSD-5AL", "JR-A9A", "JR087ML01WH", "JR112ML01GM", "JR112ML01WH", "JR117ML01GM", "NR-A50D", "NR-A80D", "PRR-082D", "PRR-122D", "RCD45WH/E", "RCD93WHS", "RCT90BL", "RCT90WH/E", "YFR-51"],
+    "older_models": ["AF162", "AR-131", "AR-49", "AR-49L", "AR-521", "AR-951", "AR-97G", "HR-A45S", "HR-D1701W", "IRSD-12B", "IRSD-14A", "IRSD-5A", "IRSD-5AL", "IRSD-9B", "IRSE-16A", "JR-A9A", "JR-N85E", "JR-XP2NF148F", "JR087ML01WH", "JR112ML01GM", "JR112ML01WH", "JR117ML01", "JR117ML01GM", "NR-A50D", "NR-A80D", "PRR-082D", "PRR-122D", "RCD45WH/E", "RCD93WHS", "RCT90BL", "RCT90WH/E", "SJ-H13E", "YFR-51", "YFR-D170", "YRZ-C09MK", "YRZ-F15MK"],
     "add_new_only": true,
     "fields": {
       "capacity_l": "定格内容積(L)・合計",

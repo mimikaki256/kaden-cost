@@ -124,7 +124,7 @@
   "catalog_csv": {
     "number": 18,
     "listed_since": "2023-01-01",
-    "older_models": ["AX-AJ1", "AX-XJ1", "DR-F282", "JM17AGZ01", "JM17BGZ01", "MRK-F250TSV", "RE-TM18", "RE-TS171"],
+    "older_models": ["AX-AJ1", "AX-XJ1", "DR-D278", "DR-D419", "DR-F282", "ER-S18", "ER-SM17", "JM-FH18J", "JM-V16G", "JM-XP2FH18G", "JM17AGZ01", "JM17BGZ01", "MRK-F250TSV", "PRK-F250TSV", "PRW-F180", "RE-M16A", "RE-T171", "RE-TM18", "RE-TS171", "YRM-HF171", "YRV-F230"],
     "fields": {
       "capacity_l": "総庫内容量(L)",
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",
