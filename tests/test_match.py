@@ -559,3 +559,19 @@ _m34 = {"model": "LT-YS08-L", "maker": "オーム電機", "annual_kwh": 12}
 assert fetch_prices.pick_for_genre(_hits34, _m34, _light)["price"] == 1490
 assert pick_cheapest(_hits34, "LT-YS08-L", [], outlier_ratio=.7)["price"] == 1728  # 共通の0.7だと、正しい最安値を捨てる
 print("OK34")
+
+# 定期取得の点検で見つけた誤り（実際の商品名。2026-12-17）
+for name, model, url, want in [
+    ("三菱 MSZ-GE3625-W エアコン 12畳 MSZ-GE3626-Wの前型番 ☆2", "MSZ-GE3626", "", False),
+    ("三菱 MSZ-GE3625-W エアコン 12畳 MSZ-GE3626-Wの前型番 ☆2", "MSZ-GE3625", "", True),
+    ("[RAS-VJ2826S (W)/(C)]日立 ルームエアコン 10畳程度〈RAS-VJ2825S(W)/(C)の後継品〉", "RAS-VJ2825S", "", False),
+    ("[RAS-VJ2826S (W)/(C)]日立 ルームエアコン 10畳程度〈RAS-VJ2825S(W)/(C)の後継品〉", "RAS-VJ2826S", "", True),
+    ("ダイキン エアコン S365ATES 単100V S365ATEV 単200V 直結 12畳", "S365ATEV", "", False),
+    ("ダイキン エアコン S365ATEV 単相200V 12畳 (単相100Vでは使えません)", "S365ATEV", "", True),
+    ("冷蔵庫 GR-W41GK-WU 【生産完了品】", "GR-W41GK", "https://store.shopping.yahoo.co.jp/y-sofmap/2000523424022.html", False),
+    ("家電セット 2点 冷蔵庫 162L 洗濯機 4.5kg HR-D16F HW-K45L ハイセンス", "HW-K45L", "", False),
+    ("冷蔵庫 GR-W41GK-WU", "GR-W41GK", "https://store.shopping.yahoo.co.jp/y-sofmap/4904530139086.html", True),
+]:
+    got = pick_cheapest([{"name": name, "price": 100000, "inStock": True, "url": url}], model, [])
+    assert bool(got) == want, (name, model)
+print("OK35")

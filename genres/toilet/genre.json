@@ -121,6 +121,7 @@
   "catalog_csv": {
     "number": 20,
     "listed_since": "2021-01-01",
+    "exclude_models": ["DWT-ZA182", "DWT-ZA186", "DWT-ZB182", "DWT-ZB186", "DWT-ZC181", "DWV-K213G", "DWV-K213GL"],
     "older_models": ["CW-D11", "CW-KA21", "CW-RAA2", "CW-RG1", "CW-RG10", "CW-RG2", "CW-US210", "DLNC221UB", "SCS-S300"],
     "where": {
       "区分": [

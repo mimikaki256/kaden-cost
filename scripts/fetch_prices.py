@@ -74,8 +74,8 @@ def model_pattern(model):
     return re.compile(r"(?<![A-Z0-9])" + sep.join(re.escape(c) for c in chars) + r"(?![A-Z0-9])(?![\-‐－_]\d)")
 
 
-# 型番の後ろに付く色コード（「-W」「(W)」「 W」「/BN8」「#NW1」など）
-_SUFFIX = r"\s*(?:[\-(/#]?\s*[A-Z]{1,3}[0-9]?\s*\)?)?\s*"
+# 型番の後ろに付く色コード（「-W」「(W)」「 W」「(W)/(C)」「/BN8」「#NW1」など）
+_SUFFIX = r"\s*(?:[\-(/#]?\s*[A-Z]{1,3}[0-9]?\s*\)?)?(?:\s*/\s*\([A-Z]{1,3}[0-9]?\))*\s*"
 # 「（旧型番）同等品」「（旧型番）の後継品」「後継品番:（新型番）」は、その型番ではない商品の説明。
 # 「（型番） 後継品番:…」はその型番の商品なので、後ろに「番」や「:」が続くものは除く
 _REF_AFTER = re.compile(_SUFFIX + r"(?:(?:の|と)?\s*(?:同等品|同等機種|相当品|兄弟機種|兄弟機|姉妹機種|姉妹機|後継品|後継機種|後継機|後継モデル)(?!番|種|\s*:)"
@@ -85,7 +85,7 @@ _REF_AFTER = re.compile(_SUFFIX + r"(?:(?:の|と)?\s*(?:同等品|同等機種|
                         # 「OLS32WD20C …【OLS32WD20の流通違いモデル】」も別型番の説明
                         r"|の\s*流通違い"
                         # 「※（新型番） の前機種」「（新型番）の旧型」は旧機種の商品の説明。「前モデル特価」はその機種自身のことなので「の」を必須にする
-                        r"|の\s*(?:前機種|前品番|旧機種|前モデル|旧モデル|旧型(?!番)))")
+                        r"|の\s*(?:前機種|前品番|前型番|旧機種|前モデル|旧モデル|旧型(?!番)))")
 # 「【（新型番）】… (旧品番 （旧型番）)」は新機種の商品の説明。「（型番）… 相当品 （別の型番）」も、前に書かれた型番の商品の説明
 _REF_BEFORE = re.compile(r"(?:後継(?:品番|品|機種|機|型番|モデル)?\s*:|旧(?:品番|型番|型式)\s*:?|相当品\s*:?)\s*$")
 
@@ -97,11 +97,11 @@ _PART_AFTER = re.compile(r"(?:-[A-Z0-9]{1,4})?" + _SUFFIX + r"(?:[、,・/]\s*[A
 
 
 # だれでも新品として買えるとは限らない出品。個人は買えない「法人様限定販売」「事業者様限定」「個人宅不可」「支店引取限定」と、
-# アウトレットと同じ扱いにする開封品・箱の傷み・展示品。「個人宅配送可」「未開封」や、保証だけの「修理対応(法人限定)」は除外しない
+# アウトレットと同じ扱いにする開封品・箱の傷み・展示品、別の家電との「家電セット」。「個人宅配送可」「未開封」や、保証だけの「修理対応(法人限定)」は除外しない
 _RESTRICTED = re.compile(r"(?<!対応\()法人様?(?:・店舗様?)?(?:限定|のみ|専用|宛|届|直送|倉庫|または|又は)|(?:事業者|業者)様?(?:限定|のみ|専用|宛)"
                          r"|(?:支店|営業所|センター)(?:で(?:の)?)?(?:引き?取り?|止め?)(?:限定|のみ)"
                          r"|個人宅(?:様)?(?:へ|への|は)?\s*(?:の)?(?:配送|配達|お届け)?(?:は)?\s*(?:不可|NG|できません|出来ません)"
-                         r"|(?<!未)開封(?:のみ|済|品)|外箱不良|箱難|箱\s*(?:きず|キズ|傷|破れ|やぶれ|潰れ|つぶれ|不良|痛み|傷み)|展示(?:モデル|機|処分)")
+                         r"|家電\s*セット|(?<!未)開封(?:のみ|済|品)|外箱不良|箱難|箱\s*(?:きず|キズ|傷|破れ|やぶれ|潰れ|つぶれ|不良|痛み|傷み)|展示(?:モデル|機|処分)")
 
 
 def is_restricted(name):
@@ -148,6 +148,17 @@ def url_is_successor(url, models):
             if x[:num.start()] + nxt + x[num.end():] in code:
                 return True
     return False
+
+
+def lists_voltages(name):
+    """「S365ATES 単100V S365ATEV 単200V」のように、電源の違う2機種を並べた選択式の商品か（name は NFKC・大文字）。
+    どちらの機種の価格か分からないため使わない（2026-12-17）"""
+    return all(re.search(rf"[A-Z0-9]{{6,}}\s*単相?\s*{v}V", name) for v in (100, 200))
+
+
+# ソフマップの、商品番号が2000で始まる出品。商品名には「生産完了品」としか書かれないが、写真に「OUTLET アウトレット」と
+# 入っている（2026-12-17 に保存済みの写真を目で確認：この番号の13件のうち12件に表示あり、ほかの番号の66件には表示なし）
+_OUTLET_URL = re.compile(r"/y-sofmap/2000\d{9}\.html")
 
 
 def mentions_maker(name, makers):
@@ -198,7 +209,8 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
             continue  # 型番が商品名に含まれないものは除外（別機種対策）
         if any(w in name for w in exclude_words) or is_restricted(name):
             continue
-        if lists_sibling(name.upper(), models) or url_is_successor(h.get("url"), models):
+        if (lists_sibling(name.upper(), models) or lists_voltages(name.upper())
+                or url_is_successor(h.get("url"), models) or _OUTLET_URL.search(unquote(h.get("url") or ""))):
             continue
         if require_words and not (any(w.upper() in name.upper() for w in require_words) or mentions_maker(name, makers)):
             continue
