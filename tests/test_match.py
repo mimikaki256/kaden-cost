@@ -541,3 +541,21 @@ with tempfile.TemporaryDirectory() as _d:
     write_report([], "2026-12-18", 1, 0, path=_rep, rotated="2026-12-17")
     assert load_runs(_rep)[0]["rotated"] == "2026-12-17"
 print("OK32")
+
+# 次の API までの待ち：直前の応答から INTERVAL 秒。写真選びなどにかかった時間は差し引き、過ぎていれば待たない
+for spent, want in [(0, 2.0), (1.5, .5), (5, 0)]:
+    with mock.patch.object(fetch_prices, "INTERVAL", 2.0), mock.patch.dict(fetch_prices.LAST, response=100.0), \
+            mock.patch.object(fetch_prices.time, "monotonic", return_value=100.0 + spent), \
+            mock.patch.object(fetch_prices.time, "sleep") as _s33:
+        fetch_prices.pause()
+        assert abs(_s33.call_args.args[0] - want) < 1e-9, spent
+print("OK33")
+
+# 小型の照明は店ごとの価格差が大きいので、相場外れの基準をゆるめる（LT-YS08-L の実際の価格。2026-12-17）
+_light = Genre(GENRES / "light")
+_hits34 = [{"name": f"オーム電機 LT-YS08-L LEDミニシーリングライト {i}", "price": p, "inStock": True}
+           for i, p in enumerate([1490, 1728, 1796, 1854, 1904, 1906, 1918, 2063, 2071, 2244, 2251, 2400, 2468, 2470, 2508, 2570, 2932, 7040, 7240, 7520])]
+_m34 = {"model": "LT-YS08-L", "maker": "オーム電機", "annual_kwh": 12}
+assert fetch_prices.pick_for_genre(_hits34, _m34, _light)["price"] == 1490
+assert pick_cheapest(_hits34, "LT-YS08-L", [], outlier_ratio=.7)["price"] == 1728  # 共通の0.7だと、正しい最安値を捨てる
+print("OK34")

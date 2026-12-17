@@ -39,12 +39,21 @@ CATCH_UP_DAYS = 2  # 定期取得が抜けた日の当番の機種を、次の�
 WAITS_429 = [60, 60, 120, 240, 240]  # 429 のときの待ち秒数（10〜40秒では解けず、約1分で解けることが多い）
 
 
+LAST = {"response": float("-inf")}  # 直前に API の応答を受け取った時刻（time.monotonic）
 COUNTS = {"429": 0}  # 実行中に429になった回数（docs/price-report.md に載せる）
+
+
+def pause():
+    """次の API まで待つ。直前の応答から INTERVAL 秒あける（写真選びなどにかかった時間は、待ち時間に含める）"""
+    time.sleep(max(0, LAST["response"] + INTERVAL - time.monotonic()))
 
 
 def search(params, retries=len(WAITS_429), api=API):
     for i in range(retries):
-        r = requests.get(api, params=params, timeout=20)
+        try:
+            r = requests.get(api, params=params, timeout=20)
+        finally:  # 通信の失敗でも、次の API まで間をあける
+            LAST["response"] = time.monotonic()
         if r.status_code == 429:  # 利用制限 → 待って再試行
             COUNTS["429"] += 1
             wait = WAITS_429[i]
@@ -359,14 +368,14 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
             hits, total_hits = [], 0
             for i, q in enumerate(query_names(m, genre)):
                 if i:
-                    time.sleep(INTERVAL)
+                    pause()
                 data = search(dict(params, query=q))
                 hits += data.get("hits", [])
                 total_hits += data.get("totalResultsAvailable") or 0
         except Exception as e:  # 1機種の失敗で全体を止めない
             print(f"[error] {m['model']}: {e}")
             checks[m["slug"]] = {"status": "error", "recent": has_recent(load_history(m["slug"], genre.prices_dir), today)}
-            time.sleep(INTERVAL)
+            pause()
             continue
 
         hits = merge_hits(hits)
@@ -403,7 +412,7 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
         history = history[-genre.get("price_history_days", 365):]
         if not args.dry_run:
             save_history(m["slug"], history, genre.prices_dir)
-        time.sleep(INTERVAL)
+        pause()
     print(f"完了[{genre.id}]: {found}/{len(models)} 機種の価格を取得")
     return all_models, checks, timeout
 
