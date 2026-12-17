@@ -55,6 +55,8 @@ def load_rows(cat):
 def main():
     out = {"new": NEW, "min_n": MIN_N, "max_size_shift": MAX_SIZE_SHIFT, "categories": []}
     for cat in CATEGORIES:
+        if cat["id"] not in OLD:  # 照明・食洗機など、比べる古い時期を決めていない家電は対象外
+            continue
         rows, target, got = load_rows(cat)
         entry = {"id": cat["id"], "name": cat["name"], "genre": cat["genre"], "old": OLD[cat["id"]],
                  "target": target, "downloaded": got, "classes": [], "excluded": []}
