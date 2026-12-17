@@ -2,7 +2,7 @@
   "site_name": "家電トータルコスト比較",
   "site_tagline": "本体価格＋電気代で、本当に安い家電がわかる",
   "base_url": "https://kadencost.com",
-  "google_site_verification": "bkOEV7EGf6SYFEg_oQJ-p1vnmtJDen1OJVWzTs9qwUg",
+  "google_site_verification": ["bkOEV7EGf6SYFEg_oQJ-p1vnmtJDen1OJVWzTs9qwUg", "2be8sfM1vtA23w3z1PPJ2D0qlpLXO_tIhegPa-5RYsA"],
   "amazon_tag": "kadencost-22",
   "moshimo_rakuten_id": ""
 }
