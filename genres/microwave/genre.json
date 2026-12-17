@@ -124,7 +124,7 @@
   "catalog_csv": {
     "number": 18,
     "listed_since": "2023-01-01",
-    "older_models": ["AX-AJ1", "AX-UA20", "AX-UA30", "AX-XJ1", "DR-D278", "DR-D419", "DR-F282", "ER-S18", "ER-SM17", "ER-T60", "ER-X18", "ER-XD100", "ER-XS23", "HMR-FT19A", "JM-FH18J", "JM-V16G", "JM-XP2FH18G", "JM17AGZ01", "JM17BGZ01", "MO-FS2601", "MRK-F250TSV", "MRO-F6A", "MS-F3001", "MS-F3003", "PRK-F250TSV", "PRW-F180", "RE-M16A", "RE-T171", "RE-TM18", "RE-TS171", "RE-WF232", "RE-WF233", "RG-HS1", "YRM-HF171", "YRV-F230"],
+    "older_models": ["AX-AJ1", "AX-UA20", "AX-UA30", "AX-XA20", "AX-XJ1", "DR-D278", "DR-D419", "DR-F282", "ER-S18", "ER-SM17", "ER-T60", "ER-X18", "ER-XD100", "ER-XD7000", "ER-XS23", "HMR-FT19A", "JM-FH18J", "JM-V16G", "JM-XP2FH18G", "JM17AGZ01", "JM17BGZ01", "MO-FS2601", "MRK-F250TSV", "MRO-F6A", "MRO-W10Z", "MS-F3001", "MS-F3003", "PRK-F250TSV", "PRW-F180", "RE-M16A", "RE-T171", "RE-TM18", "RE-TS171", "RE-WF232", "RE-WF233", "RE-WF263", "RG-HS1", "YRM-HF171", "YRV-F230"],
     "fields": {
       "capacity_l": "総庫内容量(L)",
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",

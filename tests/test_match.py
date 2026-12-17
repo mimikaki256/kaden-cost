@@ -653,3 +653,12 @@ assert not _pl40("日立 炊飯器 RZ-V100DM-K 5.5合", ["RZ-V100DM"])
 assert not _pl40("杉半 瞬間式 HY-003S 温水洗浄便座", ["HY-003S"])
 assert _ir40("【外箱破損/在庫あり】SHARP 過熱水蒸気オーブンレンジ RE-WF232-B")
 print("OK40")
+
+# 照明の「補修用セード」は部品なので使わない（2026-12-18。商品名に畳数があり、本体とみなされていた）
+from fetch_prices import matching_for_genre as _mg41
+
+_h41 = lambda name: [{"name": name, "price": 5500, "url": "https://example.com/x", "seller": {"name": "店"}}]
+_m41 = {"maker": "ホタルクス", "model": "HLDZ12203", "variants": "HLDZ12203", "tatami": "～12畳", "annual_kwh": 90.0, "lumen": 5000}
+assert not _mg41(_h41("ホタルクス LEDシーリングライト 12畳 HLDZ12203(補修用セード)メーカー純正保守用セード"), _m41, _gs["light"])
+assert _mg41(_h41("ホタルクス LEDシーリングライト 12畳 HLDZ12203 調光 リモコン付き"), _m41, _gs["light"])
+print("OK41")
