@@ -1,7 +1,8 @@
-"""Yahoo!ショッピングの人気順に出ているのに収録していない機種を、一括CSV（catalog_csv/）の古い掲載分から探す。
+"""Yahoo!ショッピングの人気順や安い順の出品に出ているのに収録していない機種を、一括CSV（catalog_csv/）の古い掲載分から探す。
 
   python scripts/popular_missing.py                 … 一括CSVのあるジャンルを全部（1ジャンル2リクエスト）
   python scripts/popular_missing.py --genre freezer … 指定したジャンルだけ
+  python scripts/popular_missing.py --cheap 10      … 人気順の代わりに、カテゴリの安い順の出品（50件×10ページ）から探す
   python scripts/popular_missing.py --write         … 見つけた機種を genre.json の catalog_csv.older_models に足す
 
 listed_since（掲載日の足切り）は販売終了の機種を省くためのものだが、掲載が古くても売れ続けている機種がある。
@@ -15,12 +16,29 @@ import sys
 
 from common import ROOT, list_genres, load_dotenv, load_models, slugify
 from fetch_popular import fetch_rows, match_item, normalize
-from fetch_prices import model_names
+from fetch_prices import model_names, pause, search
 from import_csv import CSV_DIR, older_models
 
 
 def keyed(models):
     return [(m, [normalize(x) for x in model_names(m)]) for m in models]
+
+
+def cheap_rows(appid, genre, pages):
+    """カテゴリの出品を安い順に見て、人気順（fetch_rows）と同じ形の並びにする。
+    安い機種は総額の順位に効くのに、人気の上位200商品には入らないことが多いため"""
+    s = genre["search"]
+    low = min(s.get("price_from", 5000), s.get("small", {}).get("search", {}).get("price_from", 10**9))
+    out = []
+    for page in range(pages):
+        hits = search({"appid": appid, "genre_category_id": genre["popular_category"], "in_stock": "true", "condition": "new",
+                       "sort": "+price", "results": 50, "start": page * 50 + 1, "price_from": low}).get("hits", [])
+        out += [{"rank": len(out) + i, "seller": h.get("seller"),
+                 "item_information": {"name": h.get("name", ""), "regular_price": h.get("price")}} for i, h in enumerate(hits, 1)]
+        pause()
+        if len(hits) < 50:
+            break
+    return out
 
 
 def find_missing(genre, rows, path):
@@ -56,6 +74,7 @@ def write_older(genre, names):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--genre", nargs="+")
+    ap.add_argument("--cheap", type=int, metavar="PAGES", help="人気順の代わりに、安い順の出品を50件×PAGES 見る（最大19。API は1000件目まで）")
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
@@ -65,10 +84,12 @@ def main():
         path = CSV_DIR / f"{g.id}.csv"
         if not g.get("popular_category") or "catalog_csv" not in g.cfg or not path.exists():
             continue
-        found = find_missing(g, fetch_rows(appid, g)[0], path)
-        print(f"[{g.id}] 人気なのに未収録 {len(found)} 機種")
+        rows = cheap_rows(appid, g, min(a.cheap, 19)) if a.cheap else fetch_rows(appid, g)[0]
+        found = find_missing(g, rows, path)
+        last = f"（{rows[-1]['item_information']['regular_price']}円まで）" if a.cheap and rows else ""
+        print(f"[{g.id}] {'安い順' if a.cheap else '人気順'}の{len(rows)}商品{last}に出ているのに未収録 {len(found)} 機種")
         for rank, m, name in found:
-            print(f"  {rank}位 {m['maker']} {m['model']} {m['listed_on']} {m[g['class_field']]} {m['annual_kwh']}kWh | {name[:60]}")
+            print(f"  {rank}位 {m['maker']} {m['model']} {m['listed_on']} {m[g['class_field']]} {m['annual_kwh']}kWh | {name[:90]}")
         if a.write and found:
             write_older(g, [m["model"] for _, m, _ in found])
 

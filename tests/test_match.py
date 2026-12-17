@@ -593,3 +593,28 @@ assert _pick36([_a36, dict(_b36, price=20900, seller={"name": "A店"})]) == 2998
 assert _pick36([_h36("便座", 17000, "A店"), _b36]) == 21259  # 価格が離れている17,000円は捨てる
 assert _pick36([_h36("便座", 9000, "A店"), _h36("洗浄便座", 9100, "B店")]) == 29980  # 中央値の半分未満は認めない
 print("OK36")
+
+# API のエラー文に Client ID（URL の appid）を出さない。公開の Actions のログに残るため（2026-12-17）
+import fetch_prices as _fp37
+import requests as _rq37
+
+
+class _Bad37:
+    status_code, ok = 400, False
+
+
+def _fail37(*a, **k):
+    raise _rq37.ConnectionError("https://example.test/?appid=SECRET")
+
+
+_get37 = _rq37.get
+for _fake in (lambda *a, **k: _Bad37(), _fail37):
+    _rq37.get = _fake
+    try:
+        _fp37.search({"appid": "SECRET"})
+        raise AssertionError("例外になるはず")
+    except RuntimeError as e:
+        assert "SECRET" not in str(e)
+    finally:
+        _rq37.get = _get37
+print("OK37")

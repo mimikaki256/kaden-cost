@@ -52,6 +52,8 @@ def search(params, retries=len(WAITS_429), api=API):
     for i in range(retries):
         try:
             r = requests.get(api, params=params, timeout=20)
+        except requests.RequestException as e:  # 例外の文には Client ID 入りの URL が含まれるため、種類だけを伝える
+            raise RuntimeError(f"通信エラー {type(e).__name__}") from None
         finally:  # 通信の失敗でも、次の API まで間をあける
             LAST["response"] = time.monotonic()
         if r.status_code == 429:  # 利用制限 → 待って再試行
@@ -60,7 +62,8 @@ def search(params, retries=len(WAITS_429), api=API):
             print(f"  [429] {wait}秒待って再試行")
             time.sleep(wait)
             continue
-        r.raise_for_status()
+        if not r.ok:
+            raise RuntimeError(f"HTTP {r.status_code}")  # raise_for_status の文にも URL が入るので使わない
         return r.json()
     raise RuntimeError("429が続いたため中断")
 

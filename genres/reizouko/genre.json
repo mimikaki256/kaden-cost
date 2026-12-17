@@ -131,7 +131,7 @@
     "exclude_models": ["TEST"],
     "number": 28,
     "listed_since": "2023-01-01",
-    "older_models": ["JR112ML01GM", "JR112ML01WH", "JR117ML01GM", "NR-A50D", "NR-A80D", "PRR-082D", "PRR-122D"],
+    "older_models": ["AR-49", "AR-49L", "AR-521", "HR-A45S", "IRSD-5A", "IRSD-5AL", "JR-A9A", "JR087ML01WH", "JR112ML01GM", "JR112ML01WH", "JR117ML01GM", "NR-A50D", "NR-A80D", "PRR-082D", "PRR-122D", "RCD45WH/E", "RCD93WHS", "RCT90BL", "RCT90WH/E", "YFR-51"],
     "add_new_only": true,
     "fields": {
       "capacity_l": "定格内容積(L)・合計",

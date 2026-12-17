@@ -136,7 +136,7 @@
   "catalog_csv": {
     "number": 29,
     "listed_since": "2022-01-01",
-    "older_models": ["ACF-121", "IUSD-6B", "IUSD-9B", "IUSN-27A", "JF100ML01WH", "JF150ML01WH", "JF200ML01WH", "NR-FZ120D", "YF-U91", "YF-WU30"],
+    "older_models": ["ACF-107", "ACF-121", "ACF-607", "ICSD-10C", "ICSD-14A", "IUSD-6B", "IUSD-9B", "IUSN-27A", "JF-NC66F", "JF100ML01WH", "JF150ML01WH", "JF200ML01WH", "JH95CR", "KUGD-6B", "NR-FZ120D", "SFM-M85A", "SFU-M70A", "WFR-1060SL", "YF-U91", "YF-WU30"],
     "fields": {
       "capacity_l": "定格内容積(L)",
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",
