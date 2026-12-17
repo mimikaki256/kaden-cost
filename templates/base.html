@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{{ site.site_name }}{% endblock %}</title>
+{% if site.google_site_verification %}<meta name="google-site-verification" content="{{ site.google_site_verification }}">
+{% endif %}<title>{% block title %}{{ site.site_name }}{% endblock %}</title>
 <meta name="description" content="{% block description %}{{ site.site_tagline }}。本体の最安値と電気代を合算して比較。価格は毎日自動更新。{% endblock %}">
 {% if canonical %}<link rel="canonical" href="{{ canonical }}">
 <meta property="og:url" content="{{ canonical }}">{% endif %}
