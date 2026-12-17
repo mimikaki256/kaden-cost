@@ -453,6 +453,8 @@ assert _ph.choose_photo([_hit("z", 1, "店")], _hit("z", 1, "店"), "シャー�
 _ph.NOT_PHOTO.add(_ph.hashlib.md5(_body["b"]).hexdigest())
 assert _ph.choose_photo([_a, _b], _a, "シャープ", get=_get)[1] == "店A"  # 登録済みの「写真ではない画像」は使わない
 assert not _ph.is_official("パナソニックショップ山田", "パナソニック") and _ph.is_official("アイリスプラザ Yahoo!店", "アイリスオーヤマ")
+assert _ph.is_official("パナソニック ストア プラス Yahoo!店", "パナソニック") and _ph.is_official("Life on Products", "Life on products")
+assert not _ph.is_official("パナソニック ストア プラス Yahoo!店", "シャープ")
 print("OK26")
 
 # 2026-12-16 の定期取得で見つかった誤り：品番の後ろの「#NW1」、「（新型番）の前品番」、「相当品 （別の型番）」
