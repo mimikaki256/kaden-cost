@@ -349,6 +349,19 @@ assert not lists_sibling("アクア AQR-J14A-K 「AQR-14A」 のJoshinオリジ�
 assert not lists_sibling("タイガー JRI-G100KO JRI-G100 圧力IH", ["JRI-G100KO"])
 print("OK23")
 
+# 商品名は旧型、URLは翌年の後継機の出品は、どちらの価格か分からないので使わない（2026-12-17 の実データ）
+from fetch_prices import url_is_successor  # noqa: E402
+_y = "https://store.shopping.yahoo.co.jp/shop/"
+assert url_is_successor(_y + "msz-axv3626-w.html", ["MSZ-AXV3625"])
+assert url_is_successor(_y + "msz-axv2826s-w.html", ["MSZ-AXV2825S"])
+assert url_is_successor("https://ck.jp.ap.valuecommerce.com/servlet/referral?vc_url=https%3A%2F%2Fstore.shopping.yahoo.co.jp%2Fshop%2Fmsz-axv3626-w.html", ["MSZ-AXV3625"])
+assert not url_is_successor(_y + "msz-axv3625-w.html", ["MSZ-AXV3625"])
+assert not url_is_successor(_y + "msz-axv3625-w.html", ["MSZ-AXV3626"])  # 古いURLの使い回しは正しい出品のことがある
+assert not url_is_successor(_y + "panasonic-cs-j567d2-w.html", ["CS-F227D"])
+assert not url_is_successor(_y + "22243917.html", ["60D"]) and not url_is_successor(None, ["MSZ-AXV3625"])
+assert not pick_cheapest([{"name": "三菱電機 MSZ-AXV3625(W) ルームエアコン", "price": 172172, "url": _y + "msz-axv3626-w.html"}], "MSZ-AXV3625", [])
+print("OK33")
+
 # 区分の追加条件（where）：登録データの「〜8畳」に混ざる小型の照明を、明るさで分ける
 from common import class_of  # noqa: E402
 _gl = {"class_field": "tatami", "classes": [

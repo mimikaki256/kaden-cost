@@ -21,6 +21,7 @@ import sys
 import time
 import unicodedata
 import zlib
+from urllib.parse import unquote
 
 import requests
 
@@ -123,6 +124,23 @@ def lists_sibling(name, models):
     return False
 
 
+def url_is_successor(url, models):
+    """商品ページのURLが、型番の最後の数字を1つ進めた型番（翌年の後継機）になっているか。
+    「MSZ-AXV3625(W) …[2026年モデル]」という商品名で URL が msz-axv3626-w.html の出品があり（2026-12-17）、
+    どちらの機種の価格か分からないため使わない。URLに自分の型番もあれば対象外。短い型番は偶然の一致があるので見ない"""
+    code = normalize(unquote(url or ""))
+    own = [normalize(x) for x in models]
+    if any(x in code for x in own):
+        return False
+    for x in own:
+        num = re.search(r"\d+(?=\D*$)", x)
+        if num and len(x) >= 7:
+            nxt = str(int(num.group()) + 1).zfill(len(num.group()))
+            if x[:num.start()] + nxt + x[num.end():] in code:
+                return True
+    return False
+
+
 def mentions_maker(name, makers):
     """商品名にメーカー名があるか。英字のメーカー名は、ほかの単語の一部（SWISS の中の WIS など）を数えない"""
     up = name.upper()
@@ -171,7 +189,7 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
             continue  # 型番が商品名に含まれないものは除外（別機種対策）
         if any(w in name for w in exclude_words) or is_restricted(name):
             continue
-        if lists_sibling(name.upper(), models):
+        if lists_sibling(name.upper(), models) or url_is_successor(h.get("url"), models):
             continue
         if require_words and not (any(w.upper() in name.upper() for w in require_words) or mentions_maker(name, makers)):
             continue

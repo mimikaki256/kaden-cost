@@ -21,7 +21,7 @@ def accepted(entry, m, genre):
         return True
     if len(name) >= NAME_MAX:  # 途中で切れて型番が消えていることがある
         name += " " + m["model"]
-    hit = {"name": name, "price": entry["price"], "seller": {"name": entry.get("shop")}}
+    hit = {"name": name, "price": entry["price"], "url": entry.get("url"), "seller": {"name": entry.get("shop")}}
     return pick_for_genre([hit], m, genre) is not None
 
 
