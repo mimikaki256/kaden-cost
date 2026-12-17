@@ -85,7 +85,7 @@
   ],
   "search": {
     "price_from": 10000,
-    "require_words": ["冷凍", "フリーザー", "ストッカー"],
+    "max_liters_ratio": 1.8, "require_words": ["冷凍", "フリーザー", "ストッカー"],
     "exclude_words": [
       "ポータブル電源", "中古",
       "展示品",

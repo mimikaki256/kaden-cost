@@ -313,9 +313,20 @@ def merge_hits(hits):
     return out
 
 
+def is_much_larger(name, liters, ratio):
+    """商品名に、登録の容量の ratio 倍以上の「○L」が書かれているか。冷蔵庫・冷凍庫用。
+    ニトリの371Lの機種（HM2G01）が、160Lの機種の型番（GZ2G01）で出品されていたため（2026-12-17）。
+    冷凍室だけの容量が書かれることがあるので、小さいほうの食い違いは見ない。「201〜599L」「〜150L」のような幅は売り場の区分なので除く"""
+    n = re.sub(r"(?:\d+\s*L?\s*)?[〜~]\s*\d+\s*L|\d+\s*-\s*\d+\s*L", " ", unicodedata.normalize("NFKC", name).upper())
+    sizes = re.findall(r"(?<![\dA-Z.\-])(\d+(?:\.\d+)?)\s*(?:L(?![A-Z0-9])|リットル)", n)
+    return any(float(x) >= liters * ratio for x in sizes)
+
+
 def matching_for_genre(hits, m, genre):
     """genre.json の search 設定で matching を呼ぶ"""
     s = search_for(m, genre)
+    if s.get("max_liters_ratio"):
+        hits = [h for h in hits if not is_much_larger(h.get("name", ""), m["capacity_l"], s["max_liters_ratio"])]
     return matching(hits, model_names(m), s.get("exclude_words", []), s.get("accessory_words", []),
                     s.get("accessory_price_max", 0), min_price_for(m, genre), s.get("exclude_shops", []),
                     s.get("outlier_ratio", 0), s.get("outlier_min_count", 3),

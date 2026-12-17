@@ -631,3 +631,15 @@ assert _yu38(_u38, "") == _u38
 assert _yu38("https://example.com/", _aff38) == "https://example.com/"
 assert _yu38(None, _aff38) is None
 print("OK38")
+
+# 冷蔵庫：商品名の容量が登録の1.8倍以上なら別の機種の出品（2026-12-17 ニトリ GZ2G01）
+from fetch_prices import is_much_larger as _ml39
+
+assert _ml39("冷蔵庫 371L 4ドア ファン式 冷凍冷蔵庫 (GZ2G01 ホワイト)", 160, 1.8)
+assert not _ml39("冷蔵庫 160L 2ドア GZ2G01", 160, 1.8)
+assert not _ml39("三菱 冷蔵庫(201〜599L) MR-CX27N-H", 272, 1.8)
+assert not _ml39("アクア 冷凍庫(〜150L) AQF-SFA8R-K ファン式冷凍庫 76L", 76, 1.8)
+assert not _ml39("冷凍庫(～150L) AQF-SFA8R-K", 76, 1.8)
+assert not _ml39("大容量 冷凍室97L 冷蔵庫 HM2G01", 371, 1.8)
+assert not _ml39("アクア AQR-S26A-DS 3ドア 冷蔵庫 362 L", 262, 1.8)
+print("OK39")

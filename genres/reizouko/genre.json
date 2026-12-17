@@ -80,6 +80,7 @@
   "search": {
     "price_from": 15000,
     "small": {"field": "capacity_l", "max": 100, "search": {"price_from": 8000, "accessory_price_max": 8000}},
+    "max_liters_ratio": 1.8,
     "require_words": ["冷蔵", "冷凍庫"],
     "exclude_words": [
       "ポータブル電源", "中古",
@@ -129,6 +130,7 @@
   },
   "catalog_csv": {
     "exclude_models": ["TEST"],
+    "corrections": {"R-GZC67X-XH": {"capacity_l": 670}, "R-GZC67X-XHJ": {"capacity_l": 670}},
     "number": 28,
     "listed_since": "2023-01-01",
     "older_models": ["AR-49", "AR-49L", "AR-521", "HR-A45S", "IRSD-5A", "IRSD-5AL", "JR-A9A", "JR087ML01WH", "JR112ML01GM", "JR112ML01WH", "JR117ML01GM", "NR-A50D", "NR-A80D", "PRR-082D", "PRR-122D", "RCD45WH/E", "RCD93WHS", "RCT90BL", "RCT90WH/E", "YFR-51"],
