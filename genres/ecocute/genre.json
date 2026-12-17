@@ -1,0 +1,167 @@
+{
+  "order": 12,
+  "popular_category": 71290,
+  "name": "エコキュート",
+  "title": "エコキュートトータルコスト比較",
+  "tagline": "本体価格＋電気代で、本当に安いエコキュートがわかる",
+  "lead": "エコキュートは毎日のお湯を電気で沸かす設備です。同じタンク容量でも、機種によって1年の電力量に数百kWhの差があります。本体の最安値に、使う年数分の電気代を足した<strong>トータルコスト</strong>で比べます。",
+  "kwh_label": "年間消費電力量（給湯保温モード）",
+  "energy_source": "省エネ型製品情報サイト（資源エネルギー庁）に登録された「給湯（保温）モード消費電力量」（1年分）です。決められた条件で測って計算した値で、家族の人数やお湯の使い方、地域の気温によって実際の電力量は変わります。一般地用と寒冷地用は条件が違うため、区分を分けています。お湯を使う量の条件が違う「少人数仕様」の機種は載せていません。",
+  "caution": "<strong>本体価格に工事費は含みません。</strong>取り付け・交換の工事費は別にかかります（「工事費込み」の出品は比較から外しています）。最安値の出品は「本体のみ」のことが多く、リモコンや脚部カバーが別売りの場合があるので、販売ページで確かめてください。電気代は1日中同じ単価で計算しています。夜間や昼間が割安になる電気料金プランの方は、単価をご自分の契約に合わせて変えてください。フルオート・給湯専用などの機能が違う機種も同じ表に並びます。",
+  "default_unit_price_yen_per_kwh": 31,
+  "default_years": 10,
+  "years_basis": "部品の保有期間",
+  "years_short": "エコキュートは使用年数の公的な調査がないため、メーカーが修理用の部品を持つ期間（製造終了から10年）を目安にしています。",
+  "years_source": "エコキュートは使用年数の公的な調査がないため、メーカーが修理用の部品を持つ期間（補修用性能部品の保有期間。製造打ち切りから10年。パナソニックが公表 https://panasonic.jp/support/repair/warranty.html 、2017年11月26日以降の新商品と継続発売商品の値）を使っています。実際にはこれより長く使われることもあります。",
+  "max_years": 20,
+  "price_history_days": 365,
+  "index_top_n": 10,
+  "class_name": "タンク容量",
+  "class_field": "tank_l",
+  "class_unit": "L",
+  "class_column_label": "タンク容量",
+  "classes": [
+    {
+      "id": "g30",
+      "label": "340L以下（一般地用）",
+      "min": 0,
+      "max": 340,
+      "where": {
+        "field": "cold_region",
+        "value": "一般地用"
+      }
+    },
+    {
+      "id": "g37",
+      "label": "370L（一般地用）",
+      "min": 341,
+      "max": 400,
+      "where": {
+        "field": "cold_region",
+        "value": "一般地用"
+      }
+    },
+    {
+      "id": "g46",
+      "label": "430〜470L（一般地用）",
+      "min": 401,
+      "max": 500,
+      "where": {
+        "field": "cold_region",
+        "value": "一般地用"
+      }
+    },
+    {
+      "id": "g55",
+      "label": "550L以上（一般地用）",
+      "min": 501,
+      "max": 9999,
+      "where": {
+        "field": "cold_region",
+        "value": "一般地用"
+      }
+    },
+    {
+      "id": "c37",
+      "label": "370L以下（寒冷地用）",
+      "min": 0,
+      "max": 400,
+      "where": {
+        "field": "cold_region",
+        "value": "寒冷地用"
+      }
+    },
+    {
+      "id": "c46",
+      "label": "430L以上（寒冷地用）",
+      "min": 401,
+      "max": 9999,
+      "where": {
+        "field": "cold_region",
+        "value": "寒冷地用"
+      }
+    }
+  ],
+  "specs": [
+    {
+      "key": "tank_l",
+      "label": "タンク容量",
+      "unit": "L",
+      "type": "int"
+    },
+    {
+      "key": "cold_region",
+      "label": "仕様",
+      "unit": "",
+      "type": "str"
+    },
+    {
+      "key": "annual_kwh",
+      "label": "年間消費電力量（給湯保温モード）",
+      "unit": "kWh",
+      "type": "float"
+    },
+    {
+      "key": "efficiency",
+      "label": "年間給湯保温効率",
+      "unit": "",
+      "type": "float"
+    },
+    {
+      "key": "tank_type",
+      "label": "貯湯缶数",
+      "unit": "",
+      "type": "str"
+    },
+    {
+      "key": "note",
+      "label": "備考（登録データ）",
+      "unit": "",
+      "type": "str"
+    },
+    {
+      "key": "stars",
+      "label": "多段階評価点",
+      "unit": "",
+      "type": "float"
+    }
+  ],
+  "search": {
+    "price_from": 100000,
+    "min_price": 100000,
+    "strict_suffix": true,
+    "require_words": ["エコキュート", "給湯"],
+    "exclude_words": ["中古", "展示品", "訳あり", "ジャンク", "アウトレット", "部品", "パーツ", "年製", "年式", "併売", "リユース", "USED", "未使用品", "ふるさと納税", "リファービッシュ", "整備済", "再生品", "互換", "B級品", "工事費込", "工事代込", "工事込", "工事費コミ", "工事コミ", "コミコミ", "工事付", "工事セット", "工事費セット", "標準工事", "基本工事", "工事保証", "工事代無料", "工事費無料", "取付込", "設置込", "撤去処分", "処分費込", "法人名必須", "ない場合は後継", "無い場合は後継", "在庫なし時後継", "補助金値引後", "補助金適用後", "県限定", "関東限定", "関西限定", "地区限定", "地域限定", "エリア限定", "納品限定"],
+    "accessory_words": [],
+    "accessory_price_max": 0,
+    "exclude_shops": ["リサイクル", "セカンドストリート", "2nd STREET", "お宝", "リユース", "中古", "買取"],
+    "outlier_ratio": 0.6,
+    "outlier_min_count": 3
+  },
+  "catalog_csv": {
+    "number": 35,
+    "listed_since": "2025-01-01",
+    "older_models": ["BHP-F37XD", "BHP-F37XDE", "BHP-F46XD", "BHP-FG37WU", "BHP-FG37XU", "BHP-FG37XUE", "BHP-FG46WU", "BHP-FG46XU", "BHP-ZN37WU", "BHP-ZN46WU", "CHP-37AZ1", "CHP-37NZ1", "CHP-37SAY4", "CHP-46AZ1", "CHP-E372AZ1", "CHP-E37AZ1", "CHP-E46AZ1", "CHP-ES46AZ1", "EQ37WFV", "EQ37XFHV", "EQ37XHV", "EQ46WFV", "EQ46XHV", "EQA37YFTV", "EQA37YFV", "EQA37YHV", "EQA37YSV", "EQA37YV", "EQA46YFV", "EQA46YHV", "EQA46YSV", "EQA46YV", "EQN37YFV", "EQN37YV", "EQN46WFV", "EQN46YFV", "EQN46YV", "EQX37YFV", "EQX46XV", "ET-S370", "ET-S370C", "ET-S460", "ET-S460C", "HE-C30LQFS", "HE-C30LQMS", "HE-C30LQS", "HE-H37LQS", "HE-J37LQS", "HE-J37LZES", "HE-J37LZMS", "HE-J37LZS", "HE-LS37LQS", "HE-S37LQS", "HE-S46LQS", "SRT-B376U-PV", "SRT-B466U-PV", "SRT-N376-2", "SRT-N376-BS2", "SRT-N466-BS2", "SRT-NK376D", "SRT-NK466D", "SRT-S186D", "SRT-S376", "SRT-S376U", "SRT-S376UA", "SRT-S376UZ", "SRT-S466", "SRT-S466U", "SRT-SK184D", "SRT-SK186D", "SRT-SK376D", "SRT-SK376UD", "SRT-SK466D", "SRT-W306D-2", "SRT-W306D-BS2", "SRT-W375", "SRT-W376", "SRT-W465", "SRT-W466", "SRT-WK376D"],
+    "merge_colors": false,
+    "where": {
+      "少人数仕様": ["-"]
+    },
+    "value_map": {
+      "cold_region": {
+        "-": "一般地用",
+        "○": "寒冷地用"
+      },
+      "tank_type": {
+        "-": null
+      }
+    },
+    "fields": {
+      "tank_l": "貯湯容量(L)",
+      "cold_region": "寒冷地仕様",
+      "annual_kwh": "給湯(保温)モード消費電力量(kWh)",
+      "efficiency": "省エネラベリング制度・エネルギー消費効率(%)",
+      "tank_type": "貯湯缶数",
+      "note": "備考"
+    }
+  }
+}

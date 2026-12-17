@@ -51,6 +51,10 @@ CATEGORIES = [
      "where": {"特性・タイプ": "シーリング", "使用光源・種類": "LED"}, "assumed": "年2,000時間の点灯",
      "kwh_note": "消費電力（W、最も明るくしたとき）×年2,000時間（1日約5.5時間。省エネ型製品情報サイトの照明器具の目安電気料金と同じ条件）",
      "size": "特性・取り替えの目安", "genre": "light"},
+    {"id": "ecocute", "name": "エコキュート", "file": "ecocute", "number": 35, "kwh": "給湯(保温)モード消費電力量(kWh)",
+     "where": {"少人数仕様": "-", "寒冷地仕様": "-"},
+     "kwh_note": "給湯保温モードの1年分の消費電力量（お湯を沸かす電気）。条件の違う寒冷地用と少人数仕様の機種は除いています",
+     "size": "貯湯容量(L)", "genre": "ecocute"},
     {"id": "dishwasher", "name": "食洗機", "source": "models", "genre": "dishwasher",
      "kwh_note": "メーカー公式の仕様表にある1回の消費電力量×年{uses}回（1日1回）。水道代は含みません。コースなどの測定条件はメーカー・機種ごとに違うことがあります"},
     {"id": "washer", "name": "洗濯機", "source": "models", "genre": "washer",
@@ -104,6 +108,7 @@ def collect(cat):
     # 区分の追加条件（where）に使う列（例：照明の明るさ）
     fields = Genre(GENRES / cat["genre"])["catalog_csv"]["fields"] if cat.get("genre") and not cat.get("classes") else {}
     wheres = {c["where"]["field"] for c in genre_classes(cat["genre"]) if "where" in c} if fields else set()
+    maps = Genre(GENRES / cat["genre"])["catalog_csv"].get("value_map", {}) if fields else {}  # 文字列の値で分ける条件（寒冷地用など）
     seen = {}
     for row in csv.DictReader(io.StringIO(text)):
         if jdate(row.get("本サイト掲載日")) < SINCE:
@@ -117,7 +122,8 @@ def collect(cat):
         if "hours" in cat:
             kwh = round(kwh * cat["hours"] / 1000, 1)
         size = row.get(cat["size"], "").strip()
-        seen[(row.get("メーカーまたはブランド", ""), model)] = (kwh, size, {f: num(row.get(fields[f])) for f in wheres})  # 同じ型番（色・販路違い）は1件に
+        seen[(row.get("メーカーまたはブランド", ""), model)] = (kwh, size, {f: maps[f].get(row.get(fields[f])) if f in maps else num(row.get(fields[f]))
+                                                                      for f in wheres})  # 同じ型番（色・販路違い）は1件に
     got = time.strftime("%Y-%m-%d", time.localtime(path.stat().st_mtime))
     return list(seen.values()), got
 

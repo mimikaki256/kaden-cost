@@ -136,11 +136,13 @@ def in_class(c, v):
 
 
 def in_where(c, get):
-    """区分の追加条件（where：別の列の min・max。照明の小型機を明るさで分けるなど）に合うか。get は列名から値を返す関数"""
+    """区分の追加条件（where：別の列の min・max か value。照明の小型機を明るさで、エコキュートを寒冷地用かどうかで分けるなど）に合うか。get は列名から値を返す関数"""
     w = c.get("where")
     if not w:
         return True
     v = get(w["field"])
+    if "value" in w:
+        return v == w["value"]
     return v is not None and w.get("min", float("-inf")) <= v <= w.get("max", float("inf"))
 
 

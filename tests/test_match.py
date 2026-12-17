@@ -662,3 +662,21 @@ _m41 = {"maker": "ホタルクス", "model": "HLDZ12203", "variants": "HLDZ12203
 assert not _mg41(_h41("ホタルクス LEDシーリングライト 12畳 HLDZ12203(補修用セード)メーカー純正保守用セード"), _m41, _gs["light"])
 assert _mg41(_h41("ホタルクス LEDシーリングライト 12畳 HLDZ12203 調光 リモコン付き"), _m41, _gs["light"])
 print("OK41")
+
+# エコキュート：型番の後ろの英字の枝番（-BS＝耐塩害、-K＝寒冷地用）は別機種。工事費込み・法人向け・地域限定の出品は使わない（2026-12-18）
+from common import in_where as _iw42
+
+_h42 = lambda name, price=263800: [{"name": name, "price": price, "url": "https://example.com/x", "seller": {"name": "店"}}]
+_m42 = {"maker": "三菱電機", "model": "SRT-S377U", "variants": "SRT-S377U", "tank_l": 370, "cold_region": "一般地用", "annual_kwh": 1280.0}
+_e42 = _gs["ecocute"]
+assert _mg41(_h42("【SRT-S377U】三菱 エコキュート370L フルオートタイプ ※リモコン別売本体のみ ※全国取付工事相談可（旧品番:SRT-S376U）"), _m42, _e42)
+assert _mg41(_h42("三菱 SRT-S377U+RMCB-F6SE エコキュート 370L リモコンセット"), _m42, _e42)
+assert not _mg41(_h42("三菱 エコキュート 商品・製品のみ SRT-S377U-BS 370L フルオートタイプ 塩害地仕様 家庭用"), _m42, _e42)
+assert _mg41(_h42("三菱 エコキュート 商品・製品のみ SRT-S377U-BS 370L フルオートタイプ 塩害地仕様 家庭用"),
+             dict(_m42, model="SRT-S377U-BS", variants="SRT-S377U-BS"), _e42)
+for _n in ("【交換工事費込み】三菱電機 SRT-S377U エコキュート 撤去費込み ※補助金適用後の金額", "【法人名必須】【SRT-S377U】三菱 エコキュート",
+           "【近畿2府4県限定!SRT-S377U】三菱エコキュート", "エコキュート SRT-S377U 本体のみ ●ない場合は後継品にて対応"):
+    assert not _mg41(_h42(_n), _m42, _e42), _n
+_c42 = {"where": {"field": "cold_region", "value": "寒冷地用"}}
+assert _iw42(_c42, {"cold_region": "寒冷地用"}.get) and not _iw42(_c42, _m42.get)
+print("OK42")

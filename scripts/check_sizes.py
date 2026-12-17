@@ -46,6 +46,12 @@ def mismatch(genre_id, m, name):
         v = [x for x in found(NUM + r"\s*(?:L(?![A-Za-z0-9])|リットル)", n) if x >= 8]
         if not near(v, m["capacity_l"], max(2, m["capacity_l"] * 0.03)):
             return f"登録 {m['capacity_l']}L／商品名 {v}L"
+    elif genre_id == "ecocute":
+        v = [x for x in found(NUM + r"\s*(?:L(?![A-Za-z0-9])|リットル)", n) if x >= 150]
+        if not near(v, m["tank_l"], 5):
+            return f"登録 {m['tank_l']}L／商品名 {v}L"
+        if m["cold_region"] == "一般地用" and "寒冷地" in n and "一般地" not in n:
+            return "登録 一般地用／商品名 寒冷地"
     elif genre_id == "tv":
         v = found(NUM + r"\s*(?:V型|V(?![A-Za-z0-9])|インチ|型(?!番|式|名|落))", n)
         if not near(v, m["size_v"], 1):

@@ -10,6 +10,8 @@
     "where": {"列名": ["値", ...]},     … 任意。列の値で絞る
     "fields": {"annual_kwh": "期間消費電力量(kWh)", "cool_kw": "冷房・能力(kW)", ...},
     "annual_kwh_from_watts": {"watts": "watt", "hours": 2000}   … 任意。年間消費電力量の列がないとき W×時間 で作る
+    "value_map": {"cold_region": {"-": "一般地用", "○": "寒冷地用"}}   … 任意。文字列の列の値を読みやすい言葉に置き換える（null は空欄）
+    "merge_colors": false              … 任意。型番の末尾の「-W」などを色違いとみなしてまとめるのをやめる（エコキュートの -BS は耐塩害、-K は寒冷地用）
     "add_new_only": true               … 任意。今の models.csv は書き換えず、未収録の機種だけ末尾に足す（冷蔵庫：カタログ書き起こしを残すため）
   }
 メーカー・型番・愛称・多段階評価点・掲載日は共通の列から取る。
@@ -102,6 +104,9 @@ def read_rows(genre, path, all_dates=False):
              "stars": to_num(row.get(COMMON["stars"]), "float"), "listed_on": listed}
         for key, col in cfg["fields"].items():
             r[key] = to_num(row.get(col), types.get(key, "float"))
+            names = cfg.get("value_map", {}).get(key)
+            if names:  # 「-」も意味のある値（一般地用など）なので、もとの文字列で置き換える
+                r[key] = names.get((row.get(col) or "").strip(), r[key])
         if conv:  # 年間消費電力量の列がないジャンル（照明）：消費電力(W)×年間の使用時間
             w = r.get(conv["watts"])
             r["annual_kwh"] = round(w * conv["hours"] / 1000, 1) if isinstance(w, (int, float)) else None
@@ -142,6 +147,9 @@ def build_models(genre, rows):
             problems.append(f"{model}: 同じ型番で値が食い違うため除外")
             continue
         clean.append(dict(max(rs, key=lambda r: r["listed_on"]), variants=model))
+
+    if not genre["catalog_csv"].get("merge_colors", True):
+        return sorted(clean, key=lambda r: (r[genre["class_field"]], r["maker"], r["model"])), problems
 
     def merge(groups):
         out = []

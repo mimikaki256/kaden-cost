@@ -329,9 +329,19 @@ def is_much_larger(name, liters, ratio):
     return any(float(x) >= liters * ratio for x in sizes)
 
 
+def has_other_suffix(name, models):
+    """型番の後ろに必ず「-BS」「-K」のような英字の枝番が付いているか（枝番のない型番が1つもないか）。
+    エコキュートの枝番は色ではなく、耐塩害・寒冷地用など別の機種を表す（genre.json の search.strict_suffix）"""
+    up = unicodedata.normalize("NFKC", name).upper()
+    found = [m for x in models for m in model_pattern(x).finditer(up)]
+    return bool(found) and all(re.match(r"[\-‐－][A-Z]", up[m.end():]) for m in found)
+
+
 def matching_for_genre(hits, m, genre):
     """genre.json の search 設定で matching を呼ぶ"""
     s = search_for(m, genre)
+    if s.get("strict_suffix"):
+        hits = [h for h in hits if not has_other_suffix(h.get("name", ""), model_names(m))]
     if s.get("max_liters_ratio"):
         hits = [h for h in hits if not is_much_larger(h.get("name", ""), m["capacity_l"], s["max_liters_ratio"])]
     return matching(hits, model_names(m), s.get("exclude_words", []), s.get("accessory_words", []),
