@@ -670,7 +670,8 @@ def build(genres_dir=None, out=None, only=None):
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("暖房の燃料代くらべ", HEATING)])])
         urls.append(HEATING)
     # 本体が安いのにトータルで高くつく理由（解説。数字はすべてこのサイトのデータから）
-    write(REVERSAL, "reversal.html", root="", rv=reversal_data(per_genre, cats), rate=DEFAULT_RATE,
+    # 電気代の解説なので、ガス代で計算するジャンル（energy のあるもの）は入れない
+    write(REVERSAL, "reversal.html", root="", rv=reversal_data([t for t in per_genre if not energy_of(t[0])["gas"]], cats), rate=DEFAULT_RATE,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("トータルコストが逆転する理由", REVERSAL)])])
     urls.append(REVERSAL)
     # 買い替えると電気代はいくら変わるか（data/kaikae.json は scripts/make_kaikae.py で作る）

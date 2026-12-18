@@ -89,7 +89,7 @@ def main():
     load_dotenv()
     appid = os.environ.get("YAHOO_APPID") or sys.exit("YAHOO_APPID が未設定です")
     for g in list_genres(only=a.genre):
-        path = CSV_DIR / f"{g.id}.csv"
+        path = CSV_DIR / f"{g['catalog_csv'].get('csv_name', g.id)}.csv"
         if not g.get("popular_category") or "catalog_csv" not in g.cfg or not path.exists():
             continue
         rows = cheap_rows(appid, g, min(a.cheap, 19), a.start_price, a.query) if a.cheap else fetch_rows(appid, g)[0]

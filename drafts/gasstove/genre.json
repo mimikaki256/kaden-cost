@@ -47,16 +47,28 @@
     "listed_since": "2021-01-01",
     "include_pattern": "^(RTS?|RTE|ETS?|KGD?|PA-)",
     "fields": {
-      "annual_gas_m3": "年間ガス消費量(こんろ+グリル+オーブン)(m3/年)",
-      "grill_waterless": "グリル部機能・水無",
-      "grill_both": "グリル部機能・両面焼き"
+      "annual_kwh": "年間ガス消費量(こんろ+グリル+オーブン)(m3/年)"
     },
     "exclude_models": [
       "RTS-1NDC",
       "RTE-10C",
       "KG-12C"
     ],
-    "include_note": "リンナイの RT・RTS・RTE・ET・ETS・KG・KGD（2021年以降の掲載92行）は、リンナイ公式の製品検索（R.STYLE、rkids.rinnai.jp）で全行が「グリル付ガステーブル」「ガステーブル」「一口ガスコンロ」と確認（2026-12-19）。一口ガスコンロ3機種は比べる相手が違うので載せない。パロマは公式カタログで PA- を確認"
+    "include_note": "リンナイの RT・RTS・RTE・ET・ETS・KG・KGD（2021年以降の掲載92行）は、リンナイ公式の製品検索（R.STYLE、rkids.rinnai.jp）で全行が「グリル付ガステーブル」「ガステーブル」「一口ガスコンロ」と確認（2026-12-19）。一口ガスコンロ3機種は比べる相手が違うので載せない。パロマは公式カタログで PA- を確認",
+    "combine": {
+      "grill": {
+        "columns": [
+          "グリル部機能・水無",
+          "グリル部機能・両面焼き"
+        ],
+        "map": {
+          "○|○": "水なし両面焼き",
+          "○|-": "水なし片面焼き"
+        },
+        "default": "そのほか"
+      }
+    },
+    "csv_name": "gasstove_cook"
   },
   "search": {
     "price_from": 10000,

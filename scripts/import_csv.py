@@ -13,6 +13,10 @@
     "annual_kwh_from_watts": {"watts": "watt", "hours": 2000}   … 任意。年間消費電力量の列がないとき W×時間 で作る
     "value_map": {"cold_region": {"-": "一般地用", "○": "寒冷地用"}}   … 任意。文字列の列の値を読みやすい言葉に置き換える（null は空欄）
     "query_column": true               … 任意。型番の途中の空白を残した検索用の列 query を作る（OHM の電球「LDA4L-G AG58」など）
+    "include_pattern": "^(RT|PA-)"     … 任意。型番がこの正規表現に当たる行だけ載せる（ガステーブル：卓上の型番の頭文字だけ。ビルトインを除く）
+    "combine": {"grill": {"columns": ["列A", "列B"], "map": {"○|○": "値"}, "default": "そのほか"}}
+                                       … 任意。複数の列の値を「|」でつないだ文字列から1つの値を作る（ガステーブルのグリルの区分）
+    "csv_name": "gasstove_cook"        … 任意。catalog_csv/ のファイル名（省略時はジャンルの id）
     "merge_colors": false              … 任意。型番の末尾の「-W」などを色違いとみなしてまとめるのをやめる（エコキュートの -BS は耐塩害、-K は寒冷地用）
     "add_new_only": true               … 任意。今の models.csv は書き換えず、未収録の機種だけ末尾に足す（冷蔵庫：カタログ書き起こしを残すため）
   }
@@ -62,7 +66,7 @@ def download(genre):
     r.raise_for_status()
     if "csv" not in r.headers.get("Content-Type", ""):
         sys.exit(f"CSV ではない応答です: {r.headers.get('Content-Type')}")
-    path = CSV_DIR / f"{genre.id}.csv"
+    path = CSV_DIR / f"{cfg.get('csv_name', genre.id)}.csv"
     path.write_bytes(r.content)
     print(f"ダウンロード → {path}（{len(r.content):,} バイト）")
     time.sleep(1)
@@ -86,6 +90,11 @@ def to_num(s, typ):
     return int(v) if typ == "int" else round(v, 2)
 
 
+def field_keys(cfg):
+    """models.csv に書く機種ごとの値の列（fields と combine）"""
+    return list(cfg["fields"]) + list(cfg.get("combine", {}))
+
+
 def read_rows(genre, path, all_dates=False):
     cfg = genre["catalog_csv"]
     types = {s["key"]: s.get("type", "float") for s in genre["specs"]}
@@ -99,6 +108,8 @@ def read_rows(genre, path, all_dates=False):
             continue
         if cfg.get("exclude_pattern") and re.search(cfg["exclude_pattern"], unicodedata.normalize(
                 "NFKC", f"{row[COMMON['model']].strip()} {row.get(COMMON['nickname'], '')}")):
+            continue
+        if cfg.get("include_pattern") and not re.search(cfg["include_pattern"], row[COMMON["model"]].strip()):
             continue
         listed = jdate(row.get(COMMON["listed_on"]))
         if since and (not listed or listed < since):
@@ -114,6 +125,9 @@ def read_rows(genre, path, all_dates=False):
             names = cfg.get("value_map", {}).get(key)
             if names:  # 「-」も意味のある値（一般地用など）なので、もとの文字列で置き換える
                 r[key] = names.get((row.get(col) or "").strip(), r[key])
+        for key, cb in cfg.get("combine", {}).items():
+            raw = "|".join((row.get(col) or "").strip() for col in cb["columns"])
+            r[key] = cb["map"].get(raw, cb.get("default"))
         if conv:  # 年間消費電力量の列がないジャンル（照明）：消費電力(W)×年間の使用時間
             w = r.get(conv["watts"])
             r["annual_kwh"] = round(w * conv["hours"] / 1000, 1) if isinstance(w, (int, float)) else None
@@ -142,7 +156,7 @@ def drop_old_conflicts(genre, path, rows):
 
 
 def build_models(genre, rows):
-    keys = [k for k in genre["catalog_csv"]["fields"]]
+    keys = field_keys(genre["catalog_csv"])
     problems = []
     by_model = defaultdict(list)
     for r in rows:
@@ -223,7 +237,7 @@ def add_new(genre, models, checked):
         rows = list(reader)
     n_old = len(rows)
     makers = {r["maker"].lower(): r["maker"] for r in rows}
-    perf = [k for k in genre["catalog_csv"]["fields"] if k != "doors"]
+    perf = [k for k in field_keys(genre["catalog_csv"]) if k != "doors"]
 
     def same(r, o):
         try:
@@ -280,7 +294,7 @@ def main():
         if "catalog_csv" not in g.cfg:
             print(f"[{g.id}] genre.json に catalog_csv がないため飛ばします")
             continue
-        path = download(g) if a.download else CSV_DIR / f"{g.id}.csv"
+        path = download(g) if a.download else CSV_DIR / f"{g['catalog_csv'].get('csv_name', g.id)}.csv"
         if not path.exists():
             sys.exit(f"{path} がありません。--download を付けて実行してください")
         rows, skipped = read_rows(g, path)
@@ -304,7 +318,7 @@ def main():
                 for row in csv.DictReader(f):
                     if "確認" in (row.get("checked_on") or "") and SOURCE not in row["checked_on"]:
                         kept[row["model"]] = row["checked_on"]
-        cols = ["maker", "model"] + [k for k in g["catalog_csv"]["fields"]] + ["annual_kwh", "stars", "nickname", "listed_on",
+        cols = ["maker", "model"] + field_keys(g["catalog_csv"]) + ["annual_kwh", "stars", "nickname", "listed_on",
                                                                                 "checked_on", "variants"]
         if g["catalog_csv"].get("query_column"):
             cols.append("query")

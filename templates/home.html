@@ -5,7 +5,7 @@
 {% block main %}
 <section class="hero">
   <h1>本体価格＋電気代で、<em>本当に安い家電</em>がわかる</h1>
-  <p>冷蔵庫やエアコンのように電気を使い続ける家電は、本体が安くても、使っているあいだの電気代で逆転することがあります。このサイトでは、本体の最安値（毎日自動で取得）に、国の省エネデータから計算した電気代を足した<strong>トータルコスト</strong>で機種を並べています。</p>
+  <p>冷蔵庫やエアコンのように電気を使い続ける家電は、本体が安くても、使っているあいだの電気代で逆転することがあります。このサイトでは、本体の最安値（毎日自動で取得）に、国の省エネデータから計算した電気代を足した<strong>トータルコスト</strong>で機種を並べています。{% set gg = genres|selectattr("cfg.energy")|list %}{% if gg %}{% for x in gg %}{{ x.name }}{% if not loop.last %}・{% endif %}{% endfor %}はガス代で計算しています。{% endif %}</p>
   <p class="eqline">トータルコスト ＝ 本体最安値 ＋ 消費電力量 × 電気料金単価 × 使用年数</p>
   <div class="features">
     {% if reversal %}<a href="{{ reversal }}"><b>逆転のしくみ</b><span>本体が安いのに、トータルでは高くつくのはなぜ？</span></a>{% endif %}
