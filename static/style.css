@@ -349,6 +349,9 @@ table.heat-bands td, table.heat-bands th { white-space: nowrap; }
   .hero h1 { font-size: 23px; }
   h2 { font-size: 17px; }
   main > section, .pricebox { padding: 18px 14px; }
+  /* 指で押しやすく：機種名はセルの幅いっぱい、Amazon・楽天の小さいボタンは高さ28px以上 */
+  table.rank td.name a { display: block; padding: 6px 0; margin: -6px 0; }
+  .amzmini { line-height: 2.4; }
   .genres > section.genre { padding: 18px 14px 14px; }
   table.rank th.hide-sp, table.rank td.hide-sp, table.nums .hide-sp, .amzmini .hide-sp { display: none; }
   table.rank th, table.rank td { padding: 9px 5px; font-size: 12.5px; }
