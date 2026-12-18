@@ -454,7 +454,7 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
         if args.dry_run:
             print(f"--- {m['model']}: totalResultsAvailable={total_hits} 取得{len(hits)}件")
             for h in hits[:5]:
-                print(f"    {h.get('price')}円 {h.get('name', '')[:60]}")
+                print(f"    {h.get('price')}円 送料={(h.get('shipping') or {}).get('name')} {h.get('name', '')[:60]}")
                 print(f"      url={h.get('url', '')[:120]}")
                 print(f"      カテゴリ={(h.get('genreCategory') or {}).get('id')} {(h.get('genreCategory') or {}).get('name')}")
         ok = matching_for_genre(hits, m, genre)
@@ -479,7 +479,8 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
             })
             if args.dry_run:
                 print(f"    写真: {image_shop} {image}（最安値の店: {(best.get('seller') or {}).get('name')}、候補{len(ok)}件）")
-            print(f"[ok] {m['model']}: {best['price']:,}円" + (f" {best.get('name', '')[:60]}" if args.dry_run else ""))
+            print(f"[ok] {m['model']}: {best['price']:,}円"
+                  + (f" 送料={(best.get('shipping') or {}).get('name')} {best.get('name', '')[:60]}" if args.dry_run else ""))
         else:
             print(f"[none] {m['model']}: 該当なし")
         history = history[-genre.get("price_history_days", 365):]
