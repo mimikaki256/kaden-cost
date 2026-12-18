@@ -15,7 +15,7 @@
   },
   "default_years": 5,
   "years_basis": "部品の保有期間",
-  "years_source": "リンナイのグリル付ガステーブル（型式の呼び RT64JH。KGM64・KGDM64・KSR640・NTM64・BKM77 など）の取扱説明書に「補修用性能部品の保有期間 製造打ち切り後5年」（rkids.rinnai.jp で公開の取扱説明書で確認、2026-12-18）",
+  "years_source": "リンナイのグリル付ガステーブル（型式の呼び RT64JH。KGM64・KGDM64・KSR640・NTM64・BKM77 など）の取扱説明書に「補修用性能部品の保有期間 製造打ち切り後5年」（rkids.rinnai.jp で公開の取扱説明書で確認、2026-12-18）。パロマも「ガステーブルコンロ総合カタログ」2025年版（paloma.co.jp）に「製造打ち切り後、5年間保有」（2026-12-19 確認）",
   "caution": "都市ガス用の価格で比べています。LPガス用は型番が同じでも別の商品で、ガス代の単価も大きく違います。",
   "class_name": "グリル",
   "class_field": "grill",
@@ -41,7 +41,7 @@
   "catalog_csv": {
     "number": 13,
     "listed_since": "2021-01-01",
-    "include_pattern": "^(RTS?|RTE|ETS?|KGD?|PA-|IC-)",
+    "include_pattern": "^(RTS?|RTE|ETS?|KGD?|PA-)",
     "fields": {
       "annual_gas_m3": "年間ガス消費量(こんろ+グリル+オーブン)(m3/年)",
       "grill_waterless": "グリル部機能・水無",
