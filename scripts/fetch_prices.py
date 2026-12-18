@@ -35,6 +35,8 @@ INTERVAL = 2.0  # 公式の上限は1秒1リクエストだが、1.2秒間隔で
 MAX_MINUTES = 300  # これを過ぎたら残りの機種をやめて終える（GitHub Actions は6時間で打ち切られ、取得済みの価格も保存されないため）
 RECENT_DAYS = 14  # この日数以内に価格が取れた機種は毎日調べる
 ROTATE_DAYS = 7  # それ以外（販売終了など）は、この日数に1回だけ調べる（機種ごとに曜日をずらす）
+MAX_CHECKS = 4000  # 1回に調べる機種の目安。超えそうなら、最近価格が取れた機種を1日おきにする（下の due_today の thin）
+# 2026-12-18 は3,738機種で223分（429の待ちを含む）。当番が一巡すると約5,000〜6,400機種になり MAX_MINUTES を超える見込みのため
 CATCH_UP_DAYS = 2  # 定期取得が抜けた日の当番の機種を、次の回で一緒に調べるときの上限（当番の日数。多いと MAX_MINUTES に収まらない）
 WAITS_429 = [60, 60, 120, 240, 240]  # 429 のときの待ち秒数（10〜40秒では解けず、約1分で解けることが多い）
 
@@ -389,15 +391,32 @@ def rotation_dates(covered, today):
     return [(day - dt.timedelta(days=i)).isoformat() for i in range(behind - 1, -1, -1)][:CATCH_UP_DAYS]
 
 
-def due_today(m, genre, today, rotation=None):
-    """最近価格が取れた機種は毎日、それ以外は ROTATE_DAYS 日に1回（型番から決まる日）だけ調べる"""
-    if has_recent(load_history(m["slug"], genre.prices_dir), today):
+def due_today(m, genre, today, rotation=None, thin=False):
+    """最近価格が取れた機種は毎日、それ以外は ROTATE_DAYS 日に1回（型番から決まる日）だけ調べる
+
+    thin … 調べる機種が MAX_CHECKS を超えるとき。最近価格が取れた機種も1日おき（型番から決まる偶数日か奇数日）にする。
+    時間切れで後ろのジャンルだけ毎日調べられなくなるより、全機種の価格を2日に1回は新しくするほうがよいため。
+    """
+    if any(rotation_day(m, d) for d in rotation or [today]):
         return True
-    return any(rotation_day(m, d) for d in rotation or [today])
+    if not has_recent(load_history(m["slug"], genre.prices_dir), today):
+        return False
+    return not thin or zlib.crc32(m["slug"].encode()) % 2 == dt.date.fromisoformat(today).toordinal() % 2
 
 
-def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=None):
-    """1ジャンル分を調べて保存する。rotation … 今回調べる当番の日付（省略時は今日だけ）。返り値は（全機種, 調べた結果, 時間切れか）"""
+def count_due(genres, today, rotation):
+    """定期取得で今日調べる機種の数（間引きなしのとき）"""
+    n = 0
+    for g in genres:
+        models = load_models(g)
+        hot = popular_slugs(g, models)
+        n += sum(m["slug"] in hot or due_today(m, g, today, rotation) for m in models)
+    return n
+
+
+def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=None, thin=False):
+    """1ジャンル分を調べて保存する。rotation … 今回調べる当番の日付（省略時は今日だけ）。thin … due_today を参照。
+    返り値は（全機種, 調べた結果, 時間切れか）"""
     rotation = rotation or [today]
     models = all_models = load_models(genre)
     checks, timeout = {}, False
@@ -414,8 +433,9 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
     elif not (args.model or args.all):
         total = len(models)
         hot = popular_slugs(genre, models)  # 人気機種の表に載る機種は、価格がまだなくても毎日調べる
-        models = [m for m in models if m["slug"] in hot or due_today(m, genre, today, rotation)]
-        print(f"[{genre.id}] 今日調べる機種: {len(models)}/{total}（価格が取れていない機種は{ROTATE_DAYS}日に1回）")
+        models = [m for m in models if m["slug"] in hot or due_today(m, genre, today, rotation, thin)]
+        print(f"[{genre.id}] 今日調べる機種: {len(models)}/{total}（価格が取れていない機種は{ROTATE_DAYS}日に1回"
+              + ("、価格が取れている機種も1日おき" if thin else "") + "）")
     found = 0
     for i_model, m in enumerate(models):
         if time.monotonic() > deadline:
@@ -514,20 +534,24 @@ def main():
         sys.exit("ジャンルが見つかりません")
     # 全ジャンルの定期取得か（一部の機種だけの取得では、要約も当番の記録も書き換えない）
     full = not (args.genre or args.limit or args.model or args.dry_run or args.popular or args.genres)
-    rotation = [today]
+    rotation, thin = [today], False
     if full:
         runs = load_runs()
         rotation = rotation_dates((runs[0].get("rotated") or runs[0]["date"]) if runs else None, today)
         print(f"当番の日付: {'・'.join(rotation)}")
+        due = count_due(genres, today, rotation)
+        thin = due > MAX_CHECKS
+        print(f"今日調べる機種: {due}（目安{MAX_CHECKS}）" + ("→ 価格が取れている機種は1日おきにする" if thin else ""))
     start = time.monotonic()
     results, timeout = [], False
     for g in genres:
-        models, checks, cut = fetch_genre(g, appid, aff, args, today, start + MAX_MINUTES * 60, rotation)
+        models, checks, cut = fetch_genre(g, appid, aff, args, today, start + MAX_MINUTES * 60, rotation, thin)
         results.append((g, models, checks))
         timeout = timeout or cut
     if full:
         try:
-            write_report(results, today, (time.monotonic() - start) / 60, COUNTS["429"], timeout, rotated=rotation[-1])
+            write_report(results, today, (time.monotonic() - start) / 60, COUNTS["429"], timeout, rotated=rotation[-1],
+                         thin=thin)
         except Exception as e:  # 要約の失敗で、取得済みの価格のコミットを止めない
             print(f"[error] 要約を書けなかった: {e!r}")
 

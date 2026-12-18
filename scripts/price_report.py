@@ -95,6 +95,8 @@ def find_alerts(surveys, run, prev):
     out = []
     if run["timeout"]:
         out.append("時間の上限に達したため、途中で取得を終えた")
+    if run.get("thin"):
+        out.append("調べる機種が多いため、価格が取れている機種も1日おきに調べた（調べた機種数が前回より減る）")
     for s in surveys:
         a, b = s["all"], ((prev or {}).get("genres") or {}).get(s["id"])
         if not a["checked"] and a["total"]:
@@ -158,12 +160,13 @@ def render(surveys, run, runs):
     return "\n".join(out)
 
 
-def write_report(results, today, minutes, n429, timeout=False, path=REPORT, rotated=None):
+def write_report(results, today, minutes, n429, timeout=False, path=REPORT, rotated=None, thin=False):
     """results … [(genre, models, checks)]。同じ日に2回動いたら、その日の記録を置き換える。
 
-    rotated … 週1回の当番の機種を、どの日付の分まで調べ終えたか（次の回が続きから調べるために残す）"""
+    rotated … 週1回の当番の機種を、どの日付の分まで調べ終えたか（次の回が続きから調べるために残す）
+    thin … 価格が取れている機種も1日おきに調べた回か（fetch_prices.py の MAX_CHECKS）"""
     surveys = [survey(g, ms, checks, today) for g, ms, checks in results]
     run = {"date": today, "minutes": round(minutes), "n429": n429, "timeout": timeout, "rotated": rotated or today,
-           "genres": {s["id"]: s["all"] for s in surveys}}
+           "thin": thin, "genres": {s["id"]: s["all"] for s in surveys}}
     runs = ([run] + [r for r in load_runs(path) if r["date"] != today])[:KEEP_RUNS]
     Path(path).write_text(render(surveys, run, runs), encoding="utf-8", newline="\n")

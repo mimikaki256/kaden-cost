@@ -128,6 +128,13 @@ assert due_today({"slug": "priced"}, _G, "2026-12-15")
 days = [(_dt.date(2026, 12, 15) + _dt.timedelta(d)).isoformat() for d in range(ROTATE_DAYS * 2)]
 for slug in ("old", "never"):
     assert sum(due_today({"slug": slug}, _G, d) for d in days) == 2, slug  # 2週間で2回
+# 調べる機種が多い日（thin）は、価格が取れている機種も1日おき。当番の日は必ず調べる
+save_history("recent", [{"date": "2026-12-14", "price": 50000}], _G.prices_dir)
+two = ["2026-12-15", "2026-12-16"]
+assert sum(due_today({"slug": "recent"}, _G, d) for d in two) == 2
+assert sum(due_today({"slug": "recent"}, _G, d, thin=True) for d in two) >= 1
+for slug in ("old", "never"):
+    assert sum(due_today({"slug": slug}, _G, d, thin=True) for d in days) == 2, slug
 print("OK10")
 
 # 一括CSVの取り込み：色コードはまとめ、エアコンの販路記号（AAS/ARS）はまとめない
