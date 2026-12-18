@@ -103,6 +103,8 @@ def price_chart_svg(history, w=400, h=170):
     days = [dt.date.fromisoformat(d).toordinal() for d, _ in pts]
     prices = [p for _, p in pts]
     lo, hi = min(prices), max(prices)
+    if lo == hi:
+        h = 90  # 値が変わっていなければ低いグラフにする
     pad = (hi - lo) * 0.12 or max(hi * 0.05, 1)  # 値が同じなら真ん中に横線
     vlo, vhi = lo - pad, hi + pad
     L, R, T, B = 8, 12, 8, 26  # 余白（左・右・上・下）
