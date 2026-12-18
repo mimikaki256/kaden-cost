@@ -765,4 +765,5 @@ _p48 = [(_a48, {"n": 1, "drop": {"rate": 0.3}}), (_a48, {"n": 2, "drop": {"rate"
         (_b48, {"n": 4, "drop": {"rate": 0.05}})]
 assert [m["n"] for _, m in _htd48(_p48, n=6, per_genre=2)] == [1, 3, 4]
 assert [m["n"] for _, m in _htd48(_p48, n=2, per_genre=2)] == [1, 3] and _htd48([], 6, 2) == []
+assert _htd48([(_a48, {"n": 5, "drop": {"rate": 0.45}})] + _p48, n=6, per_genre=2)[0][1]["n"] == 1  # 4割以上の下落は出さない
 print("OK48")
