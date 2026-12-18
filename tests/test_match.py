@@ -739,3 +739,14 @@ assert _o46["price"] == 38280 and _o46["priceCurrency"] == "JPY" and _o46["avail
 assert _o46["url"] == "https://store.shopping.yahoo.co.jp/shop/1.html" and _o46["seller"]["name"] == "店"
 assert _pl46("https://example.com", "reizouko", dict(_m46, latest=None)) is None
 print("OK46")
+
+# サイトの点検（check_site.py）：h1 は1つ、見出しの段を飛ばさない、img には alt（飾りは alt=""）（2026-12-18）
+from check_site import check_page as _cp47, strip_code as _sc47
+
+assert _cp47('<h1>a</h1><h2>b</h2><h3>c</h3><h2>d</h2><img src="x" alt="">') == []
+assert _cp47('<h2>b</h2>') == ["h1 が0個"]
+assert _cp47('<h1>a</h1><h1>b</h1>') == ["h1 が2個"]
+assert _cp47('<h1>a</h1><h3>c</h3>') == ["見出しが h1 から h3 に飛ぶ"]
+assert _cp47('<h1>a</h1><img src="x">') == ["alt のない img"]
+assert _cp47(_sc47('<h1>a</h1><script>const s = "<h1>";</script><!-- <h1> -->')) == []
+print("OK47")
