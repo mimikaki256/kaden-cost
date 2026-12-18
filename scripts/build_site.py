@@ -508,6 +508,22 @@ def build(genres_dir=None, out=None, only=None):
                   pop_date=pop_date, prev_c=classes[i - 1] if i else None,
                   next_c=classes[i + 1] if i + 1 < len(classes) else None,
                   root="../../", groot="../", top_n=10**6, full=True, ld=ld)
+        # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
+        def cost_key(x):
+            k = [x["latest"]["price"], x["annual_kwh"]] + ([x["kwh_per_use"], x["water_per_use"]] if usage else [])
+            return [int(v) if isinstance(v, float) and v.is_integer() else v for v in k]
+        cls_keys = {c["id"]: [cost_key(x) for x in c["ranked"]] for c in classes}
+        mdef = {"g": gid, "rate": gctx["rate"], "years": gctx["years"], "ymax": g.get("max_years") or 20,
+                **({"uses": usage["default_uses"], "water": usage.get("default_water_yen_per_m3")} if usage else {})}
+
+        def model_js(m):
+            if not m["rank"]:
+                return None
+            xs = list(m["near"]) + ([m["vs"]["base"]] if m["vs"] else [])
+            return json.dumps({**mdef, "me": m["slug"], "base": m["vs"]["base"]["slug"] if m["vs"] else None,
+                               "m": {x["slug"]: cost_key(x) for x in xs + [m]}, "cls": cls_keys[m["cls"]["id"]]},
+                              separators=(",", ":"))
+
         for m in models:
             mpath = f"{gid}/models/{m['slug']}.html"
             crumbs = [top, gcrumb] + ([(m["cls"]["label"], f"{gid}/class/{m['cls']['id']}.html")] if m["cls"] else []) \
@@ -515,7 +531,7 @@ def build(genres_dir=None, out=None, only=None):
             ld = [breadcrumb_ld(base, crumbs)]
             if m["latest"]:
                 ld.append(product_ld(base, gid, m))
-            write(mpath, "model.html", **gctx, m=m, chart=price_chart_svg(m["history"]),
+            write(mpath, "model.html", **gctx, m=m, mjs=model_js(m), chart=price_chart_svg(m["history"]),
                   root="../../", groot="../", ld=ld)
         # 価格が取れている機種だけをサイトマップに載せる（価格なしのページはnoindex）
         urls += ([f"{gid}/"] if priced else []) + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \

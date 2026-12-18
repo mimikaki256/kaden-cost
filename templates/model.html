@@ -8,10 +8,10 @@
 <h1>{{ m.maker }} {{ m.model }}</h1>
 {% if m.rank %}
 <p class="rankline">
-  <span class="rk" data-r="{{ m.rank }}">総額の安さ<b>{{ m.rank }}</b>位</span>
+  <span class="rk" id="my-rk" data-r="{{ m.rank }}">総額の安さ<b>{{ m.rank }}</b>位</span>
   {% if m.pop_rank %}<span class="rk" data-r="{{ m.pop_rank }}">人気<b>{{ m.pop_rank }}</b>位</span>{% endif %}
-  {% if m.pop_rank and m.rank <= dup_n %}<span class="dup">★ 人気も安さも上位</span>{% endif %}
-  <small>{{ m.cls.label }}で価格のある{{ m.rank_of }}機種中（{{ years }}年使った場合）{% if m.pop_rank and m.rank <= dup_n %}。「人気も安さも上位」は、人気の上位5機種のうち、総額の安い順でも{{ dup_n }}位以内の機種です{% endif %}</small>
+  {% if m.pop_rank %}<span class="dup" id="my-dup"{% if m.rank > dup_n %} hidden{% endif %}>★ 人気も安さも上位</span>{% endif %}
+  <small>{{ m.cls.label }}で価格のある{{ m.rank_of }}機種中（<span class="yrs">{{ years }}</span>年使った場合）{% if m.pop_rank and m.rank <= dup_n %}。「人気も安さも上位」は、人気の上位5機種のうち、総額の安い順でも{{ dup_n }}位以内の機種です{% endif %}</small>
 </p>
 {% endif %}
 
@@ -32,39 +32,40 @@
 </div>
 
 <section>
-<h2>{{ years }}年トータルコスト</h2>
+<h2><span><span class="yrs">{{ years }}</span>年トータルコスト</span></h2>
+<p class="saved" id="saved" hidden>入力した値で計算中（ほかのページも同じ値）<button type="button" id="reset">初期値に戻す</button></p>
 <table class="spec">
   <tr><th>本体価格</th><td>{% if m.latest %}{{ m.latest.price|yen }}円{% else %}—{% endif %}</td></tr>
-  <tr><th>{% if m.annual_water_cost is not none %}電気代＋水道代{% else %}電気代{% endif %}（{{ years }}年）</th><td>{{ (m.annual_cost * years)|yen }}円</td></tr>
-  <tr class="sum"><th>合計</th><td>{% if m.total %}{{ m.total|yen }}円{% else %}—{% endif %}</td></tr>
+  <tr><th>{% if m.annual_water_cost is not none %}電気代＋水道代{% else %}電気代{% endif %}（<span class="yrs">{{ years }}</span>年）</th><td><span id="t-run">{{ (m.annual_cost * years)|yen }}</span>円</td></tr>
+  <tr class="sum"><th>合計</th><td>{% if m.total %}<span id="t-sum">{{ m.total|yen }}</span>円{% else %}—{% endif %}</td></tr>
 </table>
-<p class="note">{% if usage %}1回あたり {{ m.kwh_per_use|num }}kWh × {{ rate }}円/kWh{% if m.water_per_use is not none %} ＋ {{ m.water_per_use|num }}L × {{ usage.default_water_yen_per_m3 }}円/m³{% endif %}、年{{ usage.default_uses }}回 ＝ 年間 {{ m.annual_cost|yen }}円（電気代 {{ m.annual_elec|yen }}円{% if m.annual_water_cost is not none %}・水道代 {{ m.annual_water_cost|yen }}円{% endif %}）で計算。{% else %}{{ g.kwh_label }} {{ m.annual_kwh|num }}kWh × {{ rate }}円/kWh ＝ 年間 {{ m.annual_cost|yen }}円で計算。{% endif %}使用年数{{ years }}年は{{ g.name }}の{{ g.years_basis or "目安" }}です（<a href="{{ root }}about.html#years">根拠</a>）。</p>
+<p class="note">{% if usage %}1回あたり {{ m.kwh_per_use|num }}kWh × <span class="n-rate">{{ rate }}</span>円/kWh{% if m.water_per_use is not none %} ＋ {{ m.water_per_use|num }}L × <span class="n-water">{{ usage.default_water_yen_per_m3 }}</span>円/m³{% endif %}、年<span class="n-uses">{{ usage.default_uses }}</span>回 ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円（電気代 <span class="n-el">{{ m.annual_elec|yen }}</span>円{% if m.annual_water_cost is not none %}・水道代 <span class="n-wc">{{ m.annual_water_cost|yen }}</span>円{% endif %}）で計算。{% else %}{{ g.kwh_label }} {{ m.annual_kwh|num }}kWh × <span class="n-rate">{{ rate }}</span>円/kWh ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円で計算。{% endif %}使用年数の初期値{{ years }}年は{{ g.name }}の{{ g.years_basis or "目安" }}です（<a href="{{ root }}about.html#years">根拠</a>）。</p>
 
 {% if m.vs %}
 <h2 class="sub">同じ{{ g.class_name }}の本体最安モデルとの比較</h2>
 <p>
-  本体最安の<a href="{{ m.vs.base.slug }}.html">{{ m.vs.base.maker }} {{ m.vs.base.model }}</a>と比べると、本体は{{ m.vs.diff_price|yen }}円高く、電気代は年{{ m.vs.diff_cost|abs|yen }}円{% if m.vs.diff_cost > 0 %}安い{% else %}高い{% endif %}です。
-  {% if m.vs.payback %}本体の差額は<b>約{{ "%.1f"|format(m.vs.payback) }}年</b>で電気代の差で取り戻せる計算です。{% else %}電気代の面でも有利になりません。{% endif %}
+  本体最安の<a href="{{ m.vs.base.slug }}.html">{{ m.vs.base.maker }} {{ m.vs.base.model }}</a>と比べると、本体は{{ m.vs.diff_price|yen }}円高く、<span id="vs-t">電気代は年{{ m.vs.diff_cost|abs|yen }}円{% if m.vs.diff_cost > 0 %}安い{% else %}高い{% endif %}です。
+  {% if m.vs.payback %}本体の差額は<b>約{{ "%.1f"|format(m.vs.payback) }}年</b>で電気代の差で取り戻せる計算です。{% else %}電気代の面でも有利になりません。{% endif %}</span>
 </p>
 {% endif %}
 </section>
 
 {% if m.near and m.near|length > 1 %}
 <section>
-<h2>{{ years }}年総額が近い機種</h2>
-<p class="note">同じ{{ g.class_name }}（{{ m.cls.label }}）で、{{ years }}年総額の順位が近い機種です。色の付いた行がこの機種（{{ m.rank }}位）です。</p>
+<h2><span><span class="yrs">{{ years }}</span>年総額が近い機種</span></h2>
+<p class="note">同じ{{ g.class_name }}（{{ m.cls.label }}）で、<span class="yrs">{{ years }}</span>年総額の順位が近い機種です。色の付いた行がこの機種（<span class="me-rk">{{ m.rank }}</span>位）です。</p>
 <div class="tablewrap">
 <table class="rank near">
-  <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r">{{ years }}年総額</th><th class="r">この機種との差</th></tr></thead>
+  <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">この機種との差</th></tr></thead>
   <tbody>
   {% for x in m.near %}
-  <tr{% if x is sameas m %} class="me"{% endif %}>
+  <tr data-slug="{{ x.slug }}"{% if x is sameas m %} class="me"{% endif %}>
     <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
     <td class="name">{% if x is sameas m %}<span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a>{% endif %}</td>
     <td class="r hide-sp">{{ x[g.class_field]|num }}{{ g.class_unit }}</td>
     <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>
-    <td class="r">{% if x is sameas m %}<b class="metag">この機種</b>{% else %}{% if x.total >= m.total %}+{{ (x.total - m.total)|yen }}{% else %}−{{ (m.total - x.total)|yen }}{% endif %}円{% endif %}</td>
+    <td class="r df">{% if x is sameas m %}<b class="metag">この機種</b>{% else %}{% if x.total >= m.total %}+{{ (x.total - m.total)|yen }}{% else %}−{{ (m.total - x.total)|yen }}{% endif %}円{% endif %}</td>
   </tr>
   {% endfor %}
   </tbody>
@@ -99,3 +100,5 @@
 </section>
 {% endif %}
 {% endblock %}
+{% block scripts %}{% if mjs %}<script>const MODEL = {{ mjs|safe }};</script>
+<script src="{{ root }}static/recalc.js?v={{ asset_v }}"></script>{% endif %}{% endblock %}

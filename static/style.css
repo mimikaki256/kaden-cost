@@ -105,6 +105,7 @@ main > h2 { margin-top: 32px; }
 .formula input { width: 4.6em; font: inherit; font-size: 16px; font-weight: 700; text-align: right; padding: 5px 9px; border: 1px solid var(--line2); background: #fff; border-radius: 8px; color: var(--ink); }
 .formula input:hover { border-color: var(--brand); }
 .formula input:focus { outline: 0; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-100); }
+.saved { margin: 0 0 10px; font-size: 12px; color: var(--brand-d); }
 .formula .saved { margin: 0; padding: 0 18px 12px; font-size: 12px; color: var(--brand-d); }
 .saved button, .filter .fst button { margin-left: 8px; font: inherit; font-size: 12px; padding: 2px 10px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; color: var(--ink2); cursor: pointer; }
 .saved button:hover, .filter .fst button:hover { border-color: var(--brand); color: var(--brand); }
