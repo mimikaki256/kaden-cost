@@ -12,6 +12,8 @@
   const storage = name => { try { const s = window[name], k = 'kc:t'; s.setItem(k, '1'); s.removeItem(k); return s; } catch (e) { return null; } };
   const ls = storage('localStorage'), ss = storage('sessionStorage');
   const get = (s, k) => { try { return s ? s.getItem(k) : null; } catch (e) { return null; } };
+  // 年数・回数は整数（小数を入れても、保存・読み込み・計算のどこでも小数点以下を切り捨てて、全ページで同じ値にする）
+  const num = (k, x) => (x == null || x === '') ? NaN : /^kc:(years|uses):/.test(k) ? parseInt(x, 10) : parseFloat(x);
   const put = (s, k, v) => { try { if (s) v == null ? s.removeItem(k) : s.setItem(k, v); } catch (e) { /* 保存できなくても計算は続ける */ } };
   if (typeof MODEL !== 'undefined') { modelPage(MODEL); return; }
   if (typeof DATA === 'undefined') { // サイトのトップ：一覧は初期値で計算。入力した値が保存されていれば、その旨を1行出す
@@ -32,7 +34,7 @@
     .filter(([e]) => e);
   const valid = (e, v) => v !== '' && isFinite(v) && +v >= +(e.min || -Infinity) && +v <= +(e.max || Infinity);
   const savedEl = document.getElementById('saved');
-  const showSaved = () => { if (savedEl) savedEl.hidden = inputs.every(([e]) => +e.value === +e.defaultValue); };
+  const showSaved = () => { if (savedEl) savedEl.hidden = inputs.every(([e, k]) => num(k, e.value) === +e.defaultValue); };
   // 1機種は2行（tr[data-slug] と、その次の内訳の棒 tr.br）。棒の長さは表の中の最大の総額を100%とする
   function read(t, cost, years) {
     return [...t.querySelectorAll('tr[data-slug]')].map(r => {
@@ -56,7 +58,7 @@
   function recalc() {
     const rate = parseFloat(rateEl.value) || 0;
     const years = parseInt(yearsEl.value) || 0;
-    const uses = usesEl ? (parseFloat(usesEl.value) || 0) : 0;
+    const uses = usesEl ? (parseInt(usesEl.value, 10) || 0) : 0;
     const water = waterEl ? (parseFloat(waterEl.value) || 0) : 0;
     // 計算の順番は build_site.py と同じにする（浮動小数点の誤差まで一致させ、初期値の表と1円もずれないように）
     const cost = d => (usesEl && d.kpu != null)
@@ -179,9 +181,14 @@
   const update = () => loadMore().then(() => { recalc(); filter(); });
   document.getElementById('calc')?.addEventListener('focusin', () => loadMore(), { once: true });
   inputs.forEach(([e, k]) => e.addEventListener('input', () => {
-    if (valid(e, e.value)) put(ls, k, +e.value === +e.defaultValue ? null : e.value);
+    const n = num(k, e.value);
+    if (valid(e, n)) put(ls, k, n === +e.defaultValue ? null : String(n));
     showSaved();
     update();
+  }));
+  inputs.forEach(([e, k]) => e.addEventListener('change', () => { // 入力を終えたら、計算に使った整数を欄に出す
+    const n = num(k, e.value);
+    if (/^kc:(years|uses):/.test(k) && isFinite(n) && String(n) !== e.value) e.value = n;
   }));
   if (savedEl) document.getElementById('reset').addEventListener('click', () => {
     inputs.forEach(([e, k]) => { e.value = e.defaultValue; put(ls, k, null); });
@@ -190,8 +197,8 @@
   // ページを開いたとき：保存した値があれば入れて計算し直す
   let changed = false;
   inputs.forEach(([e, k]) => {
-    const v = get(ls, k);
-    if (v != null && valid(e, v) && +v !== +e.value) { e.value = v; changed = true; }
+    const v = num(k, get(ls, k));
+    if (valid(e, v) && v !== +e.value) { e.value = v; changed = true; }
   });
   showSaved();
   filter();
@@ -204,8 +211,8 @@
     let diff = false;
     Object.entries(keys).forEach(([n, [k, lo, hi]]) => {
       if (M[n] == null) return;
-      const x = get(ls, k);
-      v[n] = (x != null && x !== '' && isFinite(x) && +x >= lo && +x <= hi) ? +x : M[n];
+      const x = num(k, get(ls, k));
+      v[n] = (isFinite(x) && x >= lo && x <= hi) ? x : M[n];
       if (v[n] !== M[n]) diff = true;
     });
     // t = [本体価格, 年間kWh, (1回のkWh, 1回のL)]
@@ -237,6 +244,8 @@
     set('.me-rk', myRank);
     const dup = document.getElementById('my-dup');
     if (dup) dup.hidden = myRank > DUP_N;
+    const dn = document.getElementById('my-dupnote');
+    if (dn) dn.hidden = myRank > DUP_N;
     const vs = document.getElementById('vs-t'), base = M.base && M.m[M.base];
     if (vs && base) {
       const dc = cost(base) - cost(me), dp = me[0] - base[0];
