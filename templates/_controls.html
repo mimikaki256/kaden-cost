@@ -1,6 +1,6 @@
 <div class="formula">
   <div class="cap">数字を変えるとランキングが並び替わります</div>
-  <form class="eq" onsubmit="return false">
+  <form class="eq" id="calc" data-g="{{ g.id }}" onsubmit="return false">
     <span class="term">本体最安値</span><span class="op">＋</span>
     {% if usage %}
     <span class="op">（</span><span class="term">1回の電力量</span><span class="op">×</span>
@@ -16,6 +16,13 @@
     <label class="term"><input type="number" id="years" value="{{ years }}" min="1" max="{{ g.max_years or 20 }}" aria-label="使う年数"> 年</label><span class="op">＝</span>
     <span class="term res">トータルコスト</span>
   </form>
+  <p class="saved" id="saved" hidden>入力した値で計算中（ほかのページも同じ値）<button type="button" id="reset">初期値に戻す</button></p>
   <details class="foot"><summary>初期値の根拠と説明</summary><div class="in">電気料金単価の初期値{{ rate }}円/kWhは、家電公取協の目安単価です。<br>使用年数の初期値{{ g.default_years }}年：{% if g.years_short %}{{ g.years_short }}{% else %}{{ g.name }}の{{ g.years_basis or "目安" }}です。{% endif %}（<a href="{{ root }}about.html#years">詳しく</a>）{% if usage %}<br>{{ usage.uses_label }}の初期値{{ usage.default_uses }}回{% if usage.water_field %}・水道料金単価の初期値{{ usage.default_water_yen_per_m3 }}円/m³{% endif %}（<a href="{{ root }}about.html#usage">根拠</a>）{% endif %}<br>{% if usage %}どれも{% else %}どちらも{% endif %}自分の使い方に合わせて変えられます。{% if reversal %}<a href="{{ root }}{{ reversal }}">本体が安いのにトータルで高くなるのはなぜ？</a>{% endif %}</div></details>
 </div>
+<form class="filter" id="filter" data-top="{{ '' if full else top_n }}" onsubmit="return false">
+  <span class="cap">絞り込み</span>
+  <select id="f-mk" aria-label="メーカー"><option value="">全メーカー</option></select>
+  <label>本体<input type="number" id="f-max" inputmode="numeric" min="0" step="1000" placeholder="上限なし" aria-label="本体価格の上限">円以下</label>
+  <p class="fst" id="f-st" hidden><span></span><button type="button" id="f-clr">解除</button></p>
+</form>
 {% if g.caution %}<p class="caution">{{ g.caution|safe }}</p>{% endif %}

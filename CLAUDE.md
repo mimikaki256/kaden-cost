@@ -52,7 +52,7 @@
 - `scripts/make_heating.py`：「暖房の燃料代くらべ」（`danbou-nenryouhi.html`）のデータ `data/heating.json` を一括CSV（エアコン・石油ストーブ number=12・ガスストーブ number=11）から作る。燃料代はページのJS（`static/heating.js`、build_site.py の `heating_tables` と同じ計算）で、利用者が変えられる単価から計算。単価の初期値と出典はスクリプトの `PRICES`、発熱量は都市ガス45MJ/m³（東京ガスのプレスリリースで確認）・LPガス102MJ/m³（経産省の審議会資料、検索結果の抜粋で確認）
 - `scripts/import_catalog.py`：【冷蔵庫専用・旧方式】`genres/reizouko/catalog/*.txt` から `genres/reizouko/models.csv` を作る。色違いは基本型番にまとめ、`variants` 列に色コード付き型番を残す
 - `scripts/common.py`：共通処理（`Genre` クラス、`list_genres`、`load_models` など）
-- `templates/`、`static/style.css`、`static/recalc.js`（単価・年数を変えたときの再計算）：全ジャンル共通の見た目（スマホ優先）
+- `templates/`、`static/style.css`、`static/recalc.js`（単価・年数を変えたときの再計算・値の保存・絞り込み）：全ジャンル共通の見た目（スマホ優先）
 - `tests/test_match.py`：型番照合のテスト／`tests/make_sample.py`：架空データ（冷蔵庫＋架空エアコンの2ジャンル）でのプレビュー（出力は tests/out/・tests/sample_genres/、コミットしない）
 - `.claude/launch.json`：プレビュー用サーバー（sample-site → tests/out、public-site → public）。file:// で直接開くと深い階層のページでCSSが効かないため
 - `.github/workflows/update.yml`：GitHub Actions の設定（毎日4:17 JST に価格取得→ビルド→GitHub Pages）
@@ -156,7 +156,9 @@
   - 見送り：石油ストーブ・ガスストーブ（同じ熱量なら燃料代がほぼ同じで、登録も据付の機種が中心）、ガス・石油の給湯器（資格のいる工事が前提で、機種も1万4千件と多い）、ルーター（データが空）、ビデオ・DVDレコーダー（古い）
 - [ ] **サイトの充実度・SEO・読者の満足度を上げる**（2026-12-18 ユーザーの指示「自動開発の内容はサイトの充実度とSEO対策、読者の満足度を上げる。ただ、長文にはならないように」）。上の新しい家電の種類と交互に、1回で終わる大きさで進める。どれも文章は1〜2行まで
   - 読者：電気料金単価・使用年数を変えたら、ほかのページでも同じ値で計算する（ブラウザに保存。今はページを移ると初期値に戻る）
+    - 済（2026-12-18 手動・並行）：recalc.js が入力値を localStorage に保存（電気・水道の単価はサイト共通 `kc:rate`・`kc:water`、年数・回数はジャンルごと `kc:years:<ジャンル>`）。保存値の計算中は1行の表示と「初期値に戻す」。機種ページは固定の初期値のまま
   - 読者：ランキングをメーカーと本体価格の上限で絞り込む（ブラウザの中だけで動かす）
+    - 済（2026-12-18 手動・並行）：計算式の下にメーカー・本体○円以下の絞り込み（総額の表だけ。同じジャンルの中で sessionStorage に保つ）。順位は絞り込む前のまま。ジャンルのトップは各区分の上位10機種の中からだけ選ぶ（全機種は区分ページで）
   - 読者：機種ページの価格推移を小さな折れ線グラフにする（今は表だけ）
   - 読者：区分ページに「ひとつ小さい・大きい区分」への切り替えを付ける（大きさで迷う人向け）
   - SEO：機種ページの description に実際の数字（最安値・年間電気代・総額）を入れる（検索結果で中身が分かるように）

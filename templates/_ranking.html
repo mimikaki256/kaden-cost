@@ -48,6 +48,7 @@
     {% endif %}
   </table>
   </div>
+  <p class="muted fnone" hidden>{% if full %}条件に合う機種はありません。{% else %}上位{{ top_n }}機種に条件に合う機種はありません。{% endif %}</p>
   {% else %}
   <p class="muted">価格を取得できた機種がまだありません。</p>
   {% endif %}
