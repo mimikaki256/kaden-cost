@@ -14,7 +14,7 @@ scripts/build_site.py ──▶ public/
         │                    ├ index.html            … サイトのトップ（ジャンル一覧）
         │                    ├ about.html            … 計算方法・出典
         │                    └ <ジャンル>/            … ジャンルのトップ・容量帯別・機種ページ
-        │                        ├ more.html          … ジャンルのトップで最初は隠す行（値を変えたときに読み込む）
+        │                        ├ more.html          … 11位以下のうち、単価・年数などを変えると上位10に入りうる機種（値を変えたときに読み込む）
         │                        └ class/<区分>.json   … 区分の機種一覧（機種ページの「比べる」欄が読み込む）
         │
 GitHub Actions が毎日 4:17 に上の2つを実行して、GitHub Pages に公開
@@ -77,7 +77,7 @@ python scripts/check_prices.py             # 照合ルールを変えたあと�
 
 ## 冷蔵庫の収録データ
 
-`genres/reizouko/models.csv` には、資源エネルギー庁「省エネ性能カタログ 2025年版」（2025年10月下旬までの登録製品）の電気冷蔵庫（間冷式の全容量帯と501L以上）から **797機種**を収録済みです。
+`genres/reizouko/models.csv` には、資源エネルギー庁「省エネ性能カタログ 2025年版」（2025年10月下旬までの登録製品）の電気冷蔵庫（間冷式の全容量帯と501L以上）を元にしています（収録数は 2026-12-18 時点で1,402機種。今の数はサイトに表示）。
 
 - 書き起こした元データは `genres/reizouko/catalog/*.txt`。`python scripts/import_catalog.py genres/reizouko/catalog/*.txt --checked "省エネ性能カタログ2025年版"` で models.csv を作り直せます（冷蔵庫専用）
 - 色違い（基本型番と性能が同じもの）は1機種にまとめ、`variants` 列に色コード付きの型番を残しています
