@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}ページが見つかりません｜{{ site.site_name }}{% endblock %}
 {% block description %}お探しのページは見つかりませんでした。{% endblock %}
 {% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block main %}
 <h1>ページが見つかりません</h1>
-<p>お探しのページは移動または削除された可能性があります。販売が終了した機種のページは、表示しなくなることがあります。</p>
+<p>ページは移動または削除されました。下のジャンルから探せます。</p>
 <ul>
   <li><a href="{{ root }}index.html">トップページ</a></li>
-  {% for x in genres %}<li><a href="{{ root }}{{ x.id }}/index.html">{{ x.name }}のトータルコストランキング</a></li>
+  {% for x in genres %}<li><a href="{{ root }}{{ x.id }}/index.html">{{ icon(x.id) }}{{ x.name }}のトータルコストランキング</a></li>
   {% endfor %}<li><a href="{{ root }}about.html">計算方法・出典</a></li>
 </ul>
 {% endblock %}

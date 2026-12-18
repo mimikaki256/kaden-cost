@@ -807,3 +807,11 @@ _l51b = {"date": "2026-12-18", "price": 20000, "url": "https://store.shopping.ya
 assert _pd51(_h51 + [_l51b], _l51b) is None  # 店が替わっただけ
 assert _pd51(_h51, {"date": "2026-12-18", "price": 20000}) is None  # URL がない
 print("OK51")
+
+# サイトマップの lastmod は実際に中身が変わった日（機種＝最新の価格の日付）。なければ既定値（2026-12-18）
+from build_site import sitemap_xml as _sx52
+
+_x52 = _sx52("https://e.com", ["", "a/models/x.html"], {"a/models/x.html": "2026-12-10"}, "2026-12-18")
+assert "<loc>https://e.com/a/models/x.html</loc><lastmod>2026-12-10</lastmod>" in _x52
+assert "<loc>https://e.com/</loc><lastmod>2026-12-18</lastmod>" in _x52
+print("OK52")

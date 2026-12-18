@@ -17,6 +17,7 @@ import datetime as dt
 import json
 import os
 import shutil
+import subprocess
 import statistics
 import urllib.parse
 from pathlib import Path
@@ -457,6 +458,28 @@ def popular_models(genre, models, classes, today):
     return {"items": items, "date_jp": f"{d.year}年{d.month}月{d.day}日"}
 
 
+
+def git_date(path):
+    """ファイルの最終コミット日（YYYY-MM-DD）。浅い clone・git なしのときは None"""
+    try:
+        sh = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT,
+                            capture_output=True, text=True, timeout=30).stdout.strip()
+        if sh != "false":
+            return None
+        r = subprocess.run(["git", "log", "-1", "--format=%cs", "--", path], cwd=ROOT,
+                           capture_output=True, text=True, timeout=30)
+        return r.stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def sitemap_xml(base, urls, lastmod, default):
+    """lastmod は実際に中身が変わった日（なければ default）"""
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(f"  <url><loc>{base}/{u}</loc><lastmod>{lastmod.get(u, default)}</lastmod></url>\n" for u in urls)
+            + "</urlset>\n")
+
+
 def build(genres_dir=None, out=None, only=None):
     site = load_site()
     today = dt.datetime.now(JST).date()
@@ -492,6 +515,7 @@ def build(genres_dir=None, out=None, only=None):
         p.write_text(env.get_template(tpl).render(**base_ctx, **ctx), encoding="utf-8")
 
     urls = ["", "about.html"]
+    lastmod = {}
     # 価格のある機種がある区分（"ジャンル/区分"）。ない区分のページは noindex なので、ほかのページからリンクしない
     priced_cls = base_ctx["priced_cls"] = set()
     summary = []  # トップページ用：ジャンルごとの概要
@@ -595,6 +619,16 @@ def build(genres_dir=None, out=None, only=None):
         # 価格が取れている機種だけをサイトマップに載せる（価格なしのページはnoindex）
         urls += ([f"{gid}/"] if priced else []) + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
             + [f"{gid}/models/{m['slug']}.html" for m in models if m["latest"]]
+        # サイトマップの lastmod：機種＝最新の価格の日付、区分・ジャンル＝その中の最大
+        for m in models:
+            if m["latest"]:
+                lastmod[f"{gid}/models/{m['slug']}.html"] = m["latest"]["date"]
+        for c in classes:
+            if c["ranked"]:
+                lastmod[f"{gid}/class/{c['id']}.html"] = max(m["latest"]["date"] for m in c["ranked"])
+        gdates = [m["latest"]["date"] for m in models if m["latest"]]
+        if gdates:
+            lastmod[f"{gid}/"] = max(gdates)
         tops = [(c, c["ranked"][0]) for c in classes if c["ranked"]]
         # トップページでは1つの区分の1位だけを見せ、ほかは折りたたむ。見せるのは人気順の上位10機種に
         # いちばん多く入っている区分（人気順がなければ、価格のある機種がいちばん多い区分）
@@ -651,12 +685,15 @@ def build(genres_dir=None, out=None, only=None):
     # 404 はどの階層のURLでも表示されるため、リンクは base_url からの絶対パスにする
     write("404.html", "404.html", root=f"{base}/", canonical=False)
     shutil.copytree(ROOT / "static", out / "static")
-    (out / "sitemap.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"  <url><loc>{base}/{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls)
-        + "</urlset>\n",
-        encoding="utf-8",
-    )
+    # 価格で中身が変わるページ（トップ・逆転の解説）＝全機種の最新の価格の日付。
+    # data/*.json から作るページ＝そのファイルの最終コミット日、計算方法＝テンプレートの最終コミット日
+    newest = max(lastmod.values(), default=today.isoformat())
+    lastmod.setdefault("", newest)
+    lastmod.setdefault(REVERSAL, newest)
+    for u, f in ((COST_RANKING, "data/cost_ranking.json"), (HEATING, "data/heating.json"),
+                 (KAIKAE, "data/kaikae.json"), ("about.html", "templates/about.html")):
+        lastmod.setdefault(u, git_date(f) or newest)
+    (out / "sitemap.xml").write_text(sitemap_xml(base, urls, lastmod, today.isoformat()), encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
     print(f"ビルド完了 → {out}")
 
