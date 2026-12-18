@@ -5,7 +5,9 @@
 // メーカー・本体価格の上限での絞り込みは、同じジャンルの中だけで保つ（sessionStorage）。順位は絞り込む前のまま
 (function () {
   const DUP_N = 5; // build_site.py の DUP_N と同じ値
-  const fmt = n => Math.round(n).toLocaleString('ja-JP');
+  // 丸めは build_site.py（Python の round：ちょうど .5 は偶数へ）と同じにして、初期値の表と1円ずれないようにする
+  const rnd = n => { const f = Math.floor(n), d = n - f; return d > 0.5 || (d === 0.5 && f % 2) ? f + 1 : f; };
+  const fmt = n => rnd(n).toLocaleString('ja-JP');
   // 保存できない環境（プライベートモード・Cookie禁止など）では保存せずに動かす
   const storage = name => { try { const s = window[name], k = 'kc:t'; s.setItem(k, '1'); s.removeItem(k); return s; } catch (e) { return null; } };
   const ls = storage('localStorage'), ss = storage('sessionStorage');
@@ -198,6 +200,12 @@
       v[n] = (x != null && x !== '' && isFinite(x) && +x >= lo && +x <= hi) ? +x : M[n];
       if (v[n] !== M[n]) diff = true;
     });
+    // t = [本体価格, 年間kWh, (1回のkWh, 1回のL)]
+    const elec = t => (t.length > 2 && t[2] != null) ? t[2] * v.rate * v.uses : t[1] * v.rate;
+    const wat = t => (t.length > 2 && t[2] != null && v.water != null) ? (t[3] || 0) / 1000 * v.water * v.uses : 0;
+    const cost = t => elec(t) + wat(t);
+    const tot = t => t[0] + cost(t) * v.years;
+    compare(M, v, cost, tot);
     if (!diff) return;
     const saved = document.getElementById('saved');
     if (saved) {
@@ -207,11 +215,6 @@
         location.reload();
       });
     }
-    // t = [本体価格, 年間kWh, (1回のkWh, 1回のL)]
-    const elec = t => (t.length > 2 && t[2] != null) ? t[2] * v.rate * v.uses : t[1] * v.rate;
-    const wat = t => (t.length > 2 && t[2] != null) ? (t[3] || 0) / 1000 * v.water * v.uses : 0;
-    const cost = t => elec(t) + wat(t);
-    const tot = t => t[0] + cost(t) * v.years;
     const all = M.cls.map(tot);
     const rank = x => 1 + all.filter(y => y < x - 0.5).length;
     const me = M.m[M.me], myTot = tot(me), myRank = rank(myTot);
@@ -243,5 +246,60 @@
         tb.append(r);
       });
     }
+  }
+
+  // 機種ページ：同じ区分のほかの機種と並べる（区分の機種一覧 class/<区分>.json は、欄が見えそうになったら読み込む）
+  function compare(M, v, cost, tot) {
+    const box = document.getElementById('cmp');
+    if (!box || !window.fetch) return;
+    const sel = document.getElementById('cmp-sel'), out = document.getElementById('cmp-out');
+    const qs = [...box.querySelectorAll('button[data-q]')];
+    const cw = M.water != null ? '電気代＋水道代' : '電気代';
+    const me = M.m[M.me];
+    const esc = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+    let list = null, loading = null;
+    box.hidden = false;
+    function load() {
+      if (!loading) loading = fetch(box.dataset.src).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
+        // x = [slug, メーカーの番号, 型番, 本体価格, 年間kWh, (1回のkWh, 1回のL)]
+        list = j.m.map(x => ({ slug: x[0], name: j.mk[x[1]] + ' ' + x[2], t: x.slice(3) }));
+        list.forEach(o => o.tot = tot(o.t));
+        list.sort((a, b) => a.tot - b.tot);
+        list.forEach((o, i) => { if (o.slug !== M.me) sel.add(new Option((i + 1) + '位 ' + o.name, o.slug)); });
+        const best = list[0], body = list.reduce((a, b) => b.t[0] < a.t[0] ? b : a);
+        qs.forEach(b => {
+          const o = b.dataset.q === 'best' ? best : body;
+          b.hidden = o.slug === M.me || (b.dataset.q === 'body' && body === best); // この機種自身・総額1位と同じなら出さない
+          b.dataset.slug = o.slug;
+        });
+      }).catch(() => { loading = null; box.hidden = true; });
+      return loading;
+    }
+    function show(slug) {
+      const o = list && list.find(x => x.slug === slug);
+      if (!o) { out.innerHTML = ''; return; }
+      sel.value = slug;
+      const dp = me[0] - o.t[0], dc = cost(o.t) - cost(me), dt = tot(me) - tot(o.t);
+      const y = n => '年' + fmt(Math.abs(n)) + '円';
+      let line;
+      if (Math.abs(dp) < 1 && Math.abs(dc) < 0.5) line = '本体価格も' + cw + 'も同じです。';
+      else if (dp > 0 && dc > 0) line = '本体が' + fmt(dp) + '円高いが、' + cw + 'が' + y(dc) + '安く、約' + (dp / dc).toFixed(1) + '年で逆転します。';
+      else if (dp < 0 && dc < 0) line = '本体が' + fmt(-dp) + '円安いが、' + cw + 'が' + y(dc) + '高く、約' + (dp / dc).toFixed(1) + '年で逆転します。';
+      else if (dp >= 0 && dc <= 0) line = '本体も' + cw + 'も高いか同じで、逆転しません。';
+      else line = '本体も' + cw + 'も安いか同じで、逆転しません。';
+      const row = (h, a, b) => '<tr><th>' + h + '</th><td>' + a + '</td><td>' + b + '</td></tr>';
+      out.innerHTML = '<table class="spec cmpt"><tr><th></th><th>この機種</th><th><a href="' + esc(o.slug) + '.html">' + esc(o.name) + '</a></th></tr>'
+        + row('本体価格', fmt(me[0]) + '円', fmt(o.t[0]) + '円')
+        + row('年間' + cw, fmt(cost(me)) + '円', fmt(cost(o.t)) + '円')
+        + row('<span class="yrs">' + v.years + '</span>年総額', '<b>' + fmt(tot(me)) + '円</b>', '<b>' + fmt(tot(o.t)) + '円</b>')
+        + '</table><p class="cmpl">この機種は' + line + '<span class="muted">（' + v.years + '年総額は' + (Math.abs(dt) < 0.5 ? '同じ' : fmt(Math.abs(dt)) + '円' + (dt < 0 ? '安い' : '高い')) + '）</span></p>';
+    }
+    sel.addEventListener('change', () => show(sel.value));
+    qs.forEach(b => b.addEventListener('click', () => load().then(() => show(b.dataset.slug))));
+    ['pointerdown', 'focusin'].forEach(e => box.addEventListener(e, load, { once: true }));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '400px' });
+      io.observe(box);
+    } else load();
   }
 })();

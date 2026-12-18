@@ -75,6 +75,13 @@
 </section>
 {% endif %}
 
+{% if m.rank and m.rank_of > 1 %}{# 同じ区分のほかの機種と並べる。中身は recalc.js が作る（JS がなければ出さない） #}
+<section class="cmp" id="cmp" data-src="{{ groot }}class/{{ m.cls.id }}.json" hidden>
+<h2>ほかの機種と比べる</h2>
+<p class="cmpq"><button type="button" data-q="best">総額1位</button><button type="button" data-q="body">本体最安</button><select id="cmp-sel" aria-label="比べる機種"><option value="">同じ{{ g.class_name }}の機種を選ぶ</option></select></p>
+<div id="cmp-out"></div>
+</section>
+{% endif %}
 <section>
 <h2>スペック</h2>
 <table class="spec">

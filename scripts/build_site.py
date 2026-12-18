@@ -541,10 +541,21 @@ def build(genres_dir=None, out=None, only=None):
         # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
         def cost_key(x):
             k = [x["latest"]["price"], x["annual_kwh"]] + ([x["kwh_per_use"], x["water_per_use"]] if usage else [])
+            k = [round(v, 4) if isinstance(v, float) else v for v in k]
             return [int(v) if isinstance(v, float) and v.is_integer() else v for v in k]
         cls_keys = {c["id"]: [cost_key(x) for x in c["ranked"]] for c in classes}
         mdef = {"g": gid, "rate": gctx["rate"], "years": gctx["years"], "ymax": g.get("max_years") or 20,
                 **({"uses": usage["default_uses"], "water": usage.get("default_water_yen_per_m3")} if usage else {})}
+
+        # 機種ページの「ほかの機種と比べる」用：区分ごとの機種名と計算用の値（総額の安い順）。機種ページが必要になったときに読み込む
+        for c in classes:
+            if c["ranked"]:
+                mks = sorted({x["maker"] for x in c["ranked"]})
+                p = out / gid / "class" / f"{c['id']}.json"
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(json.dumps({"mk": mks, "m": [[x["slug"], mks.index(x["maker"]), x["model"]] + cost_key(x)
+                                                          for x in c["ranked"]]},
+                                        ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
         def model_js(m):
             if not m["rank"]:
