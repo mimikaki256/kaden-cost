@@ -35,7 +35,6 @@ POPULAR_N = 5  # 人気の機種：区分ごとに出す数
 DUP_N = 5  # 人気の機種のうち、総額の安い順でもこの順位以内なら行に色と「人気も安さも上位」を付ける（recalc.js にも同じ値）
 HOME_DROPS = 6  # トップページの「値下がりした機種」の数
 HOME_DROPS_PER_GENRE = 2  # そのうち1ジャンルから載せる数の上限
-HOME_DROP_MAX_RATE = 0.4  # トップには、これ以上の下落は出さない（1週間で4割以上は、別の出品の価格や取得の仕方の変化のことが多い）
 NEAR_N = 5  # 機種ページ：総額の順位が近い機種の表に、この機種も含めて何機種を出すか
 COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキングのページ
 HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
@@ -258,14 +257,24 @@ def priced_neighbors(classes, i):
             next((x for x in classes[i + 1:] if x["ranked"]), None))
 
 
+def listing_key(url):
+    """出品を見分けるURL。バリューコマースの報酬付きリンク（…&vc_url=商品URL）は中の商品URLにする
+    （2026-12-18 から価格履歴の url がこの形になったため、同じ出品でも前日までと文字列が違う）"""
+    q = urllib.parse.parse_qs(urllib.parse.urlsplit(url or "").query).get("vc_url")
+    return q[0] if q else url
+
+
 def price_drop(history, latest):
-    """最新価格が直前 DROP_DAYS 日の最高値より下がっていれば {prev, drop, rate} を返す"""
-    if not latest:
+    """最新価格が、同じ出品の直前 DROP_DAYS 日の最高値より下がっていれば {prev, drop, rate} を返す。
+    最安値の出品が別の店に替わっただけのものは数えない。照合ルールや相場外れの判定を直したときに、
+    前は外していた安い出品や、前は拾っていた高い出品と入れ替わり、値下がりのように見えるため（2026-12-18 確認）"""
+    if not latest or not latest.get("url"):
         return None
     end = dt.date.fromisoformat(latest["date"])
     start = end - dt.timedelta(days=DROP_DAYS)
+    key = listing_key(latest["url"])
     prev = [e["price"] for e in history
-            if e.get("price") and start <= dt.date.fromisoformat(e["date"]) < end]
+            if e.get("price") and start <= dt.date.fromisoformat(e["date"]) < end and listing_key(e.get("url")) == key]
     if not prev:
         return None
     hi = max(prev)
@@ -406,7 +415,7 @@ def home_top_drops(pairs, n=HOME_DROPS, per_genre=HOME_DROPS_PER_GENRE):
     1つのジャンルで埋まらないよう、ジャンルごとに per_genre 機種まで"""
     out, cnt = [], {}
     for g, m in sorted(pairs, key=lambda t: -t[1]["drop"]["rate"]):
-        if m["drop"]["rate"] < HOME_DROP_MAX_RATE and cnt.get(g.id, 0) < per_genre:
+        if cnt.get(g.id, 0) < per_genre:
             cnt[g.id] = cnt.get(g.id, 0) + 1
             out.append((g, m))
     return out[:n]
@@ -636,7 +645,7 @@ def build(genres_dir=None, out=None, only=None):
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("買い替えると電気代はいくら変わるか", KAIKAE)])])
         urls.append(KAIKAE)
     write("index.html", "home.html", summary=summary, root="", drops=home_top_drops(home_drops),
-          drop_days=DROP_DAYS, drop_min_rate=DROP_MIN_RATE, drop_min_yen=DROP_MIN_YEN, drop_max_rate=HOME_DROP_MAX_RATE)
+          drop_days=DROP_DAYS, drop_min_rate=DROP_MIN_RATE, drop_min_yen=DROP_MIN_YEN)
     write("about.html", "about.html", root="",
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("計算方法・出典", "about.html")])])
     # 404 はどの階層のURLでも表示されるため、リンクは base_url からの絶対パスにする

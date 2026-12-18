@@ -765,7 +765,6 @@ _p48 = [(_a48, {"n": 1, "drop": {"rate": 0.3}}), (_a48, {"n": 2, "drop": {"rate"
         (_b48, {"n": 4, "drop": {"rate": 0.05}})]
 assert [m["n"] for _, m in _htd48(_p48, n=6, per_genre=2)] == [1, 3, 4]
 assert [m["n"] for _, m in _htd48(_p48, n=2, per_genre=2)] == [1, 3] and _htd48([], 6, 2) == []
-assert _htd48([(_a48, {"n": 5, "drop": {"rate": 0.45}})] + _p48, n=6, per_genre=2)[0][1]["n"] == 1  # 4割以上の下落は出さない
 print("OK48")
 
 # 買い替えの比較：エコキュートは少人数仕様を除き、寒冷地用かどうかで区分を分ける。電球は W×2,000時間（2026-12-18）
@@ -793,3 +792,18 @@ assert [x and x["id"] for x in _pn50(_cs50, 1)] == ["a", "c"]
 assert [x and x["id"] for x in _pn50(_cs50, 2)] == ["a", None]
 assert [x and x["id"] for x in _pn50(_cs50, 3)] == ["c", None]
 print("OK50")
+
+# 値下がりは同じ出品（URL。報酬付きリンクは中の商品URL）の価格だけで比べる。最安値の店が替わっただけでは数えない（2026-12-18）
+from build_site import price_drop as _pd51
+
+_v51 = "https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=1&pid=2&vc_url=https%3A%2F%2Fstore.shopping.yahoo.co.jp%2Fa%2Fx.html"
+_h51 = [{"date": "2026-12-15", "price": 30000, "url": "https://store.shopping.yahoo.co.jp/b/x.html"},
+        {"date": "2026-12-16", "price": 25000, "url": "https://store.shopping.yahoo.co.jp/a/x.html"},
+        {"date": "2026-12-17", "price": 24000, "url": "https://store.shopping.yahoo.co.jp/a/x.html"}]
+_l51 = {"date": "2026-12-18", "price": 20000, "url": _v51}
+_d51 = _pd51(_h51 + [_l51], _l51)
+assert _d51 and _d51["prev"] == 25000 and _d51["drop"] == 5000  # 別の店の30,000円とは比べない
+_l51b = {"date": "2026-12-18", "price": 20000, "url": "https://store.shopping.yahoo.co.jp/c/x.html"}
+assert _pd51(_h51 + [_l51b], _l51b) is None  # 店が替わっただけ
+assert _pd51(_h51, {"date": "2026-12-18", "price": 20000}) is None  # URL がない
+print("OK51")

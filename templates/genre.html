@@ -21,7 +21,7 @@
 {% if drops %}
 <section class="cls" id="drops">
   <h2>値下がりした機種<span class="count">直近{{ drop_days }}日</span></h2>
-  <p class="note">最新の本体最安値が、その前{{ drop_days }}日間の最高値より{{ (drop_min_rate * 100)|int }}%以上（かつ{{ drop_min_yen|yen }}円以上）下がった機種を、下落率の大きい順に表示しています。</p>
+  <p class="note">最安値の出品の価格が、同じ出品のその前{{ drop_days }}日間の最高値より{{ (drop_min_rate * 100)|int }}%以上（かつ{{ drop_min_yen|yen }}円以上）下がった機種を、下落率の大きい順に表示しています。最安値の店が替わっただけの機種は含みません。</p>
   <div class="tablewrap">
   <table class="rank drops">
     <thead><tr><th>機種</th><th class="r hide-sp">{{ g.class_name }}</th><th class="r">本体最安値</th><th class="r">値下がり</th><th class="r hide-sp">{{ years }}年総額</th></tr></thead>
