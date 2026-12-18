@@ -750,3 +750,19 @@ assert _cp47('<h1>a</h1><h3>c</h3>') == ["見出しが h1 から h3 に飛ぶ"]
 assert _cp47('<h1>a</h1><img src="x">') == ["alt のない img"]
 assert _cp47(_sc47('<h1>a</h1><script>const s = "<h1>";</script><!-- <h1> -->')) == []
 print("OK47")
+
+# トップページの値下がり：下落率の大きい順に、1ジャンル HOME_DROPS_PER_GENRE 機種まで（2026-12-18）
+from build_site import home_top_drops as _htd48
+
+
+class _G48:
+    def __init__(self, i):
+        self.id = i
+
+
+_a48, _b48 = _G48("a"), _G48("b")
+_p48 = [(_a48, {"n": 1, "drop": {"rate": 0.3}}), (_a48, {"n": 2, "drop": {"rate": 0.2}}), (_a48, {"n": 3, "drop": {"rate": 0.25}}),
+        (_b48, {"n": 4, "drop": {"rate": 0.05}})]
+assert [m["n"] for _, m in _htd48(_p48, n=6, per_genre=2)] == [1, 3, 4]
+assert [m["n"] for _, m in _htd48(_p48, n=2, per_genre=2)] == [1, 3] and _htd48([], 6, 2) == []
+print("OK48")
