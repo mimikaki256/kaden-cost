@@ -173,7 +173,8 @@
       "B級品",
       "個セット",
       "補修用",
-      "保守用"
+      "保守用",
+      "RA93"
     ],
     "accessory_words": [],
     "accessory_price_max": 0,
@@ -192,7 +193,7 @@
   "catalog_csv": {
     "number": 33,
     "listed_since": "2022-01-01",
-    "older_models": ["LDA7N-G-E17/W-6T5", "LDG12N-G-10V4", "LDT6D-G/S/T6", "LDT6L-G-E17/S/T6", "LDT6L-G/S/T6", "LDT8D-G/S/T6", "LDT8L-G/S/T6", "LDT8N-G/S/T6"],
+    "older_models": ["LDA2D-G-E17IS51", "LDA2L-G-E17-2T5", "LDA2L-G-E17IS51", "LDA2L-GAG27", "LDA2N-G-E17-2T5", "LDA3D-GAG52", "LDA3D-GAG6", "LDA3L-GAG52", "LDA3L-GAG6", "LDA3N-GAG52", "LDA4D-G-4T5", "LDA4D-G-4T6", "LDA4D-G/DAG93", "LDA4D-GAG27", "LDA4L-GAG27", "LDA4N-G-4T5", "LDA4N-GAG27", "LDA5D-GAG52", "LDA5D-GAG6", "LDA5L-G-4T5", "LDA5L-G/W-4T5", "LDA5L-GAG52", "LDA5L-GAG53", "LDA5L-GAG6", "LDA5L-GAG96", "LDA5N-GAG52", "LDA5N-GAG53", "LDA7D-GAG52", "LDA7L-GAG52", "LDA7L-GAG53", "LDA7N-G-6T5", "LDA7N-G-E17/W-6T5", "LDA7N-GAG52", "LDA7N-GAG53", "LDA8D-GAG6", "LDA8L-GAG6", "LDG12N-G-10V4", "LDT6D-G/S/T6", "LDT6L-G-E17/S/T6", "LDT6L-G/S/T6", "LDT8D-G/S/T6", "LDT8L-G/S/T6", "LDT8N-G/S/T6"],
     "merge_colors": false,
     "query_column": true,
     "exclude_pattern": "2個|\\dP\\b|V\\dR?P\\b|[NL]2P",
