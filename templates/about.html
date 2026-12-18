@@ -53,7 +53,7 @@
 <dl class="sources">
 {% for x in genres %}
   <dt>{{ x.name }}</dt>
-  <dd>{{ x.energy_source }}</dd>
+  <dd>{{ x.energy_source|safe }}</dd>
 {% endfor %}
 </dl>
 </section>
