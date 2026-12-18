@@ -692,3 +692,14 @@ for _n in ("東芝 LED電球 LDA7L-G/K60V1 (1個)", "LDA7N-G-6T6 E26 60形 810lm
 assert _qn43({"model": "LDA4L-GAG58", "query": "LDA4L-G AG58"}, {"search": {}}) == ["LDA4L-G AG58"]
 assert _qn43({"model": "SRT-S377U"}, {"search": {}}) == ["SRT-S377U"]
 print("OK43")
+
+# 「未使用/パネル付き」（転売店の未使用品）・「箱悪特価」・「配送/設置エリア 東京23区 限定」（設置料込み）の出品は使わない（2026-12-18）
+from fetch_prices import is_restricted as _ir44
+
+assert _ir44("【未使用/パネル付き】DAIKIN/ダイキン ルームエアコン S226ATSS-F(F226ATSSW + R226ASS + BCF403A-F) 主に6畳用")
+assert _ir44("【箱悪特価】【新品未使用・メーカー保証あり】CS-226DJ-W Panasonic ルームエアコン")
+assert _ir44("[配送/設置エリア 東京23区 限定]パナソニック NA-LX129DL-W 洗濯乾燥機 左開き[標準設置料込]")
+assert not _ir44("【新品未使用・メーカー保証あり】CS-226DJ-W Panasonic ルームエアコン")
+assert not _ir44("【東京23区限定 送料/基本設置/引取りも無料】アクア AQF-DFA15B-W 冷凍庫 145L【全国配送】")
+assert not _ir44("待機電力 未使用時 0.5W 冷蔵庫")
+print("OK44")
