@@ -7,7 +7,7 @@
   <h1>電気代がかかる家電ランキング</h1>
   <p>家電の種類ごとに、国の省エネデータに登録されている機種（{{ since_jp }}以降に掲載の{{ n_listed|yen }}機種）{% if total > n_listed %}と、メーカー公式の仕様表で確認した機種（{{ (total - n_listed)|yen }}機種）{% endif %}の消費電力量を集計し、<strong>年間電気代の目安（中央値）</strong>の高い順に並べました。同じ種類でも、機種やサイズで電気代は大きく変わります。</p>
   <p class="eqline">年間電気代 ＝ 年間消費電力量（kWh） × 電気料金単価（<span class="js-rate">{{ rate }}</span>円/kWh）</p>
-  <p class="note">電気料金単価：<input type="number" id="rate" value="{{ rate }}" min="1" max="100" step="0.1" inputmode="decimal" style="width:5em"> 円/kWh（変えると下の金額を計算し直します）</p>
+  <p class="note">電気料金単価：<input type="number" id="rate" value="{{ rate }}" min="1" max="100" step="0.1" inputmode="decimal" style="width:5em" aria-label="電気料金単価"> 円/kWh（変えると下の金額を計算し直します）</p>
 </section>
 
 <section>
