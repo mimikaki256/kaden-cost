@@ -5,6 +5,11 @@
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {{ c.label }}</p>
 <h1>{{ c.label }}の{{ g.name }} トータルコストランキング</h1>
+{% if prev_c or next_c %}
+<nav class="nbcls" aria-label="となりの{{ g.class_name }}">
+{% for x, cls, arrow in ((prev_c, "prev", "‹"), (next_c, "next", "›")) %}{% if x %}<a class="{{ cls }}" href="{{ x.id }}.html"><span>{% if cls == "prev" %}{{ arrow }} {% endif %}{{ x.label }}{% if cls == "next" %} {{ arrow }}{% endif %}</span>{% if x.ranked %}<small>1位の{{ years }}年総額 {{ x.ranked[0].total|yen }}円</small>{% endif %}</a>{% else %}<span class="{{ cls }}"></span>{% endif %}{% endfor %}
+</nav>
+{% endif %}
 {% include "_controls.html" %}
 {% include "_ranking.html" %}
 {% endblock %}

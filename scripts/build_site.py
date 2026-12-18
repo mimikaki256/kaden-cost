@@ -493,13 +493,15 @@ def build(genres_dir=None, out=None, only=None):
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               ld=[breadcrumb_ld(base, [top, gcrumb])])
-        for c in classes:
+        for i, c in enumerate(classes):
             cpath = f"{gid}/class/{c['id']}.html"
             ld = [breadcrumb_ld(base, [top, gcrumb, (c["label"], cpath)])]
             if c["ranked"]:
                 ld.append(itemlist_ld(base, gid, c["ranked"], f"{c['label']}の{g['name']} トータルコストランキング"))
+            # となりの区分（genre.json の classes の並び順で前後）へのリンク
             write(cpath, "class.html", **gctx, c=c, classes=[c], js_data=js_data,
-                  pop_date=pop_date,
+                  pop_date=pop_date, prev_c=classes[i - 1] if i else None,
+                  next_c=classes[i + 1] if i + 1 < len(classes) else None,
                   root="../../", groot="../", top_n=10**6, full=True, ld=ld)
         for m in models:
             mpath = f"{gid}/models/{m['slug']}.html"

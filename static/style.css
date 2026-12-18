@@ -244,6 +244,14 @@ h2.sub { margin-top: 24px; font-size: 16px; }
 .pricelog table { margin-top: 6px; max-width: 560px; }
 .pricelog td small { margin-left: 10px; color: var(--muted); font-size: 11px; }
 
+/* 区分ページ：となりの区分へのリンク */
+.nbcls { display: flex; gap: 8px; margin: 0 0 12px; }
+.nbcls > * { flex: 1 1 0; min-width: 0; }
+.nbcls a { display: block; padding: 7px 12px; background: var(--surface); border: 1px solid var(--line2); border-radius: var(--radius-s); text-decoration: none; color: var(--ink2); font-size: 13px; line-height: 1.5; }
+.nbcls a:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-50); }
+.nbcls a.next { text-align: right; }
+.nbcls small { display: block; font-size: 11px; color: var(--muted); }
+
 /* サイトのトップ */
 .hero { padding: 26px 0 0; }
 .hero h1 { font-size: 30px; line-height: 1.45; margin: 0 0 12px; letter-spacing: .02em; }
