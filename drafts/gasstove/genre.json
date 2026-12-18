@@ -1,0 +1,39 @@
+{
+  "order": 14,
+  "name": "ガステーブル",
+  "title": "ガステーブルトータルコスト比較",
+  "tagline": "本体価格＋ガス代で、本当に安いガステーブルがわかる",
+  "lead": "置くだけで使えるガステーブル（卓上のガスコンロ）を、本体の最安値と、使う年数分のガス代の合計で比べます。",
+  "kwh_label": "年間ガス消費量（こんろ＋グリル）",
+  "energy_source": "省エネ型製品情報サイト（資源エネルギー庁）に登録された年間ガス消費量です。都市ガス（13A）で測った値です。",
+  "energy": {
+    "unit": "m³",
+    "price_label": "ガス料金単価",
+    "price_unit": "円/m³",
+    "default_price": 183.75,
+    "price_source": "東京ガス 一般契約料金表B（21〜80m³）の2026年12月検針分の単位料金（税込）。scripts/make_heating.py の PRICES と同じ"
+  },
+  "default_years": 5,
+  "years_basis": "部品の保有期間",
+  "years_source": "リンナイのグリル付ガステーブル（型式の呼び RT64JH。KGM64・KGDM64・KSR640・NTM64・BKM77 など）の取扱説明書に「補修用性能部品の保有期間 製造打ち切り後5年」（rkids.rinnai.jp で公開の取扱説明書で確認、2026-12-18）",
+  "caution": "都市ガス用の価格で比べています。LPガス用は型番が同じでも別の商品で、ガス代の単価も大きく違います。",
+  "class_name": "グリル",
+  "class_field": "grill",
+  "class_unit": "",
+  "class_column_label": "グリル",
+  "classes": [
+    {"id": "both", "label": "水なし両面焼き", "value": "水なし両面焼き"},
+    {"id": "one", "label": "水なし片面焼き", "value": "水なし片面焼き"},
+    {"id": "other", "label": "そのほか（グリルなし・水あり）", "value": "そのほか"}
+  ],
+  "catalog_csv": {
+    "number": 13,
+    "listed_since": "2021-01-01",
+    "include_pattern": "^(RTS?|RTE|ETS?|KGD?|PA-|IC-)",
+    "fields": {
+      "annual_gas_m3": "年間ガス消費量(こんろ+グリル+オーブン)(m3/年)",
+      "grill_waterless": "グリル部機能・水無",
+      "grill_both": "グリル部機能・両面焼き"
+    }
+  }
+}
