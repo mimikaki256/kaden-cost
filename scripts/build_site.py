@@ -489,7 +489,10 @@ def build(genres_dir=None, out=None, only=None):
         top_n = g.get("index_top_n", 10)
         for c in classes:  # 年数などを変えたときに recalc.js が入れ替える、隠しておく行
             c["more"] = contenders(g, c["ranked"], top_n)
+        # 関係の深いジャンル（genre.json の related。ないジャンルは無視）
+        related = [x for r in g.get("related", []) for x in genres if x.id == r]
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
+              related=related,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               ld=[breadcrumb_ld(base, [top, gcrumb])])
