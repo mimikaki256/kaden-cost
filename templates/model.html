@@ -88,9 +88,14 @@
 </section>
 
 {% if chart %}
+{% set hist = m.history|selectattr("price")|list %}{% set lo = hist|map(attribute="price")|min %}
 <section>
-<h2>価格推移</h2>
-{{ chart|safe }}
+<h2>価格推移<span class="count">本体最安値・{{ hist|length }}回分</span></h2>
+<p class="chartsum"><span><i class="dot lo"></i>最安 <b>{{ lo|yen }}円</b>（{{ (hist|selectattr("price", "equalto", lo)|list|last).date }}）</span><span><i class="dot last"></i>最新 <b>{{ hist[-1].price|yen }}円</b>（{{ hist[-1].date }}）</span></p>
+<div class="chartbox">{{ chart|safe }}</div>
+<details class="pricelog"><summary>日ごとの価格（直近{{ [hist|length, 30]|min }}回）</summary>
+<table class="spec">{% for e in hist[-30:]|reverse %}<tr><th>{{ e.date }}</th><td>{{ e.price|yen }}円<small>{{ e.shop }}</small></td></tr>{% endfor %}</table>
+</details>
 </section>
 {% endif %}
 {% endblock %}

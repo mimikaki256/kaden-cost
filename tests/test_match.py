@@ -710,3 +710,17 @@ assert not _ir44("【新品未使用・メーカー保証あり】CS-226DJ-W Pan
 assert not _ir44("【東京23区限定 送料/基本設置/引取りも無料】アクア AQF-DFA15B-W 冷凍庫 145L【全国配送】")
 assert not _ir44("待機電力 未使用時 0.5W 冷蔵庫")
 print("OK44")
+
+# 機種ページの価格推移の折れ線グラフ（SVG）。2日分未満なら出さない（2026-12-18）
+from build_site import price_chart_svg as _pc45
+
+assert _pc45([]) == "" and _pc45([{"date": "2026-12-01", "price": 50000}, {"date": "2026-12-02", "price": None}]) == ""
+_s45 = _pc45([{"date": "2026-12-01", "price": 52000}, {"date": "2026-12-02", "price": 49800},
+              {"date": "2026-12-05", "price": 51000}])
+assert _s45.startswith("<svg") and _s45.endswith("</svg>") and "<polyline" in _s45
+assert "52,000円" in _s45 and "49,800円" in _s45 and "12/1" in _s45 and "12/5" in _s45
+assert _s45.count("<circle") == 2  # 最安値と最新値
+_pts45 = [tuple(map(float, p.split(","))) for p in _s45.split('points="')[1].split('"')[0].split()]
+assert _pts45[1][1] > _pts45[0][1] and _pts45[2][0] - _pts45[1][0] > (_pts45[1][0] - _pts45[0][0]) * 2.9  # 安いほど下、取得のない日は間を空ける
+assert _pc45([{"date": "2026-12-01", "price": 30000}, {"date": "2026-12-02", "price": 30000}]).count("<circle") == 1
+print("OK45")

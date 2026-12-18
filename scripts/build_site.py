@@ -88,29 +88,50 @@ def num(n):
     return f"{n:g}" if isinstance(n, float) else str(n)
 
 
-def price_chart_svg(history, w=640, h=210, pad=36):
+def _md(d):
+    """2026-12-08 → 12/8"""
+    return f"{int(d[5:7])}/{int(d[8:10])}"
+
+
+def price_chart_svg(history, w=400, h=170):
+    """価格履歴から折れ線グラフ（SVG）を作る。2日分未満なら空文字。
+    横軸は日付（取得していない日は間を空ける）、目盛りは最高値・最安値の点線と最初・最後の日付だけ。
+    最安値（最後に付いた日）と最新値に点を打つ"""
     pts = [(e["date"], e["price"]) for e in history if e.get("price")]
     if len(pts) < 2:
         return ""
+    days = [dt.date.fromisoformat(d).toordinal() for d, _ in pts]
     prices = [p for _, p in pts]
     lo, hi = min(prices), max(prices)
-    span = (hi - lo) or 1
-    n = len(pts)
-    coords = []
-    for i, (_, p) in enumerate(pts):
-        x = pad + (w - pad * 2) * i / (n - 1)
-        y = h - pad - (h - pad * 2) * (p - lo) / span
-        coords.append(f"{x:.1f},{y:.1f}")
-    return (
-        f'<svg viewBox="0 0 {w} {h}" class="chart" role="img" aria-label="価格推移">'
-        f'<line x1="{pad}" y1="{h-pad}" x2="{w-pad}" y2="{h-pad}" class="axis"/>'
-        f'<polyline points="{" ".join(coords)}" class="line"/>'
-        f'<text x="{pad}" y="{pad-12}" class="lbl">最高 {yen(hi)}円</text>'
-        f'<text x="{pad}" y="{h-pad+18}" class="lbl">最安 {yen(lo)}円</text>'
-        f'<text x="{pad}" y="{h-2}" class="lbl sm">{pts[0][0]}</text>'
-        f'<text x="{w-pad}" y="{h-2}" class="lbl sm" text-anchor="end">{pts[-1][0]}</text>'
-        "</svg>"
-    )
+    pad = (hi - lo) * 0.12 or max(hi * 0.05, 1)  # 値が同じなら真ん中に横線
+    vlo, vhi = lo - pad, hi + pad
+    L, R, T, B = 8, 12, 8, 26  # 余白（左・右・上・下）
+    d0, dspan = days[0], (days[-1] - days[0]) or 1
+
+    def x(i):
+        return L + (w - L - R) * (days[i] - d0) / dspan
+
+    def y(p):
+        return T + (h - T - B) * (vhi - p) / (vhi - vlo)
+
+    line = " ".join(f"{x(i):.1f},{y(p):.1f}" for i, p in enumerate(prices))
+    i_lo = max(i for i, p in enumerate(prices) if p == lo)
+    i_last = len(prices) - 1
+    out = [f'<svg viewBox="0 0 {w} {h}" class="chart" role="img" '
+           f'aria-label="本体最安値の推移（{_md(pts[0][0])}〜{_md(pts[-1][0])}）。最安 {yen(lo)}円、最新 {yen(prices[-1])}円">']
+    for v, cls in ((hi, "hi"), (lo, "lo")) if hi != lo else ((lo, "lo"),):
+        yy = y(v)
+        out.append(f'<line x1="{L}" y1="{yy:.1f}" x2="{w - R}" y2="{yy:.1f}" class="grid"/>')
+        ty = yy - 5 if cls == "hi" or hi == lo else yy + 15
+        out.append(f'<text x="{L}" y="{ty:.1f}" class="lbl">{yen(v)}円</text>')
+    out.append(f'<polyline points="{line}" class="line"/>')
+    if i_lo != i_last:
+        out.append(f'<circle cx="{x(i_lo):.1f}" cy="{y(lo):.1f}" r="4" class="dot lo"/>')
+    out.append(f'<circle cx="{x(i_last):.1f}" cy="{y(prices[-1]):.1f}" r="4.5" class="dot last"/>')
+    out.append(f'<text x="{L}" y="{h - 3}" class="lbl">{_md(pts[0][0])}</text>')
+    out.append(f'<text x="{w - R}" y="{h - 3}" class="lbl" text-anchor="end">{_md(pts[-1][0])}</text>')
+    out.append("</svg>")
+    return "".join(out)
 
 
 HEAT_BANDS = [{"id": "h30", "label": "〜3.0kW", "min": 0, "max": 3.0},
