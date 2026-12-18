@@ -326,7 +326,7 @@ from fetch_prices import maker_names, mentions_maker  # noqa: E402
 for maker, name, want in [("パナソニック", "PANASONIC NP-TCR5-W [ホワイト]", True), ("ハイアール", "Haier JW-U61C-W", True),
                           ("パナソニック", "TOSHIBA NP-TCR5-W", False), ("シャープ", "SHARPEN ES-GE5J", False)]:
     assert mentions_maker(name, maker_names({"maker": maker})) == want, (maker, name)
-print("OK29")
+print("OK21b")
 
 # 人気順：ランキングの商品から収録機種を拾う（部品・型番なしは飛ばし、同じ機種は最初の順位、二重の型番は長いほう）
 from fetch_popular import popular_items  # noqa: E402
@@ -367,7 +367,7 @@ assert not url_is_successor(_y + "msz-axv3625-w.html", ["MSZ-AXV3626"])  # 古�
 assert not url_is_successor(_y + "panasonic-cs-j567d2-w.html", ["CS-F227D"])
 assert not url_is_successor(_y + "22243917.html", ["60D"]) and not url_is_successor(None, ["MSZ-AXV3625"])
 assert not pick_cheapest([{"name": "三菱電機 MSZ-AXV3625(W) ルームエアコン", "price": 172172, "url": _y + "msz-axv3626-w.html"}], "MSZ-AXV3625", [])
-print("OK33")
+print("OK23b")
 
 # 区分の追加条件（where）：登録データの「〜8畳」に混ざる小型の照明を、明るさで分ける
 from common import class_of  # noqa: E402
