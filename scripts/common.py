@@ -54,6 +54,20 @@ class Genre:
         return self.cfg.get(key, default)
 
 
+def energy_of(genre):
+    """費用の計算に使うエネルギーの種類（電気／ガス）の表示文言と単価の初期値。
+    genre.json に energy（unit・price_label・price_unit・default_price）があればガスなど、なければ電気。
+    models.csv の annual_kwh 列には、その単位の年間の量（ガスなら m³）を入れる"""
+    e = genre.get("energy")
+    if not e:
+        return {"gas": False, "cost": "電気代", "unit": "kWh", "price_label": "電気料金単価", "price_unit": "円/kWh",
+                "price": genre["default_unit_price_yen_per_kwh"], "key": "kc:rate", "rmax": 100,
+                "price_source": "家電公取協の目安単価"}
+    return {"gas": True, "cost": "ガス代", "unit": e["unit"], "price_label": e["price_label"],
+            "price_unit": e["price_unit"], "price": e["default_price"], "key": "kc:gas", "rmax": 2000,
+            "price_source": e["price_source"]}
+
+
 def list_genres(genres_dir: Path | None = None, only=None):
     """genres/ 以下の genre.json があるフォルダを、genre.json の order 順に返す"""
     base = Path(genres_dir or GENRES)

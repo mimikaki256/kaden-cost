@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_rows.html" import photo %}
-{% block title %}{{ m.maker }} {{ m.model }} の最安値と電気代・{{ years }}年トータルコスト｜{{ site.site_name }}{% endblock %}
-{% block description %}{% set cw = "電気代＋水道代" if m.annual_water_cost is not none else "電気代" %}{{ m.maker }} {{ m.model }}（{{ m[g.class_field]|num }}{{ g.class_unit }}）{% if m.latest %}の本体最安値{{ m.latest.price|yen }}円、年間{{ cw }}{{ m.annual_cost|yen }}円、{{ years }}年総額{{ m.total|yen }}円（{{ m.latest.date }}時点）。最安値は毎日更新、同じ{{ g.class_name }}の総額ランキングと比べられます。{% else %}の年間{{ cw }}{{ m.annual_cost|yen }}円、本体最安値の推移、{{ years }}年使った場合のトータルコストを毎日更新。{% endif %}{% endblock %}
+{% block title %}{{ m.maker }} {{ m.model }} の最安値と{{ en.cost }}・{{ years }}年トータルコスト｜{{ site.site_name }}{% endblock %}
+{% block description %}{% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}{{ m.maker }} {{ m.model }}（{{ m[g.class_field]|num }}{{ g.class_unit }}）{% if m.latest %}の本体最安値{{ m.latest.price|yen }}円、年間{{ cw }}{{ m.annual_cost|yen }}円、{{ years }}年総額{{ m.total|yen }}円（{{ m.latest.date }}時点）。最安値は毎日更新、同じ{{ g.class_name }}の総額ランキングと比べられます。{% else %}の年間{{ cw }}{{ m.annual_cost|yen }}円、本体最安値の推移、{{ years }}年使った場合のトータルコストを毎日更新。{% endif %}{% endblock %}
 {% block head %}{% if not m.latest %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {% if m.cls %}<a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}</a> › {% endif %}{{ m.model }}</p>
@@ -36,16 +36,16 @@
 <p class="saved" id="saved" hidden>入力した値で計算中（ほかのページも同じ値）<button type="button" id="reset">初期値に戻す</button></p>
 <table class="spec">
   <tr><th>本体価格</th><td>{% if m.latest %}{{ m.latest.price|yen }}円{% else %}—{% endif %}</td></tr>
-  <tr><th>{% if m.annual_water_cost is not none %}電気代＋水道代{% else %}電気代{% endif %}（<span class="yrs">{{ years }}</span>年）</th><td><span id="t-run">{{ (m.annual_cost * years)|yen }}</span>円</td></tr>
+  <tr><th>{% if m.annual_water_cost is not none %}{{ en.cost }}＋水道代{% else %}{{ en.cost }}{% endif %}（<span class="yrs">{{ years }}</span>年）</th><td><span id="t-run">{{ (m.annual_cost * years)|yen }}</span>円</td></tr>
   <tr class="sum"><th>合計</th><td>{% if m.total %}<span id="t-sum">{{ m.total|yen }}</span>円{% else %}—{% endif %}</td></tr>
 </table>
-<p class="note">{% if usage %}1回あたり {{ m.kwh_per_use|num }}kWh × <span class="n-rate">{{ rate }}</span>円/kWh{% if m.water_per_use is not none %} ＋ {{ m.water_per_use|num }}L × <span class="n-water">{{ usage.default_water_yen_per_m3 }}</span>円/m³{% endif %}、年<span class="n-uses">{{ usage.default_uses }}</span>回 ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円（電気代 <span class="n-el">{{ m.annual_elec|yen }}</span>円{% if m.annual_water_cost is not none %}・水道代 <span class="n-wc">{{ m.annual_water_cost|yen }}</span>円{% endif %}）で計算。{% else %}{{ g.kwh_label }} {{ m.annual_kwh|num }}kWh × <span class="n-rate">{{ rate }}</span>円/kWh ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円で計算。{% endif %}使用年数の初期値{{ years }}年は{{ g.name }}の{{ g.years_basis or "目安" }}です（<a href="{{ root }}about.html#years">根拠</a>）。</p>
+<p class="note">{% if usage %}1回あたり {{ m.kwh_per_use|num }}kWh × <span class="n-rate">{{ rate }}</span>円/kWh{% if m.water_per_use is not none %} ＋ {{ m.water_per_use|num }}L × <span class="n-water">{{ usage.default_water_yen_per_m3 }}</span>円/m³{% endif %}、年<span class="n-uses">{{ usage.default_uses }}</span>回 ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円（電気代 <span class="n-el">{{ m.annual_elec|yen }}</span>円{% if m.annual_water_cost is not none %}・水道代 <span class="n-wc">{{ m.annual_water_cost|yen }}</span>円{% endif %}）で計算。{% else %}{{ g.kwh_label }} {{ m.annual_kwh|num }}{{ en.unit }} × <span class="n-rate">{{ rate }}</span>{{ en.price_unit }} ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円で計算。{% endif %}使用年数の初期値{{ years }}年は{{ g.name }}の{{ g.years_basis or "目安" }}です（<a href="{{ root }}about.html#years">根拠</a>）。</p>
 
 {% if m.vs %}
 <h2 class="sub">同じ{{ g.class_name }}の本体最安モデルとの比較</h2>
 <p>
-  本体最安の<a href="{{ m.vs.base.slug }}.html">{{ m.vs.base.maker }} {{ m.vs.base.model }}</a>と比べると、本体は{{ m.vs.diff_price|yen }}円高く、<span id="vs-t">電気代は年{{ m.vs.diff_cost|abs|yen }}円{% if m.vs.diff_cost > 0 %}安い{% else %}高い{% endif %}です。
-  {% if m.vs.payback %}本体の差額は<b>約{{ "%.1f"|format(m.vs.payback) }}年</b>で電気代の差で取り戻せる計算です。{% else %}電気代の面でも有利になりません。{% endif %}</span>
+  本体最安の<a href="{{ m.vs.base.slug }}.html">{{ m.vs.base.maker }} {{ m.vs.base.model }}</a>と比べると、本体は{{ m.vs.diff_price|yen }}円高く、<span id="vs-t">{{ en.cost }}は年{{ m.vs.diff_cost|abs|yen }}円{% if m.vs.diff_cost > 0 %}安い{% else %}高い{% endif %}です。
+  {% if m.vs.payback %}本体の差額は<b>約{{ "%.1f"|format(m.vs.payback) }}年</b>で{{ en.cost }}の差で取り戻せる計算です。{% else %}{{ en.cost }}の面でも有利になりません。{% endif %}</span>
 </p>
 {% endif %}
 </section>

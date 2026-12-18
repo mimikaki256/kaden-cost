@@ -24,7 +24,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from common import ROOT, class_of, list_genres, load_history, load_models, load_popular, load_site
+from common import ROOT, class_of, energy_of, list_genres, load_history, load_models, load_popular, load_site
 
 JST = dt.timezone(dt.timedelta(hours=9))
 STALE_DAYS = 7  # これより古い価格は「価格情報なし」扱い
@@ -356,7 +356,7 @@ def kaikae_data(d, rate, years_of):
 
 def prepare_genre(genre, today, models_path=None):
     """1ジャンル分の機種に価格・電気代・総額を付け、容量帯ごとのランキングを作る"""
-    rate = genre["default_unit_price_yen_per_kwh"]
+    rate = energy_of(genre)["price"]
     years = genre["default_years"]
     usage = genre.get("usage")
     water_rate = usage.get("default_water_yen_per_m3", 0) if usage else 0
@@ -525,7 +525,8 @@ def build(genres_dir=None, out=None, only=None):
         models, classes, drops = prepare_genre(g, today)
         per_genre.append((g, classes))
         usage = g.get("usage")
-        gctx = {"g": g, "rate": g["default_unit_price_yen_per_kwh"], "years": g["default_years"],
+        en = energy_of(g)
+        gctx = {"g": g, "en": en, "rate": en["price"], "years": g["default_years"],
                 "usage": usage, "drop_days": DROP_DAYS, "drop_min_rate": DROP_MIN_RATE, "drop_min_yen": DROP_MIN_YEN}
         # ブラウザ側で単価・年数（使用回数・水道単価）を変えて再計算するためのデータ
         js_rows = [
@@ -586,7 +587,8 @@ def build(genres_dir=None, out=None, only=None):
             k = [x["latest"]["price"], x["annual_kwh"]] + ([x["kwh_per_use"], x["water_per_use"]] if usage else [])
             return [int(v) if isinstance(v, float) and v.is_integer() else v for v in k]
         cls_keys = {c["id"]: [cost_key(x) for x in c["ranked"]] for c in classes}
-        mdef = {"g": gid, "rate": gctx["rate"], "years": gctx["years"], "ymax": g.get("max_years") or 20,
+        mdef = {"g": gid, "rate": gctx["rate"], "rk": en["key"], "rmax": en["rmax"], "cw": en["cost"],
+                "years": gctx["years"], "ymax": g.get("max_years") or 20,
                 **({"uses": usage["default_uses"], "water": usage.get("default_water_yen_per_m3")} if usage else {})}
 
         # 機種ページの「ほかの機種と比べる」用：区分ごとの機種名と計算用の値（総額の安い順）。機種ページが必要になったときに読み込む

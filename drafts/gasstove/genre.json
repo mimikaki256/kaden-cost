@@ -11,11 +11,15 @@
     "price_label": "ガス料金単価",
     "price_unit": "円/m³",
     "default_price": 183.75,
-    "price_source": "東京ガス 一般契約料金表B（21〜80m³）の2026年12月検針分の単位料金（税込）。scripts/make_heating.py の PRICES と同じ"
+    "price_source": "東京ガスの一般契約料金（料金表B、21〜80m³）の2026年12月検針分の単位料金（税込。暖房の燃料代くらべと同じ値）"
   },
   "default_years": 5,
   "years_basis": "部品の保有期間",
   "years_source": "リンナイのグリル付ガステーブル（型式の呼び RT64JH。KGM64・KGDM64・KSR640・NTM64・BKM77 など）の取扱説明書に「補修用性能部品の保有期間 製造打ち切り後5年」（rkids.rinnai.jp で公開の取扱説明書で確認、2026-12-18）。パロマも「ガステーブルコンロ総合カタログ」2025年版（paloma.co.jp）に「製造打ち切り後、5年間保有」（2026-12-19 確認）",
+  "years_short": "ガステーブルは使用年数の公的な調査がないため、メーカーが修理用の部品を持つ期間（製造打ち切りから5年。リンナイ・パロマ）を目安にしています。",
+  "max_years": 20,
+  "price_history_days": 365,
+  "index_top_n": 10,
   "caution": "都市ガス用の価格で比べています。LPガス用は型番が同じでも別の商品で、ガス代の単価も大きく違います。",
   "class_name": "グリル",
   "class_field": "grill",
@@ -109,5 +113,19 @@
     ],
     "outlier_ratio": 0.7,
     "outlier_min_count": 3
-  }
+  },
+  "specs": [
+    {
+      "key": "grill",
+      "label": "グリル",
+      "unit": "",
+      "type": "str"
+    },
+    {
+      "key": "annual_kwh",
+      "label": "年間ガス消費量",
+      "unit": "m³",
+      "type": "float"
+    }
+  ]
 }

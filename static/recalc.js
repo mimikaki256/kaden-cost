@@ -19,7 +19,7 @@
   if (typeof DATA === 'undefined') { // サイトのトップ：一覧は初期値で計算。入力した値が保存されていれば、その旨を1行出す
     const e = document.getElementById('home-saved');
     let keys = [];
-    try { keys = ls ? Object.keys(ls).filter(k => /^kc:(rate|water|years:|uses:)/.test(k)) : []; } catch (err) { /* 読めなければ出さない */ }
+    try { keys = ls ? Object.keys(ls).filter(k => /^kc:(rate|gas|water|years:|uses:)/.test(k)) : []; } catch (err) { /* 読めなければ出さない */ }
     if (e && keys.length) e.hidden = false;
     return;
   }
@@ -30,7 +30,7 @@
   const waterEl = document.getElementById('water');
   if (!rateEl || !yearsEl) return;
   const gid = document.getElementById('calc')?.dataset.g || '';
-  const inputs = [[rateEl, 'kc:rate'], [yearsEl, 'kc:years:' + gid], [usesEl, 'kc:uses:' + gid], [waterEl, 'kc:water']]
+  const inputs = [[rateEl, rateEl.dataset.key || 'kc:rate'], [yearsEl, 'kc:years:' + gid], [usesEl, 'kc:uses:' + gid], [waterEl, 'kc:water']]
     .filter(([e]) => e);
   const valid = (e, v) => v !== '' && isFinite(v) && +v >= +(e.min || -Infinity) && +v <= +(e.max || Infinity);
   const savedEl = document.getElementById('saved');
@@ -206,7 +206,7 @@
 
   // 機種ページ：保存した値があれば、総額・内訳・順位・総額が近い機種を計算し直す（入力欄はない）
   function modelPage(M) {
-    const keys = { rate: ['kc:rate', 1, 100], years: ['kc:years:' + M.g, 1, M.ymax], uses: ['kc:uses:' + M.g, 0, 5000], water: ['kc:water', 0, 2000] };
+    const keys = { rate: [M.rk || 'kc:rate', 1, M.rmax || 100], years: ['kc:years:' + M.g, 1, M.ymax], uses: ['kc:uses:' + M.g, 0, 5000], water: ['kc:water', 0, 2000] };
     const v = {};
     let diff = false;
     Object.entries(keys).forEach(([n, [k, lo, hi]]) => {
@@ -249,8 +249,8 @@
     const vs = document.getElementById('vs-t'), base = M.base && M.m[M.base];
     if (vs && base) {
       const dc = cost(base) - cost(me), dp = me[0] - base[0];
-      vs.innerHTML = '電気代は年' + fmt(Math.abs(dc)) + '円' + (dc > 0 ? '安い' : '高い') + 'です。'
-        + (dc > 0 && dp > 0 ? '本体の差額は<b>約' + (dp / dc).toFixed(1) + '年</b>で電気代の差で取り戻せる計算です。' : '電気代の面でも有利になりません。');
+      vs.innerHTML = (M.cw || '電気代') + 'は年' + fmt(Math.abs(dc)) + '円' + (dc > 0 ? '安い' : '高い') + 'です。'
+        + (dc > 0 && dp > 0 ? '本体の差額は<b>約' + (dp / dc).toFixed(1) + '年</b>で' + (M.cw || '電気代') + 'の差で取り戻せる計算です。' : (M.cw || '電気代') + 'の面でも有利になりません。');
     }
     const tb = document.querySelector('table.near tbody');
     if (tb) {
@@ -271,7 +271,7 @@
     if (!box || !window.fetch) return;
     const sel = document.getElementById('cmp-sel'), out = document.getElementById('cmp-out');
     const qs = [...box.querySelectorAll('button[data-q]')];
-    const cw = M.water != null ? '電気代＋水道代' : '電気代';
+    const cw = (M.cw || '電気代') + (M.water != null ? '＋水道代' : '');
     const me = M.m[M.me];
     const esc = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
     let list = null, loading = null;

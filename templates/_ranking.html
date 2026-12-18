@@ -3,7 +3,7 @@
 {% for c in classes %}
 <section class="cls" id="{{ c.id }}">
   <h2>{{ c.label }}<span class="count">価格あり{{ c.ranked|length }}機種</span></h2>
-  {% set cost_word = "電気代＋水道代" if usage and usage.water_field else "電気代" %}
+  {% set cost_word = en.cost ~ "＋水道代" if usage and usage.water_field else en.cost %}
   {% if c.ranked %}{{ legend(cost_word, years, c.popular) }}{% endif %}
   {% if c.popular %}
   {% include "_popular.html" %}
@@ -21,7 +21,7 @@
   {% set bar_max = c.ranked[:top_n][-1].total %}
   <div class="tablewrap">
   <table class="rank" data-cls="{{ c.id }}" data-top="{{ top_n }}"{% if more_url and not full and c.more %} data-more="{{ more_url }}"{% endif %}>
-    <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r">本体最安値</th><th class="r hide-sp">年間{% if usage and usage.water_field %}電気代＋水道代{% else %}電気代{% endif %}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
+    <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
     <tbody>
     {% for m in c.ranked[:top_n] %}
     {{- rank_row(m, loop.index, bar_max, cost_word, loop.first and c is sameas classes[0] and not c.popular) }}
