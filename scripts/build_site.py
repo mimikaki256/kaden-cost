@@ -225,7 +225,9 @@ def itemlist_ld(base, gid, models, name):
 def product_ld(base, gid, m):
     """機種ページの Product（Google の「商品スニペット」の形。比較サイトでも使える）。
     offers はページに出している最新の最安値の出品1件だけ。価格のない機種は出さない（offers が必須のため）。
-    評価・レビュー（aggregateRating・review）は付けない（自分で調べた評価がないため）"""
+    評価・レビュー（aggregateRating・review）は付けない（自分で調べた評価がないため）。
+    image も付けない：写真は Yahoo! の出品の画像を配信元から表示しているだけで、検索結果に使わせてよいかを
+    確かめていないため（商品スニペットでは image は必須・推奨の項目でもない。2026-12-18 公式で確認）"""
     x = m["latest"]
     if not x:
         return None
@@ -470,12 +472,13 @@ def build(genres_dir=None, out=None, only=None):
         gctx = {"g": g, "rate": g["default_unit_price_yen_per_kwh"], "years": g["default_years"],
                 "usage": usage, "drop_days": DROP_DAYS, "drop_min_rate": DROP_MIN_RATE, "drop_min_yen": DROP_MIN_YEN}
         # ブラウザ側で単価・年数（使用回数・水道単価）を変えて再計算するためのデータ
-        js_data = json.dumps([
+        js_rows = [
             {"slug": m["slug"], "kwh": m["annual_kwh"], "price": m["latest"]["price"] if m["latest"] else None,
              "c": m["cls"]["id"] if m["cls"] else None,
              **({"kpu": m["kwh_per_use"], "wpu": m["water_per_use"]} if usage else {})}
             for m in models if m["latest"]
-        ])
+        ]
+        js_data = json.dumps(js_rows)
         pop = popular_models(g, models, classes, today)
 
         for c in classes:  # 人気の機種は区分ごとに分ける（大きさの違う機種を並べても選べないため）
@@ -497,16 +500,22 @@ def build(genres_dir=None, out=None, only=None):
               related=related,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
-              ld=[breadcrumb_ld(base, [top, gcrumb])])
+              # 各区分の総額の安い順（ページに出している上位 top_n 機種）
+              ld=[breadcrumb_ld(base, [top, gcrumb])]
+              + [itemlist_ld(base, gid, c["ranked"][:top_n], f"{c['label']}の{g['name']} トータルコスト上位")
+                 for c in classes if c["ranked"]])
         for i, c in enumerate(classes):
             cpath = f"{gid}/class/{c['id']}.html"
             ld = [breadcrumb_ld(base, [top, gcrumb, (c["label"], cpath)])]
             if c["ranked"]:
                 ld.append(itemlist_ld(base, gid, c["ranked"], f"{c['label']}の{g['name']} トータルコストランキング"))
             # となりの区分（genre.json の classes の並び順で前後）へのリンク
-            write(cpath, "class.html", **gctx, c=c, classes=[c], js_data=js_data,
-                  pop_date=pop_date, prev_c=classes[i - 1] if i else None,
-                  next_c=classes[i + 1] if i + 1 < len(classes) else None,
+            prev_c, next_c = (classes[i - 1] if i else None), (classes[i + 1] if i + 1 < len(classes) else None)
+            # 区分ページの再計算に要るのはこの区分の機種だけ（ページを軽くするため。となりの区分の分も残す）
+            near_ids = {x["id"] for x in (c, prev_c, next_c) if x}
+            write(cpath, "class.html", **gctx, c=c, classes=[c],
+                  js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
+                  pop_date=pop_date, prev_c=prev_c, next_c=next_c,
                   root="../../", groot="../", top_n=10**6, full=True, ld=ld)
         # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
         def cost_key(x):
