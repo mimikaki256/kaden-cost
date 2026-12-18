@@ -296,6 +296,12 @@ h2.sub { margin-top: 24px; font-size: 16px; }
 .genre table.tops td.tot { text-align: right; color: var(--brand); font-weight: 700; font-size: 17px; line-height: 1.35; white-space: nowrap; padding-right: 0; }
 .genre table.tops td.tot small { display: block; font-size: 12px; font-weight: 400; color: var(--ink2); }
 .genre .more-link { margin-top: 10px; }
+.genre table.tops + details { margin-bottom: auto; }
+.genre table.tops:has(+ details) { margin-bottom: 0; }
+.more-tops summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 6px 0; }
+.more-tops summary:hover { color: var(--brand); }
+.hdrops { margin-top: 16px; }
+.hdrops h2 .count { flex-basis: 100%; }
 .soon { color: var(--muted); font-size: 13px; border: 1px dashed var(--line2); border-radius: var(--radius-s); padding: 10px 14px; margin-top: 24px; }
 
 /* 一般の表（tops） */

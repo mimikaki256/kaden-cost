@@ -15,6 +15,27 @@
   </div>
 </section>
 
+{% if drops %}
+<section class="card hdrops" id="drops">
+  <h2>最近値下がりした機種<span class="count">直近{{ drop_days }}日の最高値より{{ (drop_min_rate * 100)|int }}%以上（{{ drop_min_yen|yen }}円以上）</span></h2>
+  <div class="tablewrap">
+  <table class="rank drops">
+    <thead><tr><th>機種</th><th class="r">本体最安値</th><th class="r">値下がり</th></tr></thead>
+    <tbody>
+    {% for g, m in drops %}
+    <tr>
+      <td class="name wp">{{ photo(m, g.id, g.id ~ "/models/" ~ m.slug ~ ".html") }}<a href="{{ g.id }}/models/{{ m.slug }}.html"><span class="mk">{{ g.name }}・{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
+      <td class="r">{{ m.latest.price|yen }}円</td>
+      <td class="r down">−{{ m.drop.drop|yen }}円<small>（{{ "%.0f"|format(m.drop.rate * 100) }}%）</small></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+
+{% macro top_row(s, c, m) %}<tr><th>{{ c.label }}</th><td class="wp">{{ photo(m, s.g.id, s.g.id ~ "/models/" ~ m.slug ~ ".html") }}<a href="{{ s.g.id }}/models/{{ m.slug }}.html">{{ m.maker }} {{ m.model }}</a></td><td class="tot">{{ m.total|yen }}円<small>本体 {{ m.latest.price|yen }}円</small></td></tr>{% endmacro %}
 <div class="genres">
 {% for s in summary %}
 <section class="genre card">
@@ -22,10 +43,13 @@
   {% if s.tops %}
   <table class="tops">
     <caption>{{ s.g.class_name }}ごとの1位（大きい数字が{{ s.g.default_years }}年総額）</caption>
-    {% for c, m in s.tops %}
-    <tr><th>{{ c.label }}</th><td class="wp">{{ photo(m, s.g.id, s.g.id ~ "/models/" ~ m.slug ~ ".html") }}<a href="{{ s.g.id }}/models/{{ m.slug }}.html">{{ m.maker }} {{ m.model }}</a></td><td class="tot">{{ m.total|yen }}円<small>本体 {{ m.latest.price|yen }}円</small></td></tr>
-    {% endfor %}
+    {{ top_row(s, s.main[0], s.main[1]) }}
   </table>
+  {% if s.rest %}
+  <details class="more-tops"><summary>ほかの{{ s.g.class_name }}の1位（{{ s.rest|length }}）</summary>
+  <table class="tops">{% for c, m in s.rest %}{{ top_row(s, c, m) }}{% endfor %}</table>
+  </details>
+  {% endif %}
   {% else %}
   <p class="muted">価格は毎日少しずつ取得しています。取得でき次第、ランキングに載ります。</p>
   {% endif %}

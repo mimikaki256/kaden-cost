@@ -33,6 +33,8 @@ DROP_MIN_YEN = 1000  # 値下がり：この金額以上下がったものだけ
 POPULAR_DAYS = 7  # 人気順がこれより古ければ表示しない
 POPULAR_N = 5  # 人気の機種：区分ごとに出す数
 DUP_N = 5  # 人気の機種のうち、総額の安い順でもこの順位以内なら行に色と「人気も安さも上位」を付ける（recalc.js にも同じ値）
+HOME_DROPS = 6  # トップページの「値下がりした機種」の数
+HOME_DROPS_PER_GENRE = 2  # そのうち1ジャンルから載せる数の上限
 NEAR_N = 5  # 機種ページ：総額の順位が近い機種の表に、この機種も含めて何機種を出すか
 COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキングのページ
 HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
@@ -392,6 +394,17 @@ def prepare_genre(genre, today, models_path=None):
     return models, classes, drops
 
 
+def home_top_drops(pairs, n=HOME_DROPS, per_genre=HOME_DROPS_PER_GENRE):
+    """トップページの「値下がりした機種」：全ジャンルの値下がり（price_drop）を下落率の大きい順に。
+    1つのジャンルで埋まらないよう、ジャンルごとに per_genre 機種まで"""
+    out, cnt = [], {}
+    for g, m in sorted(pairs, key=lambda t: -t[1]["drop"]["rate"]):
+        if cnt.get(g.id, 0) < per_genre:
+            cnt[g.id] = cnt.get(g.id, 0) + 1
+            out.append((g, m))
+    return out[:n]
+
+
 def contenders(genre, ranked, n):
     """総額の上位n機種のほかに、単価・年数・使用回数・水道単価を変えると上位nに入りうる機種（総額の安い順）。
     本体価格・電力量・水量のどれも同じか良く、どれかは良い機種が n 以上ある機種は、どう変えても入らないので外す"""
@@ -464,6 +477,7 @@ def build(genres_dir=None, out=None, only=None):
 
     urls = ["", "about.html"]
     summary = []  # トップページ用：ジャンルごとの概要
+    home_drops = []  # トップページ用：全ジャンルの値下がりした機種
     per_genre = []  # 解説ページ用
     for g in genres:
         models, classes, drops = prepare_genre(g, today)
@@ -545,8 +559,14 @@ def build(genres_dir=None, out=None, only=None):
         # 価格が取れている機種だけをサイトマップに載せる（価格なしのページはnoindex）
         urls += ([f"{gid}/"] if priced else []) + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
             + [f"{gid}/models/{m['slug']}.html" for m in models if m["latest"]]
-        summary.append({"g": g, "count": len(models), "priced": priced,
-                        "tops": [(c, c["ranked"][0]) for c in classes if c["ranked"]]})
+        tops = [(c, c["ranked"][0]) for c in classes if c["ranked"]]
+        # トップページでは1つの区分の1位だけを見せ、ほかは折りたたむ。見せるのは人気順の上位10機種に
+        # いちばん多く入っている区分（人気順がなければ、価格のある機種がいちばん多い区分）
+        pop_cls = [m["cls"]["id"] for m in (pop["items"][:10] if pop else [])]
+        main_c = max(tops, key=lambda t: (pop_cls.count(t[0]["id"]), len(t[0]["ranked"])), default=None)
+        summary.append({"g": g, "count": len(models), "priced": priced, "tops": tops,
+                        "main": main_c, "rest": [t for t in tops if t is not main_c]})
+        home_drops += [(g, m) for m in drops]
         print(f"[{gid}] {len(models)} 機種（価格あり {priced}）")
 
     # 電気代がかかる家電ランキング（data/cost_ranking.json は scripts/make_cost_ranking.py で作る）
@@ -588,7 +608,8 @@ def build(genres_dir=None, out=None, only=None):
         write(KAIKAE, "kaikae.html", root="", kk=kk, rate=DEFAULT_RATE, genre_ids={g.id for g in genres},
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("買い替えると電気代はいくら変わるか", KAIKAE)])])
         urls.append(KAIKAE)
-    write("index.html", "home.html", summary=summary, root="")
+    write("index.html", "home.html", summary=summary, root="", drops=home_top_drops(home_drops),
+          drop_days=DROP_DAYS, drop_min_rate=DROP_MIN_RATE, drop_min_yen=DROP_MIN_YEN)
     write("about.html", "about.html", root="",
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("計算方法・出典", "about.html")])])
     # 404 はどの階層のURLでも表示されるため、リンクは base_url からの絶対パスにする
