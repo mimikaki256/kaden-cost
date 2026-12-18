@@ -55,6 +55,10 @@ CATEGORIES = [
      "where": {"少人数仕様": "-", "寒冷地仕様": "-"},
      "kwh_note": "給湯保温モードの1年分の消費電力量（お湯を沸かす電気）。条件の違う寒冷地用と少人数仕様の機種は除いています",
      "size": "貯湯容量(L)", "genre": "ecocute"},
+    {"id": "bulb", "name": "LED電球", "file": "bulb", "number": 33, "kwh": "消費電力(W)", "hours": 2000,
+     "where": {"使用ランプ・種類": "LED"}, "assumed": "年2,000時間の点灯",
+     "kwh_note": "消費電力（W）×年2,000時間（1日約5.5時間。シーリングライトと同じ条件）。口金がE26・E17の電球",
+     "size": "全光束(lm)", "genre": "bulb"},
     {"id": "dishwasher", "name": "食洗機", "source": "models", "genre": "dishwasher",
      "kwh_note": "メーカー公式の仕様表にある1回の消費電力量×年{uses}回（1日1回）。水道代は含みません。コースなどの測定条件はメーカー・機種ごとに違うことがあります"},
     {"id": "washer", "name": "洗濯機", "source": "models", "genre": "washer",
@@ -75,6 +79,12 @@ def num(s):
         return float(s)
     except ValueError:
         return None
+
+
+def numstr(s):
+    """数字なら数値、そうでなければ文字列のまま（電球の口金 E26 など）"""
+    v = num(s)
+    return v if v is not None else (s or "").strip()
 
 
 def pct(xs, p):
@@ -122,7 +132,7 @@ def collect(cat):
         if "hours" in cat:
             kwh = round(kwh * cat["hours"] / 1000, 1)
         size = row.get(cat["size"], "").strip()
-        seen[(row.get("メーカーまたはブランド", ""), model)] = (kwh, size, {f: maps[f].get(row.get(fields[f])) if f in maps else num(row.get(fields[f]))
+        seen[(row.get("メーカーまたはブランド", ""), model)] = (kwh, size, {f: maps[f].get(row.get(fields[f])) if f in maps else numstr(row.get(fields[f]))
                                                                       for f in wheres})  # 同じ型番（色・販路違い）は1件に
     got = time.strftime("%Y-%m-%d", time.localtime(path.stat().st_mtime))
     return list(seen.values()), got

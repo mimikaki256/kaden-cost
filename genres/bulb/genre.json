@@ -191,6 +191,7 @@
   },
   "catalog_csv": {
     "number": 33,
+    "listed_since": "2022-01-01",
     "merge_colors": false,
     "query_column": true,
     "exclude_pattern": "2個|\\dP\\b|V\\dR?P\\b|[NL]2P",
