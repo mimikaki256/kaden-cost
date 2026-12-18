@@ -7,7 +7,8 @@
 調べること：
   リンク切れ（存在しないページ・#アンカー）／noindex のページへのリンク（数だけ）／
   サイトマップと canonical の食い違い（サイトマップに noindex のページ・canonical が自分と違うページ・
-  noindex でないのにサイトマップにないページ）／h1 が1つでない・見出しの段が飛ぶ・alt のない img
+  noindex でないのにサイトマップにないページ）／h1 が1つでない・見出しの段が飛ぶ・alt のない img／
+  title・description がない・長すぎる・ほかのページと同じ（noindex のページは数えない）
 """
 import argparse
 import re
@@ -27,6 +28,10 @@ HEAD = re.compile(r"<h([1-6])\b", re.I)
 IMG = re.compile(r"<img\b[^>]*>", re.I)
 CANON = re.compile(r'<link rel="canonical" href="([^"]+)"')
 NOINDEX = '<meta name="robots" content="noindex">'
+TITLE = re.compile(r"<title>(.*?)</title>", re.S)
+DESC = re.compile(r'<meta name="description" content="([^"]*)"')
+TITLE_MAX = 60   # 検索結果で切れやすい長さの目安（全角も1文字と数える）
+DESC_MAX = 160
 
 
 def strip_code(s):
@@ -74,6 +79,7 @@ def main():
 
     ids, noindex, problems = {}, set(), Counter()
     links = []  # (ページ, 行き先のパス, アンカー)
+    titles, descs = {}, {}  # 文言 → ページのリスト（noindex でないページだけ）
     examples = {}
 
     def bad(kind, where):
@@ -89,6 +95,20 @@ def main():
         ids[r] = set(ID.findall(body))
         for k in check_page(body):
             bad(k, r)
+        if r not in noindex and r != "404.html":
+            t, d = TITLE.search(s), DESC.search(s)
+            t = t.group(1).strip() if t else ""
+            d = d.group(1).strip() if d else ""
+            if not t:
+                bad("title がない", r)
+            elif len(t) > TITLE_MAX:
+                bad(f"title が{TITLE_MAX}文字超", f"{r}（{len(t)}文字）")
+            if not d:
+                bad("description がない", r)
+            elif len(d) > DESC_MAX:
+                bad(f"description が{DESC_MAX}文字超", f"{r}（{len(d)}文字）")
+            titles.setdefault(t, []).append(r)
+            descs.setdefault(d, []).append(r)
         c = CANON.search(s)
         if r != "404.html":
             if not c:
@@ -138,6 +158,10 @@ def main():
                 bad("リンク切れ（アンカーがない）", f"{r} → {target}#{frag}")
         elif not (out / target.split("?")[0]).exists():
             bad("リンク切れ（ファイルがない）", f"{r} → {target}")
+    for kind, m in (("title がほかのページと同じ", titles), ("description がほかのページと同じ", descs)):
+        for text, rs in m.items():
+            if text and len(rs) > 1:
+                bad(kind, " / ".join(rs[:3]) + (f" ほか{len(rs) - 3}" if len(rs) > 3 else ""))
     for u in sitemap:
         r = u[len(base) + 1:] if u.startswith(base + "/") else u
         r = r + "index.html" if r == "" or r.endswith("/") else r
