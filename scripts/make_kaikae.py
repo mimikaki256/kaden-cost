@@ -19,7 +19,8 @@ import time
 import unicodedata
 
 from common import ROOT
-from make_cost_ranking import CATEGORIES, CSV_DIR, genre_classes, jdate, num, stats
+from common import Genre
+from make_cost_ranking import CATEGORIES, CSV_DIR, GENRES, genre_classes, jdate, num, numstr, stats
 
 OUT = ROOT / "data" / "kaikae.json"
 NEW = (2025, 2026)
@@ -28,26 +29,39 @@ MAX_SIZE_SHIFT = 0.05
 TARGET = "省エネラベリング制度・目標年度"
 # 古い時期：各家電で、今と同じ基準の値がまとまって登録されている最も古い2年間
 OLD = {"reizouko": (2016, 2017), "aircon": (2019, 2020), "tv": (2021, 2022), "toilet": (2016, 2017),
-       "rice": (2016, 2017), "microwave": (2016, 2017), "freezer": (2016, 2017)}
+       "rice": (2016, 2017), "microwave": (2016, 2017), "freezer": (2016, 2017),
+       # 目標年度は全行で同じ。2018〜20年の掲載は少ないので、まとまって登録された最初の2年間（2026-12-18）
+       "ecocute": (2021, 2022), "bulb": (2020, 2021)}
+# 比べる行の条件（列: 値）。お湯の使い方の条件が違う少人数仕様のエコキュートは除く
+ROW_WHERE = {"ecocute": {"少人数仕様": "-"}, "bulb": {"使用ランプ・種類": "LED"}}
 
 
 def load_rows(cat):
-    """(掲載年, 消費電力量, サイズの文字列) のリスト。同じ型番は時期ごとに1件"""
+    """(消費電力量, サイズの文字列, 区分の where の値) のリスト。同じ型番は時期ごとに1件"""
     path = CSV_DIR / f"{cat['file']}.csv"
     rows = list(csv.DictReader(io.StringIO(path.read_bytes().decode("cp932", errors="replace"))))
     targets = {r[TARGET] for r in rows}
     if len(targets) != 1:
         raise SystemExit(f"[{cat['id']}] 目標年度が混ざっている（測定方法が違う可能性）: {targets}")
+    # 区分の where（エコキュートの寒冷地用、電球の口金など）に使う列と、値の読み替え
+    ws = {c["where"]["field"] for c in genre_classes(cat["genre"]) if "where" in c}
+    cc = Genre(GENRES / cat["genre"])["catalog_csv"] if ws else {}
     out = {"old": {}, "new": {}}
     for r in rows:
         d, kwh = jdate(r["本サイト掲載日"]), num(r[cat["kwh"]])
         if not d or not kwh or kwh <= 0:
             continue
+        if any(r.get(col) != v for col, v in ROW_WHERE.get(cat["id"], {}).items()):
+            continue
+        if "hours" in cat:  # 消費電力(W) × 年間の点灯時間
+            kwh = round(kwh * cat["hours"] / 1000, 1)
+        wv = {f: (cc.get("value_map", {}).get(f, {}).get(r.get(cc["fields"][f])) if f in cc.get("value_map", {})
+                  else numstr(r.get(cc["fields"][f]))) for f in ws}
         y = int(d[:4])
         key = (r["メーカーまたはブランド"], re.sub(r"\s+", "", unicodedata.normalize("NFKC", r["機種名(型番)"])).upper())
         for name, (a, b) in (("old", OLD[cat["id"]]), ("new", NEW)):
             if a <= y <= b:
-                out[name][key] = (kwh, r[cat["size"]].strip())
+                out[name][key] = (kwh, r[cat["size"]].strip(), wv)
     got = time.strftime("%Y-%m-%d", time.localtime(path.stat().st_mtime))
     return {k: list(v.values()) for k, v in out.items()}, targets.pop(), got
 
@@ -63,8 +77,9 @@ def main():
         for c in genre_classes(cat["genre"]):
             sel = {}
             for name, rs in rows.items():
-                sel[name] = [(k, s) for k, s in rs if (s == c["value"] if "value" in c else
-                                                       num(s) is not None and c["min"] <= num(s) <= c["max"])]
+                sel[name] = [(k, s) for k, s, wv in rs
+                             if (s == c["value"] if "value" in c else num(s) is not None and c["min"] <= num(s) <= c["max"])
+                             and ("where" not in c or wv.get(c["where"]["field"]) == c["where"]["value"])]
             o, n = sel["old"], sel["new"]
             if min(len(o), len(n)) < MIN_N:
                 entry["excluded"].append({"label": c["label"], "why": "n", "old_n": len(o), "new_n": len(n)})

@@ -767,3 +767,19 @@ assert [m["n"] for _, m in _htd48(_p48, n=6, per_genre=2)] == [1, 3, 4]
 assert [m["n"] for _, m in _htd48(_p48, n=2, per_genre=2)] == [1, 3] and _htd48([], 6, 2) == []
 assert _htd48([(_a48, {"n": 5, "drop": {"rate": 0.45}})] + _p48, n=6, per_genre=2)[0][1]["n"] == 1  # 4割以上の下落は出さない
 print("OK48")
+
+# 買い替えの比較：エコキュートは少人数仕様を除き、寒冷地用かどうかで区分を分ける。電球は W×2,000時間（2026-12-18）
+import make_kaikae as _mk49
+
+_d49 = Path(tempfile.mkdtemp())
+_h49 = ["メーカーまたはブランド", "機種名(型番)", "省エネラベリング制度・目標年度", "給湯(保温)モード消費電力量(kWh)", "貯湯容量(L)",
+        "少人数仕様", "寒冷地仕様", "本サイト掲載日"]
+_r49 = [["A", "X1", "2025", "1,450", "370", "-", "-", "2021年05月01日"], ["A", "X2", "2025", "1,900", "370", "-", "○", "2022年05月01日"],
+        ["A", "X3", "2025", "1,000", "370", "○", "-", "2021年05月01日"], ["A", "X4", "2025", "1,389", "370", "-", "-", "2026年01月10日"]]
+(_d49 / "ecocute.csv").write_bytes(("\n".join(",".join(f'"{v}"' for v in r) for r in [_h49] + _r49) + "\n").encode("cp932"))
+_mk49.CSV_DIR = _d49
+_cat49 = next(c for c in _mk49.CATEGORIES if c["id"] == "ecocute")
+_rows49, _t49, _ = _mk49.load_rows(_cat49)
+assert _t49 == "2025" and sorted(k for k, *_ in _rows49["old"]) == [1450.0, 1900.0] and [k for k, *_ in _rows49["new"]] == [1389.0]
+assert {k: w["cold_region"] for k, s, w in _rows49["old"]} == {1450.0: "一般地用", 1900.0: "寒冷地用"}
+print("OK49")
