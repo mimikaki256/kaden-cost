@@ -51,8 +51,9 @@
     const years = parseInt(yearsEl.value) || 0;
     const uses = usesEl ? (parseFloat(usesEl.value) || 0) : 0;
     const water = waterEl ? (parseFloat(waterEl.value) || 0) : 0;
+    // 計算の順番は build_site.py と同じにする（浮動小数点の誤差まで一致させ、初期値の表と1円もずれないように）
     const cost = d => (usesEl && d.kpu != null)
-      ? (d.kpu * rate + (d.wpu || 0) / 1000 * water) * uses
+      ? d.kpu * uses * rate + (d.wpu != null ? d.wpu * uses / 1000 * water : 0)
       : d.kwh * rate;
     document.querySelectorAll('.yrs').forEach(e => e.textContent = years);
     // 総額のランキング：安い順に並べ替える。ジャンルのトップは上位だけを見せ、残りの候補は2つ目の tbody（hidden）に置く
@@ -201,8 +202,8 @@
       if (v[n] !== M[n]) diff = true;
     });
     // t = [本体価格, 年間kWh, (1回のkWh, 1回のL)]
-    const elec = t => (t.length > 2 && t[2] != null) ? t[2] * v.rate * v.uses : t[1] * v.rate;
-    const wat = t => (t.length > 2 && t[2] != null && v.water != null) ? (t[3] || 0) / 1000 * v.water * v.uses : 0;
+    const elec = t => (t.length > 2 && t[2] != null) ? t[2] * v.uses * v.rate : t[1] * v.rate;
+    const wat = t => (t.length > 2 && t[2] != null && t[3] != null && v.water != null) ? t[3] * v.uses / 1000 * v.water : 0;
     const cost = t => elec(t) + wat(t);
     const tot = t => t[0] + cost(t) * v.years;
     compare(M, v, cost, tot);
