@@ -1,6 +1,6 @@
 # 家電トータルコスト比較
 
-本体の最安値（Yahoo!ショッピング、毎日自動更新）と、電気代（省エネ型製品情報サイトの消費電力量から計算）を合算して、家電をジャンル別にランキングする静的サイトです。1つのドメインの中に、ジャンルごとのコーナー（`/reizouko/`、今後 `/aircon/`、`/tv/` など）を持ちます。
+本体の最安値（Yahoo!ショッピング、毎日自動更新）と、電気代（省エネ型製品情報サイトの消費電力量から計算）を合算して、家電をジャンル別にランキングする静的サイトです。1つのドメイン（https://kadencost.com/）の中に、ジャンルごとのコーナー（`/reizouko/`、`/aircon/`、`/tv/`、`/ecocute/`、`/bulb/` など13ジャンル）を持ちます。
 
 ## 仕組み
 
@@ -14,12 +14,17 @@ scripts/build_site.py ──▶ public/
         │                    ├ index.html            … サイトのトップ（ジャンル一覧）
         │                    ├ about.html            … 計算方法・出典
         │                    └ <ジャンル>/            … ジャンルのトップ・容量帯別・機種ページ
+        │                        ├ more.html          … ジャンルのトップで最初は隠す行（値を変えたときに読み込む）
+        │                        └ class/<区分>.json   … 区分の機種一覧（機種ページの「比べる」欄が読み込む）
         │
 GitHub Actions が毎日 4:17 に上の2つを実行して、GitHub Pages に公開
 ```
 
 - `site.json` … サイト名・キャッチコピー・公開URL（`base_url`）
 - `templates/`・`static/` … 全ジャンル共通の見た目。ジャンルごとの違いは genre.json の文言で出し分ける
+- `static/recalc.js` … 単価・年数を変えたときの再計算と、メーカー・価格の絞り込み。入力値はブラウザに保存（`localStorage` の `kc:` で始まるキー）
+- 機種ページの価格推移のグラフは build_site.py の `price_chart_svg` が SVG で書く。構造化データは BreadcrumbList・ItemList・Product
+- Yahoo!のリンクは `VC_AFFILIATE_ID` があれば報酬付き。設定前に取れた普通のリンクは、Actions のビルドで build_site.py の `yahoo_url` が包む
 
 ## 初期設定（1回だけ）
 
@@ -42,9 +47,11 @@ python tests/make_sample.py                # 架空データ（冷蔵庫＋架�
 python scripts/fetch_prices.py --model NR-B16C3 --dry-run   # 数機種だけ取得して応答を見る（保存しない）
 python scripts/fetch_prices.py             # 本番の価格取得（全ジャンル）
 python scripts/build_site.py               # 本番ビルド → public/
+python scripts/check_site.py --genre bulb  # 生成した public/ の点検（リンク切れ・canonical・見出しなど。全ページは約15分）
+python scripts/check_prices.py             # 照合ルールを変えたあと、保存済みの価格を調べ直す（--fix で消す。APIは使わない）
 ```
 
-キーは `.env.example` を `.env` にコピーして書きます（`.env` は git に入りません）。
+キーは `.env.example` を `.env` にコピーして書きます（`.env` は git に入りません）。手元で価格を保存するときは `VC_AFFILIATE_ID` を空にします。
 プレビューは `python -m http.server 8781 --directory public` を実行して http://localhost:8781/ を開きます（ファイルを直接開くと、階層の深いページでCSSが読み込まれないことがあります）。
 
 ## ジャンルを追加する
@@ -52,10 +59,11 @@ python scripts/build_site.py               # 本番ビルド → public/
 1. `genres/<英字のフォルダ名>/` を作る（フォルダ名がURLになる。例：`aircon`）
 2. `genre.json` を作る。`genres/reizouko/genre.json` をコピーして、次の項目を書き換える
    - `name`・`title`・`tagline`・`lead`・`kwh_label`（例：エアコンは「期間消費電力量」）・`energy_source`（出典がメーカー公式なら `source_is_maker: true` も書く。フッターと計算方法ページの出典表記が変わる）
-   - `default_years`（使用年数の初期値）と `years_basis`・`years_short`・`years_source`（その根拠。`years_short` はランキングの計算式の下に出す1文、`years_source` は計算方法ページの詳しい説明。内閣府「消費動向調査」の平均使用年数、なければメーカーの補修用性能部品の保有期間）
+   - `default_years`（使用年数の初期値。根拠の数字を公式の資料で確かめてから書く）と `years_basis`・`years_short`・`years_source`（その根拠。`years_short` はランキングの計算式の下に出す1文、`years_source` は計算方法ページの詳しい説明。内閣府「消費動向調査」の平均使用年数、なければメーカーの補修用性能部品の保有期間）
    - `class_field`（ランキングを分ける列。例：エアコンなら `tatami`）・`class_name`・`class_unit`・`class_column_label`・`classes`（別の列の条件も付けるときは、区分に `"where": {"field": 列名, "min": …, "max": …}` か `"value": 値` を書く。例：照明の小型機を明るさで、エコキュートを寒冷地用かどうかで分ける）
    - `specs`（機種ページに出すスペックの列。`type` が `int`／`float` の列は数値として読む）
    - `search`（検索の下限価格・除外語・付属品とみなす語）
+   - `related`（関係の深いジャンルの id。ジャンルのトップの下部にリンクが出る。相手のジャンルにも書く）
    - `popular_category`（「人気の機種」の表に使う Yahoo!ショッピングのカテゴリID。書かなければ表は出ない。`python scripts/fetch_popular.py --genre <フォルダ名> --dry-run` で、本体が並ぶカテゴリか確かめる）
    - 使うたびに電気（と水）を使う家電（食洗機・洗濯機など）は `usage` を書く：`kwh_field`（1回あたりの電力量 kWh/回 の列）、`water_field`（1回あたりの水量 L/回 の列。水を使わないなら省く）、`uses_label`・`default_uses`（年間の使用回数の初期値）・`uses_source`（その根拠）、`default_water_yen_per_m3`・`water_source`（水道料金単価の初期値と根拠）。年間消費電力量は「1回の電力量×回数」で計算するので `annual_kwh` 列は要らない。回数と水道単価はランキングのページで利用者が変えられ、根拠は計算方法ページに出る。`tests/make_sample.py` の架空の食洗機が例
 3. `models.csv` を作る。
@@ -63,7 +71,9 @@ python scripts/build_site.py               # 本番ビルド → public/
    - それ以外：手で作る。必須の列は `maker`、`model`、`annual_kwh`（`usage` のジャンルは `kwh_field` の列）、`class_field` に書いた列。ほかに `specs` の列、`checked_on`（出典）、`variants`（色違いの型番）。ドアの開きが違う型番など、基本型番の検索では出てこない型番を variants に書くジャンルは、genre.json の `search` に `"query_variants": true` を書くと1つずつ検索する（リクエスト数は増える）
 4. `python scripts/fetch_prices.py --genre <フォルダ名> --limit 5 --dry-run` で検索結果を確認し、`search` の設定を調整
 5. `templates/_icons.html` にジャンルのアイコン（24×24の線画、キーはフォルダ名）を1つ足す（ないと稲妻の印になる）
-6. 価格は毎日の取得で入る（価格が取れていない機種は7日に1回だけ調べるので、全機種が一巡するのに1週間かかる）
+6. 電気代ランキングは `scripts/make_cost_ranking.py` の `CATEGORIES`、買い替えのページは `scripts/make_kaikae.py` の `OLD`（比べる古い掲載年）に足して実行し直す（`data/*.json` をコミット）
+7. `python scripts/build_site.py` のあと `python scripts/check_site.py --genre <フォルダ名>` で点検
+8. 価格は毎日の取得で入る（価格が取れていない機種は7日に1回だけ調べるので、全機種が一巡するのに1週間かかる）
 
 ## 冷蔵庫の収録データ
 
@@ -96,11 +106,11 @@ python scripts/build_site.py               # 本番ビルド → public/
 
 ## ページ構成
 
-- サイトのトップ：ジャンルごとに、各容量帯の1位を紹介
-- ジャンルのトップ（`<ジャンル>/index.html`）：容量帯ごとに上位10機種。電気料金単価・使用年数を変えるとその場で再計算
+- サイトのトップ：ジャンルごとに、各容量帯の1位と、最近値下がりした機種
+- ジャンルのトップ（`<ジャンル>/index.html`）：容量帯ごとに人気の機種と上位10機種、値下がり（同じ出品の価格だけで比べる）、関連ジャンルへのリンク。電気料金単価・使用年数を変えるとその場で再計算・絞り込み
 - 容量帯ページ（`<ジャンル>/class/*.html`）：その容量帯で価格が取れた全機種のランキング
-- 機種ページ（`<ジャンル>/models/*.html`）：最安値・価格推移・トータルコスト・本体最安モデルとの比較
-- 計算方法・出典ページ
+- 機種ページ（`<ジャンル>/models/*.html`）：最安値・価格推移のグラフ・トータルコスト・同じ区分のほかの機種との比較
+- 計算方法・出典ページ、解説ページ（電気代ランキング・逆転・買い替え・暖房の燃料代）
 
 ## 公開前に確認すること
 
@@ -124,6 +134,5 @@ python scripts/build_site.py               # 本番ビルド → public/
 
 ## 次の拡張候補
 
-- 2ジャンル目（エアコンかテレビ）
 - 楽天APIを追加して、2モールの最安値を比較
 - 型番照合で迷った商品だけを、Claude APIで判定する仕組み
