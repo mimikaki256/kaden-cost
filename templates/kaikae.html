@@ -18,7 +18,7 @@
     <tbody>
     {% for c in kk.cats %}{% for x in c.classes %}
     <tr>
-      <td class="name">{% if c.genre in genre_ids %}<a href="{{ c.genre }}/class/{{ x.id }}.html"><span class="mk">{{ c.name }}（{{ c.old[0] }}〜{{ c.old[1] }}年と比較）</span><b>{{ x.label }}</b></a>{% else %}<span class="mk">{{ c.name }}（{{ c.old[0] }}〜{{ c.old[1] }}年と比較）</span><b>{{ x.label }}</b>{% endif %}</td>
+      <td class="name">{% if (c.genre ~ "/" ~ x.id) in priced_cls %}<a href="{{ c.genre }}/class/{{ x.id }}.html"><span class="mk">{{ c.name }}（{{ c.old[0] }}〜{{ c.old[1] }}年と比較）</span><b>{{ x.label }}</b></a>{% else %}<span class="mk">{{ c.name }}（{{ c.old[0] }}〜{{ c.old[1] }}年と比較）</span><b>{{ x.label }}</b>{% endif %}</td>
       <td class="r">{{ (x.old.median * rate)|yen }}円<br><span class="note">{{ x.old.n|yen }}機種</span></td>
       <td class="r">{{ (x.new.median * rate)|yen }}円<br><span class="note">{{ x.new.n|yen }}機種</span></td>
       <td class="r{% if x.kind == 'down' %} tot{% endif %}">{% if x.kind == 'down' %}<b>{{ signed(x.diff) }}</b>{% else %}{{ signed(x.diff) }}{% endif %}<br><span class="note">{{ "%+.0f"|format(x.rate * 100) if (x.rate * 100)|round|abs >= 1 else "±0" }}%</span></td>

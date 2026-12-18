@@ -39,7 +39,7 @@
   <table class="tops nums">
     <thead><tr><th>サイズなど</th><th>年間電気代の目安</th><th class="hide-sp">安い機種〜高い機種</th><th class="hide-sp">機種数</th></tr></thead>
     {% for x in c.classes %}
-    <tr><th>{% if c.genre in genre_ids and x.id %}<a href="{{ c.genre }}/class/{{ x.id }}.html">{{ x.label }}</a>{% else %}{{ x.label }}{% endif %}</th>
+    <tr><th>{% if (c.genre ~ "/" ~ x.id) in priced_cls %}<a href="{{ c.genre }}/class/{{ x.id }}.html">{{ x.label }}</a>{% else %}{{ x.label }}{% endif %}</th>
       <td class="tot"><span class="js-yen" data-kwh="{{ x.median }}">{{ (x.median * rate)|yen }}</span>円</td>
       <td class="hide-sp"><span class="js-yen" data-kwh="{{ x.p10 }}">{{ (x.p10 * rate)|yen }}</span>〜<span class="js-yen" data-kwh="{{ x.p90 }}">{{ (x.p90 * rate)|yen }}</span>円</td>
       <td class="hide-sp">{{ x.n|yen }}</td></tr>

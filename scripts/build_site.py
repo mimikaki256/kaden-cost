@@ -252,6 +252,12 @@ def product_ld(base, gid, m):
     }
 
 
+def priced_neighbors(classes, i):
+    """i 番目の区分の前後で、価格のある機種がある区分（なければ None）"""
+    return (next((x for x in reversed(classes[:i]) if x["ranked"]), None),
+            next((x for x in classes[i + 1:] if x["ranked"]), None))
+
+
 def price_drop(history, latest):
     """最新価格が直前 DROP_DAYS 日の最高値より下がっていれば {prev, drop, rate} を返す"""
     if not latest:
@@ -477,6 +483,8 @@ def build(genres_dir=None, out=None, only=None):
         p.write_text(env.get_template(tpl).render(**base_ctx, **ctx), encoding="utf-8")
 
     urls = ["", "about.html"]
+    # 価格のある機種がある区分（"ジャンル/区分"）。ない区分のページは noindex なので、ほかのページからリンクしない
+    priced_cls = base_ctx["priced_cls"] = set()
     summary = []  # トップページ用：ジャンルごとの概要
     home_drops = []  # トップページ用：全ジャンルの値下がりした機種
     per_genre = []  # 解説ページ用
@@ -530,8 +538,10 @@ def build(genres_dir=None, out=None, only=None):
             ld = [breadcrumb_ld(base, [top, gcrumb, (c["label"], cpath)])]
             if c["ranked"]:
                 ld.append(itemlist_ld(base, gid, c["ranked"], f"{c['label']}の{g['name']} トータルコストランキング"))
-            # となりの区分（genre.json の classes の並び順で前後）へのリンク
-            prev_c, next_c = (classes[i - 1] if i else None), (classes[i + 1] if i + 1 < len(classes) else None)
+            if c["ranked"]:
+                priced_cls.add(f"{gid}/{c['id']}")
+            # となりの区分（genre.json の classes の並び順で前後）へのリンク。価格のある機種がない区分は飛ばす（空のページに案内しない）
+            prev_c, next_c = priced_neighbors(classes, i)
             # 区分ページの再計算に要るのはこの区分の機種だけ（ページを軽くするため。となりの区分の分も残す）
             near_ids = {x["id"] for x in (c, prev_c, next_c) if x}
             write(cpath, "class.html", **gctx, c=c, classes=[c],

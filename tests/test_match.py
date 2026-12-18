@@ -783,3 +783,13 @@ _rows49, _t49, _ = _mk49.load_rows(_cat49)
 assert _t49 == "2025" and sorted(k for k, *_ in _rows49["old"]) == [1450.0, 1900.0] and [k for k, *_ in _rows49["new"]] == [1389.0]
 assert {k: w["cold_region"] for k, s, w in _rows49["old"]} == {1450.0: "一般地用", 1900.0: "寒冷地用"}
 print("OK49")
+
+# となりの区分へのリンクは、価格のある機種がある区分だけ（空の区分ページに案内しない。2026-12-18）
+from build_site import priced_neighbors as _pn50
+
+_cs50 = [{"id": "a", "ranked": [1]}, {"id": "b", "ranked": []}, {"id": "c", "ranked": [1]}, {"id": "d", "ranked": []}]
+assert [x and x["id"] for x in _pn50(_cs50, 0)] == [None, "c"]
+assert [x and x["id"] for x in _pn50(_cs50, 1)] == ["a", "c"]
+assert [x and x["id"] for x in _pn50(_cs50, 2)] == ["a", None]
+assert [x and x["id"] for x in _pn50(_cs50, 3)] == ["c", None]
+print("OK50")
