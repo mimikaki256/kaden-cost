@@ -192,6 +192,7 @@
   "catalog_csv": {
     "number": 33,
     "listed_since": "2022-01-01",
+    "older_models": ["LDA7N-G-E17/W-6T5", "LDG12N-G-10V4", "LDT6D-G/S/T6", "LDT6L-G-E17/S/T6", "LDT6L-G/S/T6", "LDT8D-G/S/T6", "LDT8L-G/S/T6", "LDT8N-G/S/T6"],
     "merge_colors": false,
     "query_column": true,
     "exclude_pattern": "2個|\\dP\\b|V\\dR?P\\b|[NL]2P",
