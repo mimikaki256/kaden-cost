@@ -131,28 +131,51 @@
       + (top ? '各区分の上位' + top + '機種のうち' : all + '機種中') + n + '機種（順位は絞り込む前）';
     put(ss, 'kc:filter:' + gid, on ? JSON.stringify({ mk, max: max >= 0 ? max : '' }) : null);
   }
-  if (fm) {
-    const rows = ranks.flatMap(t => [...t.querySelectorAll('tr[data-slug]')]);
-    if (!rows.length) fm.hidden = true;
-    const mks = [...new Set(rows.map(mkOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ja'));
-    let f = {};
-    try { f = JSON.parse(get(ss, 'kc:filter:' + gid)) || {}; } catch (e) { /* 壊れた値は使わない */ }
-    if (f.mk && !mks.includes(f.mk)) mks.push(f.mk); // 前のページで選んだメーカー（この区分にない場合も残す）
+  // メーカーの選択肢：表にある機種のメーカー（隠しの行を読み込んだら足す）
+  let f = {};
+  try { f = JSON.parse(get(ss, 'kc:filter:' + gid)) || {}; } catch (e) { /* 壊れた値は使わない */ }
+  function fillMakers(cur) {
+    const mks = [...new Set(ranks.flatMap(t => [...t.querySelectorAll('tr[data-slug]')]).map(mkOf).filter(Boolean))];
+    if (cur && !mks.includes(cur)) mks.push(cur); // 前のページで選んだメーカー（この区分にない場合も残す）
+    mks.sort((a, b) => a.localeCompare(b, 'ja'));
+    mkEl.length = 1;
     mks.forEach(m => mkEl.add(new Option(m, m)));
-    if (f.mk) mkEl.value = f.mk;
+    mkEl.value = cur || '';
+  }
+  if (fm) {
+    if (!ranks.some(t => t.querySelector('tr[data-slug]'))) fm.hidden = true;
+    fillMakers(f.mk);
     if (f.max !== '' && f.max >= 0) maxEl.value = f.max;
     mkEl.addEventListener('change', filter);
     maxEl.addEventListener('input', filter);
     document.getElementById('f-clr').addEventListener('click', () => { mkEl.value = ''; maxEl.value = ''; filter(); });
   }
+  // ジャンルのトップ：値を変えると上位に入りうる機種の行は別のファイル（table の data-more）。値を変えるときに読み込む
+  // 読み込めなかったときは、表にある機種だけで計算し、次に値を変えたときにもう一度読み込む
+  const lazy = ranks.filter(t => t.dataset.more && t.tBodies[1]);
+  let moreP = null;
+  function loadMore() {
+    if (!lazy.length) return Promise.resolve();
+    if (!moreP) moreP = fetch(lazy[0].dataset.more).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      lazy.splice(0).forEach(t => {
+        const src = doc.querySelector('table[data-cls="' + t.dataset.cls + '"] tbody');
+        if (src) t.tBodies[1].append(...src.children);
+      });
+      if (fm) fillMakers(mkEl.value);
+    }).catch(() => { moreP = null; });
+    return moreP;
+  }
+  const update = () => loadMore().then(() => { recalc(); filter(); });
+  document.getElementById('calc')?.addEventListener('focusin', () => loadMore(), { once: true });
   inputs.forEach(([e, k]) => e.addEventListener('input', () => {
     if (valid(e, e.value)) put(ls, k, +e.value === +e.defaultValue ? null : e.value);
     showSaved();
-    recalc(); filter();
+    update();
   }));
   if (savedEl) document.getElementById('reset').addEventListener('click', () => {
     inputs.forEach(([e, k]) => { e.value = e.defaultValue; put(ls, k, null); });
-    showSaved(); recalc(); filter();
+    showSaved(); update();
   });
   // ページを開いたとき：保存した値があれば入れて計算し直す
   let changed = false;
@@ -161,8 +184,8 @@
     if (v != null && valid(e, v) && +v !== +e.value) { e.value = v; changed = true; }
   });
   showSaved();
-  if (changed) recalc();
   filter();
+  if (changed) update();
 
   // 機種ページ：保存した値があれば、総額・内訳・順位・総額が近い機種を計算し直す（入力欄はない）
   function modelPage(M) {

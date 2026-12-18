@@ -511,7 +511,13 @@ def build(genres_dir=None, out=None, only=None):
             c["more"] = contenders(g, c["ranked"], top_n)
         # 関係の深いジャンル（genre.json の related。ないジャンルは無視）
         related = [x for r in g.get("related", []) for x in genres if x.id == r]
+        # 年数・単価を変えたときだけ要る隠しの行は別のファイルにする（ジャンルのトップを軽くするため。recalc.js が読み込む）
+        has_more = any(c["ranked"] and c["more"] for c in classes)
+        if has_more:
+            write(f"{gid}/more.html", "rank_more.html", canonical=False, **gctx, classes=classes, top_n=top_n,
+                  root="../", groot="")
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
+              more_url="more.html" if has_more else None,
               related=related,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,

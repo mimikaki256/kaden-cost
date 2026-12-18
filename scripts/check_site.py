@@ -61,7 +61,8 @@ def main():
     a = ap.parse_args()
     out = Path(a.dir)
     base = load_site()["base_url"].rstrip("/")
-    pages = sorted(p for p in out.rglob("*.html"))
+    # <ジャンル>/more.html は recalc.js が読み込む行だけの部品（ページではない）なので点検しない
+    pages = sorted(p for p in out.rglob("*.html") if p.name != "more.html")
     if a.genre:
         pages = [p for p in pages if len(p.relative_to(out).parts) == 1 or p.relative_to(out).parts[0] == a.genre]
     rel = {p.relative_to(out).as_posix() for p in out.rglob("*.html")}

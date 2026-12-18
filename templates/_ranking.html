@@ -1,4 +1,5 @@
 {% from "_rows.html" import legend, bar_row, photo %}
+{% from "_rankrow.html" import rank_row with context %}
 {% for c in classes %}
 <section class="cls" id="{{ c.id }}">
   <h2>{{ c.label }}<span class="count">価格あり{{ c.ranked|length }}機種</span></h2>
@@ -18,30 +19,20 @@
   {% endif %}
   {% if c.ranked %}
   {% set bar_max = c.ranked[:top_n][-1].total %}
-  {% macro rank_row(m, no, bar_max, eager=False) %}
-    <tr data-slug="{{ m.slug }}"{% if m.pop_rank %} data-poprank="{{ m.pop_rank }}"{% if no <= dup_n %} class="both"{% endif %}{% endif %}>
-      <td class="no" rowspan="2"><span data-r="{{ no }}">{{ no }}</span>{{ photo(m, g.id, groot ~ "models/" ~ m.slug ~ ".html", eager) }}</td>
-      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
-      <td class="r hide-sp">{{ m[g.class_field]|num }}{{ g.class_unit }}</td>
-      <td class="r">{{ m.latest.price|yen }}円</td>
-      <td class="r ac hide-sp">{{ m.annual_cost|yen }}円</td>
-      <td class="r tot"><b>{{ m.total|yen }}円</b></td>
-    </tr>
-    {{- bar_row(m, bar_max, cost_word, years, dup_word="人気", dup_rank=m.pop_rank) }}
-  {% endmacro %}
   <div class="tablewrap">
-  <table class="rank" data-cls="{{ c.id }}" data-top="{{ top_n }}">
+  <table class="rank" data-cls="{{ c.id }}" data-top="{{ top_n }}"{% if more_url and not full and c.more %} data-more="{{ more_url }}"{% endif %}>
     <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r">本体最安値</th><th class="r hide-sp">年間{% if usage and usage.water_field %}電気代＋水道代{% else %}電気代{% endif %}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
     <tbody>
     {% for m in c.ranked[:top_n] %}
-    {{- rank_row(m, loop.index, bar_max, loop.first and c is sameas classes[0] and not c.popular) }}
+    {{- rank_row(m, loop.index, bar_max, cost_word, loop.first and c is sameas classes[0] and not c.popular) }}
     {% endfor %}
     </tbody>
-    {% if not full and c.more %}{# 年数や単価を変えると上位に入りうる機種。recalc.js が上の tbody と入れ替える #}
+    {% if not full and c.more %}{# 年数や単価を変えると上位に入りうる機種。recalc.js が上の tbody と入れ替える。
+       more_url があれば、ページを軽くするため別のファイル（rank_more.html で作る）に置き、値を変えたときに読み込む #}
     <tbody hidden>
-    {% for m in c.more %}
-    {{- rank_row(m, top_n + loop.index, bar_max) }}
-    {% endfor %}
+    {% if not more_url %}{% for m in c.more %}
+    {{- rank_row(m, top_n + loop.index, bar_max, cost_word) }}
+    {% endfor %}{% endif %}
     </tbody>
     {% endif %}
   </table>
