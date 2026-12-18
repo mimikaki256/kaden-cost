@@ -24,6 +24,7 @@ NOT_PHOTO = {
     "156ea4c93775d02d6e9e8e7f910d6509", "f998d54cfd1d158c92b3a1bf19336734", "dcfbfa841d686f5387ecd115340ea78d",  # NO IMAGE
     "b222f9411f5f8dee029bf9c731ea0e9a", "299d5dcc11ffbeec24c5600affe69042",  # 画像はありません
     "da267d2676a543258cd3bf17cbb3e4b6",  # 真っ白
+    "0046b8fb13b268c3192fa1827a4e46a5", "3b6a260fb8bbf966d07411487e2d5635",  # 画像準備中（2026-12-19 照明）
 }
 MAX_CANDIDATES = 10  # 1機種で比べる写真の数（最安値から順に）
 OFFICIAL_MAX = 1.0  # 公式ショップの写真でも、これより宣伝文字が多いものは優先しない
