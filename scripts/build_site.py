@@ -220,6 +220,31 @@ def itemlist_ld(base, gid, models, name):
     }
 
 
+def product_ld(base, gid, m):
+    """機種ページの Product（Google の「商品スニペット」の形。比較サイトでも使える）。
+    offers はページに出している最新の最安値の出品1件だけ。価格のない機種は出さない（offers が必須のため）。
+    評価・レビュー（aggregateRating・review）は付けない（自分で調べた評価がないため）"""
+    x = m["latest"]
+    if not x:
+        return None
+    offer = {"@type": "Offer", "price": x["price"], "priceCurrency": "JPY",
+             # latest は STALE_DAYS 日以内に取れた価格だけ（古ければ None）なので在庫あり
+             "availability": "https://schema.org/InStock",
+             "itemCondition": "https://schema.org/NewCondition"}
+    url = x.get("url") or ""
+    vc = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).get("vc_url")
+    url = vc[0] if vc else url  # アフィリエイトの転送URLではなく、出品のページそのもの
+    if url.startswith("https://store.shopping.yahoo.co.jp/"):
+        offer["url"] = url
+    if x.get("shop"):
+        offer["seller"] = {"@type": "Organization", "name": x["shop"]}
+    return {
+        "@context": "https://schema.org", "@type": "Product",
+        "name": f"{m['maker']} {m['model']}", "brand": {"@type": "Brand", "name": m["maker"]},
+        "model": m["model"], "url": page_url(base, f"{gid}/models/{m['slug']}.html"), "offers": offer,
+    }
+
+
 def price_drop(history, latest):
     """最新価格が直前 DROP_DAYS 日の最高値より下がっていれば {prev, drop, rate} を返す"""
     if not latest:
@@ -480,8 +505,11 @@ def build(genres_dir=None, out=None, only=None):
             mpath = f"{gid}/models/{m['slug']}.html"
             crumbs = [top, gcrumb] + ([(m["cls"]["label"], f"{gid}/class/{m['cls']['id']}.html")] if m["cls"] else []) \
                 + [(m["model"], mpath)]
+            ld = [breadcrumb_ld(base, crumbs)]
+            if m["latest"]:
+                ld.append(product_ld(base, gid, m))
             write(mpath, "model.html", **gctx, m=m, chart=price_chart_svg(m["history"]),
-                  root="../../", groot="../", ld=[breadcrumb_ld(base, crumbs)])
+                  root="../../", groot="../", ld=ld)
         # 価格が取れている機種だけをサイトマップに載せる（価格なしのページはnoindex）
         urls += ([f"{gid}/"] if priced else []) + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
             + [f"{gid}/models/{m['slug']}.html" for m in models if m["latest"]]

@@ -724,3 +724,18 @@ _pts45 = [tuple(map(float, p.split(","))) for p in _s45.split('points="')[1].spl
 assert _pts45[1][1] > _pts45[0][1] and _pts45[2][0] - _pts45[1][0] > (_pts45[1][0] - _pts45[0][0]) * 2.9  # 安いほど下、取得のない日は間を空ける
 assert _pc45([{"date": "2026-12-01", "price": 30000}, {"date": "2026-12-02", "price": 30000}]).count("<circle") == 1
 print("OK45")
+
+# 機種ページの構造化データ（Product＋Offer）：最新の最安値の出品1件。価格のない機種は出さない。評価は付けない（2026-12-18）
+from build_site import product_ld as _pl46
+
+_m46 = {"maker": "アイリスオーヤマ", "model": "AF162", "slug": "af162",
+        "latest": {"price": 38280, "date": "2026-12-18", "shop": "店",
+                   "url": "https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=1&pid=2&vc_url=https%3A%2F%2Fstore.shopping.yahoo.co.jp%2Fshop%2F1.html"}}
+_p46 = _pl46("https://example.com", "reizouko", _m46)
+assert _p46["@type"] == "Product" and _p46["name"] == "アイリスオーヤマ AF162" and "aggregateRating" not in _p46 and "review" not in _p46
+assert _p46["url"] == "https://example.com/reizouko/models/af162.html"
+_o46 = _p46["offers"]
+assert _o46["price"] == 38280 and _o46["priceCurrency"] == "JPY" and _o46["availability"] == "https://schema.org/InStock"
+assert _o46["url"] == "https://store.shopping.yahoo.co.jp/shop/1.html" and _o46["seller"]["name"] == "店"
+assert _pl46("https://example.com", "reizouko", dict(_m46, latest=None)) is None
+print("OK46")
