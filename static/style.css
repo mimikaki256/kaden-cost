@@ -385,6 +385,7 @@ table.heat-bands td, table.heat-bands th { white-space: nowrap; }
   table.rank td.name b { white-space: normal; overflow-wrap: anywhere; }
   /* 値下がりの表：ジャンル・メーカーは1行に収め、下落率は下の行に */
   table.drops td.name { width: 100%; max-width: 0; }
+  table.rv td.r { white-space: nowrap; }  /* 解説ページの金額の「円」が次の行に落ちないように */
   table.drops td.name .mk { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   table.drops td.down small { display: block; }
   table.near td.name { min-width: 5.5em; }
