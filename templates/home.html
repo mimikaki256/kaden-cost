@@ -36,6 +36,7 @@
 {% endif %}
 
 {% macro top_row(s, c, m) %}<tr><th>{{ c.label }}</th><td class="wp">{{ photo(m, s.g.id, s.g.id ~ "/models/" ~ m.slug ~ ".html") }}<a href="{{ s.g.id }}/models/{{ m.slug }}.html">{{ m.maker }} {{ m.model }}</a></td><td class="tot">{{ m.total|yen }}円<small>本体 {{ m.latest.price|yen }}円</small></td></tr>{% endmacro %}
+<p class="saved" id="home-saved" hidden>この一覧は初期値の単価・年数で計算しています（入力した値は各ジャンルのページで使われます）</p>
 <div class="genres">
 {% for s in summary %}
 <section class="genre card">
@@ -58,3 +59,4 @@
 {% endfor %}
 </div>
 {% endblock %}
+{% block scripts %}<script src="{{ root }}static/recalc.js?v={{ asset_v }}"></script>{% endblock %}

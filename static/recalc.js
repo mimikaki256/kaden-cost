@@ -14,6 +14,13 @@
   const get = (s, k) => { try { return s ? s.getItem(k) : null; } catch (e) { return null; } };
   const put = (s, k, v) => { try { if (s) v == null ? s.removeItem(k) : s.setItem(k, v); } catch (e) { /* 保存できなくても計算は続ける */ } };
   if (typeof MODEL !== 'undefined') { modelPage(MODEL); return; }
+  if (typeof DATA === 'undefined') { // サイトのトップ：一覧は初期値で計算。入力した値が保存されていれば、その旨を1行出す
+    const e = document.getElementById('home-saved');
+    let keys = [];
+    try { keys = ls ? Object.keys(ls).filter(k => /^kc:(rate|water|years:|uses:)/.test(k)) : []; } catch (err) { /* 読めなければ出さない */ }
+    if (e && keys.length) e.hidden = false;
+    return;
+  }
   const byslug = Object.fromEntries(DATA.map(d => [d.slug, d]));
   const rateEl = document.getElementById('rate');
   const yearsEl = document.getElementById('years');
