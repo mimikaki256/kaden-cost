@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ c.label }}の{{ g.name }} トータルコストランキング｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ c.label }}の{{ g.name }}を、本体最安値＋{{ years }}年分の電気代{% if usage and usage.water_field %}・水道代{% endif %}で比較したランキング。価格は毎日自動更新。{% endblock %}
+{% block description %}{{ c.label }}の{{ g.name }}を、本体最安値＋{{ years }}年分の電気代{% if usage and usage.water_field %}・水道代{% endif %}で比較したランキング。{% if c.ranked %}{% set b = c.ranked[0] %}価格のある{{ c.ranked|length }}機種中、{{ years }}年総額の1位は{{ b.maker }} {{ b.model }}（{{ b.total|yen }}円）。{% endif %}価格は毎日自動更新。{% endblock %}
 {% block head %}{% if not c.ranked %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {{ c.label }}</p>
