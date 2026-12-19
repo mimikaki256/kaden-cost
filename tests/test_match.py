@@ -499,6 +499,11 @@ assert pick_cheapest(hits28, "S716ATAV", [], outlier_ratio=0.7)["price"] == 2798
 # 同じ価格でも商品名が違えば別の店の出品なので、相場として数える
 hits28b = [hits28[0], hits28[1], {"name": "DAIKIN S716ATAV-W エアコン", "price": 403414, "inStock": True}]
 assert pick_cheapest(hits28b, "S716ATAV", [], outlier_ratio=0.7)["price"] == 403414
+# 商品名が同じで価格だけ違う出品も1件と数える（CS-406DUX2 の実例。同じ業者の2店。2026-12-19）
+_n28 = "エアコン 14畳 CS-406DUX2-W パナソニック エオリア クリスタルホワイト UXシリーズ 2026年モデル (取り寄せ品)"
+hits28c = [{"name": "パナソニック CS-406DUX2-W エアコン 14畳 寒冷地", "price": 276290, "inStock": True},
+           {"name": _n28, "price": 614612, "inStock": True}, {"name": _n28, "price": 635684, "inStock": True}]
+assert pick_cheapest(hits28c, "CS-406DUX2", [], outlier_ratio=0.7)["price"] == 276290
 print("OK28")
 
 # 掲載日が listed_since より前でも、older_models に書いた機種だけは取り込む（2026-12-17）

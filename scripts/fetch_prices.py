@@ -246,8 +246,12 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
             continue
         ok.append(h)
     # 同じ業者が複数の店に出している同じ商品（商品名も価格も同じ）は、相場の計算では1件と数える。
-    # 重ねて数えると高いほうに偏り、正しい最安値を相場外れとして捨てるため
-    prices = sorted(price for _, price in {(h.get("name", ""), h["price"]) for h in ok})
+    # 重ねて数えると高いほうに偏り、正しい最安値を相場外れとして捨てるため。
+    # 商品名が同じで価格だけ違う出品（同じ業者の2店で 614,612円と635,684円。CS-406DUX2、2026-12-19）も1件と数え、安いほうを使う
+    by_name = {}
+    for h in ok:
+        by_name[h.get("name", "")] = min(h["price"], by_name.get(h.get("name", ""), h["price"]))
+    prices = sorted(by_name.values())
     if outlier_ratio and len(prices) >= outlier_min_count:
         n = len(prices)
         median = prices[n // 2] if n % 2 else (prices[n // 2 - 1] + prices[n // 2]) / 2
