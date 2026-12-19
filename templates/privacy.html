@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}プライバシーポリシー｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ site.site_name }}が扱う情報（ブラウザに保存する設定、外部のサービスに送られる情報、アフィリエイトのCookie）についての説明。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › プライバシーポリシー</p>
+<h1>プライバシーポリシー</h1>
+<section>
+<h2>当サイトが集める情報</h2>
+<p>当サイトには、お名前やメールアドレスなどを入力していただく仕組みはありません。アクセス解析のツールも使っていません。</p>
+</section>
+<section>
+<h2>ブラウザに保存する設定</h2>
+<p>入力した電気料金単価・使用年数などと、ランキングの絞り込みの条件は、ほかのページでも使えるよう、お使いのブラウザ（localStorage・sessionStorage）に保存します。当サイトには送られません。ブラウザの設定でこのサイトのデータを消すと削除されます。</p>
+</section>
+<section>
+<h2>外部のサービスに送られる情報</h2>
+<ul>
+  <li>当サイトは GitHub Pages（GitHub, Inc.）で公開しています。ページを開くと、IPアドレスなどが GitHub の記録に残ることがあります（<a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub のプライバシーステートメント</a>）。</li>
+  <li>機種の写真は Yahoo!ショッピングから直接表示しているため、写真を読み込むときに IPアドレスなどが LINEヤフー株式会社に送られます（<a href="https://www.lycorp.co.jp/ja/company/privacypolicy/" rel="noopener">LINEヤフーのプライバシーポリシー</a>）。</li>
+</ul>
+</section>
+<section>
+<h2>アフィリエイトのCookie</h2>
+<p>当サイトのリンクから移動した先（Yahoo!ショッピング・Amazon・楽天市場）では、購入があったかを確かめるために Cookie などが使われることがあります。扱いは各社の方針をご覧ください（<a href="https://www.valuecommerce.co.jp/privacy_policy/" rel="noopener">バリューコマース</a>・<a href="https://www.lycorp.co.jp/ja/company/privacypolicy/" rel="noopener">LINEヤフー</a>・Amazon.co.jp のプライバシー規約・<a href="https://privacy.rakuten.co.jp/" rel="noopener">楽天グループ</a>）。広告とランキングの関係は<a href="{{ root }}about.html">計算方法・出典</a>の「広告について」に書いています。</p>
+</section>
+<section>
+<h2>改定</h2>
+<p>内容を変えるときは、このページを書き換えてお知らせします。2026年12月19日 制定</p>
+</section>
+{% endblock %}

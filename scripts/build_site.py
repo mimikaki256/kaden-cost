@@ -3,6 +3,7 @@
 出力:
   public/index.html                … サイトのトップ（ジャンル一覧）
   public/about.html                … 計算方法・出典
+  public/privacy.html              … プライバシーポリシー
   public/<ジャンル>/index.html      … ジャンルのトップ（容量帯ごとの上位）
   public/<ジャンル>/class/*.html    … 容量帯ごとの全機種ランキング
   public/<ジャンル>/models/*.html   … 機種ページ
@@ -514,7 +515,7 @@ def build(genres_dir=None, out=None, only=None):
         ctx["ld"] = [json_ld(x) for x in ld]
         p.write_text(env.get_template(tpl).render(**base_ctx, **ctx), encoding="utf-8")
 
-    urls = ["", "about.html"]
+    urls = ["", "about.html", "privacy.html"]
     lastmod = {}
     # 価格のある機種がある区分（"ジャンル/区分"）。ない区分のページは noindex なので、ほかのページからリンクしない
     priced_cls = base_ctx["priced_cls"] = set()
@@ -685,6 +686,8 @@ def build(genres_dir=None, out=None, only=None):
           drop_days=DROP_DAYS, drop_min_rate=DROP_MIN_RATE, drop_min_yen=DROP_MIN_YEN)
     write("about.html", "about.html", root="",
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("計算方法・出典", "about.html")])])
+    write("privacy.html", "privacy.html", root="",
+          ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("プライバシーポリシー", "privacy.html")])])
     # 404 はどの階層のURLでも表示されるため、リンクは base_url からの絶対パスにする
     write("404.html", "404.html", root=f"{base}/", canonical=False)
     shutil.copytree(ROOT / "static", out / "static")
@@ -694,7 +697,8 @@ def build(genres_dir=None, out=None, only=None):
     lastmod.setdefault("", newest)
     lastmod.setdefault(REVERSAL, newest)
     for u, f in ((COST_RANKING, "data/cost_ranking.json"), (HEATING, "data/heating.json"),
-                 (KAIKAE, "data/kaikae.json"), ("about.html", "templates/about.html")):
+                 (KAIKAE, "data/kaikae.json"), ("about.html", "templates/about.html"),
+                 ("privacy.html", "templates/privacy.html")):
         lastmod.setdefault(u, git_date(f) or newest)
     (out / "sitemap.xml").write_text(sitemap_xml(base, urls, lastmod, today.isoformat()), encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
