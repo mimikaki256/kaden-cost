@@ -1,61 +1,56 @@
 {
- "fetched": "2026-12-18",
- "ranking_date": "2026-12-18",
+ "fetched": "2026-12-19",
+ "ranking_date": "2026-12-19",
  "items": [
+  {
+   "slug": "np-tcr5",
+   "rank": 1,
+   "name": "パナソニック NP-TCR5-W 卓上型食器洗い乾燥機 ホワイト NPTCR5W"
+  },
   {
    "slug": "np-ta5",
    "rank": 2,
    "name": "食洗機 パナソニック 食器洗い乾燥機 NP-TA5-W ホワイト 5人用"
   },
   {
-   "slug": "np-tcr5",
-   "rank": 3,
-   "name": "パナソニック NP-TCR5-W 卓上型食器洗い乾燥機 ホワイト NPTCR5W"
-  },
-  {
    "slug": "np-tsp2",
-   "rank": 5,
+   "rank": 4,
    "name": "パナソニック(Panasonic) NP-TSP2-W ホワイト 食器洗い乾燥機 タンク式 工事不要 庫内容積約36L"
   },
   {
    "slug": "np-tz500",
-   "rank": 6,
-   "name": "食洗機 パナソニック 食器洗い乾燥機 NP-TZ500-W ホワイト 40点"
+   "rank": 5,
+   "name": "食洗機 パナソニック 食器洗い乾燥機 NP-TZ500-S シルバー 40点"
   },
   {
    "slug": "np-tml1",
-   "rank": 13,
+   "rank": 16,
    "name": "【長期5年保証付】パナソニック(Panasonic) NP-TML1 SOLOTA 食器洗い乾燥機 食洗機 タンク式 工事不要　庫内容積約10L パーソナル食洗機 工事不要"
   },
   {
    "slug": "np-th5",
    "rank": 21,
-   "name": "パナソニック 食器洗い乾燥機(ライトシルバー) (食洗機)(食器洗い機) Panasonic NP-TH5-S 返品種別A"
+   "name": "食洗機 パナソニック 食器洗い乾燥機 NP-TH5-W ホワイト"
+  },
+  {
+   "slug": "np-tsk2",
+   "rank": 33,
+   "name": "パナソニック 食器洗い乾燥機(ホワイト) (食洗機)(食器洗い機) Panasonic NP-TSK2-W 返品種別A"
   },
   {
    "slug": "np-tmlk1",
-   "rank": 54,
+   "rank": 82,
    "name": "【長期5年保証付】パナソニック(Panasonic) NP-TMLK1-K ブラック 食器洗い乾燥機 SOLOTA タンク式 庫内容積約10L パーソナル食洗機 工事不要"
   },
   {
    "slug": "adw-l40b",
-   "rank": 55,
+   "rank": 83,
    "name": "AQUA ADW-L40B(W) 食器洗い乾燥機 タンク式／分岐水栓式を選べる 大容量タイプ 水量約5L 省エネ洗浄 ホワイト"
   },
   {
-   "slug": "np-tsk2",
-   "rank": 58,
-   "name": "パナソニック 食器洗い乾燥機(ホワイト) (食洗機)(食器洗い機) Panasonic NP-TSK2-W 返品種別A"
-  },
-  {
    "slug": "adw-m28b",
-   "rank": 80,
+   "rank": 105,
    "name": "AQUA ADW-M28B(H) 食器洗い乾燥機 タンク式／分岐水栓式を選べる スリムタイプ 水量約4.5L 省エネ洗浄 ダークグレー"
-  },
-  {
-   "slug": "np-tsp1",
-   "rank": 190,
-   "name": "パナソニック 食器洗い乾燥機 ホワイト NP-TSP1-W 賃貸住宅にも置ける タンク式 スリムサイズ 工事不要 食洗機"
   }
  ]
 }
