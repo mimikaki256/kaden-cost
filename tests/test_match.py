@@ -257,8 +257,17 @@ print("OK17")
 for model, name, want in [
     ("OLS32WD20", "ORION オリオン OLS32WD20C 32V型 液晶テレビ 【OLS32WD20の流通違いモデル】32インチ", False),
     ("OLS32WD20", "ORION オリオン OLS32WD20 32V型 ハイビジョン 液晶テレビ", True),
+    # 「（型番）の追加電球」はリモコン付きセットに足す別型番の電球
+    ("LDA7-GDCS5", "OHM オーム電機 リモコン式LED電球【LDA7-G DCS5の追加電球】60形相当 無段階調光 LDA7-G DCT5", False),
+    ("LDA7-GDCT5", "OHM オーム電機 リモコン式LED電球【LDA7-G DCS5の追加電球】60形相当 無段階調光 LDA7-G DCT5", True),
 ]:
     assert mentions_model(model_pattern(model), name) == want, (model, name)
+# 「（型番）対応」で終わる交換用リモコンは部品。「4K対応」など型番の後ろでないものは本体のまま
+for model, name, want in [
+    ("LEC-AH802PM", "AVTVA IR-B05H Hitachi 日立 用の  LEDシーリングライトリモコン LEC-AH602FM LEC-AH602PM LEC-AH802FM LEC-AH802PM対応", False),
+    ("LEC-AH802PM", "日立 LEC-AH802PM LEDシーリングライト 8畳 Bluetooth対応", True),
+]:
+    assert mentions_model(model_pattern(model), name.upper()) == want, (model, name)
 print("OK18")
 
 # 古い掲載分に値の違う同じ型番があれば、listed_since で絞った後でも除外する
