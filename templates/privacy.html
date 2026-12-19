@@ -23,8 +23,12 @@
 <h2>アフィリエイトのCookie</h2>
 <p>当サイトのリンクから移動した先（Yahoo!ショッピング・Amazon・楽天市場）では、購入があったかを確かめるために Cookie などが使われることがあります。扱いは各社の方針をご覧ください（<a href="https://www.valuecommerce.co.jp/privacy_policy/" rel="noopener">バリューコマース</a>・<a href="https://www.lycorp.co.jp/ja/company/privacypolicy/" rel="noopener">LINEヤフー</a>・Amazon.co.jp のプライバシー規約・<a href="https://privacy.rakuten.co.jp/" rel="noopener">楽天グループ</a>）。広告とランキングの関係は<a href="{{ root }}about.html">計算方法・出典</a>の「広告について」に書いています。</p>
 </section>
-<section>
+{% if site.adsense_client %}<section>
+<h2>Google AdSense の広告</h2>
+<p>当サイトは Google AdSense を利用しています。Google などの広告配信事業者は、Cookie を使い、このサイトやほかのサイトへの過去のアクセスにもとづいて広告を表示することがあります。広告のための情報の使われ方は<a href="https://policies.google.com/technologies/ads?hl=ja" rel="noopener">Google の広告に関するポリシー</a>をご覧ください。好みに合わせた広告（パーソナライズ広告）は、<a href="https://myadcenter.google.com/" rel="noopener">Google のマイ アド センター</a>で無効にできます。</p>
+</section>
+{% endif %}<section>
 <h2>改定</h2>
-<p>内容を変えるときは、このページを書き換えてお知らせします。2026年12月19日 制定</p>
+<p>内容を変えるときは、このページを書き換えてお知らせします。2026年12月19日 制定{% if site.adsense_client %}、2026年12月20日 改定（Google AdSense の広告）{% endif %}</p>
 </section>
 {% endblock %}

@@ -701,6 +701,9 @@ def build(genres_dir=None, out=None, only=None):
                  ("privacy.html", "templates/privacy.html")):
         lastmod.setdefault(u, git_date(f) or newest)
     (out / "sitemap.xml").write_text(sitemap_xml(base, urls, lastmod, today.isoformat()), encoding="utf-8")
+    if site.get("adsense_client"):  # Google AdSense の販売者の申告（ca-pub-… の pub-… の部分）
+        pub = site["adsense_client"].removeprefix("ca-")
+        (out / "ads.txt").write_text(f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
     print(f"ビルド完了 → {out}")
 

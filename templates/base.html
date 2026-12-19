@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {% for tag in site.google_site_verification or [] %}<meta name="google-site-verification" content="{{ tag }}">
-{% endfor %}<title>{% block title %}{{ site.site_name }}{% endblock %}</title>
+{% endfor %}{% if site.adsense_client %}<meta name="google-adsense-account" content="{{ site.adsense_client }}">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.adsense_client }}" crossorigin="anonymous"></script>
+{% endif %}<title>{% block title %}{{ site.site_name }}{% endblock %}</title>
 <meta name="description" content="{% block description %}{{ site.site_tagline }}。本体の最安値と電気代を合算して比較。価格は毎日自動更新。{% endblock %}">
 {% if canonical %}<link rel="canonical" href="{{ canonical }}">
 <meta property="og:url" content="{{ canonical }}">{% endif %}

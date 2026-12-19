@@ -70,7 +70,7 @@
 </section>
 <section>
 <h2>広告について</h2>
-<p>当サイトはバリューコマース{% if site.amazon_tag %}・Amazonアソシエイト・プログラム{% endif %}{% if site.moshimo_rakuten_id %}・もしもアフィリエイト（楽天市場）{% endif %}などのアフィリエイトプログラムを利用しており、リンク先で購入があった場合に報酬を受け取ることがあります。ランキングの順位は上記の計算式だけで決まり、報酬の有無や金額は順位に影響しません。</p>
+<p>当サイトはバリューコマース{% if site.amazon_tag %}・Amazonアソシエイト・プログラム{% endif %}{% if site.moshimo_rakuten_id %}・もしもアフィリエイト（楽天市場）{% endif %}などのアフィリエイトプログラムを利用しており、リンク先で購入があった場合に報酬を受け取ることがあります。ランキングの順位は上記の計算式だけで決まり、報酬の有無や金額は順位に影響しません。{% if site.adsense_client %}また、Google AdSense の広告を表示することがあります（<a href="{{ root }}privacy.html">プライバシーポリシー</a>）。{% endif %}</p>
 <p>各機種の「Amazonで比べる」「楽天で比べる」は、それぞれの通販サイトでメーカー名と型番を検索するリンクです。Amazonと楽天市場の価格は当サイトでは取得・記録しておらず、ランキングの計算にも使っていません。</p>
 {% if site.amazon_tag %}<p>Amazonのアソシエイトとして、{{ site.site_name }}は適格販売により収入を得ています。</p>{% endif %}
 </section>
