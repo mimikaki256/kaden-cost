@@ -824,3 +824,13 @@ _x52 = _sx52("https://e.com", ["", "a/models/x.html"], {"a/models/x.html": "2026
 assert "<loc>https://e.com/a/models/x.html</loc><lastmod>2026-12-10</lastmod>" in _x52
 assert "<loc>https://e.com/</loc><lastmod>2026-12-18</lastmod>" in _x52
 print("OK52")
+
+import unicodedata  # noqa: E402
+from fetch_prices import is_restricted  # noqa: E402
+
+# 「関東地域限定送付」（届け先が一部の地域だけ）の出品は使わない。「地域限定送料無料」は送料の話なので使う（2026-12-19）
+assert is_restricted(unicodedata.normalize("NFKC", "【関東地域限定送付】在庫あり！三菱電機「MSZ-GV5625S-W」18畳エアコン2025年型"))
+assert not is_restricted(unicodedata.normalize("NFKC", "[取寄品][地域限定送料無料]富士通ゼネラル■AS-C405S-W■ホワイト"))
+assert not is_restricted(unicodedata.normalize("NFKC", "【関東指定エリア 基本設置/引取りも無料】シャープ ES-GE6K-W"))
+assert not is_restricted(unicodedata.normalize("NFKC", "三菱 冷蔵庫 3ドア 272L MR-CX27M[W]マットホワイト[Aエリア限定配送]"))
+print("地域限定送付 OK")
