@@ -48,11 +48,12 @@
   function draw(rows) {
     const max = Math.max(1, ...rows.map(x => x.tot).filter(isFinite));
     rows.filter(x => x.d).forEach(({ r, br, d, ac, tot, run }) => {
-      r.querySelector('.ac').textContent = fmt(ac) + '円';
+      r.querySelector('.ac').innerHTML = fmt(ac) + '円<small class="mo">月' + fmt(ac / 12) + '円</small>';
       r.querySelector('.tot').innerHTML = '<b>' + fmt(tot) + '円</b>';
       br.querySelector('.cbar .p').style.width = d.price / max * 100 + '%';
       br.querySelector('.cbar .e').style.width = run / max * 100 + '%';
       br.querySelector('.acy').textContent = fmt(run);
+      br.querySelector('.acm').textContent = '（月' + fmt(ac / 12) + '円）';
     });
   }
   function recalc() {
@@ -113,6 +114,38 @@
       const v = best[e.dataset.best];
       if (v != null && isFinite(v)) e.querySelector('.bv').textContent = fmt(v);
     });
+    cards();
+  }
+  // 上位3機種の写真カード：総額の表（1つ目の tbody）の見えている行の上から3機種で作り直す
+  function cards() {
+    document.querySelectorAll('.top3[data-cls]').forEach(box => {
+      const t = document.querySelector('table.rank[data-cls="' + box.dataset.cls + '"]');
+      if (!t) return;
+      const rows = [...t.tBodies[0].querySelectorAll('tr[data-slug]')].filter(r => !r.hidden).slice(0, 3);
+      const old = Object.fromEntries([...box.children].map(a => [a.dataset.slug, a]));
+      box.textContent = '';
+      box.hidden = !rows.length;
+      rows.forEach(r => {
+        let a = old[r.dataset.slug];
+        if (!a) {
+          const n = r.querySelector('td.name a'), ph = r.querySelector('.ph');
+          a = document.createElement('a');
+          a.className = 'card'; a.dataset.slug = r.dataset.slug; a.href = n.href;
+          a.innerHTML = '<span class="cn"></span><span class="cimg"></span><span class="mk"></span><b class="md"></b>'
+            + '<span class="cv"><span class="yrs"></span>年総額<b></b></span><small class="cp"></small>';
+          a.querySelector('.cimg').innerHTML = ph ? ph.innerHTML : '';
+          a.querySelector('.mk').textContent = n.querySelector('.mk').textContent;
+          a.querySelector('.md').textContent = n.querySelector('b').textContent;
+          a.querySelector('.cp').textContent = '本体 ' + r.cells[3].textContent;
+        }
+        const no = r.querySelector('.no span').textContent;
+        const cn = a.querySelector('.cn');
+        cn.textContent = cn.dataset.r = no;
+        a.querySelector('.cv .yrs').textContent = yearsEl.value ? parseInt(yearsEl.value, 10) || '' : '';
+        a.querySelector('.cv b').textContent = r.querySelector('.tot b').textContent;
+        box.append(a);
+      });
+    });
   }
   // 絞り込み：総額の安い順の表（table.rank[data-cls]）だけ。ジャンルのトップは表に出ている上位の中から選ぶ
   const fm = document.getElementById('filter');
@@ -142,6 +175,7 @@
     st.firstChild.textContent = [mk, max >= 0 ? fmt(max) + '円以下' : ''].filter(Boolean).join('・') + '：'
       + (top ? '各区分の上位' + top + '機種のうち' : all + '機種中') + n + '機種（順位は絞り込む前）';
     put(ss, 'kc:filter:' + gid, on ? JSON.stringify({ mk, max: max >= 0 ? max : '' }) : null);
+    cards();
   }
   // メーカーの選択肢：表にある機種のメーカー（隠しの行を読み込んだら足す）
   let f = {};
@@ -238,7 +272,7 @@
     set('#t-run', fmt(cost(me) * v.years));
     set('#t-sum', fmt(myTot));
     set('.n-rate', v.rate); set('.n-uses', v.uses); set('.n-water', v.water);
-    set('.n-ac', fmt(cost(me))); set('.n-el', fmt(elec(me))); set('.n-wc', fmt(wat(me)));
+    set('.n-ac', fmt(cost(me))); set('.n-mo', fmt(cost(me) / 12)); set('.n-el', fmt(elec(me))); set('.n-wc', fmt(wat(me)));
     const rk = document.getElementById('my-rk');
     if (rk) { rk.dataset.r = myRank; rk.querySelector('b').textContent = myRank; }
     set('.me-rk', myRank);

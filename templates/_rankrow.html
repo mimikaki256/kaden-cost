@@ -6,7 +6,7 @@
       <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
       <td class="r hide-sp">{{ size_cell(m, g) }}</td>
       <td class="r">{{ m.latest.price|yen }}円</td>
-      <td class="r ac hide-sp">{{ m.annual_cost|yen }}円</td>
+      <td class="r ac hide-sp">{{ m.annual_cost|yen }}円<small class="mo">月{{ (m.annual_cost / 12)|yen }}円</small></td>
       <td class="r tot"><b>{{ m.total|yen }}円</b></td>
     </tr>
     {{- bar_row(m, bar_max, cost_word, years, dup_word="人気", dup_rank=m.pop_rank) }}

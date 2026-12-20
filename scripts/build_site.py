@@ -346,8 +346,11 @@ def guide_data(classes):
         if ("min" in ca and "min" in cb and ca.get("where") == cb.get("where") and cb["min"] > ca["min"]
                 and b["med"] < a["med"] * 0.95 and (not inv or a["med"] - b["med"] > inv[0]["med"] - inv[1]["med"])):
             inv = (a, b)
-    return {"rows": rows, "top": max(rows, key=lambda x: x["n"]), "inv": inv, "n": sum(x["n"] for x in rows),
-            "n_same": sum(1 for x in rows if x["same"]), "hi_all": max(x["hi"] for x in rows)}
+    # 目安に使う区分：価格のある機種がいちばん多い区分。「〜以上」の上限のない区分は大きさの幅が広いので、ほかにあれば使わない
+    capped = [x for x in rows if x["c"].get("max", 0) < 9999 and "以上" not in x["c"]["label"]] or rows
+    return {"rows": rows, "top": max(capped, key=lambda x: x["n"]), "inv": inv, "n": sum(x["n"] for x in rows),
+            "n_same": sum(1 for x in rows if x["same"]), "hi_all": max(x["hi"] for x in rows),
+            "lo_all": min(x["lo"] for x in rows)}
 
 
 def kaikae_data(d, rate, years_of):
@@ -548,7 +551,8 @@ def build(genres_dir=None, out=None, only=None):
         usage = g.get("usage")
         en = energy_of(g)
         gd = guide_data(classes)
-        gctx = {"g": g, "en": en, "rate": en["price"], "years": g["default_years"], "guide": bool(gd),
+        gctx = {"g": g, "en": en, "rate": en["price"], "years": g["default_years"], "guide": bool(gd), "gd": gd,
+                "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
                 "usage": usage, "drop_days": DROP_DAYS, "drop_min_rate": DROP_MIN_RATE, "drop_min_yen": DROP_MIN_YEN}
         # ブラウザ側で単価・年数（使用回数・水道単価）を変えて再計算するためのデータ
         js_rows = [
@@ -591,8 +595,7 @@ def build(genres_dir=None, out=None, only=None):
                  for c in classes if c["ranked"]])
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
-            write(gpath, "guide.html", **gctx, gd=gd, root="../", groot="",
-                  cw=en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
+            write(gpath, "guide.html", **gctx, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):
             cpath = f"{gid}/class/{c['id']}.html"
@@ -664,7 +667,7 @@ def build(genres_dir=None, out=None, only=None):
         # いちばん多く入っている区分（人気順がなければ、価格のある機種がいちばん多い区分）
         pop_cls = [m["cls"]["id"] for m in (pop["items"][:10] if pop else [])]
         main_c = max(tops, key=lambda t: (pop_cls.count(t[0]["id"]), len(t[0]["ranked"])), default=None)
-        summary.append({"g": g, "count": len(models), "priced": priced, "tops": tops,
+        summary.append({"g": g, "count": len(models), "priced": priced, "tops": tops, "gd": gd, "cw": gctx["cw"],
                         "main": main_c, "rest": [t for t in tops if t is not main_c]})
         home_drops += [(g, m) for m in drops]
         print(f"[{gid}] {len(models)} 機種（価格あり {priced}）")
@@ -699,7 +702,8 @@ def build(genres_dir=None, out=None, only=None):
         urls.append(HEATING)
     # 本体が安いのにトータルで高くつく理由（解説。数字はすべてこのサイトのデータから）
     # 電気代の解説なので、ガス代で計算するジャンル（energy のあるもの）は入れない
-    write(REVERSAL, "reversal.html", root="", rv=reversal_data([t for t in per_genre if not energy_of(t[0])["gas"]], cats), rate=DEFAULT_RATE,
+    rv = reversal_data([t for t in per_genre if not energy_of(t[0])["gas"]], cats)
+    write(REVERSAL, "reversal.html", root="", rv=rv, rate=DEFAULT_RATE,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("トータルコストが逆転する理由", REVERSAL)])])
     urls.append(REVERSAL)
     # 買い替えると電気代はいくら変わるか（data/kaikae.json は scripts/make_kaikae.py で作る）
@@ -709,7 +713,8 @@ def build(genres_dir=None, out=None, only=None):
         write(KAIKAE, "kaikae.html", root="", kk=kk, rate=DEFAULT_RATE, genre_ids={g.id for g in genres},
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("買い替えると電気代はいくら変わるか", KAIKAE)])])
         urls.append(KAIKAE)
-    write("index.html", "home.html", summary=summary, root="", drops=home_top_drops(home_drops),
+    # トップの「逆転する例」は解説ページの実例と同じ（同じ冷房能力のエアコンで総額の差が最大のもの）
+    write("index.html", "home.html", summary=summary, root="", drops=home_top_drops(home_drops), ex=rv["example"],
           drop_days=DROP_DAYS, drop_min_rate=DROP_MIN_RATE, drop_min_yen=DROP_MIN_YEN)
     write("about.html", "about.html", root="",
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("計算方法・出典", "about.html")])])

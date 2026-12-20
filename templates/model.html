@@ -23,6 +23,7 @@
   {% else %}
   <p class="big">現在、在庫ありの新品価格を取得できていません。</p>
   {% endif %}
+  <p class="runbig">年間{% if m.annual_water_cost is not none %}{{ en.cost }}＋水道代{% else %}{{ en.cost }}{% endif %}<b><span class="n-ac">{{ m.annual_cost|yen }}</span><small>円</small></b><span class="mo">月<span class="n-mo">{{ (m.annual_cost / 12)|yen }}</span>円</span></p>
   <div class="ctas">
     {% if m.latest %}<a class="buy" href="{{ m.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank">Yahoo!ショッピングで見る</a>{% endif %}
     <a class="buy amz" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank">Amazonで本体価格を比べる</a>

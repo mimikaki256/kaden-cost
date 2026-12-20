@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% from "_rows.html" import photo %}
+{% from "_rows.html" import photo, answer %}
 {% block title %}{{ g.title }}｜{{ g.class_name }}別トータルコストランキング｜{{ site.site_name }}{% endblock %}
 {% block description %}{% set np = classes|map(attribute="ranked")|map("length")|sum %}{{ g.tagline }}。本体の最安値と{% if usage and usage.water_field %}電気代・水道代{% else %}年間{{ en.cost }}{% endif %}を合算し、{{ g.class_name }}ごとにランキング。{% if np %}{{ np|yen }}機種の価格を{% endif %}毎日自動更新。{% endblock %}
 {% block head %}{% if noindex %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
@@ -9,7 +9,7 @@
 <section class="lead">
   <h1>{{ icon(g.id) }}{{ g.name }}のトータルコストランキング</h1>
   <p>{{ g.lead|safe }}</p>
-  {% if guide %}<p class="guide-link"><a href="erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
+  {% if gd %}{{ answer(g, gd, cw, years, rate, en, "erabikata.html") }}{% endif %}
 </section>
 {% include "_controls.html" %}
 

@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_rows.html" import answer %}
 {% block title %}{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ cw }}と{{ years }}年総額の目安｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ g.name }}を{{ g.class_name }}ごとに、年間{{ cw }}の幅・本体最安値・{{ years }}年総額の1位で比べました。いちばん機種の多い{{ gd.top.c.label }}では、年間{{ cw }}が{{ gd.top.lo|yen }}〜{{ gd.top.hi|yen }}円。価格は毎日更新。{% endblock %}
+{% block description %}{{ g.name }}を{{ g.class_name }}ごとに、年間{{ cw }}の幅・本体最安値・{{ years }}年総額の1位で比べました。{{ gd.top.c.label }}では、年間{{ cw }}が{{ gd.top.lo|yen }}〜{{ gd.top.hi|yen }}円。価格は毎日更新。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › 選び方</p>
 <section class="lead">
   <h1>{{ icon(g.id) }}{{ g.name }}の選び方：{{ g.class_name }}ごとの{{ cw }}</h1>
   <p>{{ g.class_name }}を決めたら、同じ{{ g.class_name }}の中で年間{{ cw }}の安い機種を選ぶと、{{ years }}年の総額を抑えられます。価格のある{{ gd.n|yen }}機種から計算しています（{{ updated }}時点、{{ en.price_label }}{{ rate }}{{ en.price_unit }}）。</p>
+  {{ answer(g, gd, cw, years, rate, en, None) }}
 </section>
 
 <section>
   <h2>数字で見る{{ g.name }}</h2>
   <ul class="points">
-    {% set t = gd.top %}
-    <li>いちばん機種の多い{{ t.c.label }}でも、年間{{ cw }}は{{ t.lo|yen }}〜{{ t.hi|yen }}円。{{ years }}年で<strong>{{ ((t.hi - t.lo) * years)|yen }}円</strong>の差になります。</li>
     {% if gd.inv %}{% set a, b = gd.inv %}
     <li>大きいほど{{ en.cost }}が高いとは限りません。年間{{ cw }}の中央値は、{{ a.c.label }}が{{ a.med|yen }}円、{{ b.c.label }}が<strong>{{ b.med|yen }}円</strong>です。</li>
     {% endif %}
@@ -30,7 +30,7 @@
     {% for x in gd.rows %}
     <tr>
       <td class="name"><a href="{{ groot }}class/{{ x.c.id }}.html"><b>{{ x.c.label }}</b></a><span class="mk">価格のある{{ x.n|yen }}機種</span></td>
-      <td class="r">{{ x.lo|yen }}〜{{ x.hi|yen }}円<span class="rng" aria-hidden="true"><i style="left:{{ '%.1f'|format(x.lo / gd.hi_all * 100) }}%;width:{{ '%.1f'|format((x.hi - x.lo) / gd.hi_all * 100) }}%"></i><b style="left:{{ '%.1f'|format(x.med / gd.hi_all * 100) }}%"></b></span><small>中央値 {{ x.med|yen }}円</small></td>
+      <td class="r">{{ x.lo|yen }}〜{{ x.hi|yen }}円<span class="rng" aria-hidden="true"><i style="left:{{ '%.1f'|format(x.lo / gd.hi_all * 100) }}%;width:{{ '%.1f'|format((x.hi - x.lo) / gd.hi_all * 100) }}%"></i><b style="left:{{ '%.1f'|format(x.med / gd.hi_all * 100) }}%"></b></span><small>月{{ (x.lo / 12)|yen }}〜{{ (x.hi / 12)|yen }}円・中央値 年{{ x.med|yen }}円</small></td>
       <td class="r hide-sp">{{ x.pmin|yen }}円〜</td>
       <td class="r tot"><a href="{{ groot }}models/{{ x.best.slug }}.html"><span class="mk">{{ x.best.maker }}</span> {{ x.best.model }}</a><b>{{ x.best.total|yen }}円</b></td>
     </tr>

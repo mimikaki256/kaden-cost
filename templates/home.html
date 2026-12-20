@@ -5,8 +5,34 @@
 {% block main %}
 <section class="hero">
   <h1>本体価格＋電気代で、<em>本当に安い家電</em>がわかる</h1>
-  <p>冷蔵庫やエアコンのように電気を使い続ける家電は、本体が安くても、使っているあいだの電気代で逆転することがあります。このサイトでは、本体の最安値（毎日自動で取得）に、国の省エネデータから計算した電気代を足した<strong>トータルコスト</strong>で機種を並べています。{% set gg = genres|selectattr("cfg.energy")|list %}{% if gg %}{% for x in gg %}{{ x.name }}{% if not loop.last %}・{% endif %}{% endfor %}はガス代で計算しています。{% endif %}</p>
-  <p class="eqline">トータルコスト ＝ 本体最安値 ＋ 消費電力量 × 電気料金単価 × 使用年数</p>
+  <p>本体の最安値（毎日更新）に、国の省エネデータから計算した電気代を足した<strong>トータルコスト</strong>で比べます。{% set gg = genres|selectattr("cfg.energy")|list %}{% if gg %}{% for x in gg %}{{ x.name }}{% if not loop.last %}・{% endif %}{% endfor %}はガス代で計算しています。{% endif %}</p>
+  <ul class="stats">
+    <li><b>{{ summary|length }}</b>種類の家電</li>
+    <li><b>{{ summary|sum(attribute="count")|yen }}</b>機種</li>
+    <li><b>{{ summary|sum(attribute="priced")|yen }}</b>機種の価格を毎日更新</li>
+  </ul>
+</section>
+
+<section class="pick">
+  <h2>どの家電を比べますか？</h2>
+  <div class="tiles">
+  {% for s in summary %}<a href="{{ s.g.id }}/index.html">{{ icon(s.g.id) }}<b>{{ s.g.name }}</b>{% if s.gd %}<small>{{ s.cw }} 月{{ (s.gd.lo_all / 12)|yen }}円〜</small>{% else %}<small>価格を取得中</small>{% endif %}</a>{% endfor %}
+  </div>
+</section>
+
+{% if ex %}{% set mx = [ex.a.total, ex.b.total]|max %}
+<section class="card exbox">
+  <h2>本体が安くても、総額では逆転する</h2>
+  <p class="note">実例：{{ ex.c.label }}の{{ ex.g.name }}を{{ ex.years }}年使った場合（{{ updated }}時点）</p>
+  {% for label, m in (("本体が最安", ex.a), ("総額が最安", ex.b)) %}
+  <a class="exrow" href="{{ ex.g.id }}/models/{{ m.slug }}.html"><span class="exl">{{ label }}<small>{{ m.maker }} {{ m.model }}</small></span><span class="cbar" aria-hidden="true"><i class="p" style="width:{{ '%.1f'|format(m.latest.price / mx * 100) }}%"></i><i class="e" style="width:{{ '%.1f'|format(m.annual_cost * ex.years / mx * 100) }}%"></i></span><b>{{ m.total|yen }}円</b></a>
+  {% endfor %}
+  <p class="legend"><span class="k p">本体</span><span class="k e">電気代（{{ ex.years }}年分）</span></p>
+  <p class="exn">本体は{{ ex.diff_price|yen }}円高くても、{{ ex.years }}年で<b>{{ ex.saving|yen }}円</b>安くなります。<a href="{{ reversal }}">逆転のしくみ ›</a></p>
+</section>
+{% endif %}
+
+<section class="guides">
   <div class="features">
     {% if reversal %}<a href="{{ reversal }}"><b>逆転のしくみ</b><span>本体が安いのに、トータルでは高くつくのはなぜ？</span></a>{% endif %}
     {% if kaikae %}<a href="{{ kaikae }}"><b>買い替えの電気代</b><span>新しい機種にすると、電気代はいくら変わる？</span></a>{% endif %}
