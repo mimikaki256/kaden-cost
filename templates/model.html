@@ -18,12 +18,17 @@
 <div class="pricebox">
   {% if m.latest %}
   {% if m.latest.image %}{% set other = m.latest.image_shop and m.latest.image_shop != m.latest.shop %}<{% if other %}span{% else %}a href="{{ m.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank"{% endif %} class="thumb"><img src="{{ m.latest.image }}" alt="{{ m.maker }} {{ m.model }} の写真" width="300" height="300" decoding="async" fetchpriority="high" onerror="this.parentNode.remove()"></{% if other %}span{% else %}a{% endif %}>{% endif %}
-  <p class="big">本体最安値（在庫あり新品）<b>{{ m.latest.price|yen }}<small>円</small></b></p>
-  <p class="muted">{{ m.latest.shop }}／{{ m.latest.date }} 時点{% if m.low30 %}・直近30日の範囲 {{ m.low30|yen }}〜{{ m.high30|yen }}円{% endif %}</p>
-  {% else %}
-  <p class="big">現在、在庫ありの新品価格を取得できていません。</p>
   {% endif %}
-  <p class="runbig">年間{% if m.annual_water_cost is not none %}{{ en.cost }}＋水道代{% else %}{{ en.cost }}{% endif %}<b><span class="n-ac">{{ m.annual_cost|yen }}</span><small>円</small></b><span class="mo">月<span class="n-mo">{{ (m.annual_cost / 12)|yen }}</span>円</span></p>
+  {% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}
+  <div class="keys">
+    <div class="k">{% if m.latest %}<span class="kl">本体最安値（在庫あり新品）</span><b class="kv">{{ m.latest.price|yen }}<small>円</small></b><small class="ks">{{ m.latest.shop }}／{{ m.latest.date }} 時点{% if m.low30 %}・30日の範囲 {{ m.low30|yen }}〜{{ m.high30|yen }}円{% endif %}</small>{% else %}<span class="kl">本体最安値</span><b class="kv none">取得できていません</b><small class="ks">在庫ありの新品の出品が見つかっていません</small>{% endif %}</div>
+    <div class="k run"><span class="kl">年間{{ cw }}</span><b class="kv"><span class="n-ac">{{ m.annual_cost|yen }}</span><small>円</small></b><small class="ks">月<span class="n-mo">{{ (m.annual_cost / 12)|yen }}</span>円</small></div>
+    {% if m.total %}{% set pp = (m.latest.price / m.total * 100)|round(1) %}
+    <div class="k tot"><span class="kl"><span class="yrs">{{ years }}</span>年総額</span><b class="kv"><span class="n-tot">{{ m.total|yen }}</span><small>円</small></b>
+      <span class="kbar" role="img" aria-label="総額の内訳"><i class="b" style="width:{{ pp }}%"></i><i class="r" style="width:{{ 100 - pp }}%"></i></span>
+      <small class="ks"><i class="dot b"></i>本体 <i class="dot r"></i>{{ cw }}</small></div>
+    {% endif %}
+  </div>
   <div class="ctas">
     {% if m.latest %}<a class="buy" href="{{ m.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank">Yahoo!ショッピングで見る</a>{% endif %}
     <a class="buy amz" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank">Amazonで本体価格を比べる</a>

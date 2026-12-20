@@ -270,7 +270,9 @@
     const set = (sel, txt) => document.querySelectorAll(sel).forEach(e => e.textContent = txt);
     set('.yrs', v.years);
     set('#t-run', fmt(cost(me) * v.years));
-    set('#t-sum', fmt(myTot));
+    set('#t-sum', fmt(myTot)); set('.n-tot', fmt(myTot));
+    const kb = document.querySelector('.kbar');
+    if (kb && myTot > 0) { const p = me[0] / myTot * 100; kb.children[0].style.width = p + '%'; kb.children[1].style.width = (100 - p) + '%'; }
     set('.n-rate', v.rate); set('.n-uses', v.uses); set('.n-water', v.water);
     set('.n-ac', fmt(cost(me))); set('.n-mo', fmt(cost(me) / 12)); set('.n-el', fmt(elec(me))); set('.n-wc', fmt(wat(me)));
     const rk = document.getElementById('my-rk');
