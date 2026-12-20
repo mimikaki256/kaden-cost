@@ -10,6 +10,7 @@
 {% for x, cls, arrow in ((prev_c, "prev", "‹"), (next_c, "next", "›")) %}{% if x %}<a class="{{ cls }}" href="{{ x.id }}.html"><span>{% if cls == "prev" %}{{ arrow }} {% endif %}{{ x.label }}{% if cls == "next" %} {{ arrow }}{% endif %}</span>{% if x.ranked %}<small data-best="{{ x.id }}">1位の<span class="yrs">{{ years }}</span>年総額 <span class="bv">{{ x.ranked[0].total|yen }}</span>円</small>{% endif %}</a>{% else %}<span class="{{ cls }}"></span>{% endif %}{% endfor %}
 </nav>
 {% endif %}
+{% if guide %}<p class="guide-link"><a href="../erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
 {% include "_controls.html" %}
 {% include "_ranking.html" %}
 {% endblock %}

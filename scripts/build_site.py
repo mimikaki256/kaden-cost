@@ -42,6 +42,8 @@ COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキ�
 HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
 REVERSAL = "gyakuten.html"  # 本体が安いのにトータルで高くつく理由（解説）のページ
 KAIKAE = "kaikae.html"  # 買い替えると電気代はいくら変わるか（解説）のページ
+GUIDE = "erabikata.html"  # ジャンルごとの選び方のページ（<ジャンル>/erabikata.html。文章は短く固定、数字は毎日のデータから）
+GUIDE_MIN = 2  # 価格のある機種がこれ未満の区分は、選び方の表に載せない
 KAIKAE_MIN_RATE = 0.05  # 買い替え：年間電気代の変化がこの割合未満なら「ほとんど変わらない」
 HALF_MIN = 10  # 「安い半分と高い半分」の比較に使う区分の最小機種数
 DEFAULT_RATE = 31  # 電気料金単価の初期値（円/kWh）
@@ -325,6 +327,29 @@ def reversal_data(per_genre, cr_cats):
             "n_halves_rev": sum(1 for x in halves if x["cheap_cost"] > x["dear_cost"])}
 
 
+def guide_data(classes):
+    """選び方のページ用：区分ごとの年間の費用の幅・中央値・本体最安値・総額1位と、表の上に出す3つの要点の数字"""
+    rows = []
+    for c in classes:
+        r = c["ranked"]
+        if len(r) < GUIDE_MIN:
+            continue
+        cs = sorted(m["annual_cost"] for m in r)
+        rows.append({"c": c, "n": len(r), "lo": cs[0], "hi": cs[-1], "med": statistics.median(cs),
+                     "pmin": min(m["latest"]["price"] for m in r), "best": r[0], "same": c["insight"]["same"]})
+    if not rows:
+        return None
+    # 大きい区分のほうが費用の中央値が5%以上安い、となりどうしの区分（大きさの順に並ぶ区分＝min があり where が同じものだけ）
+    inv = None
+    for a, b in zip(rows, rows[1:]):
+        ca, cb = a["c"], b["c"]
+        if ("min" in ca and "min" in cb and ca.get("where") == cb.get("where") and cb["min"] > ca["min"]
+                and b["med"] < a["med"] * 0.95 and (not inv or a["med"] - b["med"] > inv[0]["med"] - inv[1]["med"])):
+            inv = (a, b)
+    return {"rows": rows, "top": max(rows, key=lambda x: x["n"]), "inv": inv, "n": sum(x["n"] for x in rows),
+            "n_same": sum(1 for x in rows if x["same"]), "hi_all": max(x["hi"] for x in rows)}
+
+
 def kaikae_data(d, rate, years_of):
     """買い替えページ用：data/kaikae.json に年間電気代の差（円、正＝最近の機種のほうが安い）を付ける"""
     cats = [c for c in d["categories"] if c["classes"]]
@@ -522,7 +547,8 @@ def build(genres_dir=None, out=None, only=None):
         per_genre.append((g, classes))
         usage = g.get("usage")
         en = energy_of(g)
-        gctx = {"g": g, "en": en, "rate": en["price"], "years": g["default_years"],
+        gd = guide_data(classes)
+        gctx = {"g": g, "en": en, "rate": en["price"], "years": g["default_years"], "guide": bool(gd),
                 "usage": usage, "drop_days": DROP_DAYS, "drop_min_rate": DROP_MIN_RATE, "drop_min_yen": DROP_MIN_YEN}
         # ブラウザ側で単価・年数（使用回数・水道単価）を変えて再計算するためのデータ
         js_rows = [
@@ -563,6 +589,11 @@ def build(genres_dir=None, out=None, only=None):
               ld=[breadcrumb_ld(base, [top, gcrumb])]
               + [itemlist_ld(base, gid, c["ranked"][:top_n], f"{c['label']}の{g['name']} トータルコスト上位")
                  for c in classes if c["ranked"]])
+        if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
+            gpath = f"{gid}/{GUIDE}"
+            write(gpath, "guide.html", **gctx, gd=gd, root="../", groot="",
+                  cw=en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
+                  ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):
             cpath = f"{gid}/class/{c['id']}.html"
             ld = [breadcrumb_ld(base, [top, gcrumb, (c["label"], cpath)])]
@@ -615,7 +646,8 @@ def build(genres_dir=None, out=None, only=None):
             write(mpath, "model.html", **gctx, m=m, mjs=model_js(m), chart=price_chart_svg(m["history"]),
                   root="../../", groot="../", ld=ld)
         # 価格が取れている機種だけをサイトマップに載せる（価格なしのページはnoindex）
-        urls += ([f"{gid}/"] if priced else []) + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
+        urls += ([f"{gid}/"] if priced else []) + ([f"{gid}/{GUIDE}"] if gd else []) \
+            + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
             + [f"{gid}/models/{m['slug']}.html" for m in models if m["latest"]]
         # サイトマップの lastmod：機種＝最新の価格の日付、区分・ジャンル＝その中の最大
         for m in models:
@@ -626,7 +658,7 @@ def build(genres_dir=None, out=None, only=None):
                 lastmod[f"{gid}/class/{c['id']}.html"] = max(m["latest"]["date"] for m in c["ranked"])
         gdates = [m["latest"]["date"] for m in models if m["latest"]]
         if gdates:
-            lastmod[f"{gid}/"] = max(gdates)
+            lastmod[f"{gid}/"] = lastmod[f"{gid}/{GUIDE}"] = max(gdates)
         tops = [(c, c["ranked"][0]) for c in classes if c["ranked"]]
         # トップページでは1つの区分の1位だけを見せ、ほかは折りたたむ。見せるのは人気順の上位10機種に
         # いちばん多く入っている区分（人気順がなければ、価格のある機種がいちばん多い区分）

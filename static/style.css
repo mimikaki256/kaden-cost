@@ -420,3 +420,16 @@ table.heat-bands td, table.heat-bands th { white-space: nowrap; }
   .toc a { flex: none; }
   table.heat-bands td, table.heat-bands th { font-size: 13px; padding: 7px 5px; }
 }
+
+/* 選び方のページ（<ジャンル>/erabikata.html）とその入口 */
+.guide-link { margin: 8px 0 0; font-size: 14px; }
+.guide-link a { font-weight: 700; }
+ul.points { margin: 6px 0 4px; padding-left: 1.2em; }
+ul.points li { margin: 4px 0; }
+table.guide th small { display: block; font-size: 11px; font-weight: normal; }
+table.guide td small { display: block; font-size: 11px; color: var(--muted); }
+table.guide td.tot a { display: block; font-size: 13px; font-weight: normal; white-space: normal; min-width: 7em; }
+table.guide td.tot .mk { color: var(--muted); }
+.rng { position: relative; display: block; height: 6px; margin: 5px 0 2px; min-width: 96px; background: var(--line); border-radius: 3px; }
+.rng i { position: absolute; top: 0; bottom: 0; min-width: 3px; background: var(--run); border-radius: 3px; }
+.rng b { position: absolute; top: -2px; width: 2px; height: 10px; margin-left: -1px; background: var(--ink); }

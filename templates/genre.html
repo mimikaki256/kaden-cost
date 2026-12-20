@@ -9,6 +9,7 @@
 <section class="lead">
   <h1>{{ icon(g.id) }}{{ g.name }}のトータルコストランキング</h1>
   <p>{{ g.lead|safe }}</p>
+  {% if guide %}<p class="guide-link"><a href="erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
 </section>
 {% include "_controls.html" %}
 
