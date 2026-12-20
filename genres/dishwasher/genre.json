@@ -2,7 +2,7 @@
   "order": 9,
   "popular_category": 580,
   "name": "食洗機",
-  "related": ["washer"],
+  "related": ["washer", "gasstove"],
   "title": "食洗機トータルコスト比較",
   "tagline": "本体価格＋電気代＋水道代で、本当に安い食洗機がわかる",
   "lead": "食洗機は1回ごとに電気と水を使います。本体の最安値に、使う年数分の電気代と水道代を足した<strong>トータルコスト</strong>で比べます。",

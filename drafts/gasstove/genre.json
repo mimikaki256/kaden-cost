@@ -13,6 +13,7 @@
     "default_price": 183.75,
     "price_source": "東京ガスの一般契約料金（料金表B、21〜80m³）の2026年12月検針分の単位料金（税込。暖房の燃料代くらべと同じ値）"
   },
+  "related": ["microwave", "rice", "dishwasher"],
   "popular_category": 26271,
   "default_years": 5,
   "years_basis": "部品の保有期間",
