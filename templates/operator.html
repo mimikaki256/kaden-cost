@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}運営者情報・このサイトについて｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ site.site_name }}の運営者と連絡先、このサイトを作った理由、データの確かめ方、載せないもの（使用感のレビュー・報酬による順位の変更）について。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 運営者情報</p>
+<h1>運営者情報・このサイトについて</h1>
+<section>
+<h2>運営者情報</h2>
+<table class="spec">
+  <tr><th>サイト名</th><td>{{ site.site_name }}</td></tr>
+  <tr><th>URL</th><td>{{ base }}/</td></tr>
+  <tr><th>運営者</th><td>{{ site.operator }}</td></tr>
+  <tr><th>連絡先</th><td>{% if site.contact_url %}<a href="{{ site.contact_url }}" rel="noopener">お問い合わせフォーム</a>（Googleフォーム）{% else %}準備中{% endif %}</td></tr>
+</table>
+</section>
+<section>
+<h2>このサイトを作った理由</h2>
+<p>冷蔵庫やエアコンは10年以上使うため、使っているあいだの電気代が本体価格の差より大きくなることがあります。本体価格と電気代を合わせた総額で、機種ごとに比べられるようにするために作りました。</p>
+</section>
+<section>
+<h2>データの確かめ方</h2>
+<p>消費電力量は、国の省エネ型製品情報サイトの登録データとメーカー公式の値を使い、照らし合わせて確かめています。価格は毎日自動で集めます。中古・部品・工事費込み・別の型番の出品が混ざらないよう除外のルールを決めて点検し、見つけた誤りは削除しています。計算式と出典は<a href="{{ root }}about.html">計算方法・出典</a>にあります。</p>
+</section>
+<section>
+<h2>載せないもの</h2>
+<p>自分で買って試していないため、使用感のレビューは載せません。ランキングは計算式だけで決め、広告の報酬で順位を変えません。</p>
+<p>誤りに気づいたら{% if site.contact_url %}、<a href="{{ site.contact_url }}" rel="noopener">お問い合わせフォーム</a>から{% endif %}お知らせください。</p>
+</section>
+{% endblock %}

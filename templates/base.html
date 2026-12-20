@@ -54,7 +54,7 @@
     {% if g is defined and g.source_is_maker %}<p>省エネ性能の出典：各メーカーの公式サイトの仕様表をもとに当サイトで計算（出典のURLは機種ページに記載）</p>{% else %}<p>省エネ性能の出典：<a href="https://seihinjyoho.go.jp/" rel="noopener">省エネ型製品情報サイト（資源エネルギー庁）</a>をもとに当サイトで加工・計算</p>{% endif %}
     {% if site.amazon_tag %}<p>Amazonのアソシエイトとして、{{ site.site_name }}は適格販売により収入を得ています。</p>{% endif %}
     <p><!-- Begin Yahoo! JAPAN Web Services Attribution Snippet --><a href="https://developer.yahoo.co.jp/sitemap/">Webサービス by Yahoo! JAPAN</a><!-- End Yahoo! JAPAN Web Services Attribution Snippet --></p>
-    <p><a href="{{ root }}about.html">計算方法・出典・広告について</a>　<a href="{{ root }}privacy.html">プライバシーポリシー</a>　&copy; {{ site.site_name }}</p>
+    <p><a href="{{ root }}about.html">計算方法・出典・広告について</a>　<a href="{{ root }}privacy.html">プライバシーポリシー</a>　<a href="{{ root }}operator.html">運営者情報</a>　&copy; {{ site.site_name }}</p>
   </div>
 </footer>
 {% block scripts %}{% endblock %}

@@ -6,7 +6,7 @@
 <h1>プライバシーポリシー</h1>
 <section>
 <h2>当サイトが集める情報</h2>
-<p>当サイトには、お名前やメールアドレスなどを入力していただく仕組みはありません。アクセス解析のツールも使っていません。</p>
+<p>{% if site.contact_url %}お問い合わせフォーム（下記）のほかに、{% endif %}当サイトには、お名前やメールアドレスなどを入力していただく仕組みはありません。アクセス解析のツールも使っていません。</p>
 </section>
 <section>
 <h2>ブラウザに保存する設定</h2>
@@ -27,8 +27,12 @@
 <h2>Google AdSense の広告</h2>
 <p>当サイトは Google AdSense を利用しています。Google などの広告配信事業者は、Cookie を使い、このサイトやほかのサイトへの過去のアクセスにもとづいて広告を表示することがあります。広告のための情報の使われ方は<a href="https://policies.google.com/technologies/ads?hl=ja" rel="noopener">Google の広告に関するポリシー</a>をご覧ください。好みに合わせた広告（パーソナライズ広告）は、<a href="https://myadcenter.google.com/" rel="noopener">Google のマイ アド センター</a>で無効にできます。</p>
 </section>
+{% endif %}{% if site.contact_url %}<section>
+<h2>お問い合わせフォーム</h2>
+<p>お問い合わせは Google フォームで受け付けています。入力された内容（返信先のメールアドレスを含む）は、返信と内容の確認のためだけに使い、ほかの目的には使いません。フォームの入力内容は Google のサーバーに保存されます（<a href="https://policies.google.com/privacy?hl=ja" rel="noopener">Google のプライバシーポリシー</a>）。</p>
+</section>
 {% endif %}<section>
 <h2>改定</h2>
-<p>内容を変えるときは、このページを書き換えてお知らせします。2026年12月19日 制定{% if site.adsense_client %}、2026年12月20日 改定（Google AdSense の広告）{% endif %}</p>
+<p>内容を変えるときは、このページを書き換えてお知らせします。2026年12月19日 制定{% if site.adsense_client %}、2026年12月20日 改定（Google AdSense の広告）{% endif %}{% if site.contact_url and site.contact_since %}、{{ site.contact_since }} 改定（お問い合わせフォーム）{% endif %}</p>
 </section>
 {% endblock %}
