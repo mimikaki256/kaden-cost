@@ -96,7 +96,7 @@ def find_alerts(surveys, run, prev):
     if run["timeout"]:
         out.append("時間の上限に達したため、途中で取得を終えた")
     if run.get("thin"):
-        out.append("調べる機種が多いため、価格が取れている機種も1日おきに調べた（調べた機種数が前回より減る）")
+        out.append(f"調べる機種が多いため、価格が取れている機種も{'2日おき' if run['thin'] == 3 else '1日おき'}に調べた（調べた機種数が前回より減る）")
     for s in surveys:
         a, b = s["all"], ((prev or {}).get("genres") or {}).get(s["id"])
         if not a["checked"] and a["total"]:

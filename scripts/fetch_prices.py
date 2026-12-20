@@ -35,7 +35,7 @@ INTERVAL = 2.0  # 公式の上限は1秒1リクエストだが、1.2秒間隔で
 MAX_MINUTES = 300  # これを過ぎたら残りの機種をやめて終える（GitHub Actions は6時間で打ち切られ、取得済みの価格も保存されないため）
 RECENT_DAYS = 14  # この日数以内に価格が取れた機種は毎日調べる
 ROTATE_DAYS = 7  # それ以外（販売終了など）は、この日数に1回だけ調べる（機種ごとに曜日をずらす）
-MAX_CHECKS = 3800  # 1回に調べる機種の目安。超えそうなら、最近価格が取れた機種を1日おきにする（下の due_today の thin）
+MAX_CHECKS = 3300  # 1回に調べる機種の目安（12-20 は1機種約4.7秒）。超えそうなら、最近価格が取れた機種を1日おき・2日おきにする（下の due_today の thin）
 # 2026-12-18 は3,738機種で223分（429の待ちを含む）。当番が一巡すると約5,000〜6,400機種になり MAX_MINUTES を超える見込みのため
 # 2026-12-19 は1機種約4.2秒（3,146機種で221分）。3,800機種で約266分。1日おきにしても超える日は、抜けた日の当番を次の回へ回す（main）
 CATCH_UP_DAYS = 2  # 定期取得が抜けた日の当番の機種を、次の回で一緒に調べるときの上限（当番の日数。多いと MAX_MINUTES に収まらない）
@@ -409,7 +409,17 @@ def due_today(m, genre, today, rotation=None, thin=False):
         return True
     if not has_recent(load_history(m["slug"], genre.prices_dir), today):
         return False
-    return not thin or zlib.crc32(m["slug"].encode()) % 2 == dt.date.fromisoformat(today).toordinal() % 2
+    n = thin_days(thin)
+    return n == 1 or zlib.crc32(m["slug"].encode()) % n == dt.date.fromisoformat(today).toordinal() % n
+
+
+def thin_days(thin):
+    """thin の値（False／True＝1日おき／3＝2日おき）から、価格が取れている機種を何日に1回調べるか"""
+    return 1 if not thin else 2 if thin is True else int(thin)
+
+
+def thin_text(thin):
+    return {2: "1日おき", 3: "2日おき"}.get(thin_days(thin), "")
 
 
 def count_due(genres, today, rotation, thin=False):
@@ -435,6 +445,8 @@ def fit_rotation(genres, today, rotation):
     while len(rotation) > 1 and due > MAX_CHECKS:
         rotation = rotation[:-1]
         due = count_due(genres, today, rotation, thin=True)
+    if due > MAX_CHECKS:  # 当番を今日の分だけにしても超えるときは2日おき（7日以内の価格があればサイトに載り続ける）
+        return rotation, 3, count_due(genres, today, rotation, thin=3)
     return rotation, True, due
 
 
@@ -459,7 +471,7 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
         hot = popular_slugs(genre, models)  # 人気機種の表に載る機種は、価格がまだなくても毎日調べる
         models = [m for m in models if m["slug"] in hot or due_today(m, genre, today, rotation, thin)]
         print(f"[{genre.id}] 今日調べる機種: {len(models)}/{total}（価格が取れていない機種は{ROTATE_DAYS}日に1回"
-              + ("、価格が取れている機種も1日おき" if thin else "") + "）")
+              + (f"、価格が取れている機種も{thin_text(thin)}" if thin else "") + "）")
     found = 0
     for i_model, m in enumerate(models):
         if time.monotonic() > deadline:
@@ -565,7 +577,7 @@ def main():
         rotation, thin, due = fit_rotation(genres, today, wanted)
         print(f"当番の日付: {'・'.join(rotation)}"
               + (f"（{'・'.join(wanted[len(rotation):])} は次の回へ）" if len(rotation) < len(wanted) else ""))
-        print(f"今日調べる機種: {due}（目安{MAX_CHECKS}）" + ("。価格が取れている機種は1日おき" if thin else ""))
+        print(f"今日調べる機種: {due}（目安{MAX_CHECKS}）" + (f"。価格が取れている機種は{thin_text(thin)}" if thin else ""))
     start = time.monotonic()
     results, timeout = [], False
     for g in genres:

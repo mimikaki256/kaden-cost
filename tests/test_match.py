@@ -133,6 +133,10 @@ save_history("recent", [{"date": "2026-12-14", "price": 50000}], _G.prices_dir)
 two = ["2026-12-15", "2026-12-16"]
 assert sum(due_today({"slug": "recent"}, _G, d) for d in two) == 2
 assert sum(due_today({"slug": "recent"}, _G, d, thin=True) for d in two) >= 1
+# それでも多い日（thin=3）は2日おき：3日のうち1回（当番の日が重なれば2回）
+three = ["2026-12-15", "2026-12-16", "2026-12-17"]
+for slug in ("recent",):
+    assert 1 <= sum(due_today({"slug": slug}, _G, d, thin=3) for d in three) <= 2
 for slug in ("old", "never"):
     assert sum(due_today({"slug": slug}, _G, d, thin=True) for d in days) == 2, slug
 print("OK10")
