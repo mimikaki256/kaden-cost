@@ -264,6 +264,9 @@ for model, name, want in [
     # 「（型番）の追加電球」はリモコン付きセットに足す別型番の電球
     ("LDA7-GDCS5", "OHM オーム電機 リモコン式LED電球【LDA7-G DCS5の追加電球】60形相当 無段階調光 LDA7-G DCT5", False),
     ("LDA7-GDCT5", "OHM オーム電機 リモコン式LED電球【LDA7-G DCS5の追加電球】60形相当 無段階調光 LDA7-G DCT5", True),
+    # 「（旧型番） 推奨」は旧型番の代わりにすすめる新型番の商品
+    ("LGC31134K", "LGC31234 パナソニック シーリングライト 模様入り LED 調色 調光 ～8畳 (LGC31134K 推奨)", False),
+    ("LGC31234", "LGC31234 パナソニック シーリングライト 模様入り LED 調色 調光 ～8畳 (LGC31134K 推奨)", True),
 ]:
     assert mentions_model(model_pattern(model), name) == want, (model, name)
 # 「（型番）対応」で終わる交換用リモコンは部品。「4K対応」など型番の後ろでないものは本体のまま
