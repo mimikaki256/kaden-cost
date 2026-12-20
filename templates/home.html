@@ -4,6 +4,9 @@
 {% block description %}{{ site.site_tagline }}。{% for s in summary %}{{ s.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}を、本体の最安値（毎日自動更新）と国の省エネデータから計算した電気代の合計で比較。{% endblock %}
 {% block main %}
 <section class="hero">
+  <div class="hero-art" aria-hidden="true"><img src="{{ root }}static/hero.jpg?v={{ asset_v }}" alt="" width="1600" height="1070" fetchpriority="high"></div>
+  <div class="hero-card">
+  <p class="eyebrow">報酬で順位を変えない、計算式だけのランキング</p>
   <h1>本体価格＋電気代で、<em>本当に安い家電</em>がわかる</h1>
   <p>本体の最安値（毎日更新）に、国の省エネデータから計算した電気代を足した<strong>トータルコスト</strong>で比べます。{% set gg = genres|selectattr("cfg.energy")|list %}{% if gg %}{% for x in gg %}{{ x.name }}{% if not loop.last %}・{% endif %}{% endfor %}はガス代で計算しています。{% endif %}</p>
   <ul class="stats">
@@ -11,9 +14,11 @@
     <li><b>{{ summary|sum(attribute="count")|yen }}</b>機種</li>
     <li><b>{{ summary|sum(attribute="priced")|yen }}</b>機種の価格を毎日更新</li>
   </ul>
+  <p class="hero-btns"><a class="btn" href="#pick">家電を選ぶ</a><a class="btn ghost" href="{{ root }}gyakuten.html">逆転のしくみ</a></p>
+  </div>
 </section>
 
-<section class="pick">
+<section class="pick" id="pick">
   <h2>どの家電を比べますか？</h2>
   <div class="tiles">
   {% for s in summary %}<a href="{{ s.g.id }}/index.html">{{ icon(s.g.id) }}<b>{{ s.g.name }}</b>{% if s.gd %}<small>{{ s.cw }} 月{{ (s.gd.lo_all / 12)|yen }}円〜</small>{% else %}<small>価格を取得中</small>{% endif %}</a>{% endfor %}
