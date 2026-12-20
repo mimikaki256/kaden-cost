@@ -349,6 +349,7 @@ table.costrank .bar i { display: block; height: 100%; background: var(--brand); 
 /* 暖房の燃料代くらべ */
 table.heat-rank td.name b { white-space: normal; }
 table.heat-bands td small { display: block; font-size: 11px; color: var(--muted); }
+td small.sz { display: block; font-size: 11px; color: var(--muted); font-weight: normal; }  /* LED電球の「60W形相当」の下の lm */
 table.heat-bands td, table.heat-bands th { white-space: nowrap; }
 
 @media (max-width: 760px) {

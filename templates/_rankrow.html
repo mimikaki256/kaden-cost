@@ -1,10 +1,10 @@
 {# ランキングの1機種（2行）。_ranking.html と rank_more.html で共通。g・groot・years・dup_n はページの値を使う（with context で読み込む） #}
-{% from "_rows.html" import bar_row, photo %}
+{% from "_rows.html" import bar_row, photo, size_cell %}
 {% macro rank_row(m, no, bar_max, cost_word, eager=False) %}
     <tr data-slug="{{ m.slug }}"{% if m.pop_rank %} data-poprank="{{ m.pop_rank }}"{% if no <= dup_n %} class="both"{% endif %}{% endif %}>
       <td class="no" rowspan="2"><span data-r="{{ no }}">{{ no }}</span>{{ photo(m, g.id, groot ~ "models/" ~ m.slug ~ ".html", eager) }}</td>
       <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
-      <td class="r hide-sp">{{ m[g.class_field]|num }}{{ g.class_unit }}</td>
+      <td class="r hide-sp">{{ size_cell(m, g) }}</td>
       <td class="r">{{ m.latest.price|yen }}円</td>
       <td class="r ac hide-sp">{{ m.annual_cost|yen }}円</td>
       <td class="r tot"><b>{{ m.total|yen }}円</b></td>

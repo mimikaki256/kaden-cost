@@ -17,3 +17,7 @@
       </td>
     </tr>
 {% endmacro %}
+
+{# 表の大きさの列。区分に short（LED電球の「60W形」など）があれば先に出し、数値は小さく添える #}
+{% macro size_cell(x, g) %}{% if x.cls and x.cls.short %}{{ x.cls.short }}<small class="sz">{{ x[g.class_field]|num }}{{ g.class_unit }}</small>{% else %}{{ x[g.class_field]|num }}{{ g.class_unit }}{% endif %}{% endmacro %}
+
