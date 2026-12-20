@@ -227,7 +227,7 @@
   - SEO：機種ページの description に実際の数字（最安値・年間電気代・総額）を入れる（検索結果で中身が分かるように）
     - 済（2026-12-18 手動・並行）：機種ページは最安値・年間電気代・総額・日付（価格なしは年間電気代だけ）、区分ページは1位の機種と総額、ジャンルのトップは価格のある機種数。og:description も同じ
   - SEO：機種ページの構造化データ（Product と Offer）。Google の公式ガイドで、比較サイトが使ってよい形か・必須の項目を確かめてから入れる
-    - 済（2026-12-18 手動・並行）：Google の「商品スニペット」は比較・アグリゲーターのページも対象で、review・aggregateRating・offers のどれか1つで足りる（公式ドキュメントで確認）。build_site.py の `product_ld`：価格のある機種だけ、Offer は最新の最安値の出品（price・JPY・InStock・新品・出品のURL・店名）。評価は付けない
+    - 済（2026-12-18 手動・並行）：Google の「商品スニペット」は比較・アグリゲーターのページも対象で、review・aggregateRating・offers のどれか1つで足りる（公式ドキュメントで確認）。build_site.py の `product_ld`：価格のある機種だけ、評価は付けない。2026-12-20 に Offer（最新の最安値の出品）から AggregateOffer（lowPrice・JPY だけ）に変えた。Offer だと自分で売るページ向けの「販売者のリスティング」と判定され、image がないことが重大な問題として通知されたため（Google の説明：販売者のリスティングは Offer だけ、商品スニペットは AggregateOffer も可）。aggregateRating・review がないという「重大ではない問題」は直さない
     - 済（2026-12-18 手動・並行）：ジャンルのトップにも各区分の上位（ページに出ている上位10機種）の ItemList。Product に image は入れない（Yahoo! の出品の画像を配信元から表示しているだけで、検索結果に使わせてよいか未確認。商品スニペットでは必須・推奨でもない）
   - SEO：表示速度。写真の遅延読み込みと縦横の大きさの指定、CSS・JS の大きさを確かめる（Lighthouse など、手元で測れる方法で）
     - 済（2026-12-18 手動・並行）：写真は全部 width/height・decoding="async"、最初の表の1枚目以外は loading="lazy"、機種ページの大きい写真は fetchpriority="high"。CSS 25KB・JS 4KB で問題なし。Lighthouse は手元になく未測定

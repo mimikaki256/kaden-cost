@@ -227,25 +227,20 @@ def itemlist_ld(base, gid, models, name):
 
 
 def product_ld(base, gid, m):
-    """機種ページの Product（Google の「商品スニペット」の形。比較サイトでも使える）。
-    offers はページに出している最新の最安値の出品1件だけ。価格のない機種は出さない（offers が必須のため）。
-    評価・レビュー（aggregateRating・review）は付けない（自分で調べた評価がないため）。
+    """機種ページの Product（Google の「商品スニペット」の形）。
+    offers は AggregateOffer（lowPrice＝ページに出している最新の最安値）。Offer にすると、自分で売るページ向けの
+    「販売者のリスティング」として扱われ、image などがないと重大な問題になる（2026-12-20 Search Console の通知）。
+    Google の説明では、販売者のリスティングは Offer だけ、商品スニペットは Offer か AggregateOffer に対応し、
+    AggregateOffer の必須は lowPrice と priceCurrency（2026-12-20 公式で確認）。比較サイトにはこちらが合う。
+    価格のない機種は出さない（offers が必須のため）。
+    評価・レビュー（aggregateRating・review）は付けない（自分で調べた評価がなく、他サイトの評価は使えないため）。
     image も付けない：写真は Yahoo! の出品の画像を配信元から表示しているだけで、検索結果に使わせてよいかを
     確かめていないため（商品スニペットでは image は必須・推奨の項目でもない。2026-12-18 公式で確認）"""
     x = m["latest"]
     if not x:
         return None
-    offer = {"@type": "Offer", "price": x["price"], "priceCurrency": "JPY",
-             # latest は STALE_DAYS 日以内に取れた価格だけ（古ければ None）なので在庫あり
-             "availability": "https://schema.org/InStock",
-             "itemCondition": "https://schema.org/NewCondition"}
-    url = x.get("url") or ""
-    vc = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).get("vc_url")
-    url = vc[0] if vc else url  # アフィリエイトの転送URLではなく、出品のページそのもの
-    if url.startswith("https://store.shopping.yahoo.co.jp/"):
-        offer["url"] = url
-    if x.get("shop"):
-        offer["seller"] = {"@type": "Organization", "name": x["shop"]}
+    # latest は STALE_DAYS 日以内に取れた価格だけ（古ければ None）
+    offer = {"@type": "AggregateOffer", "lowPrice": x["price"], "priceCurrency": "JPY"}
     return {
         "@context": "https://schema.org", "@type": "Product",
         "name": f"{m['maker']} {m['model']}", "brand": {"@type": "Brand", "name": m["maker"]},
