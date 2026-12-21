@@ -25,7 +25,7 @@ from urllib.parse import unquote
 
 import requests
 
-from common import list_genres, load_dotenv, load_history, load_models, normalize, popular_slugs, save_history
+from common import list_genres, listing_key, load_dotenv, load_history, load_models, normalize, popular_slugs, save_history
 from photos import choose_photo
 from price_report import load_runs, write_report
 
@@ -95,7 +95,7 @@ _REF_AFTER = re.compile(_SUFFIX + r"(?:(?:の|と)?\s*(?:同等品|同等機種|
                         # 「【LDA7-G DCS5の追加電球】… LDA7-G DCT5」は、リモコン付きのセットに足す別型番の電球
                         r"|の\s*(?:追加|増設)(?:用|電球|ランプ)"
                         # 「※（新型番） の前機種」「（新型番）の旧型」は旧機種の商品の説明。「前モデル特価」はその機種自身のことなので「の」を必須にする
-                        r"|の\s*(?:前機種|前品番|前型番|旧機種|前モデル|旧モデル|旧型(?!番)))")
+                        r"|の\s*(?:先代|前機種|前品番|前型番|旧機種|前モデル|旧モデル|旧型(?!番)))")
 # 「【（新型番）】… (旧品番 （旧型番）)」は新機種の商品の説明。「（型番）… 相当品 （別の型番）」も、前に書かれた型番の商品の説明
 _REF_BEFORE = re.compile(r"(?:後継(?:品番|品|機種|機|型番|モデル)?\s*:|旧(?:品番|型番|型式)\s*:?|相当品\s*:?)\s*$")
 
@@ -112,7 +112,7 @@ _PART_AFTER = re.compile(r"(?:-[A-Z0-9]{1,4})?" + _SUFFIX + r"(?:[、,・/]\s*[A
 _RESTRICTED = re.compile(r"(?<!対応\()法人様?(?:・店舗様?)?(?:限定|のみ|専用|宛|届|直送|倉庫|または|又は)|(?:事業者|業者)様?(?:限定|のみ|専用|宛)"
                          r"|(?:支店|営業所|センター)(?:で(?:の)?)?(?:引き?取り?|止め?)(?:限定|のみ)"
                          r"|個人宅(?:様)?(?:へ|への|は)?\s*(?:の)?(?:配送|配達|お届け)?(?:は)?\s*(?:不可|NG|できません|出来ません)"
-                         r"|家電\s*セット|(?<!未)開封(?:のみ|済|品)|外箱不良|箱難|箱悪|(?<!新品)未使用(?!品|時)|エリア\s*東京\s*23\s*区\s*限定|地域\s*限定\s*(?:送付|発送|出荷)|箱\s*(?:きず|キズ|傷|破損|破れ|やぶれ|潰れ|つぶれ|不良|痛み|傷み)|展示(?:モデル|機|処分)")
+                         r"|家電\s*セット|(?<!未)開封(?:のみ|済|品)|外箱不良|箱難|箱悪|(?<!新品)未使用(?!品|時)|エリア\s*東京\s*23\s*区\s*限定|地域\s*限定\s*(?:送付|発送|出荷)|(?:関東|首都圏|1都3県)\s*限定(?!\s*(?:送料|設置|基本))|底板破損|破損(?:あり|有)|箱\s*(?:きず|キズ|傷|破損|破れ|やぶれ|潰れ|つぶれ|不良|痛み|傷み)|展示(?:モデル|機|処分)")
 
 
 def is_restricted(name):
@@ -205,7 +205,7 @@ def maker_names(m):
 
 def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max=0, min_price=1,
                   exclude_shops=(), outlier_ratio=0, outlier_min_count=3, require_words=(), makers=(),
-             body_pattern=None):
+             body_pattern=None, known=None):
     """型番が一致する新品・在庫ありの商品だけを返す。
     exclude_words … 含むと常に除外（中古など）
     accessory_words … 含み、かつ accessory_price_max 円未満なら付属品とみなして除外
@@ -218,7 +218,8 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
     require_words … 商品名に、このどれか（「冷蔵庫」など）か makers のどれかが必要
                     （「AF156」「60D」のような短い型番が、車の部品など無関係の商品に一致するため。空なら判定しない）
     body_pattern … 商品名がこの正規表現に当たれば本体とみなし、accessory_words では除外しない
-                   （「電子レンジ 17L ターンテーブル」のように、本体の商品名にも付属品の言葉が入るジャンル用）"""
+                   （「電子レンジ 17L ターンテーブル」のように、本体の商品名にも付属品の言葉が入るジャンル用）
+    known … これまで続けて最安値だった出品 {商品URL: 価格}（known_listings）。相場外れの判定で捨てない"""
     models = [model] if isinstance(model, str) else list(model)  # 色違いの型番も並べて渡せる
     pats = [model_pattern(x) for x in models]
     ok = []
@@ -258,7 +259,7 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
         n = len(prices)
         median = prices[n // 2] if n % 2 else (prices[n // 2 - 1] + prices[n // 2]) / 2
         ok = [h for h in ok if h["price"] >= median * outlier_ratio
-              or (h["price"] >= median * OUTLIER_FLOOR and is_corroborated(h, ok))]
+              or (h["price"] >= median * OUTLIER_FLOOR and (is_corroborated(h, ok) or is_known(h, known)))]
     return ok
 
 
@@ -275,6 +276,24 @@ def is_corroborated(h, hits):
         return (x.get("seller") or {}).get("name") or ""
     return any(shop(o) and shop(h) and shop(o) != shop(h) and o.get("name") != h.get("name")
                and abs(o["price"] - h["price"]) <= OUTLIER_NEAR * max(o["price"], h["price"]) for o in hits)
+
+
+def known_listings(history, today):
+    """最近（RECENT_DAYS 日以内）に2日以上、最安値として使った出品の {商品URL: いちばん安かった価格}"""
+    seen = {}
+    for e in history:
+        age = (dt.date.fromisoformat(today) - dt.date.fromisoformat(e["date"])).days
+        if e.get("url") and e.get("price") and 0 < age <= RECENT_DAYS:
+            seen.setdefault(listing_key(e["url"]), []).append(e["price"])
+    return {k: min(v) for k, v in seen.items() if len(v) >= 2}
+
+
+def is_known(h, known):
+    """これまで続けて最安値だった出品が、ほぼ同じ価格のまま残っているか。
+    ほかの店の安い出品が消えて中央値が上がっただけで、同じ出品を相場外れとして捨てていたため
+    （65Z770R の 179,060円→275,000円、AY-U28DG の 82,800円→116,750円。2026-12-21）"""
+    prev = (known or {}).get(listing_key(h.get("url")))
+    return bool(prev) and h["price"] >= prev * (1 - OUTLIER_NEAR)
 
 
 def pick_cheapest(*args, **kw):
@@ -359,7 +378,7 @@ def is_multi_pack(name):
     return bool(_MULTI_PACK.search(unicodedata.normalize("NFKC", name).upper()))
 
 
-def matching_for_genre(hits, m, genre):
+def matching_for_genre(hits, m, genre, known=None):
     """genre.json の search 設定で matching を呼ぶ"""
     s = search_for(m, genre)
     if s.get("strict_suffix"):
@@ -371,7 +390,7 @@ def matching_for_genre(hits, m, genre):
     return matching(hits, model_names(m), s.get("exclude_words", []), s.get("accessory_words", []),
                     s.get("accessory_price_max", 0), min_price_for(m, genre), s.get("exclude_shops", []),
                     s.get("outlier_ratio", 0), s.get("outlier_min_count", 3),
-                    s.get("require_words", []), maker_names(m), s.get("body_pattern"))
+                    s.get("require_words", []), maker_names(m), s.get("body_pattern"), known)
 
 
 def pick_for_genre(hits, m, genre):
@@ -515,9 +534,9 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
                 print(f"    {h.get('price')}円 送料={(h.get('shipping') or {}).get('name')} {h.get('name', '')[:60]}")
                 print(f"      url={h.get('url', '')[:120]}")
                 print(f"      カテゴリ={(h.get('genreCategory') or {}).get('id')} {(h.get('genreCategory') or {}).get('name')}")
-        ok = matching_for_genre(hits, m, genre)
-        best = min(ok, key=lambda h: h["price"]) if ok else None
         history = [h for h in load_history(m["slug"], genre.prices_dir) if h["date"] != today]
+        ok = matching_for_genre(hits, m, genre, known_listings(history, today))
+        best = min(ok, key=lambda h: h["price"]) if ok else None
         checks[m["slug"]] = {"status": "ok" if best else "none", "recent": has_recent(history, today)}
         if best:
             found += 1

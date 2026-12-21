@@ -25,7 +25,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from common import ROOT, class_of, energy_of, list_genres, load_history, load_models, load_popular, load_site
+from common import ROOT, class_of, energy_of, list_genres, listing_key, load_history, load_models, load_popular, load_site
 
 JST = dt.timezone(dt.timedelta(hours=9))
 STALE_DAYS = 7  # これより古い価格は「価格情報なし」扱い
@@ -254,13 +254,6 @@ def priced_neighbors(classes, i):
     """i 番目の区分の前後で、価格のある機種がある区分（なければ None）"""
     return (next((x for x in reversed(classes[:i]) if x["ranked"]), None),
             next((x for x in classes[i + 1:] if x["ranked"]), None))
-
-
-def listing_key(url):
-    """出品を見分けるURL。バリューコマースの報酬付きリンク（…&vc_url=商品URL）は中の商品URLにする
-    （2026-12-18 から価格履歴の url がこの形になったため、同じ出品でも前日までと文字列が違う）"""
-    q = urllib.parse.parse_qs(urllib.parse.urlsplit(url or "").query).get("vc_url")
-    return q[0] if q else url
 
 
 def price_drop(history, latest):

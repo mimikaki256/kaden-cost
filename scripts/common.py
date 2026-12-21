@@ -6,6 +6,7 @@
   genres/<ジャンル>/models.csv  … 機種リスト
   genres/<ジャンル>/prices/     … 価格履歴（機種ごとのJSON。GitHub Actionsが毎日追記）
 """
+import urllib.parse
 import csv
 import json
 import os
@@ -202,3 +203,10 @@ def save_history(slug: str, history, prices_dir: Path):
     p = price_file(slug, prices_dir)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(history, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def listing_key(url):
+    """出品を見分けるURL。バリューコマースの報酬付きリンク（…&vc_url=商品URL）は中の商品URLにする
+    （2026-12-18 から価格履歴の url がこの形になったため、同じ出品でも前日までと文字列が違う）"""
+    q = urllib.parse.parse_qs(urllib.parse.urlsplit(url or "").query).get("vc_url")
+    return q[0] if q else url

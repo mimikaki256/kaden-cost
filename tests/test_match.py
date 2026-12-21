@@ -847,3 +847,29 @@ assert not is_restricted(unicodedata.normalize("NFKC", "[取寄品][地域限定
 assert not is_restricted(unicodedata.normalize("NFKC", "【関東指定エリア 基本設置/引取りも無料】シャープ ES-GE6K-W"))
 assert not is_restricted(unicodedata.normalize("NFKC", "三菱 冷蔵庫 3ドア 272L MR-CX27M[W]マットホワイト[Aエリア限定配送]"))
 print("地域限定送付 OK")
+
+# これまで続けて最安値だった出品は、ほかの安い店が消えて中央値が上がっても相場外れとして捨てない（65Z770R。2026-12-21）
+from fetch_prices import known_listings, matching  # noqa: E402
+
+_u54 = "https://store.shopping.yahoo.co.jp/a/x.html"
+_e54 = [{"date": d, "price": 179060, "url": _v51} for d in ("2026-12-19", "2026-12-20")]
+_h54 = [{"name": f"レグザ 65Z770R {i}", "price": p, "url": u, "inStock": True}
+        for i, (p, u) in enumerate([(179060, _u54), (275000, "b"), (290000, "c")])]
+_low54 = lambda hits, hist, day="2026-12-21": min(h["price"] for h in matching(
+    hits, "65Z770R", [], outlier_ratio=.7, known=known_listings(hist, day)))
+assert _low54(_h54, []) == 275000  # 記録がなければ今までどおり捨てる
+assert _low54(_h54, _e54[:1]) == 275000  # 1日だけの記録では残さない
+assert _low54(_h54, _e54) == 179060
+assert _low54([dict(_h54[0], price=150000)] + _h54[1:], _e54) == 275000  # 急に安くなったら残さない
+assert _low54(_h54, _e54, "2027-01-20") == 275000  # 古い記録は使わない
+print("OK54")
+
+# 届け先が関東だけの出品・本体に傷みのある出品は使わない。「首都圏限定送料無料」は送料の話なので使う（2026-12-21）
+for _n, _want in [("Panasonic 【関東限定】【標準配送設置無料】NR-F65WX1-X冷凍冷蔵庫", True), ("Haier 冷凍庫 JF-NU82B[W]ホワイト[関東1都3県限定]", True),
+                  ("【底板破損あり】Panasonic NE-UBS10C-W-D3 スチームオーブンレンジ", True),
+                  ("[取寄品][首都圏限定送料無料]東芝■RAS-2515TM-W■", False)]:
+    assert is_restricted(unicodedata.normalize("NFKC", _n)) is _want, _n
+# 「（SCS-T160S の先代モデル）… SCS-T160」は旧型の出品
+_t55 = [{"name": "( SCS-T160S の先代モデル)温水洗浄便座 SCS-T160 東芝", "price": 19855, "url": "x", "inStock": True}]
+assert not matching(_t55, "SCS-T160S", []) and matching(_t55, "SCS-T160", [])
+print("OK55")
