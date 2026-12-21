@@ -474,6 +474,25 @@ table.rank td.ac small.mo { display: block; font-size: 11px; color: var(--muted)
 .hero .stats { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: 12px 0 0; padding: 0; font-size: 13px; color: var(--ink2); }
 .hero .stats b { font-size: 26px; color: var(--brand); margin-right: 3px; font-variant-numeric: tabular-nums; }
 section.pick { margin-top: 22px; }
+/* 型番で探す（search.js）と、ヘッダーの入口 */
+section.find { margin-top: 22px; scroll-margin-top: 8px; }
+.find #find-q { width: 100%; max-width: 560px; height: 46px; padding: 0 16px; font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line2); border-radius: 999px; }
+.find #find-msg { margin: 6px 0 0; }
+.find #find-msg:empty { display: none; }
+.find #find-list { list-style: none; margin: 8px 0 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-s); }
+.find #find-list:empty { display: none; }
+.find #find-list li { margin: 0; border-bottom: 1px solid var(--line); }
+.find #find-list li:last-child { border-bottom: 0; }
+.find #find-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; text-decoration: none; color: var(--ink); line-height: 1.45; }
+.find #find-list a:hover { background: var(--brand-50); }
+.find .fm { min-width: 0; overflow-wrap: anywhere; }
+.find .fm small { display: block; font-size: 11.5px; color: var(--muted); }
+.find .fm b { color: var(--brand); }
+.find .fp { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.find .fp.none { font-weight: 400; font-size: 12px; color: var(--muted); }
+header.site .bar .tofind { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 12px; font-size: 13px; text-decoration: none; white-space: nowrap; border: 1px solid var(--line2); border-radius: 999px; }
+header.site .bar .tofind svg { width: 16px; height: 16px; }
+@media (max-width: 600px) { header.site .bar { gap: 8px; } header.site .bar .w { display: none; } header.site .bar .about { font-size: 12px; } header.site .bar .tofind { padding: 0 9px; } header.site .logo { gap: 8px; } header.site .logo .ttl { font-size: 15.5px; letter-spacing: 0; } }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .tiles a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px 12px; text-align: center; background: var(--surface); border: 1px solid var(--line2); border-radius: var(--radius-s); text-decoration: none; color: var(--ink); box-shadow: var(--shadow); }
 .tiles a:hover { border-color: var(--brand); background: var(--brand-50); }

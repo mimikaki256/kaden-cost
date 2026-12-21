@@ -33,7 +33,8 @@
 <header class="site">
   <div class="bar">
     <a href="{{ root }}index.html" class="logo"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13.2 2.5 5.5 13.3h5.6l-1.3 8.2 7.7-10.8h-5.6l1.3-8.2Z" fill="#fff"/></svg></span><span class="ttl">{{ site.site_name }}<small>本体の最安値＋電気代で比べる</small></span></a>
-    <a href="{{ root }}about.html" class="about"{% if canonical and canonical.endswith('about.html') %} aria-current="page"{% endif %}>計算方法・出典</a>
+    <a href="{{ root }}about.html" class="about"{% if canonical and canonical.endswith('about.html') %} aria-current="page"{% endif %}>計算方法<span class="w">・出典</span></a>
+    <a href="{{ root }}index.html#find" class="tofind" aria-label="型番で探す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="w">型番で探す</span></a>
   </div>
   <nav class="gnav" aria-label="メニュー">
     {% for x in genres %}<a href="{{ root }}{{ x.id }}/index.html"{% if g is defined and g.id == x.id %} aria-current="page"{% endif %}>{{ x.name }}</a>{% endfor %}

@@ -18,6 +18,13 @@
   </div>
 </section>
 
+<section class="find" id="find" hidden>
+  <h2>型番で探す</h2>
+  <form id="find-form" role="search"><input type="search" id="find-q" data-src="models.json?v={{ find_v }}" aria-label="型番・メーカー名" placeholder="例：NR-F60WX3" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></form>
+  <p class="note" id="find-msg" role="status"></p>
+  <ul id="find-list"></ul>
+</section>
+
 <section class="pick" id="pick">
   <h2>どの家電を比べますか？</h2>
   <div class="tiles">
@@ -90,4 +97,5 @@
 {% endfor %}
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ root }}static/recalc.js?v={{ asset_v }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ root }}static/recalc.js?v={{ asset_v }}"></script>
+<script src="{{ root }}static/search.js?v={{ asset_v }}"></script>{% endblock %}

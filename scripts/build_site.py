@@ -15,8 +15,10 @@
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import statistics
@@ -25,7 +27,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from common import ROOT, class_of, energy_of, list_genres, listing_key, load_history, load_models, load_popular, load_site
+from common import ROOT, class_of, energy_of, list_genres, listing_key, load_history, load_models, load_popular, load_site, normalize
 
 JST = dt.timezone(dt.timedelta(hours=9))
 STALE_DAYS = 7  # これより古い価格は「価格情報なし」扱い
@@ -78,7 +80,6 @@ def rakuten_url(m, a_id=""):
 
 
 def asset_version():
-    import hashlib
     h = hashlib.sha1()
     for f in sorted((ROOT / "static").glob("*")):
         h.update(f.read_bytes())
@@ -428,6 +429,23 @@ def prepare_genre(genre, today, models_path=None):
     return models, classes, drops
 
 
+def find_data(genre, models):
+    """トップの「型番で探す」（static/search.js）用の1ジャンル分。
+    機種は [メーカーの番号, 型番, 区分の番号, 本体最安値（なければ0）, slug, 色違いなどの型番]。
+    slug は型番から同じものを作れないときだけ、色違いは型番の後ろに記号を足しただけでないものだけ入れる"""
+    mks = sorted({m["maker"] for m in models})
+    cids = [c["id"] for c in genre["classes"]]
+    rows = []
+    for m in models:
+        row = [mks.index(m["maker"]), m["model"], cids.index(m["cls"]["id"]) if m["cls"] else -1,
+               m["latest"]["price"] if m["latest"] else 0]
+        simple = re.sub(r"[^a-z0-9]+", "-", m["model"].lower()).strip("-") if m["model"].isascii() else None
+        slug = "" if m["slug"] == simple else m["slug"]
+        vs = [v for v in (m.get("variants") or "").split() if not normalize(v).startswith(normalize(m["model"]))]
+        rows.append(row + ([slug, vs] if vs else [slug] if slug else []))
+    return {"id": genre.id, "name": genre["name"], "mk": mks, "c": [re.sub("（.*?人.*?）", "", c["label"]) for c in genre["classes"]], "m": rows}
+
+
 def home_top_drops(pairs, n=HOME_DROPS, per_genre=HOME_DROPS_PER_GENRE):
     """トップページの「値下がりした機種」：全ジャンルの値下がり（price_drop）を下落率の大きい順に。
     1つのジャンルで埋まらないよう、ジャンルごとに per_genre 機種まで"""
@@ -538,9 +556,11 @@ def build(genres_dir=None, out=None, only=None):
     summary = []  # トップページ用：ジャンルごとの概要
     home_drops = []  # トップページ用：全ジャンルの値下がりした機種
     per_genre = []  # 解説ページ用
+    find = []  # トップページの「型番で探す」用
     for g in genres:
         models, classes, drops = prepare_genre(g, today)
         per_genre.append((g, classes))
+        find.append(find_data(g, models))
         usage = g.get("usage")
         en = energy_of(g)
         gd = guide_data(classes)
@@ -707,7 +727,9 @@ def build(genres_dir=None, out=None, only=None):
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("買い替えると電気代はいくら変わるか", KAIKAE)])])
         urls.append(KAIKAE)
     # トップの「逆転する例」は解説ページの実例と同じ（同じ冷房能力のエアコンで総額の差が最大のもの）
-    write("index.html", "home.html", summary=summary, root="", drops=home_top_drops(home_drops), ex=rv["example"],
+    fj = json.dumps(find, ensure_ascii=False, separators=(",", ":")).encode()
+    (out / "models.json").write_bytes(fj)
+    write("index.html", "home.html", find_v=hashlib.sha1(fj).hexdigest()[:8], summary=summary, root="", drops=home_top_drops(home_drops), ex=rv["example"],
           drop_days=DROP_DAYS, drop_min_rate=DROP_MIN_RATE, drop_min_yen=DROP_MIN_YEN)
     write("about.html", "about.html", root="",
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("計算方法・出典", "about.html")])])
