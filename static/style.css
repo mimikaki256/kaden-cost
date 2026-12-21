@@ -25,6 +25,7 @@
   --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "BIZ UDPGothic", Meiryo, system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }  /* display を指定した部品でも、hidden なら必ず隠す */
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg); line-height: 1.8; font-size: 15px; letter-spacing: .01em; }
 a { color: var(--brand); text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -430,9 +431,9 @@ table.guide th small { display: block; font-size: 11px; font-weight: normal; }
 table.guide td small { display: block; font-size: 11px; color: var(--muted); }
 table.guide td.tot a { display: block; font-size: 13px; font-weight: normal; white-space: normal; min-width: 7em; }
 table.guide td.tot .mk { color: var(--muted); }
-.rng { position: relative; display: block; height: 6px; margin: 5px 0 2px; min-width: 96px; background: var(--line); border-radius: 3px; }
-.rng i { position: absolute; top: 0; bottom: 0; min-width: 3px; background: var(--run); border-radius: 3px; }
-.rng b { position: absolute; top: -2px; width: 2px; height: 10px; margin-left: -1px; background: var(--ink); }
+table.guide .rng { position: relative; display: block; height: 6px; margin: 5px 0 2px; min-width: 96px; background: var(--line); border-radius: 3px; }
+table.guide .rng i { position: absolute; top: 0; bottom: 0; min-width: 3px; background: var(--run); border-radius: 3px; }
+table.guide .rng b { position: absolute; top: -2px; width: 2px; height: 10px; margin-left: -1px; background: var(--ink); }
 
 /* 月額（年間の費用に小さく添える） */
 table.rank td.ac small.mo { display: block; font-size: 11px; color: var(--muted); }
@@ -463,7 +464,7 @@ table.rank td.ac small.mo { display: block; font-size: 11px; color: var(--muted)
 .top3 .cimg { display: grid; place-items: center; width: 96px; height: 96px; max-width: 100%; }
 .top3 .cimg img { width: 100%; height: 100%; object-fit: contain; }
 .top3 .mk { font-size: 11px; color: var(--muted); }
-.top3 .md { font-size: 13px; word-break: break-all; }
+.top3 .md { font-size: 13px; overflow-wrap: anywhere; }
 .top3 .cv { font-size: 11px; color: var(--ink2); margin-top: 2px; }
 .top3 .cv b { display: block; font-size: 17px; color: var(--brand); font-variant-numeric: tabular-nums; }
 .top3 .cp { font-size: 11px; color: var(--muted); }
@@ -491,7 +492,8 @@ section.guides { margin-top: 18px; }
   .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .tiles a { padding: 10px 4px; }
   .tiles .gicon { width: 28px; height: 28px; }
-  .tiles b { font-size: 12.5px; }
+  .tiles a { padding-left: 2px; padding-right: 2px; }
+  .tiles b { font-size: 12px; letter-spacing: 0; }
   .tiles small { font-size: 10.5px; }
   .hero .stats b { font-size: 22px; }
   .exbox .exrow { grid-template-columns: 7.2em 1fr auto; gap: 8px; }
@@ -555,4 +557,42 @@ main > section.hero { position: relative; padding: 0; margin-top: 18px; border-r
   .keys .tot { grid-column: 1 / -1; }
   .keys .kv { font-size: 22px; }
   .keys .tot .kv { font-size: 26px; }
+}
+
+/* 表示崩れの直し（2026-12-21）。新しい部品の class は、ほかの表の同じ名前に効かないよう、必ず親の class と組で書く */
+table.spec td { overflow-wrap: anywhere; }            /* 出典の長いURLで横にはみ出さない */
+.formula input[data-key="kc:gas"] { width: 6em; }     /* ガスの単価は桁が多い */
+.br .acm, .br .vsd, table.rv td .note b, .insight b { white-space: nowrap; }
+table.ex td { white-space: nowrap; }
+.keys .ks, .tiles small { word-break: keep-all; overflow-wrap: anywhere; }  /* 金額と「円」を離さない */
+.pricebox p span > b, main > section > p > span > b { white-space: nowrap; }
+.filter input { width: 6.8em; }                          /* 「上限なし」が切れない幅 */
+table.rank.near tbody tr[data-slug] td { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+table.rank.near tbody tr[data-slug]:last-child td { border-bottom: 0; }
+td.wp a:not(.ph), table.rank td.wp b { white-space: normal; overflow-wrap: anywhere; }
+@media (min-width: 761px) and (max-width: 940px) {
+  .keys { grid-template-columns: 1fr 1fr; }
+  .keys .tot { grid-column: 1 / -1; }
+}
+/* スマホ：列の多い表は1件ずつ縦に並べ、見出しは各数字の上に出す（data-l） */
+@media (max-width: 600px) {
+  table.ex th, table.ex td { padding-left: 4px; padding-right: 4px; font-size: 13px; }
+  table.guide, table.guide tbody, table.flip, table.flip tbody { display: block; }
+  table.guide thead, table.flip thead { display: none; }
+  table.guide tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  table.flip tr { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  table.guide tr:last-child, table.flip tr:last-child { border-bottom: 0; }
+  table.rank.guide td, table.rank.flip td { border: 0; padding: 0; }
+  table.rank.guide td { display: block; }
+  table.rank.guide td.hide-sp { display: none; }
+  table.rank.guide td.name .mk { display: inline; margin-left: 8px; }
+  table.rank.guide td.name a { display: inline; padding: 0; margin: 0; }
+  table.flip td.name { grid-column: 1 / -1; }
+  table.guide td[data-l]::before, table.flip td[data-l]::before { content: attr(data-l); display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+  table.rank.guide td.rn { margin-top: 6px; text-align: left; }
+  table.rank.guide td.tot { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; text-align: left; }
+  table.rank.guide td.tot::before { flex: none; }
+  table.rank.guide td.tot a { flex: 1; min-width: 0; }
+  table.flip td { font-size: 12.5px; }
+  table.rank.near th { white-space: normal; }
 }

@@ -30,9 +30,9 @@
     {% for x in gd.rows %}
     <tr>
       <td class="name"><a href="{{ groot }}class/{{ x.c.id }}.html"><b>{{ x.c.label }}</b></a><span class="mk">価格のある{{ x.n|yen }}機種</span></td>
-      <td class="r">{{ x.lo|yen }}〜{{ x.hi|yen }}円<span class="rng" aria-hidden="true"><i style="left:{{ '%.1f'|format(x.lo / gd.hi_all * 100) }}%;width:{{ '%.1f'|format((x.hi - x.lo) / gd.hi_all * 100) }}%"></i><b style="left:{{ '%.1f'|format(x.med / gd.hi_all * 100) }}%"></b></span><small>月{{ (x.lo / 12)|yen }}〜{{ (x.hi / 12)|yen }}円・中央値 年{{ x.med|yen }}円</small></td>
+      <td class="r rn" data-l="年間{{ cw }}（安い機種〜高い機種）">{{ x.lo|yen }}〜{{ x.hi|yen }}円<span class="rng" aria-hidden="true"><i style="left:{{ '%.1f'|format(x.lo / gd.hi_all * 100) }}%;width:{{ '%.1f'|format((x.hi - x.lo) / gd.hi_all * 100) }}%"></i><b style="left:{{ '%.1f'|format(x.med / gd.hi_all * 100) }}%"></b></span><small>月{{ (x.lo / 12)|yen }}〜{{ (x.hi / 12)|yen }}円・中央値 年{{ x.med|yen }}円</small></td>
       <td class="r hide-sp">{{ x.pmin|yen }}円〜</td>
-      <td class="r tot"><a href="{{ groot }}models/{{ x.best.slug }}.html"><span class="mk">{{ x.best.maker }}</span> {{ x.best.model }}</a><b>{{ x.best.total|yen }}円</b></td>
+      <td class="r tot" data-l="{{ years }}年総額 1位"><a href="{{ groot }}models/{{ x.best.slug }}.html"><span class="mk">{{ x.best.maker }}</span> {{ x.best.model }}</a><b>{{ x.best.total|yen }}円</b></td>
     </tr>
     {% endfor %}
     </tbody>

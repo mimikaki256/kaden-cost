@@ -62,7 +62,7 @@
   {% set e = rv.example %}
   {% if e %}
   <p>実例（{{ e.g.name }}・{{ e.c.label }}。同じ冷房能力の機種どうし）：</p>
-  <table class="tops">
+  <table class="tops ex">
     <thead><tr><th></th><th>本体最安値</th><th>年間電気代</th><th>{{ e.years }}年総額</th></tr></thead>
     <tr><th><a href="{{ e.g.id }}/models/{{ e.a.slug }}.html">{{ e.a.maker }} {{ e.a.model }}</a><br><span class="note">本体が最も安い</span></th><td>{{ e.a.latest.price|yen }}円</td><td>{{ e.a.annual_cost|yen }}円</td><td>{{ e.a.total|yen }}円</td></tr>
     <tr><th><a href="{{ e.g.id }}/models/{{ e.b.slug }}.html">{{ e.b.maker }} {{ e.b.model }}</a><br><span class="note">トータルが最も安い</span></th><td>{{ e.b.latest.price|yen }}円</td><td>{{ e.b.annual_cost|yen }}円</td><td class="tot">{{ e.b.total|yen }}円</td></tr>
@@ -76,15 +76,15 @@
   {% if rv.rows %}
   <p>価格が2機種以上取れている{{ rv.n_cmp }}区分のうち、<strong>{{ rv.rows|length }}区分で、本体最安の機種とトータル最安の機種が入れ替わって</strong>います。</p>
   <div class="scroll">
-  <table class="rank rv">
+  <table class="rank rv flip">
     <thead><tr><th>区分</th><th>本体最安</th><th>トータル最安</th><th class="r">使用年数分の差<br>（元が取れる年数）</th></tr></thead>
     <tbody>
     {% for r in rv.rows %}
     <tr>
       <td class="name"><a href="{{ r.g.id }}/class/{{ r.c.id }}.html"><span class="mk">{{ r.g.name }}</span><b>{{ r.c.label }}</b></a></td>
-      <td><a href="{{ r.g.id }}/models/{{ r.a.slug }}.html">{{ r.a.model }}</a><br><span class="note">{{ r.a[r.g.class_field]|num }}{{ r.g.class_unit }}<br>本体 {{ r.a.latest.price|yen }}円<br>電気 年{{ r.a.annual_cost|yen }}円</span></td>
-      <td><a href="{{ r.g.id }}/models/{{ r.b.slug }}.html">{{ r.b.model }}</a><br><span class="note">{{ r.b[r.g.class_field]|num }}{{ r.g.class_unit }}<br>本体 {{ r.b.latest.price|yen }}円<br>電気 年{{ r.b.annual_cost|yen }}円</span></td>
-      <td class="r tot"><b>{{ r.saving|yen }}円</b><br><span class="note">{{ r.years }}年で{% if r.payback is not none %}<br>（約{{ "%.1f"|format(r.payback) }}年）{% endif %}</span></td>
+      <td data-l="本体最安"><a href="{{ r.g.id }}/models/{{ r.a.slug }}.html">{{ r.a.model }}</a><br><span class="note">{{ r.a[r.g.class_field]|num }}{{ r.g.class_unit }}<br>本体 {{ r.a.latest.price|yen }}円<br>電気 年{{ r.a.annual_cost|yen }}円</span></td>
+      <td data-l="トータル最安"><a href="{{ r.g.id }}/models/{{ r.b.slug }}.html">{{ r.b.model }}</a><br><span class="note">{{ r.b[r.g.class_field]|num }}{{ r.g.class_unit }}<br>本体 {{ r.b.latest.price|yen }}円<br>電気 年{{ r.b.annual_cost|yen }}円</span></td>
+      <td class="r tot" data-l="総額の差"><b>{{ r.saving|yen }}円</b><br><span class="note">{{ r.years }}年で{% if r.payback is not none %}<br>（約{{ "%.1f"|format(r.payback) }}年）{% endif %}</span></td>
     </tr>
     {% endfor %}
     </tbody>
