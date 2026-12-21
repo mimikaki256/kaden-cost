@@ -34,6 +34,11 @@
   "extra_costs": [
     { "key": "saving_kwh", "label": "節電機能を使うと", "note": "上の総額は、節電機能を使わない場合です。" }
   ],
+  "filters": [
+    { "key": "dryer", "all": "温風乾燥の有無", "options": { "あり": "温風乾燥つき" } },
+    { "key": "lid", "all": "ふたの開閉", "options": { "あり": "自動で開閉" } },
+    { "key": "deodor", "all": "脱臭の有無", "options": { "あり": "脱臭つき" } }
+  ],
   "specs": [
     {
       "key": "seat_type",
@@ -58,7 +63,10 @@
       "label": "最大定格消費電力",
       "unit": "W",
       "type": "float"
-    }
+    },
+    { "key": "dryer", "label": "温風乾燥", "unit": "", "type": "str" },
+    { "key": "lid", "label": "ふたの自動開閉", "unit": "", "type": "str" },
+    { "key": "deodor", "label": "脱臭", "unit": "", "type": "str" }
   ],
   "search": {
     "price_from": 8000,
@@ -140,8 +148,12 @@
       "seat_type": "区分",
       "annual_kwh": "省エネラベリング制度・年間消費電力量節電機能を使用しない場合(kWh/年)",
       "saving_kwh": "省エネラベリング制度・年間消費電力量節電機能を使用した場合(kWh/年)",
-      "max_watt": "最大定格消費電力"
-    }
+      "max_watt": "最大定格消費電力",
+      "dryer": "機能・温風乾燥",
+      "lid": "機能・フタ自動開閉",
+      "deodor": "機能・脱臭"
+    },
+    "value_map": { "dryer": { "○": "あり", "-": "なし" }, "lid": { "○": "あり", "-": "なし" }, "deodor": { "○": "あり", "-": "なし" } }
   },
   "guide_table": {
     "title": "貯湯式と瞬間式のちがい",

@@ -40,6 +40,9 @@
       "max": 99
     }
   ],
+  "filters": [
+    { "key": "heating", "all": "加熱方式", "options": { "IH式": "IH式", "マイコン式など": "マイコン式など" }, "nickname": { "IH": "IH式", "ＩＨ": "IH式", "マイコン": "マイコン式など" } }
+  ],
   "specs": [
     {
       "key": "capacity_l",
@@ -47,6 +50,7 @@
       "unit": "L",
       "type": "float"
     },
+    { "key": "heating", "label": "加熱方式", "unit": "", "type": "str" },
     {
       "key": "annual_kwh",
       "label": "年間消費電力量",
@@ -130,8 +134,10 @@
       "capacity_l": "最大炊飯容量(L)",
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",
       "cook_wh": "消費電力量・炊飯時(Wh/回)",
-      "keep_wh": "消費電力量・保温時(Wh/h)"
-    }
+      "keep_wh": "消費電力量・保温時(Wh/h)",
+      "heating": "省エネ法区分"
+    },
+    "value_map": { "heating": { "A": "IH式", "B": "IH式", "C": "IH式", "D": "IH式", "E": "マイコン式など", "F": "マイコン式など", "G": "マイコン式など", "H": "マイコン式など", "": null } }
   },
   "guide_table": {
     "title": "家族の人数と炊飯容量のめやす",
