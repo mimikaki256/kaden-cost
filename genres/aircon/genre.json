@@ -68,6 +68,9 @@
     {"key": "voltage", "all": "100V・200V", "options": {"100": "100V", "200": "200V"}},
     {"key": "cold_region", "all": "寒冷地も含む", "options": {"寒冷地仕様": "寒冷地仕様"}}
   ],
+  "extra_costs": [
+    { "key": "cool_kwh", "label": "冷房だけに使うと", "note": "上の総額には、暖房の分も入っています。" }
+  ],
   "specs": [
     {
       "key": "cool_kw",

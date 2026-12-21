@@ -284,6 +284,50 @@ def add_new(genre, models, checked):
           f"（既存 {n_old} 機種、CSV から {len(models)} 機種）→ {genre.models_csv}")
 
 
+def fill_specs(genre, path):
+    """genre.json の catalog_csv の fill_fields（列名→CSV の列）を、今の models.csv の全機種に書く（冷蔵庫の自動製氷など）。
+    型番か色違いの型番が CSV にあり、大きさと年間消費電力量が同じ登録だけを使う。登録どうしで値が違う項目は空欄にする"""
+    cfg = genre["catalog_csv"]
+    fill = cfg["fill_fields"]
+    full = {**genre.cfg, "catalog_csv": {**cfg, "fields": {**cfg["fields"], **fill}}}
+    exact, loose = defaultdict(list), defaultdict(list)
+    for r in read_rows(full, path, all_dates=True)[0]:
+        exact[r["model"]].append(r)
+        loose[color_key(r["model"])].append(r)
+    with open(genre.models_csv, encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        cols, rows = list(reader.fieldnames), list(reader)
+    at = cols.index("checked_on")
+    cols[at:at] = [k for k in fill if k not in cols]
+    fmt = lambda v: "" if v is None else str(int(v)) if isinstance(v, float) and v.is_integer() else str(v)
+    missing, split, changed = [], [], []
+    for row in rows:
+        names = list(dict.fromkeys(n.upper() for n in [row["model"]] + (row.get("variants") or "").split()))
+        same = lambda rs: [r for r in rs if all(float(r[k]) == float(row[k]) for k in (genre["class_field"], "annual_kwh"))]
+        hits = same([r for n in names for r in exact.get(n, [])]) \
+            or same([r for k in dict.fromkeys(map(color_key, names)) for r in loose.get(k, [])])
+        if not hits:
+            missing.append(row["model"])
+        for k in fill:
+            vals = {fmt(r[k]) for r in hits} - {""}
+            if len(vals) > 1:
+                split.append(f"{row['model']} {k} {sorted(vals)}")
+            v = vals.pop() if len(vals) == 1 else row.get(k) or "" if not vals else ""
+            if row.get(k) and row[k] != v:
+                changed.append(f"{row['model']} {k} {row[k]}→{v}")
+            row[k] = v
+        if row.get("doors") == "1" and row.get("french") == "あり":  # ドア1枚の観音開きは登録の誤記（COMFEE の小型機）
+            row["french"] = ""
+    with open(genre.models_csv, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+    print(f"[{genre.id}] 仕様 {'・'.join(fill)} を {len(rows) - len(missing)}/{len(rows)} 機種に記入")
+    for label, xs in (("CSV になし", missing), ("登録どうしで違うため空欄", split), ("前の値から変更", changed)):
+        if xs:
+            print(f"   {label} {len(xs)}件: " + "、".join(xs[:40]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--genre", nargs="+", required=True)
@@ -309,6 +353,8 @@ def main():
         got = time.strftime("%Y-%m-%d", time.localtime(path.stat().st_mtime))
         if g["catalog_csv"].get("add_new_only") and g.models_csv.exists():
             add_new(g, models, f"{got} {SOURCE}")
+            if g["catalog_csv"].get("fill_fields"):
+                fill_specs(g, path)
             for p in problems[:20]:
                 print("  ", p)
             continue

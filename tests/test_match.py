@@ -924,3 +924,27 @@ assert _pf59({}, _m59) == [] and _pf59(_f59, []) == []
 print("OK59")
 _t59 = {"key": "toning", "all": "", "options": {"○": "調色できる"}, "nickname": {"調色": "調色できる"}}
 assert _fl59(_t59, {"toning": "", "nickname": "シーリング 調光調色"}) == "調色できる" and _fl59(_t59, {"toning": "", "nickname": None}) == ""
+
+# 冷蔵庫の仕様の記入：大きさと電力量が同じ登録だけを使い、食い違い・ドア1枚の観音開きは空欄、ほかの列は変えない（2026-12-22）
+import csv as _csv60, tempfile as _tf60, pathlib as _pl60
+from import_csv import fill_specs as _fs60
+class _G60(dict):
+    id = "t"
+    cfg = property(lambda s: dict(s))
+_d60 = _pl60.Path(_tf60.mkdtemp())
+_h60 = ["メーカーまたはブランド", "製品愛称", "機種名(型番)", "多段階評価点", "本サイト掲載日", "L", "kWh", "ドア", "氷", "観音"]
+_r60 = [["A", "", "AA-1-W", "", "2020年1月1日", "400", "300", "6", "○", "○"], ["A", "", "AA-1-W", "", "2020年1月1日", "300", "300", "2", "-", "-"],
+        ["A", "", "BB-1", "", "2020年1月1日", "50", "100", "1", "-", "○"],
+        ["A", "", "CC-1-W", "", "2020年1月1日", "200", "250", "3", "○", "-"], ["A", "", "CC-1-H", "", "2020年1月1日", "200", "250", "3", "-", "-"]]
+with open(_d60 / "a.csv", "w", encoding="cp932", newline="") as f:
+    _csv60.writer(f).writerows([_h60] + _r60)
+(_d60 / "models.csv").write_text("maker,model,capacity_l,annual_kwh,doors,checked_on,variants\nA,AA-1,400,300,,x,AA-1-W\nA,BB-1,50,100,,x,\n"
+                                 "A,CC-1,200,250,,x,CC-1-W CC-1-H\nA,ZZ-9,100,100,2,x,\n", encoding="utf-8")
+_g60 = _G60(class_field="capacity_l", specs=[{"key": "capacity_l", "type": "int"}, {"key": "doors", "type": "int"}], catalog_csv={
+    "fields": {"capacity_l": "L", "annual_kwh": "kWh"}, "fill_fields": {"doors": "ドア", "ice": "氷", "french": "観音"},
+    "value_map": {k: {"○": "あり", "-": "なし"} for k in ("ice", "french")}})
+_g60.models_csv = _d60 / "models.csv"
+_fs60(_g60, _d60 / "a.csv")
+_o60 = [(r["model"], r["doors"], r["ice"], r["french"], r["checked_on"]) for r in _csv60.DictReader(open(_g60.models_csv, encoding="utf-8"))]
+assert _o60 == [("AA-1", "6", "あり", "あり", "x"), ("BB-1", "1", "なし", "", "x"), ("CC-1", "3", "", "なし", "x"), ("ZZ-9", "2", "", "", "x")], _o60
+print("OK60")

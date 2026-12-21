@@ -65,6 +65,7 @@ python scripts/check_prices.py             # 照合ルールを変えたあと�
    - `search`（検索の下限価格・除外語・付属品とみなす語）
    - `related`（関係の深いジャンルの id。ジャンルのトップの下部にリンクが出る。相手のジャンルにも書く）
    - `popular_category`（「人気の機種」の表に使う Yahoo!ショッピングのカテゴリID。書かなければ表は出ない。`python scripts/fetch_popular.py --genre <フォルダ名> --dry-run` で、本体が並ぶカテゴリか確かめる）
+   - 仕様で絞り込めるようにするなら `filters`、一部だけ使った場合の電気代（エアコンの冷房だけなど）を機種ページに1行出すなら `extra_costs`（`key`＝年間の電力量の列、`label`、`note`）。`catalog_csv` の `fill_fields` は、`add_new_only` のジャンルで、今ある全機種の仕様の列を一括CSVから埋める（冷蔵庫の自動製氷など）
    - 使うたびに電気（と水）を使う家電（食洗機・洗濯機など）は `usage` を書く：`kwh_field`（1回あたりの電力量 kWh/回 の列）、`water_field`（1回あたりの水量 L/回 の列。水を使わないなら省く）、`dry_field`（洗濯から乾燥までの電力量 kWh/回 の列。任意。機種ページに乾燥まで使った場合の電気代を1行出す）、`uses_label`・`default_uses`（年間の使用回数の初期値）・`uses_source`（その根拠）、`default_water_yen_per_m3`・`water_source`（水道料金単価の初期値と根拠）。年間消費電力量は「1回の電力量×回数」で計算するので `annual_kwh` 列は要らない。回数と水道単価はランキングのページで利用者が変えられ、根拠は計算方法ページに出る。`tests/make_sample.py` の架空の食洗機が例
 3. `models.csv` を作る。
    - **省エネ型製品情報サイトにあるジャンル**：`genre.json` に `catalog_csv`（ダウンロード画面の製品番号 `number`、`listed_since`、使う列 `fields`）を書いて `python scripts/import_csv.py --genre <フォルダ名> --download`。`genres/tv/genre.json` が例。`listed_since` より古くても今も売れている機種は `older_models` に書く（`python scripts/popular_missing.py --genre <フォルダ名> --write` が人気順から探して足す）

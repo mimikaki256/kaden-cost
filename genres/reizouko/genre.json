@@ -52,6 +52,11 @@
       "max": 99999
     }
   ],
+  "filters": [
+    { "key": "ice", "all": "自動製氷の有無", "options": { "あり": "自動製氷つき", "なし": "自動製氷なし" } },
+    { "key": "french", "all": "ドアの開き方", "options": { "あり": "観音開き" } },
+    { "key": "cooling", "all": "全冷却方式", "options": { "直冷式": "直冷式", "間冷式": "間冷式" } }
+  ],
   "specs": [
     {
       "key": "capacity_l",
@@ -59,12 +64,17 @@
       "unit": "L",
       "type": "int"
     },
+    { "key": "freezer_l", "label": "うち冷凍室", "unit": "L", "type": "int" },
+    { "key": "veg_l", "label": "うち野菜室", "unit": "L", "type": "int" },
     {
       "key": "doors",
       "label": "ドア数",
       "unit": "",
       "type": "int"
     },
+    { "key": "ice", "label": "自動製氷", "unit": "", "type": "str" },
+    { "key": "french", "label": "観音開き（フレンチドア）", "unit": "", "type": "str" },
+    { "key": "cooling", "label": "冷却方式", "unit": "", "type": "str" },
     {
       "key": "annual_kwh",
       "label": "年間消費電力量",
@@ -145,7 +155,7 @@
   },
   "catalog_csv": {
     "exclude_models": ["TEST"],
-    "corrections": {"R-GZC67X-XH": {"capacity_l": 670}, "R-GZC67X-XHJ": {"capacity_l": 670}},
+    "corrections": {"JM-45": {"veg_l": null}, "R-GZC67X-XH": {"capacity_l": 670}, "R-GZC67X-XHJ": {"capacity_l": 670}},
     "number": 28,
     "listed_since": "2023-01-01",
     "older_models": ["AF162", "AR-131", "AR-49", "AR-49L", "AR-521", "AR-951", "AR-97G", "HR-A45S", "HR-D1701W", "IRSD-12B", "IRSD-14A", "IRSD-5A", "IRSD-5AL", "IRSD-9B", "IRSE-16A", "JR-A9A", "JR-N85E", "JR-XP2NF148F", "JR087ML01WH", "JR112ML01GM", "JR112ML01WH", "JR117ML01", "JR117ML01GM", "NR-A50D", "NR-A80D", "PRR-082D", "PRR-122D", "R-MR7SL", "RCD45WH/E", "RCD93WHS", "RCT90BL", "RCT90WH/E", "SJ-H13E", "YFR-51", "YFR-D170", "YRZ-C09MK", "YRZ-F15MK"],
@@ -154,6 +164,15 @@
       "capacity_l": "定格内容積(L)・合計",
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",
       "doors": "機能・ドア数"
-    }
+    },
+    "fill_fields": {
+      "doors": "機能・ドア数",
+      "freezer_l": "定格内容積(L)・冷凍室計",
+      "veg_l": "定格内容積(L)・野菜室",
+      "ice": "機能・自動製氷",
+      "french": "機能・観音開き",
+      "cooling": "冷却方式（「直冷式」or「間冷式」）"
+    },
+    "value_map": { "freezer_l": { "0": "" }, "veg_l": { "0": "" }, "ice": { "○": "あり", "-": "なし" }, "french": { "○": "あり", "-": "なし" } }
   }
 }

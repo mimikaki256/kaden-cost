@@ -31,6 +31,9 @@
       "value": "瞬間式"
     }
   ],
+  "extra_costs": [
+    { "key": "saving_kwh", "label": "節電機能を使うと", "note": "上の総額は、節電機能を使わない場合です。" }
+  ],
   "specs": [
     {
       "key": "seat_type",

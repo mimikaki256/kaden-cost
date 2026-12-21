@@ -306,6 +306,7 @@
     if (kb && myTot > 0) { const p = me[0] / myTot * 100; kb.children[0].style.width = p + '%'; kb.children[1].style.width = (100 - p) + '%'; }
     set('.n-rate', v.rate); set('.n-uses', v.uses); set('.n-water', v.water);
     set('.n-ac', fmt(cost(me))); set('.n-mo', fmt(cost(me) / 12)); set('.n-el', fmt(elec(me))); set('.n-wc', fmt(wat(me)));
+    document.querySelectorAll('.n-ex').forEach(e => e.textContent = fmt(e.dataset.k * v.rate)); // 冷房だけ・節電機能を使った場合など
     if (M.dry) set('.n-dry', fmt(M.dry * v.uses * v.rate)); // 毎回、乾燥まで使った場合の電気代（洗濯機）
     const rk = document.getElementById('my-rk');
     if (rk) { rk.dataset.r = myRank; rk.querySelector('b').textContent = myRank; }
@@ -317,7 +318,7 @@
     const vs = document.getElementById('vs-t'), base = M.base && M.m[M.base];
     if (vs && base) {
       const dc = cost(base) - cost(me), dp = me[0] - base[0];
-      vs.innerHTML = (M.cw || '電気代') + 'は年' + fmt(Math.abs(dc)) + '円' + (dc > 0 ? '安い' : '高い') + 'です。'
+      vs.innerHTML = (M.cw || '電気代') + 'は' + (Math.abs(dc) < 0.5 ? '同じ' : '年' + fmt(Math.abs(dc)) + '円' + (dc > 0 ? '安い' : '高い')) + 'です。'
         + (dc > 0 && dp > 0 ? '本体の差額は<b>約' + (dp / dc).toFixed(1) + '年</b>で' + (M.cw || '電気代') + 'の差で取り戻せる計算です。' : (M.cw || '電気代') + 'の面でも有利になりません。');
     }
     const tb = document.querySelector('table.near tbody');
