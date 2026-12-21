@@ -397,6 +397,7 @@ def prepare_genre(genre, today, models_path=None):
         m["cls"] = class_of(genre, m)
         m["vs"] = None
         m["near"] = []
+        m["alt"] = []
         m["rank"] = None
         m["drop"] = price_drop(hist, m["latest"])
 
@@ -424,6 +425,8 @@ def prepare_genre(genre, today, models_path=None):
             m["rank_of"] = len(priced)
             start = max(0, min(i - NEAR_N // 2, len(priced) - NEAR_N))
             m["near"] = priced[start: start + NEAR_N]
+        for m in unpriced:  # 価格が取れない機種のページに出す、同じ区分のいま買える機種（総額の安い順）
+            m["alt"] = priced[:NEAR_N]
         classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})
     drops = sorted([m for m in models if m["drop"] and m["cls"]], key=lambda m: -m["drop"]["rate"])
     return models, classes, drops

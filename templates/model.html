@@ -81,6 +81,31 @@
 </section>
 {% endif %}
 
+{% if m.alt %}{# 価格のない機種のページ（recalc.js を読み込まない）なので、金額はいつも初期値の年数・単価 #}
+<section>
+<h2>いま買える同じ{{ g.class_name }}の機種</h2>
+<p class="note">{{ m.cls.label }}で価格のある機種の、{{ years }}年総額の安い順です。右端は {{ m.model }} と比べた差（−は安い）です。</p>
+<div class="tablewrap">
+<table class="rank near">
+  <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r">{{ years }}年総額</th><th class="r">年間{{ cw }}の差</th></tr></thead>
+  <tbody>
+  {% for x in m.alt %}{% set d = x.annual_cost|round|int - m.annual_cost|round|int %}
+  <tr data-slug="{{ x.slug }}">
+    <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
+    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a></td>
+    <td class="r hide-sp">{{ size_cell(x, g) }}</td>
+    <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
+    <td class="r tot"><b>{{ x.total|yen }}円</b></td>
+    <td class="r df">{% if d == 0 %}同じ{% else %}{{ "+" if d > 0 else "−" }}{{ d|abs|yen }}円{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="more-link"><a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}の全機種のランキングを見る ›</a></p>
+</section>
+{% endif %}
+
 {% if m.rank and m.rank_of > 1 %}{# 同じ区分のほかの機種と並べる。中身は recalc.js が作る（JS がなければ出さない） #}
 <section class="cmp" id="cmp" data-src="{{ groot }}class/{{ m.cls.id }}.json" hidden>
 <h2>ほかの機種と比べる</h2>

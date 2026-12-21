@@ -106,6 +106,7 @@
   function jump() { if (location.hash === '#find') { document.getElementById('find').scrollIntoView(); box.focus({ preventScroll: true }); } }
   window.addEventListener('hashchange', jump);
   jump();
+  window.addEventListener('load', function () { setTimeout(jump, 0); });  // 読み込みの最後にブラウザが #find へ移動し、欄の選択が外れるため
   try { if (!box.value) box.value = sessionStorage.getItem(KEY) || ''; } catch (e) {}  // 機種ページから戻ったとき
   if (box.value) show();
 })();
