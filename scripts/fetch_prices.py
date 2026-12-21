@@ -26,7 +26,7 @@ from urllib.parse import unquote
 import requests
 
 from common import list_genres, listing_key, load_dotenv, load_history, load_models, normalize, popular_slugs, save_history
-from photos import choose_photo
+from photos import choose_photo, is_official
 from price_report import load_runs, write_report
 
 API = "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch"
@@ -262,7 +262,8 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
         n = len(prices)
         median = prices[n // 2] if n % 2 else (prices[n // 2 - 1] + prices[n // 2]) / 2
         ok = [h for h in ok if h["price"] >= median * outlier_ratio
-              or (h["price"] >= median * OUTLIER_FLOOR and (is_corroborated(h, ok) or is_known(h, known)))]
+              or (h["price"] >= median * OUTLIER_FLOOR and (is_corroborated(h, ok) or is_known(h, known)))
+              or (h["price"] >= median * OFFICIAL_FLOOR and is_maker_shop(h, makers))]
     return ok
 
 
@@ -270,6 +271,7 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
 # 捨てて 29,980円を最安値にしていたため。2026-12-17）。中央値×OUTLIER_FLOOR 未満は、何件あっても認めない
 OUTLIER_FLOOR = 0.5
 OUTLIER_NEAR = 0.1
+OFFICIAL_FLOOR = 1 / 3  # メーカー公式ショップの出品は、ここまで安くても認める（is_maker_shop）
 
 
 def is_corroborated(h, hits):
@@ -279,6 +281,13 @@ def is_corroborated(h, hits):
         return (x.get("seller") or {}).get("name") or ""
     return any(shop(o) and shop(h) and shop(o) != shop(h) and o.get("name") != h.get("name")
                and abs(o["price"] - h["price"]) <= OUTLIER_NEAR * max(o["price"], h["price"]) for o in hits)
+
+
+def is_maker_shop(h, makers):
+    """そのメーカーの公式ショップの出品か。在庫処分などでほかの店の半額以下のことがあるので、相場外れとして捨てない
+    （アイリスプラザの RC-IF50 19,800円を捨てて、転売店の40,000円を最安値にしていたため。2026-12-21）"""
+    shop = (h.get("seller") or {}).get("name") or ""
+    return bool(shop) and any(is_official(shop, x) for x in makers)
 
 
 def known_listings(history, today):

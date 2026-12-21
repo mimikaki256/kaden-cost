@@ -883,3 +883,15 @@ assert _m56("リンナイ 据え置きガスコンロ KG67BER-13A", "KG67BER") a
 assert not _m56("日立 冷蔵庫 R-VW57V-003 棚", "R-VW57V") and not _m56("リンナイ KG67BER-130", "KG67BER")
 assert not _m56("法人配送限定品 KG67BKR-13A 都市ガス用 右強火力 リンナイ ガスコンロ", "KG67BKR")
 print("OK56")
+
+# メーカー公式ショップの出品は、転売店の高い価格で相場が上がっていても捨てない。ほかの店・ほかのメーカーなら捨てる（2026-12-21）
+def _pick57(shop, price, makers):
+    low = [{"name": "アイリスオーヤマ 炊飯器 RC-IF50-B", "price": price, "url": "x", "inStock": True, "seller": {"name": shop}}]
+    high = [{"name": f"炊飯器 RC-IF50-B {i}", "price": p, "url": f"y{i}", "inStock": True, "seller": {"name": f"店{i}"}}
+            for i, p in enumerate((40000, 45236, 49800, 49800, 49800))]
+    return pick_cheapest(low + high, "RC-IF50", [], outlier_ratio=.7, makers=makers)["price"]
+assert _pick57("アイリスプラザ Yahoo!店", 19800, ["アイリスオーヤマ"]) == 19800
+assert _pick57("別の店", 19800, ["アイリスオーヤマ"]) == 40000
+assert _pick57("アイリスプラザ Yahoo!店", 19800, ["シャープ"]) == 40000
+assert _pick57("アイリスプラザ Yahoo!店", 9000, ["アイリスオーヤマ"]) == 40000  # 部品の価格
+print("OK57")
