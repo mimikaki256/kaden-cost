@@ -137,6 +137,7 @@
 </details>
 </section>
 {% endif %}
+{% set mpage = true %}{% include "_seen.html" %}
 {% endblock %}
 {% block scripts %}{% if mjs %}<script>const MODEL = {{ mjs|safe }};</script>
 <script src="{{ root }}static/recalc.js?v={{ asset_v }}"></script>{% endif %}{% endblock %}

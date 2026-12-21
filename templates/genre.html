@@ -43,6 +43,7 @@
   </div>
 </section>
 {% endif %}
+{% include "_seen.html" %}
 {% if related %}
 <nav class="related" aria-label="関連するランキング"><span>あわせて比べる</span>{% for x in related %}<a href="{{ root }}{{ x.id }}/index.html">{{ icon(x.id) }}{{ x.name }}</a>{% endfor %}</nav>
 {% endif %}
