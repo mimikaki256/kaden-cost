@@ -372,6 +372,28 @@ def kaikae_data(d, rate, years_of):
             "best": {"cat": best[0], "cls": best[1], "years": years_of[best[0]["genre"]]} if best else None}
 
 
+def swap_data(per_genre):
+    """買い替えページの計算欄（static/swap.js）用：区分ごとの、本体価格と年間消費電力量のどちらかで勝る機種だけ。
+    総額が最も安い機種・電気代が最も安い機種は、単価や年数を変えても必ずこの中にある。
+    今の家電の「年間消費電力量」を入れてもらうので、ガス・使用回数・消費電力(W)で計算するジャンルと、工事が前提のエコキュートは入れない"""
+    out = []
+    for g, classes in per_genre:
+        if (energy_of(g)["gas"] or g.get("usage") or g.id == "ecocute"
+                or (g.get("catalog_csv") or {}).get("annual_kwh_from_watts")):
+            continue
+        cs = []
+        for c in classes:
+            front = []
+            for m in sorted(c["ranked"], key=lambda m: (m["latest"]["price"], m["annual_kwh"])):
+                if not front or m["annual_kwh"] < front[-1][3]:
+                    front.append([f'{m["maker"]} {m["model"]}', m["slug"], m["latest"]["price"], m["annual_kwh"]])
+            if front:
+                cs.append({"l": c["label"], "m": front})
+        if cs:
+            out.append({"id": g.id, "n": g["name"], "y": g["default_years"], "c": cs})
+    return out
+
+
 def prepare_genre(genre, today, models_path=None):
     """1ジャンル分の機種に価格・電気代・総額を付け、容量帯ごとのランキングを作る"""
     rate = energy_of(genre)["price"]
@@ -727,6 +749,7 @@ def build(genres_dir=None, out=None, only=None):
     if kp.exists():
         kk = kaikae_data(json.loads(kp.read_text(encoding="utf-8")), DEFAULT_RATE, years_of)
         write(KAIKAE, "kaikae.html", root="", kk=kk, rate=DEFAULT_RATE, genre_ids={g.id for g in genres},
+              js_swap=json.dumps(swap_data(per_genre), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("買い替えると電気代はいくら変わるか", KAIKAE)])])
         urls.append(KAIKAE)
     # トップの「逆転する例」は解説ページの実例と同じ（同じ冷房能力のエアコンで総額の差が最大のもの）

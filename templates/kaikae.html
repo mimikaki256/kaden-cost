@@ -10,6 +10,19 @@
   <p>比べられた{{ kk.n_classes }}区分のうち、年間電気代が{{ kk.min_rate }}%以上下がっていたのは<strong>{{ kk.n_down }}区分</strong>、{{ kk.min_rate }}%以上上がっていたのは{{ kk.n_up }}区分、残りの<strong>{{ kk.n_flat }}区分はほとんど変わっていません</strong>。「新しい機種なら電気代が下がる」とは限らず、家電の種類によって違います。</p>
 </section>
 
+<section class="swap" id="swap" hidden>
+  <h2>今の家電から買い替えたら？</h2>
+  <p>今の家電の年間消費電力量（説明書やメーカーの仕様表にあります）を入れると、いま買える機種との電気代の差を計算します。</p>
+  <div class="swap-in">
+    <label>家電 <select id="sw-g"></select></label>
+    <label>大きさ <select id="sw-c"></select></label>
+    <label>今の年間消費電力量 <span><input type="number" id="sw-k" min="1" max="9999" step="1" inputmode="decimal"> kWh</span></label>
+    <label>電気料金単価 <span><input type="number" id="sw-r" value="{{ rate }}" min="1" max="100" step="0.1" inputmode="decimal"> 円/kWh</span></label>
+  </div>
+  <div id="sw-out" aria-live="polite"></div>
+  <p class="note">本体価格はYahoo!ショッピングの最安値（{{ updated }}時点。エアコンの工事費は含みません）。測り方が変わる前の古い機種（2015年以前の冷蔵庫など）の数字は<a href="#old">そのままでは比べられません</a>。</p>
+</section>
+
 <section>
   <h2>1. 家電・サイズ別の年間電気代の変化</h2>
   <div class="scroll">
@@ -59,7 +72,7 @@
   <p>一方、故障や寿命でどのみち買い替えるなら、比べるのは「新しい機種どうし」の本体価格と電気代です。その計算は{% for g in genres if g.id in kk.ids %}<a href="{{ g.id }}/index.html">{{ g.name }}</a>{% if not loop.last %}・{% endif %}{% endfor %}などの各ランキングにあります。考え方は<a href="{{ reversal }}">本体が安いのにトータルで高くつく理由</a>で説明しています。</p>
 </section>
 
-<section>
+<section id="old">
   <h2>4. 10年以上前の家電とは、カタログの数字で比べられない</h2>
   <p>消費電力量の測り方は、途中で変わっています。古いカタログや本体のラベルの数字と、今の機種の数字をそのまま引き算しても、正しい差にはなりません。</p>
   <ul>
@@ -82,4 +95,8 @@
     <li>消費電力量は決められた条件で測った値です。実際の電気代は、使う時間・季節・地域・設定・契約プランと、使っている家電の状態で変わります。</li>
   </ul>
 </section>
+{% endblock %}
+{% block scripts %}
+<script>window.SWAP = {{ js_swap|safe }};</script>
+<script src="{{ root }}static/swap.js?v={{ asset_v }}"></script>
 {% endblock %}

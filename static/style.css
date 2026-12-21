@@ -615,3 +615,12 @@ td.wp a:not(.ph), table.rank td.wp b { white-space: normal; overflow-wrap: anywh
   table.flip td { font-size: 12.5px; }
   table.rank.near th { white-space: normal; }
 }
+
+/* 買い替えのページの計算欄（static/swap.js） */
+.swap .swap-in { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 10px 0 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-s); }
+.swap .swap-in label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); min-width: 0; }
+.swap .swap-in select, .swap .swap-in input { font: inherit; font-size: 16px; height: 40px; padding: 4px 10px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); max-width: 100%; }
+.swap .swap-in input { width: 6.5em; }
+.swap .swap-in select:focus, .swap .swap-in input:focus { outline: 0; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-100); }
+.swap #sw-out p { margin: 0 0 8px; }
+.swap #sw-out td.name .note { display: block; }

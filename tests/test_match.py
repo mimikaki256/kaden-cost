@@ -895,3 +895,17 @@ assert _pick57("別の店", 19800, ["アイリスオーヤマ"]) == 40000
 assert _pick57("アイリスプラザ Yahoo!店", 19800, ["シャープ"]) == 40000
 assert _pick57("アイリスプラザ Yahoo!店", 9000, ["アイリスオーヤマ"]) == 40000  # 部品の価格
 print("OK57")
+
+# 買い替えの計算欄：本体価格と消費電力量のどちらかで勝る機種だけを残す。ガス・使用回数・W換算のジャンルは入れない（2026-12-21）
+from build_site import swap_data as _sw58
+class _G58(dict):  # 電気のジャンル
+    id = "x"
+    def __init__(self, **k): super().__init__(default_unit_price_yen_per_kwh=31, **k)
+_m58 = [dict(maker="A", model=n, slug=n, latest={"price": p}, annual_kwh=k)
+        for n, p, k in (("a", 100, 300), ("b", 200, 310), ("c", 200, 250), ("d", 300, 250), ("e", 400, 200))]
+_c58 = [{"label": "小", "ranked": _m58}, {"label": "大", "ranked": []}]
+_r58 = _sw58([(_G58(name="冷蔵庫", default_years=13), _c58)])
+assert [x[1] for x in _r58[0]["c"][0]["m"]] == ["a", "c", "e"] and len(_r58[0]["c"]) == 1, _r58
+assert _sw58([(_G58(name="食洗機", default_years=6, usage={"kwh_field": "k"}), _c58)]) == []
+assert _sw58([(_G58(name="照明", default_years=10, catalog_csv={"annual_kwh_from_watts": 2000}), _c58)]) == []
+print("OK58")
