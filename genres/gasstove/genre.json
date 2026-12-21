@@ -22,7 +22,7 @@
   "max_years": 20,
   "price_history_days": 365,
   "index_top_n": 10,
-  "caution": "都市ガス用の価格で比べています。LPガス用は型番が同じでも別の商品で、ガス代の単価も大きく違います。",
+  "caution": "都市ガス用の価格で比べています。LPガス用は型番が同じでも別の商品で、ガス代の単価も大きく違います。強火力のバーナーが左か右かも商品ごとに分かれるので、注文の前に確かめてください。",
   "class_name": "グリル",
   "class_field": "grill",
   "class_unit": "",
@@ -50,8 +50,12 @@
     "older_models": ["KG64-2HSL", "KG64-2HSR", "KG64CT2L", "KG64CT2R", "KG64TW2L", "KG64TW2R", "KG66VGL", "KG67BEL", "KG67BER", "KG67BKL", "KG67BKR", "KG67PBKL", "KG67PBRL", "KG67PBRR", "KG67PPKL", "KG67PPKR", "PA-29B", "PA-F99WCV", "RT34NJH7S", "RT64-2H6S", "RT64JH6S2", "RT64JH7S2", "RT64MH7R2", "RTE597BEL", "RTE597BER", "RTE597BKL", "RTE597BKR", "RTE670BKL", "RTE670BKR", "RTS-336-2FTS(SL)", "RTS65AWK14RG"],
     "include_pattern": "^(RTS?|RTE|ETS?|KGD?|PA-)",
     "fields": {
-      "annual_kwh": "年間ガス消費量(こんろ+グリル+オーブン)(m3/年)"
+      "annual_kwh": "年間ガス消費量(こんろ+グリル+オーブン)(m3/年)",
+      "large_kw": "ガス消費量・大バーナ(kW)",
+      "mid_kw": "ガス消費量・中バーナ(kW)",
+      "grill_kw": "ガス消費量・グリル(kW)"
     },
+    "value_map": { "grill_kw": { "0": null } },
     "exclude_models": [
       "RTS-1NDC",
       "RTE-10C",
@@ -141,6 +145,37 @@
       "label": "年間ガス消費量",
       "unit": "m³",
       "type": "float"
+    },
+    {
+      "key": "large_kw",
+      "label": "火力（大バーナー）",
+      "unit": "kW",
+      "type": "float"
+    },
+    {
+      "key": "mid_kw",
+      "label": "火力（中バーナー）",
+      "unit": "kW",
+      "type": "float"
+    },
+    {
+      "key": "grill_kw",
+      "label": "火力（グリル）",
+      "unit": "kW",
+      "type": "float"
     }
-  ]
+  ],
+  "guide_table": {
+    "title": "買う前に確かめること",
+    "lead": "同じシリーズでも、ガスの種類と強火力の左右で商品が分かれます。注文の前に、商品ページで確かめてください。",
+    "head": ["確かめること", "めやす"],
+    "rows": [
+      ["ガスの種類", "都市ガス用かLPガス用か、家のガスに合うもの"],
+      ["本体の幅", "標準59cmかコンパクト56cm。置く場所を測る"],
+      ["強火力の左右", "壁と反対側が使いやすい（壁側でも使える）"],
+      ["壁との距離", "燃える素材の壁から15cm以上。とれなければ防熱板"],
+      ["グリル", "両面焼きは裏返さなくてよい。片面焼きは途中で裏返す"]
+    ],
+    "source": "リンナイ公式「ガステーブルコンロの選び方　ご購入前の確認」（2026-12-22 確認）"
+  }
 }

@@ -5,6 +5,8 @@
 // メーカー・本体価格の上限・仕様（光の色など）での絞り込みは、同じジャンルの中だけで保つ（sessionStorage）。順位は絞り込む前のまま
 (function () {
   const DUP_N = 5; // build_site.py の DUP_N と同じ値
+  const FAR = 30; // 元を取るのにこの年数以上かかるときは、年数を出さない（model.html と同じ値）
+  const flip = y => y >= FAR ? '逆転するのは' + FAR + '年以上先です。' : '約' + y.toFixed(1) + '年で逆転します。';
   // 丸めは build_site.py（Python の round：ちょうど .5 は偶数へ）と同じにして、初期値の表と1円ずれないようにする
   const rnd = n => { const f = Math.floor(n), d = n - f; return d > 0.5 || (d === 0.5 && f % 2) ? f + 1 : f; };
   const fmt = n => rnd(n).toLocaleString('ja-JP');
@@ -319,7 +321,8 @@
     if (vs && base) {
       const dc = cost(base) - cost(me), dp = me[0] - base[0];
       vs.innerHTML = (M.cw || '電気代') + 'は' + (Math.abs(dc) < 0.5 ? '同じ' : '年' + fmt(Math.abs(dc)) + '円' + (dc > 0 ? '安い' : '高い')) + 'です。'
-        + (dc > 0 && dp > 0 ? '本体の差額は<b>約' + (dp / dc).toFixed(1) + '年</b>で' + (M.cw || '電気代') + 'の差で取り戻せる計算です。' : (M.cw || '電気代') + 'の面でも有利になりません。');
+        + (dc > 0 && dp / dc >= FAR ? '本体の差額を' + (M.cw || '電気代') + 'の差で取り戻すには、' + FAR + '年以上かかる計算です。'
+        : dc > 0 && dp > 0 ? '本体の差額は<b>約' + (dp / dc).toFixed(1) + '年</b>で' + (M.cw || '電気代') + 'の差で取り戻せる計算です。' : (M.cw || '電気代') + 'の面でも有利になりません。');
     }
     const tb = document.querySelector('table.near tbody');
     if (tb) {
@@ -371,8 +374,8 @@
       const y = n => '年' + fmt(Math.abs(n)) + '円';
       let line;
       if (Math.abs(dp) < 1 && Math.abs(dc) < 0.5) line = '本体価格も' + cw + 'も同じです。';
-      else if (dp > 0 && dc > 0) line = '本体が' + fmt(dp) + '円高いが、' + cw + 'が' + y(dc) + '安く、約' + (dp / dc).toFixed(1) + '年で逆転します。';
-      else if (dp < 0 && dc < 0) line = '本体が' + fmt(-dp) + '円安いが、' + cw + 'が' + y(dc) + '高く、約' + (dp / dc).toFixed(1) + '年で逆転します。';
+      else if (dp > 0 && dc > 0) line = '本体が' + fmt(dp) + '円高いが、' + cw + 'が' + y(dc) + '安く、' + flip(dp / dc);
+      else if (dp < 0 && dc < 0) line = '本体が' + fmt(-dp) + '円安いが、' + cw + 'が' + y(dc) + '高く、' + flip(dp / dc);
       else if (dp >= 0 && dc <= 0) line = '本体も' + cw + 'も高いか同じで、逆転しません。';
       else line = '本体も' + cw + 'も安いか同じで、逆転しません。';
       const row = (h, a, b) => '<tr><th>' + h + '</th><td>' + a + '</td><td>' + b + '</td></tr>';

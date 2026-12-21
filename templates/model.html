@@ -57,7 +57,7 @@
 <h2 class="sub">同じ{{ g.class_name }}の本体最安モデルとの比較</h2>
 <p>
   本体最安の<a href="{{ m.vs.base.slug }}.html">{{ m.vs.base.maker }} {{ m.vs.base.model }}</a>と比べると、本体は{{ m.vs.diff_price|yen }}円高く、<span id="vs-t">{{ en.cost }}は{% if m.vs.diff_cost|abs < 0.5 %}同じ{% else %}年{{ m.vs.diff_cost|abs|yen }}円{% if m.vs.diff_cost > 0 %}安い{% else %}高い{% endif %}{% endif %}です。
-  {% if m.vs.payback %}本体の差額は<b>約{{ "%.1f"|format(m.vs.payback) }}年</b>で{{ en.cost }}の差で取り戻せる計算です。{% else %}{{ en.cost }}の面でも有利になりません。{% endif %}</span>
+  {% if m.vs.payback and m.vs.payback >= 30 %}{# 30年は recalc.js の FAR と同じ値 #}本体の差額を{{ en.cost }}の差で取り戻すには、30年以上かかる計算です。{% elif m.vs.payback %}本体の差額は<b>約{{ "%.1f"|format(m.vs.payback) }}年</b>で{{ en.cost }}の差で取り戻せる計算です。{% else %}{{ en.cost }}の面でも有利になりません。{% endif %}</span>
 </p>
 {% endif %}
 </section>
