@@ -22,7 +22,7 @@ GitHub Actions が毎日 4:17 に上の2つを実行して、GitHub Pages に公
 
 - `site.json` … サイト名・キャッチコピー・公開URL（`base_url`）
 - `templates/`・`static/` … 全ジャンル共通の見た目。ジャンルごとの違いは genre.json の文言で出し分ける
-- `static/recalc.js` … 単価・年数を変えたときの再計算と、メーカー・価格の絞り込み。入力値はブラウザに保存（`localStorage` の `kc:` で始まるキー）
+- `static/recalc.js` … 単価・年数を変えたときの再計算と、メーカー・価格の絞り込み、区分ページの並び替え。入力値はブラウザに保存（`localStorage` の `kc:` で始まるキー）
 - 機種ページの価格推移のグラフは build_site.py の `price_chart_svg` が SVG で書く。構造化データは BreadcrumbList・ItemList・Product
 - Yahoo!のリンクは `VC_AFFILIATE_ID` があれば報酬付き。設定前に取れた普通のリンクは、Actions のビルドで build_site.py の `yahoo_url` が包む
 

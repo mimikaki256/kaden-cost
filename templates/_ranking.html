@@ -8,7 +8,7 @@
   {% if c.ranked %}{{ legend(cost_word, years, c.popular) }}{% endif %}
   {% if c.popular %}
   {% include "_popular.html" %}
-  <h3>総額の安い順<span class="count"><span class="yrs">{{ years }}</span>年使った場合</span></h3>
+  <h3><span class="srt">総額の安い順</span><span class="count"><span class="yrs">{{ years }}</span>年使った場合</span></h3>
   {% endif %}
   {% if c.insight %}{% set ib, cb = c.insight.best, c.insight.cheapest_body %}
   {# 年数・単価を変えると、総額1位と電気代の差は recalc.js が書き換える #}
