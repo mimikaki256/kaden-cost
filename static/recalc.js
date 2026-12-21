@@ -2,7 +2,7 @@
 // DATA（[{slug, kwh, price, c（区分）}]）はページ側で定義する
 // 使用回数で電気代が決まるジャンルは kpu（kWh/回）・wpu（L/回）もあり、#uses（回/年）・#water（円/m³）で計算する
 // 入力した値はブラウザ（localStorage）に保存し、ほかのページでも使う。電気・水道の単価はサイト共通、年数・回数はジャンルごと
-// メーカー・本体価格の上限での絞り込みは、同じジャンルの中だけで保つ（sessionStorage）。順位は絞り込む前のまま
+// メーカー・本体価格の上限・仕様（光の色など）での絞り込みは、同じジャンルの中だけで保つ（sessionStorage）。順位は絞り込む前のまま
 (function () {
   const DUP_N = 5; // build_site.py の DUP_N と同じ値
   // 丸めは build_site.py（Python の round：ちょうど .5 は偶数へ）と同じにして、初期値の表と1円ずれないようにする
@@ -169,17 +169,20 @@
   const fm = document.getElementById('filter');
   const mkEl = document.getElementById('f-mk'), maxEl = document.getElementById('f-max');
   const ranks = [...document.querySelectorAll('table.rank[data-cls]')];
+  const spEls = [...document.querySelectorAll('#filter .f-sp')]; // 仕様（genre.json の filters）。行の data-f<番号> と比べる
   const mkOf = r => (r.querySelector('.mk') || {}).textContent || '';
   function filter() {
     if (!fm) return;
     const mk = mkEl.value, max = parseFloat(maxEl.value);
-    const on = !!mk || max >= 0;
+    const sp = spEls.filter(e => e.value).map(e => ['data-f' + e.dataset.i, e.value]);
+    const on = !!mk || max >= 0 || sp.length > 0;
     let n = 0, all = 0;
     ranks.forEach(t => {
       let shown = 0;
       [...t.tBodies].forEach((b, i) => b.querySelectorAll('tr[data-slug]').forEach(r => {
         const d = byslug[r.dataset.slug];
-        const ok = i > 0 || ((!mk || mkOf(r) === mk) && !(max >= 0 && !(d && d.price <= max)));
+        const ok = i > 0 || ((!mk || mkOf(r) === mk) && !(max >= 0 && !(d && d.price <= max))
+          && sp.every(([k, v]) => r.getAttribute(k) === v));
         r.hidden = r.nextElementSibling.hidden = !ok;
         if (i === 0) { all++; if (ok) shown++; }
       }));
@@ -190,14 +193,17 @@
     const st = document.getElementById('f-st');
     st.hidden = !on;
     const top = fm.dataset.top;
-    st.firstChild.textContent = [mk, max >= 0 ? fmt(max) + '円以下' : ''].filter(Boolean).join('・') + '：'
+    st.firstChild.textContent = [mk, max >= 0 ? fmt(max) + '円以下' : '', ...sp.map(x => x[1])].filter(Boolean).join('・') + '：'
       + (top ? '各区分の上位' + top + '機種のうち' : all + '機種中') + n + '機種（順位は絞り込む前）';
-    put(ss, 'kc:filter:' + gid, on ? JSON.stringify({ mk, max: max >= 0 ? max : '' }) : null);
+    spEls.forEach(e => { keep[e.dataset.i] = e.value; }); // この区分にない項目は、選んだ値をそのまま残す
+    const any = on || Object.values(keep).some(Boolean);
+    put(ss, 'kc:filter:' + gid, any ? JSON.stringify({ mk, max: max >= 0 ? max : '', sp: keep }) : null);
     cards();
   }
   // メーカーの選択肢：表にある機種のメーカー（隠しの行を読み込んだら足す）
   let f = {};
   try { f = JSON.parse(get(ss, 'kc:filter:' + gid)) || {}; } catch (e) { /* 壊れた値は使わない */ }
+  const keep = { ...f.sp };
   function fillMakers(cur) {
     const mks = [...new Set(ranks.flatMap(t => [...t.querySelectorAll('tr[data-slug]')]).map(mkOf).filter(Boolean))];
     if (cur && !mks.includes(cur)) mks.push(cur); // 前のページで選んだメーカー（この区分にない場合も残す）
@@ -210,10 +216,16 @@
     if (!ranks.some(t => t.querySelector('tr[data-slug]'))) fm.hidden = true;
     fillMakers(f.mk);
     if (f.max !== '' && f.max >= 0) maxEl.value = f.max;
+    spEls.forEach(e => {
+      const v = keep[e.dataset.i];
+      if (v && ![...e.options].some(o => o.value === v)) e.add(new Option(v, v)); // 前のページで選んだ値（この区分にない場合も残す）
+      e.value = v || '';
+      e.addEventListener('change', filter);
+    });
     mkEl.addEventListener('change', filter);
     maxEl.addEventListener('input', filter);
     if (sortEl) { sortEl.value = ''; sortEl.addEventListener('change', sortRows); }
-    document.getElementById('f-clr').addEventListener('click', () => { mkEl.value = ''; maxEl.value = ''; filter(); });
+    document.getElementById('f-clr').addEventListener('click', () => { mkEl.value = ''; maxEl.value = ''; spEls.forEach(e => { e.value = ''; }); Object.keys(keep).forEach(k => delete keep[k]); filter(); });
   }
   // ジャンルのトップ：値を変えると上位に入りうる機種の行は別のファイル（table の data-more）。値を変えるときに読み込む
   // 読み込めなかったときは、表にある機種だけで計算し、次に値を変えたときにもう一度読み込む

@@ -28,6 +28,9 @@
     {"id": "j16", "label": "16畳以上", "value": "16畳以上"},
     {"id": "small", "label": "小型（4.5畳以下・廊下など）", "value": "～8畳", "where": {"field": "lumen", "max": 2699}}
   ],
+  "filters": [
+    {"key": "toning", "all": "調色の有無", "options": {"○": "調色できる"}, "nickname": {"調色": "調色できる"}}
+  ],
   "specs": [
     {"key": "tatami", "label": "取り替えの目安", "unit": "", "type": "str"},
     {"key": "watt", "label": "消費電力", "unit": "W", "type": "float"},

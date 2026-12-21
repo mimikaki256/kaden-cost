@@ -40,6 +40,9 @@
       "max": 999
     }
   ],
+  "filters": [
+    {"key": "oven_kwh", "all": "オーブンの有無", "options": {"0": "レンジのみ"}, "other": "オーブンつき"}
+  ],
   "specs": [
     {
       "key": "capacity_l",

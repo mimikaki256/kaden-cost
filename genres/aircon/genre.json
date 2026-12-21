@@ -64,6 +64,10 @@
       "max": 99
     }
   ],
+  "filters": [
+    {"key": "voltage", "all": "100V・200V", "options": {"100": "100V", "200": "200V"}},
+    {"key": "cold_region", "all": "寒冷地も含む", "options": {"寒冷地仕様": "寒冷地仕様"}}
+  ],
   "specs": [
     {
       "key": "cool_kw",

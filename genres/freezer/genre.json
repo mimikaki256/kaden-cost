@@ -52,6 +52,9 @@
       "max": 9999
     }
   ],
+  "filters": [
+    {"key": "cooling", "all": "全冷却方式", "options": {"直冷式": "直冷式", "間冷式": "間冷式"}}
+  ],
   "specs": [
     {
       "key": "capacity_l",

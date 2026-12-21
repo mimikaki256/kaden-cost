@@ -909,3 +909,18 @@ assert [x[1] for x in _r58[0]["c"][0]["m"]] == ["a", "c", "e"] and len(_r58[0]["
 assert _sw58([(_G58(name="食洗機", default_years=6, usage={"kwh_field": "k"}), _c58)]) == []
 assert _sw58([(_G58(name="照明", default_years=10, catalog_csv={"annual_kwh_from_watts": 2000}), _c58)]) == []
 print("OK58")
+
+# 仕様での絞り込み：値のない機種・数値・それ以外の値の名前と、選んでも変わらない項目を出さないこと（2026-12-22）
+from build_site import filter_label as _fl59, page_filters as _pf59
+_f59 = {"filters": [{"key": "oven", "all": "全部", "options": {"0": "レンジのみ"}, "other": "オーブンつき"},
+                    {"key": "oled", "all": "液晶・有機EL", "options": {"": "液晶", "有機EL": "有機EL"}},
+                    {"key": "sealed", "all": "指定なし", "options": {"対応": "密閉器具対応"}}]}
+_m59 = [{"oven": 0.0, "oled": "", "sealed": "対応"}, {"oven": 14.0, "oled": "", "sealed": ""}, {"oven": None, "oled": "", "sealed": ""}]
+for m in _m59:
+    m["flt"] = [_fl59(f, m) for f in _f59["filters"]]
+assert [m["flt"] for m in _m59] == [["レンジのみ", "液晶", "密閉器具対応"], ["オーブンつき", "液晶", ""], ["", "液晶", ""]], _m59
+assert _pf59(_f59, _m59) == [(0, "全部", ["レンジのみ", "オーブンつき"]), (2, "指定なし", ["密閉器具対応"])]
+assert _pf59({}, _m59) == [] and _pf59(_f59, []) == []
+print("OK59")
+_t59 = {"key": "toning", "all": "", "options": {"○": "調色できる"}, "nickname": {"調色": "調色できる"}}
+assert _fl59(_t59, {"toning": "", "nickname": "シーリング 調光調色"}) == "調色できる" and _fl59(_t59, {"toning": "", "nickname": None}) == ""

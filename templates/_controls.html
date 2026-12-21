@@ -23,6 +23,8 @@
   <span class="cap">絞り込み</span>
   <select id="f-mk" aria-label="メーカー"><option value="">全メーカー</option></select>
   <label>本体<input type="number" id="f-max" inputmode="numeric" min="0" step="1000" placeholder="上限なし" aria-label="本体価格の上限">円以下</label>
+  {% for i, all, opts in filters %}<select class="f-sp" data-i="{{ i }}" autocomplete="off" aria-label="{{ all }}"><option value="">{{ all }}</option>{% for x in opts %}<option>{{ x }}</option>{% endfor %}</select>
+  {% endfor %}
   {% if full %}<label>並び<select id="f-sort" autocomplete="off" aria-label="並び順"><option value="">総額の安い順</option><option value="price">本体の安い順</option><option value="cost">{{ en.cost }}{% if usage and usage.water_field %}＋水道代{% endif %}の安い順</option></select></label>
   <p class="fst" id="f-sn" hidden>丸い数字は総額の順位のままです</p>{% endif %}
   <p class="fst" id="f-st" hidden><span></span><button type="button" id="f-clr">解除</button></p>

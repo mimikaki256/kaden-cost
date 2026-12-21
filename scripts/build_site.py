@@ -417,6 +417,7 @@ def prepare_genre(genre, today, models_path=None):
         m["low30"] = min(recent) if recent else None
         m["high30"] = max(recent) if recent else None
         m["cls"] = class_of(genre, m)
+        m["flt"] = [filter_label(f, m) for f in genre.get("filters", [])]
         m["vs"] = None
         m["near"] = []
         m["alt"] = []
@@ -452,6 +453,26 @@ def prepare_genre(genre, today, models_path=None):
         classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})
     drops = sorted([m for m in models if m["drop"] and m["cls"]], key=lambda m: -m["drop"]["rate"])
     return models, classes, drops
+
+
+def filter_label(f, m):
+    """genre.json の filters の1項目について、その機種に当たる選択肢の名前（なければ空文字）"""
+    v = m.get(f["key"])
+    v = "" if v is None else f"{v:g}" if isinstance(v, (int, float)) else str(v)
+    hit = f["options"].get(v) or (f.get("other", "") if v else "")
+    # 欄が空でも、登録データの愛称に書かれていれば当たりとする（照明の「調色」など）
+    return hit or next((x for w, x in f.get("nickname", {}).items() if w in (m.get("nickname") or "")), "")
+
+
+def page_filters(genre, models):
+    """そのページで選べる絞り込み [(番号, 指定なしの名前, [選択肢])]。全機種が同じ値で、選んでも変わらない項目は出さない"""
+    out = []
+    for i, f in enumerate(genre.get("filters", [])):
+        has = [m["flt"][i] for m in models]
+        opts = [x for x in dict.fromkeys([*f["options"].values(), f.get("other")]) if x and 0 < has.count(x) < len(has)]
+        if opts:
+            out.append((i, f["all"], opts))
+    return out
 
 
 def find_data(genre, models):
@@ -624,6 +645,7 @@ def build(genres_dir=None, out=None, only=None):
                   root="../", groot="")
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
+              filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
               related=related,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
@@ -648,7 +670,7 @@ def build(genres_dir=None, out=None, only=None):
             near_ids = {x["id"] for x in (c, prev_c, next_c) if x}
             write(cpath, "class.html", **gctx, c=c, classes=[c],
                   js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
-                  pop_date=pop_date, prev_c=prev_c, next_c=next_c,
+                  pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]),
                   root="../../", groot="../", top_n=10**6, full=True, ld=ld)
         # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
         def cost_key(x):
