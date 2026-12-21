@@ -873,3 +873,13 @@ for _n, _want in [("Panasonic 【関東限定】【標準配送設置無料】NR
 _t55 = [{"name": "( SCS-T160S の先代モデル)温水洗浄便座 SCS-T160 東芝", "price": 19855, "url": "x", "inStock": True}]
 assert not matching(_t55, "SCS-T160S", []) and matching(_t55, "SCS-T160", [])
 print("OK55")
+
+# 括弧で終わる型番は「(SL)A」（後継機）に一致させない。「-13A」は都市ガス用の印で、部品の枝番ではない（2026-12-21）
+_m56 = lambda name, model: bool(matching([{"name": name, "price": 20000, "url": "x", "inStock": True}], model, []))
+assert not _m56("都市ガス(12A/13A) リンナイ【RTS-336-2FTS(SL)A-R】ガステーブルコンロ", "RTS-336-2FTS(SL)")
+assert _m56("都市ガス(12A/13A) リンナイ【RTS-336-2FTS(SL)A-R】ガステーブルコンロ", "RTS-336-2FTS(SL)A")
+assert _m56("リンナイ テーブルコンロ RTS-336-2FTS(SL)-L-13A 2口コンロ", "RTS-336-2FTS(SL)")
+assert _m56("リンナイ 据え置きガスコンロ KG67BER-13A", "KG67BER") and _m56("リンナイ KG64-2HSL-12A13A", "KG64-2HSL")
+assert not _m56("日立 冷蔵庫 R-VW57V-003 棚", "R-VW57V") and not _m56("リンナイ KG67BER-130", "KG67BER")
+assert not _m56("法人配送限定品 KG67BKR-13A 都市ガス用 右強火力 リンナイ ガスコンロ", "KG67BKR")
+print("OK56")
