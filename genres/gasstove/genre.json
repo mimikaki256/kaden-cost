@@ -47,7 +47,7 @@
   "catalog_csv": {
     "number": 13,
     "listed_since": "2021-01-01",
-    "older_models": ["KG64-2HSL", "KG64-2HSR", "KG64CT2L", "KG64CT2R", "KG64TW2L", "KG64TW2R", "KG67BEL", "KG67BER", "KG67BKL", "KG67BKR", "KG67PBKL", "KG67PBRL", "KG67PBRR", "KG67PPKL", "KG67PPKR", "PA-29B", "PA-F99WCV", "RT34NJH7S", "RT64-2H6S", "RT64JH6S2", "RT64JH7S2", "RT64MH7R2", "RTE597BEL", "RTE597BER", "RTE597BKL", "RTE597BKR", "RTE670BKL", "RTE670BKR", "RTS-336-2FTS(SL)"],
+    "older_models": ["KG64-2HSL", "KG64-2HSR", "KG64CT2L", "KG64CT2R", "KG64TW2L", "KG64TW2R", "KG66VGL", "KG67BEL", "KG67BER", "KG67BKL", "KG67BKR", "KG67PBKL", "KG67PBRL", "KG67PBRR", "KG67PPKL", "KG67PPKR", "PA-29B", "PA-F99WCV", "RT34NJH7S", "RT64-2H6S", "RT64JH6S2", "RT64JH7S2", "RT64MH7R2", "RTE597BEL", "RTE597BER", "RTE597BKL", "RTE597BKR", "RTE670BKL", "RTE670BKR", "RTS-336-2FTS(SL)", "RTS65AWK14RG"],
     "include_pattern": "^(RTS?|RTE|ETS?|KGD?|PA-)",
     "fields": {
       "annual_kwh": "年間ガス消費量(こんろ+グリル+オーブン)(m3/年)"
@@ -57,7 +57,7 @@
       "RTE-10C",
       "KG-12C"
     ],
-    "include_note": "リンナイの RT・RTS・RTE・ET・ETS・KG・KGD（2021年以降の掲載92行）は、リンナイ公式の製品検索（R.STYLE、rkids.rinnai.jp）で全行が「グリル付ガステーブル」「ガステーブル」「一口ガスコンロ」と確認（2026-12-19）。older_models のリンナイ27機種も同じ検索で「グリル付ガステーブル」「ガステーブル」「2口ガスコンロ」と確認（2026-12-21）。一口ガスコンロ3機種は比べる相手が違うので載せない。パロマは公式カタログで PA- を確認",
+    "include_note": "リンナイの RT・RTS・RTE・ET・ETS・KG・KGD（2021年以降の掲載92行）は、リンナイ公式の製品検索（R.STYLE、rkids.rinnai.jp）で全行が「グリル付ガステーブル」「ガステーブル」「一口ガスコンロ」と確認（2026-12-19）。older_models のリンナイ29機種も同じ検索で「グリル付ガステーブル」「ガステーブル」「2口ガスコンロ」と確認（2026-12-21）。一口ガスコンロ3機種は比べる相手が違うので載せない。パロマは公式カタログで PA- を確認",
     "combine": {
       "grill": {
         "columns": [
