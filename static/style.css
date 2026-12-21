@@ -120,8 +120,11 @@ table.cmpt th, table.cmpt td { text-align: right; width: auto; white-space: nowr
 table.cmpt tr:first-child th { white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
 table.cmpt th:first-child { width: 30%; }
 table.cmpt tr:first-child th { text-align: right; font-size: 13px; vertical-align: bottom; }
-table.cmpt th:first-child { text-align: left; }
-.cmpl { margin: 10px 0 0; font-size: 14px; }
+table.cmpt th:first-child { text-align: left; white-space: normal; line-height: 1.4; } /* 「年間電気代＋水道代」が幅375pxで隣の欄に重なるため折り返す */
+table.cmpt tr.sp th, table.cmpt tr.sp td { white-space: normal; font-size: 13px; line-height: 1.4; }
+table.cmpt tr.sp.eq td { color: var(--ink2); }
+table.cmpt tr.sp:not(.eq) td { font-weight: 700; }
+.cmpl { margin: 0 0 10px; font-size: 14px; }
 .cmpl .muted { font-size: 12px; }
 /* 絞り込み（メーカー・本体価格の上限） */
 .filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 0; font-size: 13px; color: var(--ink2); }

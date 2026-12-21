@@ -343,12 +343,14 @@
     const cw = (M.cw || '電気代') + (M.water != null ? '＋水道代' : '');
     const me = M.m[M.me];
     const esc = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
-    let list = null, loading = null;
+    let list = null, loading = null, sp = [];
     box.hidden = false;
     function load() {
       if (!loading) loading = fetch(box.dataset.src).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
         // x = [slug, メーカーの番号, 型番, 本体価格, 年間kWh, (1回のkWh, 1回のL)]
-        list = j.m.map(x => ({ slug: x[0], name: j.mk[x[1]] + ' ' + x[2], t: x.slice(3) }));
+        // sp = 仕様の見出しと単位、sv = 機種ごとの仕様の値（m と同じ順）
+        sp = j.sp || [];
+        list = j.m.map((x, i) => ({ slug: x[0], name: j.mk[x[1]] + ' ' + x[2], t: x.slice(3), s: (j.sv || [])[i] || [] }));
         list.forEach(o => o.tot = tot(o.t));
         list.sort((a, b) => a.tot - b.tot);
         list.forEach((o, i) => { if (o.slug !== M.me) sel.add(new Option((i + 1) + '位 ' + o.name, o.slug)); });
@@ -374,11 +376,17 @@
       else if (dp >= 0 && dc <= 0) line = '本体も' + cw + 'も高いか同じで、逆転しません。';
       else line = '本体も' + cw + 'も安いか同じで、逆転しません。';
       const row = (h, a, b) => '<tr><th>' + h + '</th><td>' + a + '</td><td>' + b + '</td></tr>';
-      out.innerHTML = '<table class="spec cmpt"><tr><th></th><th>この機種</th><th><a href="' + esc(o.slug) + '.html">' + esc(o.name) + '</a></th></tr>'
+      // 仕様：どちらにも値がない項目は出さない。同じ値の行は薄くして、違うところを目立たせる
+      const ms = (list.find(x => x.slug === M.me) || { s: [] }).s;
+      const val = (x, i) => x ? esc(x + sp[i][1]) : '—';
+      const specs = sp.map((p, i) => (ms[i] || o.s[i])
+        ? '<tr class="sp' + (ms[i] === o.s[i] ? ' eq' : '') + '"><th>' + esc(p[0]) + '</th><td>' + val(ms[i], i) + '</td><td>' + val(o.s[i], i) + '</td></tr>' : '').join('');
+      out.innerHTML = '<p class="cmpl">この機種は' + line + '<span class="muted">（' + v.years + '年総額は' + (Math.abs(dt) < 0.5 ? '同じ' : fmt(Math.abs(dt)) + '円' + (dt < 0 ? '安い' : '高い')) + '）</span></p>'
+        + '<table class="spec cmpt"><tr><th></th><th>この機種</th><th><a href="' + esc(o.slug) + '.html">' + esc(o.name) + '</a></th></tr>'
         + row('本体価格', fmt(me[0]) + '円', fmt(o.t[0]) + '円')
         + row('年間' + cw, fmt(cost(me)) + '円', fmt(cost(o.t)) + '円')
         + row('<span class="yrs">' + v.years + '</span>年総額', '<b>' + fmt(tot(me)) + '円</b>', '<b>' + fmt(tot(o.t)) + '円</b>')
-        + '</table><p class="cmpl">この機種は' + line + '<span class="muted">（' + v.years + '年総額は' + (Math.abs(dt) < 0.5 ? '同じ' : fmt(Math.abs(dt)) + '円' + (dt < 0 ? '安い' : '高い')) + '）</span></p>';
+        + specs + '</table>';
     }
     sel.addEventListener('change', () => show(sel.value));
     qs.forEach(b => b.addEventListener('click', () => load().then(() => show(b.dataset.slug))));

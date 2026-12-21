@@ -948,3 +948,11 @@ _fs60(_g60, _d60 / "a.csv")
 _o60 = [(r["model"], r["doors"], r["ice"], r["french"], r["checked_on"]) for r in _csv60.DictReader(open(_g60.models_csv, encoding="utf-8"))]
 assert _o60 == [("AA-1", "6", "あり", "あり", "x"), ("BB-1", "1", "なし", "", "x"), ("CC-1", "3", "", "なし", "x"), ("ZZ-9", "2", "", "", "x")], _o60
 print("OK60")
+
+# 機種ページの比べる欄の仕様：年間消費電力量・備考・どの機種にも値がない項目は出さず、値がない機種は空文字（2026-12-22）
+from build_site import spec_rows as _sr61
+_s61 = [{"key": "capacity_l", "label": "容量", "unit": "L"}, {"key": "annual_kwh", "label": "年間", "unit": "kWh"},
+        {"key": "ice", "label": "自動製氷"}, {"key": "stars", "label": "評価点"}, {"key": "note", "label": "備考"}]
+_r61 = _sr61(_s61, [{"capacity_l": 365.0, "annual_kwh": 300.0, "ice": "あり", "stars": None, "note": "x"}, {"capacity_l": 0.0, "annual_kwh": 1.0, "ice": ""}])
+assert _r61 == {"sp": [["容量", "L"], ["自動製氷", ""]], "sv": [["365", "あり"], ["0", ""]]}, _r61
+print("OK61")

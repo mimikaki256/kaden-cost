@@ -95,6 +95,15 @@ def num(n):
     return f"{n:g}" if isinstance(n, float) else str(n)
 
 
+def spec_rows(specs, models):
+    """機種ページの「ほかの機種と比べる」用：仕様の見出し（単位つき）と、機種ごとの値。
+    年間消費電力量（年間の費用として比べている）と備考、どの機種にも値がない項目は出さない。値がない機種は空文字"""
+    has = lambda m, k: m.get(k) is not None and m.get(k) != ""
+    use = [s for s in specs if s["key"] not in ("annual_kwh", "note") and any(has(m, s["key"]) for m in models)]
+    return {"sp": [[s["label"], s.get("unit") or ""] for s in use],
+            "sv": [[num(m[s["key"]]) if has(m, s["key"]) else "" for s in use] for m in models]}
+
+
 def _md(d):
     """2026-12-08 → 12/8"""
     return f"{int(d[5:7])}/{int(d[8:10])}"
@@ -688,7 +697,8 @@ def build(genres_dir=None, out=None, only=None):
                 p = out / gid / "class" / f"{c['id']}.json"
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text(json.dumps({"mk": mks, "m": [[x["slug"], mks.index(x["maker"]), x["model"]] + cost_key(x)
-                                                          for x in c["ranked"]]},
+                                                          for x in c["ranked"]],
+                                         **spec_rows(g["specs"], c["ranked"])},
                                         ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
         def model_js(m):
