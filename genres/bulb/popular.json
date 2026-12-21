@@ -1,31 +1,41 @@
 {
- "fetched": "2026-12-20",
- "ranking_date": "2026-12-19",
+ "fetched": "2026-12-21",
+ "ranking_date": "2026-12-21",
  "items": [
   {
-   "slug": "ldt8l-g-s-t6",
-   "rank": 19,
-   "name": "LED電球 LDT8LGST6 パナソニック T形タイプ 8.4W 電球色相当 E26口金 全光束1070lm LDT8L-G/S/T (LDT8LGST6)"
-  },
-  {
    "slug": "ldt6l-g-e17-s-t6",
-   "rank": 28,
+   "rank": 15,
    "name": "LED電球 LDT6L-G-E17/S/T6 パナソニック T形タイプ 6.4W(電球色相当)(LDT6LGE17ST6)"
   },
   {
-   "slug": "ldt8n-g-s-t6",
-   "rank": 78,
-   "name": "パナソニック LED電球 口金直径26mm 電球60W形相当 昼白色相当(8.4W) 一般電球・T形タイプ 密閉器具対応 LDT8N-G/S/T6  (LDT8NGST6)"
-  },
-  {
-   "slug": "lda13l-g-z100e-s-w-f",
-   "rank": 88,
-   "name": "パナソニック LDA13LGZ100ESWF パルック LED電球 プレミア 12.9W 電球色相当 一般電球タイプ E26口金 広配光タイプ"
+   "slug": "ldt8l-g-s-t6",
+   "rank": 20,
+   "name": "LED電球 LDT8LGST6 パナソニック T形タイプ 8.4W 電球色相当 E26口金 全光束1070lm LDT8L-G/S/T (LDT8LGST6)"
   },
   {
    "slug": "ldt6l-g-s-t6",
-   "rank": 111,
+   "rank": 36,
    "name": "LED電球 LDT6L-G/S/T6 パナソニック 口金直径26mm 電球60W形相当 電球色相当(6.4W) 一般電球・T形タイプ 密閉器具対応 (LDT6LGST6)"
+  },
+  {
+   "slug": "lda13l-g-z100e-s-w-f",
+   "rank": 58,
+   "name": "LED電球 E26 電球100W形相当 電球色相当 一般電球 LDA13L-G/Z100E/S/W/F パナソニック LDA13LGZ100ESWF"
+  },
+  {
+   "slug": "ldt8n-g-s-t6",
+   "rank": 108,
+   "name": "パナソニック LED電球 口金直径26mm 電球60W形相当 昼白色相当(8.4W) 一般電球・T形タイプ 密閉器具対応 LDT8N-G/S/T6  (LDT8NGST6)"
+  },
+  {
+   "slug": "ldt7d-g-s-60v1",
+   "rank": 136,
+   "name": "東芝 LDT7D-GS60V1 LED電球 昼光色 E26口金 60W形相当 810lm TOSHIBA"
+  },
+  {
+   "slug": "ldg12n-g-10v4",
+   "rank": 198,
+   "name": "led電球 e26 広配光 ボール電球 100W形相当 昼白色相当 LDG12N-G-10V4 アイリスオーヤマ"
   }
  ]
 }

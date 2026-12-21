@@ -1,211 +1,201 @@
 {
- "fetched": "2026-12-20",
- "ranking_date": "2026-12-19",
+ "fetched": "2026-12-21",
+ "ranking_date": "2026-12-21",
  "items": [
   {
    "slug": "cw-d11",
-   "rank": 2,
+   "rank": 1,
    "name": "２台まで送料同一　LIXIL　温水洗浄便座　CW-D11/BW1　CW-D11/BN8　シャワートイレ　ピュアホワイト　オフホワイト cw-d11 BN8 BW1"
   },
   {
-   "slug": "tcf6624",
-   "rank": 4,
-   "name": "【在庫有り】【TCF6624#NW1】TOTO ウォシュレット 温水洗浄便座 SS1シリーズ レバー洗浄タイプ ホワイト トートー"
-  },
-  {
    "slug": "tcf8fk57",
-   "rank": 7,
+   "rank": 2,
    "name": "TOTO 温水洗浄便座(貯湯式)パステルアイボリー ウォシュレット Kシリーズ TCF8FK57#SC1 返品種別B"
   },
   {
    "slug": "tcf8ckm01",
-   "rank": 14,
+   "rank": 7,
    "name": "TOTO ウォシュレット KMシリーズ (瞬間式)  TCF8CKM01#SC1 パステルアイボリー"
   },
   {
-   "slug": "scs-trs1",
-   "rank": 16,
-   "name": "東芝 TOSHIBA クリーンウォッシュ 温水洗浄便座 パステルアイボリー SCS-TRS1-N 貯湯式"
+   "slug": "tcf6624",
+   "rank": 12,
+   "name": "【在庫有り】【TCF6624#NW1】TOTO ウォシュレット 温水洗浄便座 SS1シリーズ レバー洗浄タイプ ホワイト トートー"
   },
   {
    "slug": "dlnc170lw",
-   "rank": 17,
+   "rank": 15,
    "name": "温水洗浄便座 脱臭機能つき 飛び散り防止 交換 ＼公式店限定／洗浄便座 温水便座 便座 袖付きタイプ Sunwash サンウォッシュ DLNC170LW"
   },
   {
+   "slug": "tcf8ckm11",
+   "rank": 20,
+   "name": "TOTO ウォシュレット KMシリーズ (瞬間式)  TCF8CKM11#NW1 ホワイト"
+  },
+  {
    "slug": "cw-kb31a",
-   "rank": 25,
+   "rank": 27,
    "name": "【在庫有り】【CW-KB31A/BN8】リクシル シャワートイレ KBシリーズ 手動ハンドル式 BN8(オフホワイト) LIXIL"
   },
   {
    "slug": "tcf6544",
-   "rank": 26,
-   "name": "TCF6544　在庫有り　瞬間式 オートパワー脱臭　TOTO ウォシュレット SS2 ホワイト　送料無料"
+   "rank": 28,
+   "name": "TOTO TCF6544#NW1 ウォシュレットSS2 温水洗浄便座 瞬間式 ホワイト リモコン付 暖房便座 脱臭 ノズルきれい プレミスト (TCF6543#NW1の後継品) トートー"
   },
   {
-   "slug": "cw-ka31a",
-   "rank": 28,
-   "name": "【在庫有り】【CW-KA31A/BW1】リクシル シャワートイレ KAシリーズ 手動ハンドル式 BW1(ピュアホワイト) LIXIL"
+   "slug": "scs-trs1",
+   "rank": 30,
+   "name": "東芝 TOSHIBA クリーンウォッシュ 温水洗浄便座 パステルアイボリー SCS-TRS1-N 貯湯式"
+  },
+  {
+   "slug": "dl-rt20",
+   "rank": 31,
+   "name": "【長期5年保証付】パナソニック(Panasonic) DL-RT20-WS ホワイト 瞬間式 温水洗浄便座　ビューティ・トワレ"
   },
   {
    "slug": "dl-rt40",
-   "rank": 29,
-   "name": "【長期5年保証付】パナソニック(Panasonic) DL-RT40-WS ホワイト 瞬間式 温水洗浄便座　ビューティ・トワレ 便ふた自動開閉"
+   "rank": 34,
+   "name": "パナソニック 温水洗浄便座(瞬間式)パステルアイボリー Panasonic ビューティ・トワレ RTシリーズ DL-RT40-CP 返品種別B"
   },
   {
-   "slug": "tcf8ckm11",
+   "slug": "tcf8gm24",
    "rank": 38,
-   "name": "TOTO ウォシュレット KMシリーズ (瞬間式)  TCF8CKM11#NW1 ホワイト"
+   "name": "(12/18〜20限定クーポン有)TCF8GM24-NW1 TOTO ウォシュレット KMシリーズ 温水洗浄便座 瞬間式 ホワイト"
   },
   {
    "slug": "scs-sra7020",
    "rank": 39,
-   "name": "東芝　TOSHIBA　温水洗浄便座 ［瞬間式］ ホワイト　SCS-SRA7020-W"
+   "name": "東芝 温水洗浄便座(瞬間式)パステルアイボリー TOSHIBA クリーンウォッシュ SCS-SRA7020(N) 返品種別B"
   },
   {
-   "slug": "dl-rt20",
-   "rank": 44,
-   "name": "【長期5年保証付】パナソニック(Panasonic) DL-RT20-WS ホワイト 瞬間式 温水洗浄便座　ビューティ・トワレ"
+   "slug": "cw-ka31a",
+   "rank": 47,
+   "name": "【在庫有り】【CW-KA31A/BW1】リクシル シャワートイレ KAシリーズ 手動ハンドル式 BW1(ピュアホワイト) LIXIL"
   },
   {
    "slug": "tcf4714",
-   "rank": 47,
-   "name": "TOTO アプリコット F1 TCF4714 #NW1 ホワイト ウォシュレット 【初期不良2週間保証】トイレ 温水便座 toto 洗浄 リフォーム"
+   "rank": 49,
+   "name": "TOTO ウォシュレット F1 TCF4714 #SC1 パステルアイボリーアプリコット (レバー便器洗浄タイプ)【初期不良2週間保証】トイレ 温水便座 toto 洗浄 リフォーム"
   },
   {
    "slug": "cw-rg10",
-   "rank": 59,
-   "name": "LIXIL(リクシル) シャワートイレ  温水洗浄便座 ピュアホワイト CW-RG10-REC-BW1【在庫有り】"
-  },
-  {
-   "slug": "cw-raa2",
-   "rank": 76,
-   "name": "INAX　温水洗浄便座 RAシリーズ  [瞬間式]　CW-RAA2/LR8　ピンク"
-  },
-  {
-   "slug": "dl-evx10",
-   "rank": 80,
-   "name": "【12/22入荷予定分】DL-EVX10-CP Panasonic ビューティ・トワレ 温水洗浄便座 貯湯式 パステルアイボリー 2026/6発売 新品 パナソニック家電製品正規取扱店"
-  },
-  {
-   "slug": "tcf8gm24",
-   "rank": 81,
-   "name": "(12/18〜20限定クーポン有)TCF8GM24-NW1 TOTO ウォシュレット KMシリーズ 温水洗浄便座 瞬間式 ホワイト"
-  },
-  {
-   "slug": "scs-sru7020",
-   "rank": 85,
-   "name": "東芝 SCS-SRU7020(N) パステルアイボリー 温水洗浄便座 瞬間式 ウルトラファインバブル洗浄（SCS-SRU7010(N)の後継機種）"
-  },
-  {
-   "slug": "tcf8ckm31",
-   "rank": 88,
-   "name": "(12/18〜20限定クーポン有)TCF8CKM31-SC1 TOTO ウォシュレット KMシリーズ 温水洗浄便座 瞬間式 パステルアイボリー"
-  },
-  {
-   "slug": "cw-rg2",
-   "rank": 90,
-   "name": "INAX 温水洗浄便座(貯湯式)ピュアホワイト LIXIL(リクシル) RGシリーズ CW-RG2-BW1 返品種別B"
-  },
-  {
-   "slug": "cw-ka22",
-   "rank": 91,
-   "name": "リクシル イナックス CW-KA22/BW1 温水洗浄便座 KAシリーズ シャワートイレ ピュアホワイト 手動ハンドル式 貯湯式 CW-KA32の旧モデル LIXIL INAX"
-  },
-  {
-   "slug": "cw-rg20",
-   "rank": 99,
-   "name": "【在庫有・即納】 LIXIL（リクシル） INAX 温水洗浄便座 シャワートイレ RGシリーズ 脱臭機能付 オフホワイト CW-RG20/BN8"
-  },
-  {
-   "slug": "scs-sck7020",
-   "rank": 101,
-   "name": "東芝　TOSHIBA　温水洗浄便座 ［瞬間式］ パステルアイボリー　SCS-SCK7020-N"
-  },
-  {
-   "slug": "scs-s300",
-   "rank": 106,
-   "name": "正規販売店 東芝 温水洗浄便座 クリーンウォッシュ SCS-S300 パステルアイボリー TOSHIBA メーカー公認店 交換 脱臭 新生活"
-  },
-  {
-   "slug": "tcf8ckm21",
-   "rank": 107,
-   "name": "TOTO TCF8CKM21 #SC1 パステルアイボリー KMシリーズ 温水洗浄便座 (瞬間式)"
-  },
-  {
-   "slug": "dlbn841",
-   "rank": 119,
-   "name": "アサヒ衛陶　サンウッシュ　温水便座　品番 DLBN841　リモコン仕様　エコ温水洗浄便座 温水洗浄便座 節電　脱臭機能付き　２色選べます。"
+   "rank": 53,
+   "name": "LIXIL CW-RG10-REC/BW1 ピュアホワイト シャワートイレ RGシリーズ 温水洗浄便座 (貯湯式)"
   },
   {
    "slug": "dl-pstk20",
-   "rank": 128,
+   "rank": 58,
    "name": "Panasonic　温水洗浄便座　ビューティ・トワレ DL-PSTK20-CP [パステルアイボリー]"
   },
   {
    "slug": "dl-rt50",
-   "rank": 129,
-   "name": "パナソニック 温水洗浄便座(瞬間式)パステルアイボリー Panasonic ビューティ・トワレ RTシリーズ DL-RT50-CP 返品種別B"
+   "rank": 59,
+   "name": "【長期5年保証付】パナソニック(Panasonic) DL-RT50-WS ホワイト 瞬間式 温水洗浄便座　ビューティ・トワレ ナノイーX除菌・脱臭 便ふた自動開閉"
+  },
+  {
+   "slug": "cw-ea24a",
+   "rank": 61,
+   "name": "LIXIL パッソ（CW-EA24A CW-EA24AQA CW-EA24AQC） シャワートイレ CW-EA24A□/● リクシル New PASSO ニューパッソ EA24Aグレード 壁リモコン付 温水洗浄便座"
+  },
+  {
+   "slug": "tcf8fkm12",
+   "rank": 64,
+   "name": "TOTO 温水洗浄便座(瞬間式)ホワイト ウォシュレット KMシリーズ TCF8FKM12#NW1 返品種別B"
+  },
+  {
+   "slug": "tcf8ckm31",
+   "rank": 70,
+   "name": "(12/18〜20限定クーポン有)TCF8CKM31-NW1 TOTO ウォシュレット KMシリーズ 温水洗浄便座 瞬間式 ホワイト"
+  },
+  {
+   "slug": "tcf8fkm02",
+   "rank": 71,
+   "name": "TOTO 温水洗浄便座(瞬間式)パステルアイボリー ウォシュレット KMシリーズ TCF8FKM02#SC1 返品種別B"
+  },
+  {
+   "slug": "dl-awm400",
+   "rank": 80,
+   "name": "パナソニック 温水洗浄便座(瞬間式)ホワイト Panasonic ビューティ・トワレ 泡コートトワレ DL-AWM400-WS 返品種別B"
+  },
+  {
+   "slug": "cw-rg1",
+   "rank": 86,
+   "name": "INAX　温水洗浄便座 RGシリーズ  [貯湯式]　CW-RG1　オフホワイト"
   },
   {
    "slug": "tcf8ck69",
-   "rank": 136,
+   "rank": 100,
    "name": "TOTO ウォシュレット TCF8CK69 #SC1 瞬間式 パステルアイボリー"
   },
   {
-   "slug": "tcf4744",
-   "rank": 146,
-   "name": "TOTO アプリコット F4 TCF4744 #NW1 ホワイト ウォシュレット トイレ 瞬間式 壁掛け型 除菌 抗菌 洗浄 脱臭 節電"
+   "slug": "tcf8ckm21",
+   "rank": 103,
+   "name": "TOTO TCF8CKM21 #SC1 パステルアイボリー KMシリーズ 温水洗浄便座 (瞬間式)"
   },
   {
-   "slug": "dl-pstk10",
-   "rank": 156,
-   "name": "DL-PSTK10-CP パナソニック 温水洗浄便座 ビューティ・トワレ パステルアイボリー 瞬間式"
+   "slug": "dl-evx10",
+   "rank": 106,
+   "name": "【12/22入荷予定分】DL-EVX10-CP Panasonic ビューティ・トワレ 温水洗浄便座 貯湯式 パステルアイボリー 2026/6発売 新品 パナソニック家電製品正規取扱店"
+  },
+  {
+   "slug": "cw-rg20",
+   "rank": 107,
+   "name": "【在庫有・即納】 LIXIL（リクシル） INAX 温水洗浄便座 シャワートイレ RGシリーズ 脱臭機能付 オフホワイト CW-RG20/BN8"
+  },
+  {
+   "slug": "scs-sck7020",
+   "rank": 108,
+   "name": "東芝　TOSHIBA　温水洗浄便座 ［瞬間式］ パステルアイボリー　SCS-SCK7020-N"
+  },
+  {
+   "slug": "scs-s300",
+   "rank": 112,
+   "name": "正規販売店 東芝 温水洗浄便座 クリーンウォッシュ SCS-S300 パステルアイボリー TOSHIBA メーカー公認店 交換 脱臭 新生活"
+  },
+  {
+   "slug": "cw-raa2",
+   "rank": 115,
+   "name": "INAX　温水洗浄便座 RAシリーズ  [瞬間式]　CW-RAA2/BW1　ピュアホワイト"
+  },
+  {
+   "slug": "scs-sru7020",
+   "rank": 130,
+   "name": "TOSHIBA　瞬間式温水洗浄便座　SCS-SRU7020-N　パステルアイボリー　ウルトラファインバブル洗浄　SCSSRU7020　取付工事は出来ません"
+  },
+  {
+   "slug": "ch951s",
+   "rank": 134,
+   "name": "CH951S パナソニック 貯湯式 温水洗浄便座 温水便座 ビューティ・トワレ Panasonic パステルアイボリー CH951SPF"
+  },
+  {
+   "slug": "tcf8gm54",
+   "rank": 160,
+   "name": "TOTO ウォシュレットKM 温水洗浄便座 瞬間式 TCF8GM54#SC1 パステルアイボリー 送料無料 正規品 便座 オート開閉 瞬間暖房 プレミスト ノズルきれい 8GM54SC1||"
+  },
+  {
+   "slug": "tcf4744",
+   "rank": 168,
+   "name": "ウォシュレット アプリコット F4 温水洗浄便座 レバー便器洗浄タイプ TOTO TCF4744-SR2 瞬間式 パステルピンク"
   },
   {
    "slug": "tcf4734",
-   "rank": 167,
-   "name": "TOTO 温水洗浄便座 アプリコット F3 TCF4734 #NW1 ホワイト"
-  },
-  {
-   "slug": "tcf8fm56",
    "rank": 172,
-   "name": "トートー 便座 取替 交換 ウォシュレット 温水洗浄便座 瞬間式 KMシリーズ TCF8FM56#NW1 ホワイト TOTO"
-  },
-  {
-   "slug": "cw-us220",
-   "rank": 173,
-   "name": "INAX/LIXIL シャワートイレ USシリーズ【CW-US220-NE】US22 小型便座 受注約3週〔HB〕"
+   "name": "新品未開封 TOTO ウォシュレット F3 TCF4734 #NW1 ホワイト 温水洗浄便座 レバー便器洗浄"
   },
   {
    "slug": "dl-awm600",
-   "rank": 177,
-   "name": "パナソニック 温水洗浄便座(瞬間式)ホワイト Panasonic ビューティ・トワレ 泡コートトワレ DL-AWM600-WS 返品種別B"
+   "rank": 185,
+   "name": "パナソニック 温水洗浄便座(瞬間式)パステルアイボリー Panasonic ビューティ・トワレ 泡コートトワレ DL-AWM600-CP 返品種別B"
   },
   {
-   "slug": "tcf8fkm32",
-   "rank": 178,
-   "name": "TOTO 温水洗浄便座(瞬間式)パステルアイボリー ウォシュレット KMシリーズ TCF8FKM32#SC1 返品種別B"
-  },
-  {
-   "slug": "cw-rwa3a",
-   "rank": 180,
-   "name": "INAX　温水洗浄便座 シャワートイレ RWシリーズ 瞬間式 脱臭 フルオート便座 ノズル除菌 オフホワイト［瞬間式］　CW-RWA3A"
-  },
-  {
-   "slug": "dlnc221ub",
+   "slug": "dl-pv20",
    "rank": 192,
-   "name": "【公式店】ユニットバス用 温水洗浄便座 温水便座 リモコンタイプ サンウォッシュ 便座 温水 DLNC221UB-LW"
+   "name": "パナソニック Panasonic シャワートイレ 温水洗浄便座　ビューティ・トワレ ホワイト DL-PV20-WS"
   },
   {
-   "slug": "tcf8gm34",
-   "rank": 194,
-   "name": "TOTO ウォシュレット KMシリーズ 温水洗浄便座 瞬間式 TCF8GM34#NW1 ホワイト トイレ 便座 ノズルキレイ 正規品 トートー 日本製 8GM34NW1||"
-  },
-  {
-   "slug": "cw-rwa2a",
-   "rank": 195,
-   "name": "(12/18〜20限定クーポン有)CW-RWA2A-BB7 LIXIL リクシル RWシリーズ シャワートイレ 温水洗浄便座 INAX(イナックス) 脱臭付タイプ 瞬間式 ブルーグレー"
+   "slug": "tcf4724",
+   "rank": 199,
+   "name": "【TCF4724AK#NW1】トートー ウォシュレット アプリコットF2A（オート便器洗浄タイプ） ホワイト 4.8L洗浄便器用 便器洗浄ユニット付 品番：TCF4724+TCA527"
   }
  ]
 }
