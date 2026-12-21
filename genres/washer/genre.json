@@ -12,6 +12,7 @@
   "source_is_maker": true,
   "usage": {
     "kwh_field": "kwh_per_use",
+    "dry_field": "dry_kwh_per_use",
     "water_field": "water_l_per_use",
     "uses_label": "年間の使用回数",
     "default_uses": 365,
@@ -52,6 +53,9 @@
       "label": "ドラム式",
       "value": "ドラム式"
     }
+  ],
+  "filters": [
+    {"key": "dry_kwh_per_use", "all": "乾燥の有無", "options": {}, "other": "乾燥つき"}
   ],
   "specs": [
     {

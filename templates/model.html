@@ -46,6 +46,9 @@
   <tr class="sum"><th>合計</th><td>{% if m.total %}<span id="t-sum">{{ m.total|yen }}</span>円{% else %}—{% endif %}</td></tr>
 </table>
 <p class="note">{% if usage %}1回あたり {{ m.kwh_per_use|num }}kWh × <span class="n-rate">{{ rate }}</span>円/kWh{% if m.water_per_use is not none %} ＋ {{ m.water_per_use|num }}L × <span class="n-water">{{ usage.default_water_yen_per_m3 }}</span>円/m³{% endif %}、年<span class="n-uses">{{ usage.default_uses }}</span>回 ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円（電気代 <span class="n-el">{{ m.annual_elec|yen }}</span>円{% if m.annual_water_cost is not none %}・水道代 <span class="n-wc">{{ m.annual_water_cost|yen }}</span>円{% endif %}）で計算。{% else %}{{ g.kwh_label }} {{ m.annual_kwh|num }}{{ en.unit }} × <span class="n-rate">{{ rate }}</span>{{ en.price_unit }} ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円で計算。{% endif %}使用年数の初期値{{ years }}年は{{ g.name }}の{{ g.years_basis or "目安" }}です（<a href="{{ root }}about.html#years">根拠</a>）。</p>
+{% if usage and usage.dry_field and m[usage.dry_field] %}{% set dk = m[usage.dry_field] %}
+<p class="note">毎回、乾燥まで使うと、電気代は年<b><span class="n-dry">{{ (dk * usage.default_uses * rate)|yen }}</span>円</b>（1回 {{ dk|num }}kWh × <span class="n-rate">{{ rate }}</span>円/kWh × 年<span class="n-uses">{{ usage.default_uses }}</span>回。洗濯の分を含み、水道代は含まない）。上の総額には入っていません。</p>
+{% endif %}
 
 {% if m.vs %}
 <h2 class="sub">同じ{{ g.class_name }}の本体最安モデルとの比較</h2>

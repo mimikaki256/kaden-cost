@@ -82,6 +82,9 @@
       }
     }
   ],
+  "filters": [
+    {"key": "tank_type", "all": "全タンク", "options": {"多缶式": "薄型（多缶式）"}}
+  ],
   "specs": [
     {
       "key": "tank_l",

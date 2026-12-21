@@ -65,7 +65,7 @@ python scripts/check_prices.py             # 照合ルールを変えたあと�
    - `search`（検索の下限価格・除外語・付属品とみなす語）
    - `related`（関係の深いジャンルの id。ジャンルのトップの下部にリンクが出る。相手のジャンルにも書く）
    - `popular_category`（「人気の機種」の表に使う Yahoo!ショッピングのカテゴリID。書かなければ表は出ない。`python scripts/fetch_popular.py --genre <フォルダ名> --dry-run` で、本体が並ぶカテゴリか確かめる）
-   - 使うたびに電気（と水）を使う家電（食洗機・洗濯機など）は `usage` を書く：`kwh_field`（1回あたりの電力量 kWh/回 の列）、`water_field`（1回あたりの水量 L/回 の列。水を使わないなら省く）、`uses_label`・`default_uses`（年間の使用回数の初期値）・`uses_source`（その根拠）、`default_water_yen_per_m3`・`water_source`（水道料金単価の初期値と根拠）。年間消費電力量は「1回の電力量×回数」で計算するので `annual_kwh` 列は要らない。回数と水道単価はランキングのページで利用者が変えられ、根拠は計算方法ページに出る。`tests/make_sample.py` の架空の食洗機が例
+   - 使うたびに電気（と水）を使う家電（食洗機・洗濯機など）は `usage` を書く：`kwh_field`（1回あたりの電力量 kWh/回 の列）、`water_field`（1回あたりの水量 L/回 の列。水を使わないなら省く）、`dry_field`（洗濯から乾燥までの電力量 kWh/回 の列。任意。機種ページに乾燥まで使った場合の電気代を1行出す）、`uses_label`・`default_uses`（年間の使用回数の初期値）・`uses_source`（その根拠）、`default_water_yen_per_m3`・`water_source`（水道料金単価の初期値と根拠）。年間消費電力量は「1回の電力量×回数」で計算するので `annual_kwh` 列は要らない。回数と水道単価はランキングのページで利用者が変えられ、根拠は計算方法ページに出る。`tests/make_sample.py` の架空の食洗機が例
 3. `models.csv` を作る。
    - **省エネ型製品情報サイトにあるジャンル**：`genre.json` に `catalog_csv`（ダウンロード画面の製品番号 `number`、`listed_since`、使う列 `fields`）を書いて `python scripts/import_csv.py --genre <フォルダ名> --download`。`genres/tv/genre.json` が例。`listed_since` より古くても今も売れている機種は `older_models` に書く（`python scripts/popular_missing.py --genre <フォルダ名> --write` が人気順から探して足す）
    - それ以外：手で作る。必須の列は `maker`、`model`、`annual_kwh`（`usage` のジャンルは `kwh_field` の列）、`class_field` に書いた列。ほかに `specs` の列、`checked_on`（出典）、`variants`（色違いの型番）。ドアの開きが違う型番など、基本型番の検索では出てこない型番を variants に書くジャンルは、genre.json の `search` に `"query_variants": true` を書くと1つずつ検索する（リクエスト数は増える）

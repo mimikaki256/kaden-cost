@@ -306,6 +306,7 @@
     if (kb && myTot > 0) { const p = me[0] / myTot * 100; kb.children[0].style.width = p + '%'; kb.children[1].style.width = (100 - p) + '%'; }
     set('.n-rate', v.rate); set('.n-uses', v.uses); set('.n-water', v.water);
     set('.n-ac', fmt(cost(me))); set('.n-mo', fmt(cost(me) / 12)); set('.n-el', fmt(elec(me))); set('.n-wc', fmt(wat(me)));
+    if (M.dry) set('.n-dry', fmt(M.dry * v.uses * v.rate)); // 毎回、乾燥まで使った場合の電気代（洗濯機）
     const rk = document.getElementById('my-rk');
     if (rk) { rk.dataset.r = myRank; rk.querySelector('b').textContent = myRank; }
     set('.me-rk', myRank);
