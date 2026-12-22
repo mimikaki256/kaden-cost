@@ -1,4 +1,5 @@
-"""保存済みの価格の商品名に書かれた大きさ（kW・畳・L・V型・kg）が、登録データと合わない機種を一覧にする。
+"""保存済みの価格の商品名に書かれた大きさ（kW・畳・L・V型・合・kg・W形と口金・L/日）や方式（便座の貯湯式・瞬間式、
+ガステーブルのグリル）が、登録データと合わない機種を一覧にする。
 型番は合っていても中身が別の機種かもしれない出品を探すためのもの。APIは使わず、何も書き換えない。
 
   python scripts/check_sizes.py             … 直近の価格（機種ごとに最新の1件）
@@ -14,6 +15,9 @@ import unicodedata
 from common import list_genres, load_history, load_models
 
 NUM = r"(?<![\d.A-Za-z-])(\d+(?:\.\d+)?)"
+# LED電球の「○W形相当」の下限（lm）。日本照明工業会 LED電球ガイド第2版 表2-1（E26）・2-2（E17）・2-3（ボール電球）
+BULB_W = {"E26": [(100, 1520), (60, 810), (40, 485)], "E17": [(60, 760), (40, 440)],
+          "ボール電球形": [(100, 1340), (60, 700), (40, 400)]}
 KW_TATAMI = {2.2: 6, 2.5: 8, 2.8: 10, 3.6: 12, 4.0: 14, 5.6: 18, 6.3: 20, 7.1: 23, 8.0: 26, 9.0: 29}
 
 
@@ -69,6 +73,34 @@ def mismatch(genre_id, m, name):
         v = found(NUM + r"\s*kg", n)
         if not near(v, m["capacity_kg"], 0.1):
             return f"登録 {m['capacity_kg']}kg／商品名 {v}kg"
+    elif genre_id == "bulb":
+        bases = set(re.findall(r"E(26|17)(?!\d)", n, re.I))
+        if bases and m["base"] not in {"E" + b for b in bases}:
+            return f"登録 口金{m['base']}／商品名 {sorted('E' + b for b in bases)}"
+        steps = BULB_W["ボール電球形" if m.get("shape") == "ボール電球形" else m["base"]]
+
+        def step(lm=None, w=None):  # 区分の段（0＝40W形未満）
+            return next((len(steps) - i for i, (sw, sl) in enumerate(steps)
+                         if (w if w is not None else 0) >= sw or (lm is not None and lm >= sl)), 0)
+        v = [x for x in found(NUM + r"\s*(?:W\s*)?(?:形|相当)", n) if x]
+        if v and not any(step(w=x) == step(lm=m["lumen"]) for x in v):
+            return f"登録 {m['lumen']}lm／商品名 {[int(x) for x in v]}W形"
+    elif genre_id == "toilet":
+        other = {"貯湯式": "瞬間", "瞬間式": "貯湯"}[m["seat_type"]]
+        if other in n and m["seat_type"][:2] not in n:
+            return f"登録 {m['seat_type']}／商品名 {other}"
+    elif genre_id == "gasstove":
+        g = m["grill"]
+        if re.search(r"グリル(?:レス|無し|なし)", n) and g != "そのほか":
+            return f"登録 {g}／商品名 グリルなし"
+        if g == "水なし片面焼き" and "両面" in n and "片面" not in n:
+            return f"登録 {g}／商品名 両面"
+        if g == "水なし両面焼き" and "片面" in n and "両面" not in n:
+            return f"登録 {g}／商品名 片面"
+    elif genre_id == "dehumidifier":
+        v = found(NUM + r"\s*(?:L|リットル)\s*/\s*日", n)
+        if not near(v, m["capacity_l"], max(0.3, m["capacity_l"] * 0.15)):
+            return f"登録 {m['capacity_l']}L/日／商品名 {v}L/日"
     return None
 
 
