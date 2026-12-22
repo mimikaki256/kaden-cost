@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}一人暮らしの家電4点の総額は？ 冷蔵庫・洗濯機・電子レンジ・炊飯器を電気代込みで比較｜{{ site.site_name }}{% endblock %}
+{% block description %}一人暮らし向けの冷蔵庫・洗濯機・電子レンジ・炊飯器を、本体最安値と使用年数分の電気代の総額で選んだ組み合わせは{{ hs.sum_best|yen }}円。本体だけで選んだ組み合わせとの差を毎日のデータで計算します。{% endblock %}
+{% macro cell(g, m, years, label) %}<a href="{{ g.id }}/models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span> {{ m.model }}</a><br><span class="note">本体 {{ m.latest.price|yen }}円<br>{{ label }} 年{{ m.annual_cost|yen }}円</span><br><b>{{ m.total|yen }}円</b><span class="note">（{{ years }}年）</span>{% endmacro %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 一人暮らしの家電4点の総額</p>
+<section class="lead">
+  <h1>一人暮らしの家電4点、電気代込みの総額</h1>
+  <p>総額（本体最安値＋使用年数分の電気代）で選ぶと<strong id="hs-lb">{{ hs.sum_best|yen }}円</strong>、本体の安さだけで選ぶと<span id="hs-lc">{{ hs.sum_cheap|yen }}円</span>です（{{ updated }}時点）。</p>
+</section>
+
+<section class="hset" id="hset">
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>家電と大きさ</th><th>総額で選ぶ</th><th>本体の安さで選ぶ</th><th class="r">総額の差</th></tr></thead>
+    <tbody>
+    {% for x in hs.rows %}{% set c = x.cs[x.d] %}{% set cw = "電気＋水道" if x.g.usage and x.g.usage.water_field else "電気代" %}
+    <tr data-i="{{ loop.index0 }}">
+      <td class="name"><b>{{ x.g.name }}</b><span class="note">{{ c.l }}</span>
+        <select class="hs-c" aria-label="{{ x.g.name }}の大きさ" hidden>{% for y in x.cs %}<option value="{{ loop.index0 }}"{% if loop.index0 == x.d %} selected{% endif %}>{{ y.l }}</option>{% endfor %}</select></td>
+      <td data-l="総額で選ぶ" class="hs-b">{{ cell(x.g, c.best, x.years, cw) }}</td>
+      <td data-l="本体の安さで選ぶ" class="hs-p">{% if c.cheap is sameas c.best %}<span class="note">同じ機種</span>{% else %}{{ cell(x.g, c.cheap, x.years, cw) }}{% endif %}</td>
+      <td class="r tot hs-d" data-l="総額の差">{% if c.cheap is sameas c.best %}<b>0円</b>{% else %}<b>{{ (c.cheap.total - c.best.total)|yen }}円</b>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+    <tr>
+      <td class="name"><b>合計</b></td>
+      <td data-l="総額で選ぶ" class="hs-sb"><b>{{ hs.sum_best|yen }}円</b><br><span class="note">本体 {{ hs.body_best|yen }}円</span></td>
+      <td data-l="本体の安さで選ぶ" class="hs-sp"><b>{{ hs.sum_cheap|yen }}円</b><br><span class="note">本体 {{ hs.body_cheap|yen }}円</span></td>
+      <td class="r tot hs-sd" data-l="総額の差"><b>{{ (hs.sum_cheap - hs.sum_best)|yen }}円</b></td>
+    </tr>
+    </tfoot>
+  </table>
+  </div>
+  <p class="note" id="hs-saved" hidden>保存した単価・年数・回数で計算しています（各家電のページの計算式の欄で変えられます）。</p>
+  <p class="note hs-cond">大きさは各家電の選び方の表（メーカー公式の目安）で1人に合う区分です。年数は{% for x in hs.rows %}{{ x.g.name }}{{ x.years }}年{% if not loop.last %}・{% endif %}{% endfor %}、電気料金単価{{ rate }}円/kWh{% for x in hs.rows if x.g.usage %}、{{ x.g.name }}は年{{ x.g.usage.default_uses }}回{% if x.g.usage.water_field %}・水道代込み{% endif %}{% endfor %}（<a href="about.html">計算方法</a>）。</p>
+  <p class="note">本体価格はYahoo!ショッピングの最安値で、送料・配送料・リサイクル料金は含みません。</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.HSET = {{ hs.js|safe }};</script>
+<script src="{{ root }}static/kaden_set.js?v={{ asset_v }}"></script>
+{% endblock %}

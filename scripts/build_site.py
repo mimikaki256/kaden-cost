@@ -45,6 +45,10 @@ COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキ�
 HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
 REVERSAL = "gyakuten.html"  # 本体が安いのにトータルで高くつく理由（解説）のページ
 KAIKAE = "kaikae.html"  # 買い替えると電気代はいくら変わるか（解説）のページ
+HITORI = "hitorigurashi.html"  # 一人暮らしの家電4点の総額のページ
+# 一人暮らしの家電4点（ジャンル, 初めに選んでおく区分）。区分は各ジャンルの選び方の表（genre.json の guide_table。
+# メーカー公式の目安）の1人の行に合うもの：冷蔵庫 1人 290〜340L、洗濯機 1〜2人 5〜6kg（余裕をみて7kg）、電子レンジ 1人 20L未満、炊飯器 1〜2人 〜3合
+HITORI_SET = [("reizouko", "s350"), ("washer", "v7"), ("microwave", "l20"), ("rice", "go3")]
 GUIDE = "erabikata.html"  # ジャンルごとの選び方のページ（<ジャンル>/erabikata.html。文章は短く固定、数字は毎日のデータから）
 GUIDE_MIN = 2  # 価格のある機種がこれ未満の区分は、選び方の表に載せない
 KAIKAE_MIN_RATE = 0.05  # 買い替え：年間電気代の変化がこの割合未満なら「ほとんど変わらない」
@@ -435,6 +439,47 @@ def swap_data(per_genre):
     return out
 
 
+def set_data(per_genre, pairs):
+    """一人暮らしの家電4点のページ（static/kaden_set.js）用：ジャンルごとの全区分の、単価・年数・回数を変えても
+    総額1位・本体最安になりうる機種（本体価格・電力量・水量のどれかで勝る機種）だけ。初期値で計算した総額1位・本体最安も付ける"""
+    gs = {g.id: (g, classes) for g, classes in per_genre}
+    out = []
+    for gid, default in pairs:
+        if gid not in gs:
+            continue
+        g, classes = gs[gid]
+        usage = g.get("usage")
+        cs = []
+        for c in classes:
+            r = c["ranked"]
+            if not r:
+                continue
+            def key(m):
+                return (m["latest"]["price"], m["kwh_per_use"], m["water_per_use"] or 0) if usage else (m["latest"]["price"], m["annual_kwh"])
+            ks = [key(m) for m in r]
+            keep = [m for m, k in zip(r, ks)
+                    if not any(all(a <= b for a, b in zip(o, k)) and o != k for o in ks)]
+            cheap = min(r, key=lambda m: (m["latest"]["price"], m["annual_cost"]))
+            cs.append({"id": c["id"], "l": c["label"] + (f"（{c['fit']}）" if c.get("fit") else ""),
+                       "m": [[m["maker"], m["model"], m["slug"], *key(m)] for m in keep],
+                       "best": r[0], "cheap": cheap})
+        if not cs:
+            continue
+        d = next((i for i, c in enumerate(cs) if c["id"] == default), 0)
+        out.append({"g": g, "cs": cs, "d": d, "years": g["default_years"]})
+    if len(out) < 2:
+        return None
+    js = [{"id": x["g"].id, "n": x["g"]["name"], "y": x["years"], "d": x["d"],
+           **({"u": x["g"]["usage"]["default_uses"], "w": x["g"]["usage"].get("default_water_yen_per_m3")}
+              if x["g"].get("usage") else {}),
+           "c": [{"l": c["l"], "m": c["m"]} for c in x["cs"]]} for x in out]
+    sel = [x["cs"][x["d"]] for x in out]
+    return {"rows": out, "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+            "sum_best": sum(c["best"]["total"] for c in sel), "sum_cheap": sum(c["cheap"]["total"] for c in sel),
+            "body_best": sum(c["best"]["latest"]["price"] for c in sel),
+            "body_cheap": sum(c["cheap"]["latest"]["price"] for c in sel)}
+
+
 def prepare_genre(genre, today, models_path=None):
     """1ジャンル分の機種に価格・電気代・総額を付け、容量帯ごとのランキングを作る"""
     rate = energy_of(genre)["price"]
@@ -649,6 +694,8 @@ def build(genres_dir=None, out=None, only=None):
                 "heating": HEATING if (ROOT / "data" / "heating.json").exists() else None,
                 "reversal": REVERSAL,
                 "kaikae": KAIKAE if (ROOT / "data" / "kaikae.json").exists() else None,
+                # 一人暮らしの家電4点のページ（ジャンルが2つ以上あるときだけ作る。メニューにはジャンルの有無だけで出す）
+                "hitori": HITORI if sum(1 for g in genres if g.id in dict(HITORI_SET)) >= 2 else None,
                 # CSS・JS を変えたときにブラウザの古いキャッシュを使わせないための版番号（static/ の中身から作る）
                 "asset_v": asset_version()}
 
@@ -856,6 +903,13 @@ def build(genres_dir=None, out=None, only=None):
               js_swap=json.dumps(swap_data(per_genre), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("買い替えると電気代はいくら変わるか", KAIKAE)])])
         urls.append(KAIKAE)
+    # 一人暮らしの家電4点の総額（価格のある区分が2ジャンル以上そろうときだけ）
+    hs = set_data(per_genre, HITORI_SET)
+    if hs:
+        write(HITORI, "hitori.html", root="", hs=hs, rate=DEFAULT_RATE,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("一人暮らしの家電4点の総額", HITORI)])])
+        urls.append(HITORI)
+        lastmod[HITORI] = max(lastmod.values(), default=today.isoformat())
     # トップの「逆転する例」は解説ページの実例と同じ（同じ冷房能力のエアコンで総額の差が最大のもの）
     fj = json.dumps(find, ensure_ascii=False, separators=(",", ":")).encode()
     (out / "models.json").write_bytes(fj)

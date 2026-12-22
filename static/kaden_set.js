@@ -1,0 +1,76 @@
+// 一人暮らしの家電4点のページ：大きさを選び直すと、総額1位・本体最安の機種と合計を計算し直す
+// HSET（build_site.py の set_data）はページ側で定義する。単価・年数・回数は、ほかのページで保存した値（recalc.js と同じキー）を使う
+(function () {
+  var D = window.HSET, box = document.getElementById('hset');
+  if (!D || !D.length || !box) return;
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function saved(k, def, int) {
+    var v = read(k), n = v == null || v === '' ? NaN : int ? parseInt(v, 10) : parseFloat(v);
+    if (isFinite(n) && n > 0) { any = true; return n; }
+    return def;
+  }
+  // 丸めは Python の round と同じ（.5 は偶数へ。recalc.js の rnd と同じ）。初期値の表と1円もずれないように
+  function rnd(n) { var f = Math.floor(n), d = n - f; return d > 0.5 || (d === 0.5 && f % 2) ? f + 1 : f; }
+  function yen(n) { return rnd(n).toLocaleString('ja-JP') + '円'; }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  var any = false, rate = saved('kc:rate', 31), water = saved('kc:water', null);  // 31＝build_site.py の DEFAULT_RATE
+  // ジャンルごとの年数・回数と、機種の年間の費用（計算の順番は build_site.py・recalc.js と同じ）
+  D.forEach(function (g) {
+    g.yy = saved('kc:years:' + g.id, g.y, true);
+    if (g.u != null) { g.uu = saved('kc:uses:' + g.id, g.u, true); g.ww = water != null ? water : g.w; }
+    g.cost = function (m) { return g.u != null ? m[4] * g.uu * rate + m[5] * g.uu / 1000 * g.ww : m[4] * rate; };
+  });
+  function pick(g, c) {
+    var best = null, cheap = null;
+    c.m.forEach(function (m) {
+      var a = g.cost(m), t = m[3] + a * g.yy, x = { m: m, a: a, t: t };
+      if (!best || t < best.t) best = x;
+      if (!cheap || m[3] < cheap.m[3] || (m[3] === cheap.m[3] && a < cheap.a)) cheap = x;
+    });
+    return { best: best, cheap: cheap };
+  }
+  function cell(td, g, x) {
+    td.textContent = '';
+    var a = el('a'); a.href = g.id + '/models/' + x.m[2] + '.html';
+    a.appendChild(el('span', x.m[0], 'mk')); a.appendChild(document.createTextNode(' ' + x.m[1]));
+    td.appendChild(a); td.appendChild(document.createElement('br'));
+    td.appendChild(el('span', '本体 ' + yen(x.m[3]), 'note')); td.appendChild(document.createElement('br'));
+    td.appendChild(el('span', (g.w != null ? '電気＋水道' : '電気代') + ' 年' + yen(x.a), 'note'));
+    td.appendChild(document.createElement('br'));
+    td.appendChild(el('b', yen(x.t))); td.appendChild(el('span', '（' + g.yy + '年）', 'note'));
+  }
+  function money(td, n, sub) {
+    td.textContent = ''; td.appendChild(el('b', yen(n)));
+    if (sub) { td.appendChild(document.createElement('br')); td.appendChild(el('span', sub, 'note')); }
+  }
+  var rows = box.querySelectorAll('tbody tr[data-i]');
+  function draw() {
+    var sb = 0, sp = 0, bb = 0, bp = 0;
+    rows.forEach(function (tr) {
+      var g = D[tr.dataset.i], sel = tr.querySelector('select'), c = g.c[sel.value], r = pick(g, c);
+      tr.querySelector('td.name .note').textContent = '';
+      cell(tr.querySelector('.hs-b'), g, r.best);
+      var same = r.cheap.m === r.best.m, p = tr.querySelector('.hs-p');
+      if (same) { p.textContent = ''; p.appendChild(el('span', '同じ機種', 'note')); } else cell(p, g, r.cheap);
+      money(tr.querySelector('.hs-d'), same ? 0 : r.cheap.t - r.best.t);
+      sb += r.best.t; sp += r.cheap.t; bb += r.best.m[3]; bp += r.cheap.m[3];
+    });
+    money(box.querySelector('.hs-sb'), sb, '本体 ' + yen(bb));
+    money(box.querySelector('.hs-sp'), sp, '本体 ' + yen(bp));
+    money(box.querySelector('.hs-sd'), sp - sb);
+    var lb = document.getElementById('hs-lb'), lc = document.getElementById('hs-lc');
+    if (lb) lb.textContent = yen(sb);
+    if (lc) lc.textContent = yen(sp);
+  }
+  rows.forEach(function (tr) {
+    var sel = tr.querySelector('select');
+    sel.hidden = false;
+    sel.addEventListener('change', draw);
+  });
+  if (any) {
+    var s = document.getElementById('hs-saved'), c = box.querySelector('.hs-cond');
+    if (s) s.hidden = false;
+    if (c) c.hidden = true;
+  }
+  draw();
+})();
