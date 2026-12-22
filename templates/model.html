@@ -124,7 +124,7 @@
 <section>
 <h2>スペック</h2>
 <table class="spec">
-  <tr><th>メーカー</th><td>{{ m.maker }}</td></tr>
+  <tr><th>メーカー</th><td>{% if m.maker_page %}{{ m.maker }}（<a href="../{{ m.maker_page }}">{{ m.maker }}の{{ g.name }}一覧</a>）{% else %}{{ m.maker }}{% endif %}</td></tr>
   <tr><th>型番</th><td>{{ m.model }}</td></tr>
   {% for sp in g.specs %}{% if m[sp.key] is not none and m[sp.key] != "" %}
   <tr><th>{{ sp.label }}</th><td>{{ m[sp.key]|num }}{{ sp.unit }}{% if sp.key == g.class_field and m.cls and m.cls.short %}（{{ m.cls.short }}）{% endif %}</td></tr>

@@ -44,6 +44,9 @@
 </section>
 {% endif %}
 {% include "_seen.html" %}
+{% if makers %}
+<nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span>{% for x in makers %}<a href="maker/{{ x.slug }}.html">{{ x.name }}<small>{{ x.n }}</small></a>{% endfor %}</nav>
+{% endif %}
 {% if related %}
 <nav class="related" aria-label="関連するランキング"><span>あわせて比べる</span>{% for x in related %}<a href="{{ root }}{{ x.id }}/index.html">{{ icon(x.id) }}{{ x.name }}</a>{% endfor %}</nav>
 {% endif %}

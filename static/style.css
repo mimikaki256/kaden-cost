@@ -289,6 +289,9 @@ h2.sub { margin-top: 24px; font-size: 16px; }
 .related a:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-50); }
 .related .gicon { width: 26px; height: 26px; border-radius: 999px; }
 .related .gicon svg { width: 17px; height: 17px; }
+/* ジャンルのトップ：メーカー別のページへのリンク（数字は価格のある機種の数） */
+.related.mkrs a { padding: 4px 12px; gap: 4px; }
+.related.mkrs a small { color: var(--muted); font-size: 12px; }
 
 /* サイトのトップ */
 .hero { padding: 26px 0 0; }

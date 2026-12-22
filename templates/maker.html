@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_rows.html" import legend %}
+{% from "_rankrow.html" import rank_row with context %}
+{# メーカー別のページ。順位は同じ区分の全メーカーの中での総額の順位（区分ページと同じ）。金額は初期値の単価・年数のまま（recalc.js は読み込まない） #}
+{% block title %}{{ mk.name }}の{{ g.name }} {{ en.cost }}比較｜本体＋{{ years }}年の{{ en.cost }}の総額が安い順｜{{ site.site_name }}{% endblock %}
+{% block description %}{% set b = mk.classes|map(attribute=1)|map("first")|sort(attribute="rank")|first %}{{ mk.name }}の{{ g.name }}{{ mk.n|yen }}機種を、本体最安値＋{{ years }}年分の{{ en.cost }}{% if usage and usage.water_field %}・水道代{% endif %}の総額で{{ g.class_name }}ごとに比較。{{ b.cls.label }}の{{ b.model }}は{{ years }}年総額{{ b.total|yen }}円（全メーカーで{{ b.rank }}位）。価格は毎日自動更新。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {{ mk.name }}</p>
+<div class="phead">{{ icon(g.id) }}<div><h1>{{ mk.name }}の{{ g.name }} {{ en.cost }}比較ランキング</h1>
+<ul class="chips"><li>価格のある<b>{{ mk.n|yen }}</b>機種</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
+<p class="muted">順位は同じ{{ g.class_name }}の全メーカーの中での総額の順位です（単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}・{{ years }}年で計算。条件を変えるときは{{ g.class_name }}のランキングで）。</p>
+{% set cost_word = en.cost ~ "＋水道代" if usage and usage.water_field else en.cost %}
+{% for c, xs in mk.classes %}
+<section class="cls" id="{{ c.id }}">
+  <h2>{{ c.label }}{% if c.fit %} {{ c.fit }}{% endif %}<span class="count">{{ mk.name }} {{ xs|length }}機種（全{{ c.ranked|length }}機種中）</span></h2>
+  {% if loop.first %}{{ legend(cost_word, years, mk.classes|map(attribute=1)|sum(start=[])|selectattr("pop_rank")|list) }}{% endif %}
+  {% set shown = xs[:top_n] %}
+  {% set bar_max = shown|map(attribute="total")|max %}
+  <div class="tablewrap">
+  <table class="rank">
+    <thead><tr><th>総額の順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r">{{ years }}年総額</th></tr></thead>
+    <tbody>
+    {% for m in shown %}
+    {{- rank_row(m, m.rank, bar_max, cost_word, loop.first and c is sameas mk.classes[0][0]) }}
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="more-link"><a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}の全メーカー{{ c.ranked|length }}機種のランキング →</a>{% if xs|length > top_n %}<br><small class="muted">{{ mk.name }}のほか{{ xs|length - top_n }}機種も載っています</small>{% endif %}</p>
+</section>
+{% endfor %}
+{% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
+{% endblock %}

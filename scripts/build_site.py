@@ -21,6 +21,7 @@ import os
 import re
 import shutil
 import subprocess
+import unicodedata
 import statistics
 import urllib.parse
 from pathlib import Path
@@ -49,6 +50,37 @@ GUIDE_MIN = 2  # 価格のある機種がこれ未満の区分は、選び方の
 KAIKAE_MIN_RATE = 0.05  # 買い替え：年間電気代の変化がこの割合未満なら「ほとんど変わらない」
 HALF_MIN = 10  # 「安い半分と高い半分」の比較に使う区分の最小機種数
 DEFAULT_RATE = 31  # 電気料金単価の初期値（円/kWh）
+MAKER_MIN = 5  # メーカー別のページ（<ジャンル>/maker/<メーカー>.html）：価格のある機種がこれ未満のメーカーは作らない
+MAKER_TOP_N = 20  # メーカー別のページ：区分ごとに載せる機種の数（総額の安い順。残りは区分ページで）
+# メーカー別のページのURLに使う名前。英字のメーカー名は小文字にして記号をハイフンにする。
+# ここにない日本語のメーカー名はページを作らない（ビルドのログに出るので、出たら足す）
+MAKER_SLUGS = {
+    "パナソニック": "panasonic", "東芝": "toshiba", "三菱電機": "mitsubishi", "シャープ": "sharp", "日立": "hitachi",
+    "ハイセンス": "hisense", "ハイアール": "haier", "アイリスオーヤマ": "irisohyama", "ヤマダホールディングス": "yamada",
+    "ニトリ": "nitori", "インタックSPS": "intac", "ツインバード": "twinbird", "ウィンコド": "wincod", "山善": "yamazen",
+    "エスケイジャパン": "skjapan", "アズマ": "azuma", "ダイキン工業": "daikin", "ゼネラル": "fujitsu-general",
+    "コロナ": "corona", "三菱重工": "mhi", "ソニー": "sony", "ユニテク": "unitech", "三ツ星貿易": "mitsuboshi",
+    "日本ゼネラル・アプラィアンス": "nga", "タイガー魔法瓶": "tiger", "アサヒ衛陶": "asahi-eito", "ジャニス": "janis",
+    "ドウシシャ": "doshisha", "ホタルクス": "hotalux", "オーデリック": "odelic", "大光電機": "daiko",
+    "コイズミ": "koizumi-lighting", "ビックアイデア": "bigidea", "レインボー合同会社": "rainbow", "長府製作所": "chofu",
+    "APEX、QUALL": "apex-quall", "セキスイ": "sekisui", "ハウステック": "housetec", "リンナイ": "rinnai", "パロマ": "paloma",
+}
+
+
+def maker_key(name):
+    """メーカー名の全角・半角の違いをなくした比較用の名前（「ＡＱＵＡ」と「AQUA」を同じにする）"""
+    return unicodedata.normalize("NFKC", name).strip()
+
+
+def maker_slug(name):
+    """メーカー名 → URLに使う名前（作れなければ None）"""
+    k = maker_key(name)
+    if k in MAKER_SLUGS:
+        return MAKER_SLUGS[k]
+    if k.isascii():
+        s = re.sub(r"[^a-z0-9]+", "-", k.lower()).strip("-")
+        return s or None
+    return None
 
 
 def amazon_url(m, tag=""):
@@ -525,6 +557,29 @@ def contenders(genre, ranked, n):
             if sum(1 for o in keys if o != k and all(a <= b for a, b in zip(o, k))) < n]
 
 
+def maker_groups(classes, warn=None):
+    """メーカー別のページの中身。価格のある機種が MAKER_MIN 以上のメーカーだけ、価格のある機種の多い順。
+    同じURL名になるメーカー名（「maxzen」と「MAXZEN」など）は1つにまとめる。
+    各メーカーの区分ごとの機種は、区分ページの総額の安い順（順位は全メーカーの中での順位 m["rank"]）のまま"""
+    by = {}
+    for c in classes:
+        for m in c["ranked"]:
+            by.setdefault(maker_slug(m["maker"]) or "?" + maker_key(m["maker"]), []).append(m)
+    out = []
+    for slug, ms in by.items():
+        if len(ms) < MAKER_MIN:
+            continue
+        if slug.startswith("?"):
+            if warn is not None:
+                warn.append(slug[1:])
+            continue
+        mine = {id(m) for m in ms}
+        groups = [(c, [m for m in c["ranked"] if id(m) in mine]) for c in classes]
+        out.append({"name": ms[0]["maker"], "slug": slug, "n": len(ms), "classes": [(c, xs) for c, xs in groups if xs]})
+    out.sort(key=lambda x: (-x["n"], x["name"]))
+    return out
+
+
 def popular_models(genre, models, classes, today):
     """人気順（popular.json）のうち、価格が取れている機種を人気順に並べ、同じ区分の総額1位との差 over_best を付ける。
     同じ出品を指す二重の機種（色違いの型番など）は1つにする"""
@@ -612,6 +667,7 @@ def build(genres_dir=None, out=None, only=None):
     home_drops = []  # トップページ用：全ジャンルの値下がりした機種
     per_genre = []  # 解説ページ用
     find = []  # トップページの「型番で探す」用
+    maker_warn = []  # メーカー別のページを作れなかったメーカー名（MAKER_SLUGS にない日本語の名前）
     for g in genres:
         models, classes, drops = prepare_genre(g, today)
         per_genre.append((g, classes))
@@ -645,6 +701,12 @@ def build(genres_dir=None, out=None, only=None):
         top_n = g.get("index_top_n", 10)
         for c in classes:  # 年数などを変えたときに recalc.js が入れ替える、隠しておく行
             c["more"] = contenders(g, c["ranked"], top_n)
+        # メーカー別のページ（価格のある機種が MAKER_MIN 以上のメーカーだけ）。機種ページのメーカー名からもリンクする
+        makers = maker_groups(classes, maker_warn)
+        mk_slugs = {x["slug"] for x in makers}
+        for m in models:
+            s_ = maker_slug(m["maker"])
+            m["maker_page"] = f"maker/{s_}.html" if s_ in mk_slugs else None
         # 関係の深いジャンル（genre.json の related。ないジャンルは無視）
         related = [x for r in g.get("related", []) for x in genres if x.id == r]
         # 年数・単価を変えたときだけ要る隠しの行は別のファイルにする（ジャンルのトップを軽くするため。recalc.js が読み込む）
@@ -655,7 +717,7 @@ def build(genres_dir=None, out=None, only=None):
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
-              related=related,
+              related=related, makers=makers,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -681,6 +743,12 @@ def build(genres_dir=None, out=None, only=None):
                   js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
                   pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]),
                   root="../../", groot="../", top_n=10**6, full=True, ld=ld)
+        for mk in makers:
+            mkpath = f"{gid}/maker/{mk['slug']}.html"
+            write(mkpath, "maker.html", **gctx, mk=mk, top_n=MAKER_TOP_N, root="../../", groot="../",
+                  ld=[breadcrumb_ld(base, [top, gcrumb, (f"{mk['name']}の{g['name']}", mkpath)])]
+                  + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{mk['name']}の{c['label']}の{g['name']} 総額の安い順")
+                     for c, xs in mk["classes"]])
         # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
         def cost_key(x):
             k = [x["latest"]["price"], x["annual_kwh"]] + ([x["kwh_per_use"], x["water_per_use"]] if usage else [])
@@ -723,6 +791,9 @@ def build(genres_dir=None, out=None, only=None):
         urls += ([f"{gid}/"] if priced else []) + ([f"{gid}/{GUIDE}"] if gd else []) \
             + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
             + [f"{gid}/models/{m['slug']}.html" for m in models if m["latest"]]
+        urls += [f"{gid}/maker/{mk['slug']}.html" for mk in makers]
+        for mk in makers:
+            lastmod[f"{gid}/maker/{mk['slug']}.html"] = max(m["latest"]["date"] for _, xs in mk["classes"] for m in xs)
         # サイトマップの lastmod：機種＝最新の価格の日付、区分・ジャンル＝その中の最大
         for m in models:
             if m["latest"]:
@@ -813,6 +884,8 @@ def build(genres_dir=None, out=None, only=None):
         pub = site["adsense_client"].removeprefix("ca-")
         (out / "ads.txt").write_text(f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
+    if maker_warn:
+        print("メーカー別のページを作れなかったメーカー（MAKER_SLUGS に足す）:", "、".join(sorted(set(maker_warn))))
     print(f"ビルド完了 → {out}")
 
 
