@@ -915,7 +915,9 @@ def build(genres_dir=None, out=None, only=None):
                  for c in classes if c["ranked"]])
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
+            # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
             write(gpath, "guide.html", **gctx, root="../", groot="",
+                  sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):
             cpath = f"{gid}/class/{c['id']}.html"
