@@ -22,6 +22,7 @@
 <form class="filter" id="filter" data-top="{{ '' if full else top_n }}" onsubmit="return false">
   <span class="cap">絞り込み</span>
   <select id="f-mk" aria-label="メーカー"><option value="">全メーカー</option></select>
+  {% if full %}<label>型番<input type="search" id="f-q" class="fq" autocomplete="off" spellcheck="false" placeholder="一部でも" aria-label="型番で絞り込む"></label>{% endif %}
   <label>本体<input type="number" id="f-max" inputmode="numeric" min="0" step="1000" placeholder="上限なし" aria-label="本体価格の上限">円以下</label>
   {% for i, all, opts in filters %}<select class="f-sp" data-i="{{ i }}" autocomplete="off" aria-label="{{ all }}"><option value="">{{ all }}</option>{% for x in opts %}<option>{{ x }}</option>{% endfor %}</select>
   {% endfor %}
