@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% block title %}{{ c.label }}の{{ g.name }}{% if c.fit %}（{{ c.fit }}）{% endif %} {{ en.cost }}比較｜本体＋{{ years }}年の{{ en.cost }}の総額ランキング｜{{ site.site_name }}{% endblock %}
+{# title が60字を超える区分（区分名の長い電球・エコキュートなど）は、後ろを「○年総額ランキング」に縮める #}
+{% block title %}{% set h %}{{ c.label }}の{{ g.name }}{% if c.fit %}（{{ c.fit }}）{% endif %} {{ en.cost }}比較{% endset %}{% set t %}{{ h }}｜本体＋{{ years }}年の{{ en.cost }}の総額ランキング｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ h }}｜{{ years }}年総額ランキング｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
 {% block description %}{{ c.label }}の{{ g.name }}{% if c.fit %}（{{ c.fit }}）{% endif %}を、本体最安値＋{{ years }}年分の{{ en.cost }}{% if usage and usage.water_field %}・水道代{% endif %}で比較したランキング。{% if c.ranked %}{% set b = c.ranked[0] %}価格のある{{ c.ranked|length }}機種中、{{ years }}年総額の1位は{{ b.maker }} {{ b.model }}（{{ b.total|yen }}円）。{% endif %}価格は毎日自動更新。{% endblock %}
 {% block head %}{% if not c.ranked %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 {% block main %}
@@ -16,6 +17,7 @@
 {% include "_controls.html" %}
 {% include "_ranking.html" %}
 {% include "_seen.html" %}
+{% if sc_url %}<p class="guide-link"><a href="{{ root }}{{ sc_url }}">{{ c.label }}の本体価格と{{ en.cost }}の図｜{{ c.ranked|length|yen }}機種を点で見る ›</a></p>{% endif %}
 {% if c_makers %}
 <nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span>{% for x, n in c_makers %}<a href="../maker/{{ x.slug }}.html#{{ c.id }}">{{ x.name }}<small>{{ n }}</small></a>{% endfor %}</nav>
 {% endif %}

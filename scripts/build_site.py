@@ -888,6 +888,9 @@ def build(genres_dir=None, out=None, only=None):
             m["maker_cls_n"] = n_ if n_ and n_ > 1 else None
         # 関係の深いジャンル（genre.json の related。ないジャンルは無視）
         related = [x for r in g.get("related", []) for x in genres if x.id == r]
+        # 本体価格と電気代の図（SCATTER）へのリンク。図に出る区分（価格のある機種が SCATTER_MIN 以上）だけ、#ジャンル/区分 で開く
+        sc_cls = {c["id"] for c in classes if len(c["ranked"]) >= SCATTER_MIN} if base_ctx.get("scatter") else set()
+        sc_genre = f"{SCATTER}#{gid}" if sc_cls else None
         # 年数・単価を変えたときだけ要る隠しの行は別のファイルにする（ジャンルのトップを軽くするため。recalc.js が読み込む）
         has_more = any(c["ranked"] and c["more"] for c in classes)
         if has_more:
@@ -896,7 +899,7 @@ def build(genres_dir=None, out=None, only=None):
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
-              related=related, makers=makers,
+              related=related, makers=makers, sc_url=sc_genre,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -921,6 +924,7 @@ def build(genres_dir=None, out=None, only=None):
             # 区分ページの下部の「メーカー別」（この区分に価格のある機種があるメーカーのページの、この区分の見出しへ）
             c_makers = sorted(((x, len(xs)) for x in makers for cc, xs in x["classes"] if cc is c), key=lambda t: -t[1])
             write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers,
+                  sc_url=f"{SCATTER}#{gid}/{c['id']}" if c["id"] in sc_cls else None,
                   js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
                   pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]),
                   root="../../", groot="../", top_n=10**6, full=True, ld=ld)
