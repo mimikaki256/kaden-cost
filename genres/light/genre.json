@@ -51,6 +51,7 @@
     "accessory_price_max": 3000,
     "body_pattern": "\\d\\s*畳",
     "min_price": 2000,
+    "strict_suffix": true,
     "exclude_shops": ["リサイクル", "セカンドストリート", "2nd STREET", "お宝", "リユース", "中古", "買取"],
     "outlier_ratio": 0.7,
     "outlier_min_count": 3

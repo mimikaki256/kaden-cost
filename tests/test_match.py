@@ -980,3 +980,14 @@ _m62 = {"maker": "ZOJIRUSHI", "model": "NW-JY18", "variants": "NW-JY18", "capaci
 assert not _mg41(_h62("象印 炊飯器用 1升用 NW-JW18 NW-JX18 NW-JY18 なべ B580-6B", 26269), _m62, _gs["rice"])
 assert _mg41(_h62("象印 炊飯器 圧力IH 1升 NW-JY18-BA", 2000), _m62, _gs["rice"])
 print("OK62")
+
+# 照明：取り込みで「-LC」「-HL」などの2文字の枝番を除いた型番は、別の枝番（-DLD・-U2）の出品に使わない（2026-12-23。
+# NLEH10002E（登録は調光・調色の -LC）に調光だけの NLEH10002E-DLD、SCL20N（-HL）に別の機種 SCL20N-U2 の価格が付いていた）
+_m63 = {"maker": "東芝", "model": "NLEH10002E", "variants": "NLEH10002E-LC", "tatami": "～10畳", "annual_kwh": 69.8}
+assert not _mg41(_h42("東芝 LEDシーリングライト 10畳用 調光 NLEH10002E-DLD 1個", 11308), _m63, _gs["light"])
+assert _mg41(_h42("東芝 LEDシーリングライト 10畳用 調光・調色 NLEH10002E-LC", 12800), _m63, _gs["light"])
+assert _mg41(_h42("東芝 LEDシーリングライト 10畳用 調光 NLEH10002E-DLD 1個", 11308),
+             dict(_m63, model="NLEH10002E-DLD", variants="NLEH10002E-DLD"), _gs["light"])
+_m63b = {"maker": "アイリスオーヤマ", "model": "SCL20N", "variants": "SCL20N-HL", "tatami": "～8畳", "annual_kwh": 32.2}
+assert not _mg41(_h42("IRIS OHYAMA アイリスオーヤマ SCL20N-U2 LED小型シーリングライト 薄形タイプ 2000lm 昼白色", 3135), _m63b, _gs["light"])
+print("OK63")
