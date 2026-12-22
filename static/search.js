@@ -20,9 +20,10 @@
         rows = [];
         d.forEach(function (g) {
           g.m.forEach(function (x) {
-            rows.push({ url: g.id + '/models/' + (x[4] || slug(x[1])) + '.html', maker: g.mk[x[0]], model: x[1],
-              genre: g.name + (x[2] < 0 ? '' : '・' + g.c[x[2]]), price: x[3],
-              n: norm(x[1]), v: (x[5] || []).map(norm), k: norm(g.mk[x[0]] + g.name) });
+            // x = [メーカーの番号, 型番, 区分の番号, 本体最安値, 年間の費用, 区分の中の総額の順位, slug, 色違いなどの型番]
+            rows.push({ url: g.id + '/models/' + (x[6] || slug(x[1])) + '.html', maker: g.mk[x[0]], model: x[1],
+              genre: g.name + (x[2] < 0 ? '' : '・' + g.c[x[2]]), price: x[3], ac: x[4], rk: x[5], cw: g.cw,
+              n: norm(x[1]), v: (x[7] || []).map(norm), k: norm(g.mk[x[0]] + g.name) });
           });
         });
       }).catch(function (e) { loading = null; throw e; });
@@ -84,15 +85,18 @@
       list.textContent = '';
       if (!hits) { msg.textContent = '2文字以上入れてください'; return; }
       msg.textContent = !hits.length ? '見つかりませんでした。型番の一部だけでも探せます'
-        : hits.length > MAX ? hits.length.toLocaleString('ja-JP') + '機種のうち' + MAX + '機種を表示（金額は本体の最安値）。続きを入れると絞れます'
-        : hits.length + '機種（金額は本体の最安値）';
+        : hits.length > MAX ? hits.length.toLocaleString('ja-JP') + '機種のうち' + MAX + '機種を表示。続きを入れると絞れます'
+        : hits.length + '機種';
+      if (hits.length) msg.textContent += '（右は本体の最安値と、初期値の単価で計算した年間の費用）';
       hits.slice(0, MAX).forEach(function (r) {
         var li = document.createElement('li'), a = document.createElement('a'), nm = el('span', '', 'fm');
         a.href = r.url;
-        nm.appendChild(el('small', r.maker + '｜' + r.genre));
+        var fp = r.price ? el('span', r.price.toLocaleString('ja-JP') + '円', 'fp') : el('span', '価格なし', 'fp none');
+        nm.appendChild(el('small', r.maker + '｜' + r.genre + (r.rk ? '・総額' + r.rk + '位' : '')));
         nm.appendChild(el('b', r.model));
         a.appendChild(nm);
-        a.appendChild(r.price ? el('span', r.price.toLocaleString('ja-JP') + '円', 'fp') : el('span', '価格なし', 'fp none'));
+        fp.appendChild(el('small', r.cw + ' 年' + r.ac.toLocaleString('ja-JP') + '円', 'fa'));
+        a.appendChild(fp);
         li.appendChild(a);
         list.appendChild(li);
       });

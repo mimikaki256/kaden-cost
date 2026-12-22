@@ -690,19 +690,22 @@ def page_filters(genre, models):
 
 def find_data(genre, models):
     """トップの「型番で探す」（static/search.js）用の1ジャンル分。
-    機種は [メーカーの番号, 型番, 区分の番号, 本体最安値（なければ0）, slug, 色違いなどの型番]。
+    機種は [メーカーの番号, 型番, 区分の番号, 本体最安値（なければ0）, 年間の費用（初期値の単価で計算、円）,
+    区分の中の総額の順位（なければ0）, slug, 色違いなどの型番]。
     slug は型番から同じものを作れないときだけ、色違いは型番の後ろに記号を足しただけでないものだけ入れる"""
     mks = sorted({m["maker"] for m in models})
     cids = [c["id"] for c in genre["classes"]]
     rows = []
     for m in models:
         row = [mks.index(m["maker"]), m["model"], cids.index(m["cls"]["id"]) if m["cls"] else -1,
-               m["latest"]["price"] if m["latest"] else 0]
+               m["latest"]["price"] if m["latest"] else 0, round(m["annual_cost"]), m["rank"] or 0]
         simple = re.sub(r"[^a-z0-9]+", "-", m["model"].lower()).strip("-") if m["model"].isascii() else None
         slug = "" if m["slug"] == simple else m["slug"]
         vs = [v for v in (m.get("variants") or "").split() if not normalize(v).startswith(normalize(m["model"]))]
         rows.append(row + ([slug, vs] if vs else [slug] if slug else []))
-    return {"id": genre.id, "name": genre["name"], "mk": mks, "c": [re.sub("（.*?人.*?）", "", c["label"]) for c in genre["classes"]], "m": rows}
+    usage = genre.get("usage")
+    cw = energy_of(genre)["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")
+    return {"id": genre.id, "name": genre["name"], "cw": cw, "mk": mks, "c": [re.sub("（.*?人.*?）", "", c["label"]) for c in genre["classes"]], "m": rows}
 
 
 def home_top_drops(pairs, n=HOME_DROPS, per_genre=HOME_DROPS_PER_GENRE):
