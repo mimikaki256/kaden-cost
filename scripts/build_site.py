@@ -59,6 +59,7 @@ GUIDE_MIN = 2  # 価格のある機種がこれ未満の区分は、選び方の
 KAIKAE_MIN_RATE = 0.05  # 買い替え：年間電気代の変化がこの割合未満なら「ほとんど変わらない」
 HALF_MIN = 10  # 「安い半分と高い半分」の比較に使う区分の最小機種数
 DEFAULT_RATE = 31  # 電気料金単価の初期値（円/kWh）
+FLIP_RATES = (25, DEFAULT_RATE, 40)  # 逆転のページの「単価で1位は変わるか」で比べる電気料金単価（円/kWh）
 MAKER_MIN = 5  # メーカー別のページ（<ジャンル>/maker/<メーカー>.html）：価格のある機種がこれ未満のメーカーは作らない
 MAKER_TOP_N = 20  # メーカー別のページ：区分ごとに載せる機種の数（総額の安い順。残りは区分ページで）
 # メーカー別のページのURLに使う名前。英字のメーカー名は小文字にして記号をハイフンにする。
@@ -369,6 +370,27 @@ def reversal_data(per_genre, cr_cats):
     example = max(ac, key=lambda r: r["saving"]) if ac else (rows[0] if rows else None)
     return {"rows": rows, "halves": halves, "n_cmp": n_cmp, "spreads": spreads, "example": example,
             "n_halves_rev": sum(1 for x in halves if x["cheap_cost"] > x["dear_cost"])}
+
+
+def rate_flip_data(per_genre, rates=FLIP_RATES):
+    """解説ページ用：電気料金単価を rates に変えたとき、区分ごとの総額1位（価格のある機種が2以上の区分）が入れ替わるか。
+    総額＝本体最安値＋（年間消費電力量×単価＋水道代）×使用年数（年数・回数・水道単価は初期値）"""
+    rows, n = [], 0
+    for g, classes in per_genre:
+        years = g["default_years"]
+        for c in classes:
+            r = c["ranked"]
+            if len(r) < 2:
+                continue
+            n += 1
+            tops = []
+            for rate in rates:
+                tot = lambda m: m["latest"]["price"] + (m["annual_kwh"] * rate + (m["annual_water_cost"] or 0)) * years
+                b = min(r, key=tot)  # 同じ総額なら、初期値の単価での順位が上の機種
+                tops.append({"rate": rate, "m": b, "total": tot(b)})
+            if len({t["m"]["slug"] for t in tops}) > 1:
+                rows.append({"g": g, "c": c, "tops": tops, "years": years})
+    return {"rows": rows, "n": n, "rates": rates}
 
 
 def guide_data(classes):
@@ -978,7 +1000,8 @@ def build(genres_dir=None, out=None, only=None):
     # 本体が安いのにトータルで高くつく理由（解説。数字はすべてこのサイトのデータから）
     # 電気代の解説なので、ガス代で計算するジャンル（energy のあるもの）は入れない
     rv = reversal_data([t for t in per_genre if not energy_of(t[0])["gas"]], cats)
-    write(REVERSAL, "reversal.html", root="", rv=rv, rate=DEFAULT_RATE,
+    rf = rate_flip_data([t for t in per_genre if not energy_of(t[0])["gas"]])
+    write(REVERSAL, "reversal.html", root="", rv=rv, rf=rf, rate=DEFAULT_RATE,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("トータルコストが逆転する理由", REVERSAL)])])
     urls.append(REVERSAL)
     # 買い替えると電気代はいくら変わるか（data/kaikae.json は scripts/make_kaikae.py で作る）
