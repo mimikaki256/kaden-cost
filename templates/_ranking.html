@@ -2,7 +2,7 @@
 {% from "_rankrow.html" import rank_row with context %}
 {% for c in classes %}
 <section class="cls" id="{{ c.id }}">
-  <h2>{{ c.label }}<span class="count">価格あり{{ c.ranked|length }}機種</span></h2>
+  <h2>{{ c.label }}{% if c.fit %} {{ c.fit }}{% endif %}<span class="count">価格あり{{ c.ranked|length }}機種</span></h2>
   {% set cost_word = en.cost ~ "＋水道代" if usage and usage.water_field else en.cost %}
   {% if c.ranked|length >= 2 %}{{ top_cards(c, g, groot, years, c is sameas classes[0]) }}{% endif %}
   {% if c.ranked %}{{ legend(cost_word, years, c.popular) }}{% endif %}
