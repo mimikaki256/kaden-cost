@@ -112,9 +112,6 @@ def read_rows(genre, path, all_dates=False):
         if cfg.get("include_pattern") and not re.search(cfg["include_pattern"], row[COMMON["model"]].strip()):
             continue
         listed = jdate(row.get(COMMON["listed_on"]))
-        if since and (not listed or listed < since):
-            skipped += 1
-            continue
         r = {"maker": row[COMMON["maker"]].strip(), "model": re.sub(r"\s+", "", unicodedata.normalize("NFKC", row[COMMON["model"]]).translate(DASHES)).upper(),
              "nickname": row.get(COMMON["nickname"], "").replace("　", " ").strip(),
              "stars": to_num(row.get(COMMON["stars"]), "float"), "listed_on": listed}
@@ -137,7 +134,18 @@ def read_rows(genre, path, all_dates=False):
         if not r["model"] or r["annual_kwh"] is None or r[genre["class_field"]] is None:
             continue
         out.append(r)
-    return out, skipped
+    # 派生機種（左開き・色違いなど）は掲載日が空のことがある（冷蔵庫 GR-A41GXHL）。同じメーカーで値がすべて同じ
+    # 掲載日のある行（代表機種）の掲載日を使う。見つからなければ、これまでどおり掲載日なしとして扱う
+    vals = lambda r: (r["maker"],) + tuple(r.get(k) for k in field_keys(cfg))
+    dated = {}
+    for r in out:
+        if r["listed_on"]:
+            dated[vals(r)] = max(dated.get(vals(r), ""), r["listed_on"])
+    for r in out:
+        if not r["listed_on"]:
+            r["listed_on"] = dated.get(vals(r))
+    kept = [r for r in out if not since or (r["listed_on"] and r["listed_on"] >= since)]
+    return kept, skipped + len(out) - len(kept)
 
 
 def drop_old_conflicts(genre, path, rows):
