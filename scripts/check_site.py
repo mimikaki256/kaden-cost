@@ -98,6 +98,8 @@ def main():
             noindex.add(r)
         body = strip_code(s)
         ids[r] = set(ID.findall(body))
+        # 機種ページの順位の札の行き先 #r-<slug> は、行の id ではなく data-slug を recalc.js の jumpRow が探す
+        ids[r] |= {"r-" + x for x in re.findall(r'<tr data-slug="([^"]+)"', body)}
         for k in check_page(body):
             bad(k, r)
         if r not in noindex and r != "404.html":
