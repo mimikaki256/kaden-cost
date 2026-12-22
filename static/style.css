@@ -198,6 +198,9 @@ table.rank td.ac { color: var(--ink2); }
 .amzmini { display: inline-block; margin-top: 4px; font-size: 11px; color: var(--muted); text-decoration: none; border: 1px solid var(--line2); border-radius: 999px; padding: 0 9px; line-height: 1.9; white-space: nowrap; }
 .amzmini:hover { color: var(--ink); border-color: var(--ink2); }
 .amzmini.yh { color: var(--brand-d); border-color: var(--brand); font-weight: 700; }
+/* 「で見る」「で比べる」は要素を増やさないよう CSS で足す（スマホでは消す。読み上げは aria-label） */
+.amzmini.yh::after { content: "で見る"; }
+.amzmini.cm::after { content: "で比べる"; }
 /* 総額の内訳の棒（本体＋電気代）：1機種2行のうちの2行目 */
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 10px; font-size: 12px; color: var(--ink2); }
 .legend .bk { flex-basis: 100%; line-height: 1.6; }
@@ -396,7 +399,8 @@ table.heat-bands td, table.heat-bands th { white-space: nowrap; }
   table.rank td.name a { display: block; padding: 6px 0; margin: -6px 0; }
   .amzmini { line-height: 2.4; }
   .genres > section.genre { padding: 18px 14px 14px; }
-  table.rank th.hide-sp, table.rank td.hide-sp, table.nums .hide-sp, .amzmini .hide-sp { display: none; }
+  table.rank th.hide-sp, table.rank td.hide-sp, table.nums .hide-sp { display: none; }
+  .amzmini.yh::after, .amzmini.cm::after { content: none; }
   table.rank th, table.rank td { padding: 9px 5px; font-size: 12.5px; }
   table.rank td.no { width: 2.4em; }
   table.rank tr[data-slug] td.no, table.near td.no { width: 58px; padding: 9px 3px 9px 7px; }
