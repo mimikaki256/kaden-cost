@@ -670,7 +670,7 @@ def build(genres_dir=None, out=None, only=None):
             cpath = f"{gid}/class/{c['id']}.html"
             ld = [breadcrumb_ld(base, [top, gcrumb, (c["label"], cpath)])]
             if c["ranked"]:
-                ld.append(itemlist_ld(base, gid, c["ranked"], f"{c['label']}の{g['name']} トータルコストランキング"))
+                ld.append(itemlist_ld(base, gid, c["ranked"], f"{c['label']}の{g['name']} 総額ランキング"))
             if c["ranked"]:
                 priced_cls.add(f"{gid}/{c['id']}")
             # となりの区分（genre.json の classes の並び順で前後）へのリンク。価格のある機種がない区分は飛ばす（空のページに案内しない）

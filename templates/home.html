@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
 {% from "_rows.html" import photo %}
+{% block title %}家電の電気代比較｜本体価格＋電気代の総額で本当に安い機種がわかる｜{{ site.site_name }}{% endblock %}
 {% block description %}{{ site.site_tagline }}。{% for s in summary %}{{ s.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}を、本体の最安値（毎日自動更新）と国の省エネデータから計算した電気代の合計で比較。{% endblock %}
 {% block main %}
 <section class="hero">
