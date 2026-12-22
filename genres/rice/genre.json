@@ -116,6 +116,7 @@
     "ウチブタ"
     ],
     "accessory_price_max": 15000,
+    "exclude_categories": [26269],
     "min_price": 3000,
     "min_price_per_class_unit": 4000,
     "exclude_shops": [
@@ -133,7 +134,7 @@
   "catalog_csv": {
     "number": 17,
     "listed_since": "2024-01-01",
-    "older_models": ["JBH-G101", "JBH-G102W", "JBH-G181", "JBH-G182W", "JBS-A055KM", "JBS-A055WM", "JBS-B055KL", "JJ-M32B", "JPD-G060KP", "JPD-G060WG", "JPF-G055KL", "JPI-X100KX", "JPI-X100WX", "JPI-X180KX", "JPV-C100KG", "JPV-C180KG", "JPW-T100", "KRC-ICA50", "KRC-MGA30", "KS-CF05D", "KS-HF05", "KS-HF10B", "KS-S10J", "NL-BE05", "NL-DB10", "NL-DB18", "NL-DT10", "NL-DT18", "NP-XB10", "NP-XB18", "NS-NH05", "NW-YA10", "RB-65B", "RC-10HR", "RC-5MFM", "RC-5XT", "RC-IF50", "RC-PC30", "RC-PD10", "SRC-35", "SRC-55", "YJB-300"],
+    "older_models": ["JBH-G101", "JBH-G102W", "JBH-G181", "JBH-G182W", "JBS-A055KM", "JBS-A055WM", "JBS-B055KL", "JJ-M32B", "JPD-G060KP", "JPD-G060WG", "JPF-G055KL", "JPI-X100KX", "JPI-X100WX", "JPI-X180KX", "JPV-C100KG", "JPV-C180KG", "JPW-S180", "JPW-T100", "KRC-ICA50", "KRC-MGA30", "KS-CF05D", "KS-HF05", "KS-HF10B", "KS-S10J", "NL-BE05", "NL-DB10", "NL-DB18", "NL-DT10", "NL-DT18", "NP-XB10", "NP-XB18", "NS-NH05", "NW-VE18", "NW-YA10", "NW-YA18", "RB-65B", "RC-10HR", "RC-5MFM", "RC-5XT", "RC-IF50", "RC-PC30", "RC-PD10", "SRC-35", "SRC-55", "YJB-300"],
     "fields": {
       "capacity_l": "最大炊飯容量(L)",
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",

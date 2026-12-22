@@ -402,6 +402,11 @@ def is_multi_pack(name):
     return bool(_MULTI_PACK.search(unicodedata.normalize("NFKC", name).upper()))
 
 
+def in_category(h, ids):
+    """出品のカテゴリ（genreCategory の id）が ids のどれかなら True。炊飯器の「炊飯器部品、アクセサリー」（26269）の内釜は2万円台もあり、付属品の価格の上限では外せないため"""
+    return str((h.get("genreCategory") or {}).get("id", "")) in {str(i) for i in ids}
+
+
 def matching_for_genre(hits, m, genre, known=None, recent_low=None):
     """genre.json の search 設定で matching を呼ぶ"""
     s = search_for(m, genre)
@@ -411,6 +416,8 @@ def matching_for_genre(hits, m, genre, known=None, recent_low=None):
         hits = [h for h in hits if not is_multi_pack(h.get("name", ""))]
     if s.get("max_liters_ratio"):
         hits = [h for h in hits if not is_much_larger(h.get("name", ""), m["capacity_l"], s["max_liters_ratio"])]
+    if s.get("exclude_categories"):
+        hits = [h for h in hits if not in_category(h, s["exclude_categories"])]
     return matching(hits, model_names(m), s.get("exclude_words", []), s.get("accessory_words", []),
                     s.get("accessory_price_max", 0), min_price_for(m, genre), s.get("exclude_shops", []),
                     s.get("outlier_ratio", 0), s.get("outlier_min_count", 3),

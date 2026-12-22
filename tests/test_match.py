@@ -972,3 +972,11 @@ _s61 = [{"key": "capacity_l", "label": "容量", "unit": "L"}, {"key": "annual_k
 _r61 = _sr61(_s61, [{"capacity_l": 365.0, "annual_kwh": 300.0, "ice": "あり", "stars": None, "note": "x"}, {"capacity_l": 0.0, "annual_kwh": 1.0, "ice": ""}])
 assert _r61 == {"sp": [["容量", "L"], ["自動製氷", ""]], "sv": [["365", "あり"], ["0", ""]]}, _r61
 print("OK61")
+
+# 炊飯器：「炊飯器部品、アクセサリー」のカテゴリ（26269）の出品は、2万円を超える内釜でも本体の価格にしない（2026-12-23。NW-JY18 に内釜 B580-6B が一致した）
+_h62 = lambda name, cat, price=21498: [{"name": name, "price": price, "url": "https://example.com/x", "seller": {"name": "店"},
+                                         "genreCategory": {"id": cat, "name": "x"}}]
+_m62 = {"maker": "ZOJIRUSHI", "model": "NW-JY18", "variants": "NW-JY18", "capacity_l": 1.8, "annual_kwh": 120.5}
+assert not _mg41(_h62("象印 炊飯器用 1升用 NW-JW18 NW-JX18 NW-JY18 なべ B580-6B", 26269), _m62, _gs["rice"])
+assert _mg41(_h62("象印 炊飯器 圧力IH 1升 NW-JY18-BA", 2000), _m62, _gs["rice"])
+print("OK62")
