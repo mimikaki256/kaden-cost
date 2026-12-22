@@ -754,3 +754,17 @@ body.has-cmp { padding-bottom: 64px; }
   .nensu table.flip td.r { white-space: nowrap; }
   .nensu table.flip td.r .note { white-space: normal; }
 }
+
+/* 電気代が最も安い機種のページ */
+.lead p.ecojump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.lead p.ecojump a { font-size: 13px; padding: 3px 10px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; text-decoration: none; white-space: nowrap; }
+.lead p.ecojump a:hover { border-color: var(--brand); }
+.eco table.flip td.name .note { display: block; }
+.eco table.flip tr.same { background: var(--brand-50); }
+.eco table.flip tr.same td { background: transparent; }
+@media (min-width: 601px) {
+  .eco table.flip td.r { white-space: nowrap; }
+}
+@media (max-width: 600px) {
+  .eco table.flip tr.same { padding-left: 8px; padding-right: 8px; border-radius: 8px; }
+}

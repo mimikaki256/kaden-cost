@@ -65,6 +65,9 @@ HOME_ENERGY_ON = {"reizouko", "aircon", "tv", "washer", "microwave", "rice", "to
 SCATTER = "kakaku-denkidai.html"  # 本体価格と年間の電気代の図（区分ごとの散布図）のページ
 SCATTER_MIN = 3  # 価格のある機種がこれ未満の区分は、図の選択肢に出さない
 NENSU = "nensu-denkidai.html"  # 家電の使用年数の目安と、その間の電気代（本体価格の何倍か）のページ
+ECO = "denkidai-yasui.html"  # 区分ごとの「電気代が最も安い機種」と総額1位の差（元が取れる年数）のページ
+ECO_TOP = 10  # 総額の上位この数の機種の中から、電気代などが最も安い機種を選ぶ（本体が飛び抜けて高い機種を外すため。ジャンルのトップの上位10機種と同じ）
+ECO_FAR = 30  # 差額を取り戻すのにこの年数以上かかるときは、年数を出さない（recalc.js の FAR と同じ値）
 # 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
 TOOLS = "kaisetsu.html"
@@ -583,6 +586,42 @@ def nensu_data(per_genre):
     return {"rows": rows, "n_over": sum(1 for x in rows if x["ratio"] >= 1)}
 
 
+def eco_data(per_genre):
+    """電気代が最も安い機種のページ用：価格のある機種が GUIDE_MIN 以上の区分ごとに、総額（初期値の年数）の上位 ECO_TOP 機種のうち
+    年間の費用（電気代・ガス代＋水道代。初期値）が最も安い機種と総額1位を比べ、本体の差額を年間の費用の差で取り戻す年数。
+    同じ費用なら本体の安い機種。上位に限るのは、本体が何十万円も高い機種が区分の最安の電気代になることがあるため"""
+    out, n, n_same, pays = [], 0, 0, []
+    for g, classes in per_genre:
+        en, usage = energy_of(g), g.get("usage")
+        years = g["default_years"]
+        rows = []
+        for c in classes:
+            r = c["ranked"]
+            if len(r) < GUIDE_MIN:
+                continue
+            n += 1
+            best = r[0]
+            rk, eco = min(enumerate(r[:ECO_TOP], 1), key=lambda t: (t[1]["annual_cost"], t[1]["latest"]["price"]))
+            same = eco["slug"] == best["slug"]
+            dp = eco["latest"]["price"] - best["latest"]["price"]
+            dc = best["annual_cost"] - eco["annual_cost"]
+            pay = dp / dc if not same and dc > 0 else None
+            if same:
+                n_same += 1
+            elif pay is not None:
+                pays.append(pay)
+            rows.append({"c": c, "n": len(r), "best": best, "eco": eco, "rk": rk, "same": same, "dp": dp, "dc": dc, "pay": pay,
+                         "dt": eco["total"] - best["total"]})
+        if rows:
+            out.append({"g": g, "rows": rows, "years": years,
+                        "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+    if len(out) < 2:
+        return None
+    # 総額1位でない区分は、取り戻す年数がいつも使用年数の目安より長い（短ければ総額でも1位になる）
+    return {"genres": out, "n": n, "n_same": n_same, "far": ECO_FAR, "top": ECO_TOP,
+            "med_pay": statistics.median(pays) if pays else None}
+
+
 def set_data(per_genre, pairs):
     """一人暮らしの家電4点のページ（static/kaden_set.js）用：ジャンルごとの全区分の、単価・年数・回数を変えても
     総額1位・本体最安になりうる機種（本体価格・電力量・水量のどれかで勝る機種）だけ。初期値で計算した総額1位・本体最安も付ける"""
@@ -853,6 +892,7 @@ def build(genres_dir=None, out=None, only=None):
                 # 本体価格と電気代の図（価格のある区分がないときは、ビルドの最後で None に戻す）
                 "scatter": SCATTER if genres else None,
                 "nensu": NENSU if genres else None,
+                "eco": ECO if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
                    for sp in SET_PAGES},
                 "tools": TOOLS,
@@ -1128,6 +1168,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[NENSU] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["nensu"] = None
+    # 電気代が最も安い機種と総額1位の差（価格のある区分が2ジャンル以上あるときだけ）
+    ec = eco_data(per_genre)
+    if ec:
+        write(ECO, "eco.html", root="", ec=ec, rate=DEFAULT_RATE,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("電気代が安い機種", ECO)])])
+        urls.append(ECO)
+        lastmod[ECO] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["eco"] = None
     # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
     write(TOOLS, "tools.html", root="", tl=True,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}電気代が安い家電はどれ？ 大きさ別に総額1位と比べて元が取れるか｜{{ site.site_name }}{% endblock %}
+{% block description %}冷蔵庫・エアコン・テレビなど{{ ec.genres|length }}種類の家電の大きさ別に、本体＋電気代の総額の上位{{ ec.top }}機種の中で年間の電気代が最も安い機種と、総額1位の機種を比較。本体の差額を電気代の差で取り戻せる年数がわかります（{{ updated }}時点の最安値）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 電気代が安い機種</p>
+<section class="lead">
+  <h1>電気代が安い機種は、元が取れる？</h1>
+  <p>総額の上位{{ ec.top }}機種のうち電気代などが最も安い機種が、総額でも1位なのは<strong>{{ ec.n }}区分のうち{{ ec.n_same }}区分</strong>。{% if ec.med_pay %}ほかの区分は本体が高く、差額を電気代の差で取り戻すのに中央値で<strong>約{{ "%.0f"|format(ec.med_pay) }}年</strong>かかります{% endif %}（{{ updated }}時点）。</p>
+  <p class="ecojump">{% for x in ec.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}</a>{% endfor %}</p>
+</section>
+
+{% for x in ec.genres %}
+<section class="eco" id="{{ x.g.id }}">
+  <h2>{{ x.g.name }}<span class="count">使用年数の目安 {{ x.years }}年・年間の{{ x.cw }}で比較</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>大きさ</th><th>{{ x.cw }}が最も安い機種<br><span class="note">（総額の上位{{ ec.top }}機種から）</span></th><th>総額1位（{{ x.years }}年）</th><th class="r">本体が高い分</th><th class="r">年間で安い分</th><th class="r">差額を取り戻す</th></tr></thead>
+    <tbody>
+    {% for r in x.rows %}
+    <tr{% if r.same %} class="same"{% endif %}>
+      <td class="name"><a href="{{ x.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</b></a><span class="note">価格のある{{ r.n }}機種</span></td>
+      <td data-l="{{ x.cw }}が最安"><a href="{{ x.g.id }}/models/{{ r.eco.slug }}.html">{{ r.eco.model }}</a><br><span class="note">{{ r.eco.maker }}・本体 {{ r.eco.latest.price|yen }}円<br>年 {{ r.eco.annual_cost|yen }}円・総額{{ r.rk }}位</span></td>
+      {% if r.same %}
+      <td data-l="総額1位"><b>同じ機種</b><br><span class="note">総額 {{ r.best.total|yen }}円</span></td>
+      <td class="r" data-l="本体が高い分">―</td><td class="r" data-l="年間で安い分">―</td><td class="r" data-l="取り戻す">―</td>
+      {% else %}
+      <td data-l="総額1位"><a href="{{ x.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note">{{ r.best.maker }}・本体 {{ r.best.latest.price|yen }}円<br>年 {{ r.best.annual_cost|yen }}円</span></td>
+      <td class="r" data-l="本体が高い分">{{ r.dp|yen }}円</td>
+      <td class="r" data-l="年間で安い分">{{ r.dc|yen }}円</td>
+      <td class="r" data-l="取り戻す">{% if r.pay is none %}―{% elif r.pay >= ec.far %}{{ ec.far }}年以上{% else %}約{{ '%.1f'|format(r.pay) }}年{% endif %}<br><span class="note">{{ x.years }}年の総額は{% if r.dt > 0 %}{{ r.dt|yen }}円高い{% else %}同じ{% endif %}</span></td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">差は、総額の上位{{ ec.top }}機種のうち電気代などが最も安い機種を、総額1位と比べたもの（本体が飛び抜けて高い機種を外すため、上位に限っています）。取り戻す年数が使用年数の目安より長いと、総額では1位に負けます。電気料金単価{{ rate }}円/kWh、水道代・ガス代も初期値（<a href="about.html">計算方法</a>）。単価や年数を変えた順位は各区分のページで。</p>
+{% endblock %}
