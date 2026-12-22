@@ -146,6 +146,7 @@
   "catalog_csv": {
     "number": 29,
     "listed_since": "2022-01-01",
+    "exclude_models": ["RCC100WH(E)", "RCC100WH/E"],
     "older_models": ["ACF-107", "ACF-121", "ACF-207", "ACF-607", "FC-S20D", "FC-S30D", "FFU85R", "FJ-HS9G", "ICSD-10C", "ICSD-14A", "ICSD-20A", "IUSD-18A", "IUSD-6B", "IUSD-9B", "IUSN-14A", "IUSN-27A", "IUSN-8A", "JF-NC66F", "JF100ML01WH", "JF150ML01WH", "JF200ML01WH", "JH280CW", "JH95CR", "KUGD-6B", "MA-6114A", "MA-6120FF", "MA-6144A", "MA-6171A", "MB-92A", "NR-FC23FC", "NR-FZ120D", "R-K11R", "R-KC11R", "SFM-A114N", "SFM-M85A", "SFU-M70A", "VF-282A", "VF-362A", "VF-464A", "WFR-1060SL", "YF-U91", "YF-WU30"],
     "fields": {
       "capacity_l": "定格内容積(L)",
