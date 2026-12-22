@@ -320,7 +320,7 @@ def fill_specs(genre, path):
             vals = {fmt(r[k]) for r in hits} - {""}
             if len(vals) > 1:
                 split.append(f"{row['model']} {k} {sorted(vals)}")
-            v = vals.pop() if len(vals) == 1 else row.get(k) or "" if not vals else ""
+            v = vals.pop() if len(vals) == 1 else "" if vals or hits else row.get(k) or ""  # CSV にない機種だけ、手で書いた値を残す
             if row.get(k) and row[k] != v:
                 changed.append(f"{row['model']} {k} {row[k]}→{v}")
             row[k] = v
