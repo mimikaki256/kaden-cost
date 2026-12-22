@@ -8,9 +8,12 @@
   リンク切れ（存在しないページ・#アンカー）／noindex のページへのリンク（数だけ）／
   サイトマップと canonical の食い違い（サイトマップに noindex のページ・canonical が自分と違うページ・
   noindex でないのにサイトマップにないページ）／h1 が1つでない・見出しの段が飛ぶ・alt のない img／
-  title・description がない・長すぎる・ほかのページと同じ（noindex のページは数えない）
+  title・description がない・長すぎる・ほかのページと同じ（noindex のページは数えない）／
+  構造化データ（JSON-LD）が読めない・BreadcrumbList がない（トップと404を除く）・パンくずの最後が自分のURLでない・
+  BreadcrumbList と ItemList の行き先のページがない・ItemList が noindex のページを指す・番号が1から順でない
 """
 import argparse
+import json
 import re
 import sys
 import urllib.parse
@@ -32,6 +35,7 @@ TITLE = re.compile(r"<title>(.*?)</title>", re.S)
 DESC = re.compile(r'<meta name="description" content="([^"]*)"')
 TITLE_MAX = 60   # 検索結果で切れやすい長さの目安（全角も1文字と数える）
 DESC_MAX = 160
+LD = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
 
 
 def strip_code(s):
@@ -79,6 +83,7 @@ def main():
 
     ids, noindex, problems = {}, set(), Counter()
     links = []  # (ページ, 行き先のパス, アンカー)
+    ld_links = []  # (ページ, 種類, 行き先のURL)
     titles, descs = {}, {}  # 文言 → ページのリスト（noindex でないページだけ）
     examples = {}
 
@@ -109,6 +114,30 @@ def main():
                 bad(f"description が{DESC_MAX}文字超", f"{r}（{len(d)}文字）")
             titles.setdefault(t, []).append(r)
             descs.setdefault(d, []).append(r)
+        types = []
+        for raw in LD.findall(s):
+            try:
+                d = json.loads(raw)
+            except ValueError:
+                bad("構造化データが読めない", r)
+                continue
+            for d in d if isinstance(d, list) else [d]:
+                t = d.get("@type")
+                types.append(t)
+                if t not in ("BreadcrumbList", "ItemList"):
+                    continue
+                el = d.get("itemListElement") or []
+                if [x.get("position") for x in el] != list(range(1, len(el) + 1)):
+                    bad(f"{t} の番号が1から順でない", r)
+                if t == "ItemList" and d.get("numberOfItems") not in (None, len(el)):
+                    bad("ItemList の numberOfItems が件数と違う", r)
+                key = "item" if t == "BreadcrumbList" else "url"
+                for x in el:
+                    ld_links.append((r, t, x.get(key, "")))
+                if t == "BreadcrumbList" and el and el[-1].get("item") != url_of(r):
+                    bad("パンくずの最後が自分のURLでない", f"{r} → {el[-1].get('item')}")
+        if "BreadcrumbList" not in types and r not in ("index.html", "404.html"):
+            bad("BreadcrumbList がない", r)
         c = CANON.search(s)
         if r != "404.html":
             if not c:
@@ -158,6 +187,16 @@ def main():
                 bad("リンク切れ（アンカーがない）", f"{r} → {target}#{frag}")
         elif not (out / target.split("?")[0]).exists():
             bad("リンク切れ（ファイルがない）", f"{r} → {target}")
+    for r, t, u in ld_links:
+        if not u.startswith(base + "/"):
+            bad(f"{t} の行き先がサイトの外", f"{r} → {u}")
+            continue
+        target = u[len(base) + 1:]
+        target = target + "index.html" if target == "" or target.endswith("/") else target
+        if target not in rel:
+            bad(f"{t} の行き先のページがない", f"{r} → {target}")
+        elif t == "ItemList" and target in noindex:
+            bad("ItemList が noindex のページを指す", f"{r} → {target}")
     for kind, m in (("title がほかのページと同じ", titles), ("description がほかのページと同じ", descs)):
         for text, rs in m.items():
             if text and len(rs) > 1:

@@ -2,7 +2,7 @@
 {% from "_icons.html" import icon %}
 {% from "_rows.html" import photo %}
 {% block title %}家電の電気代比較｜本体価格＋電気代の総額で本当に安い機種がわかる｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ site.site_tagline }}。{% for s in summary %}{{ s.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}を、本体の最安値（毎日自動更新）と国の省エネデータから計算した電気代の合計で比較。{% endblock %}
+{% block description %}{{ site.site_tagline }}。{% for s in summary %}{{ s.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}{% set np = summary|map(attribute="priced")|sum %}{% if np %}の価格のある{{ np|yen }}機種{% endif %}を、本体の最安値（毎日更新）と国の省エネデータから計算した電気代の合計で比較。{% endblock %}
 {% block main %}
 <section class="hero">
   <div class="hero-art" aria-hidden="true"><img src="{{ root }}static/hero.jpg?v={{ asset_v }}" alt="" width="1600" height="1070" fetchpriority="high"></div>
