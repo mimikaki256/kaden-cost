@@ -20,7 +20,7 @@ import time
 import unicodedata
 from pathlib import Path
 
-from common import GENRES, ROOT, Genre, in_where, load_models
+from common import GENRES, ROOT, Genre, in_class, in_where, load_models
 
 CSV_DIR = ROOT / "catalog_csv"
 OUT = ROOT / "data" / "cost_ranking.json"
@@ -108,17 +108,24 @@ def genre_classes(gid):
     if not p.exists():
         return None
     cfg = json.loads(p.read_text(encoding="utf-8"))
-    keys = ("label", "id", "min", "max", "value", "where")  # value は文字列で分ける区分（便座の貯湯式／瞬間式など）
+    keys = ("label", "id", "min", "max", "value", "where", "alt")  # alt はボール電球など別の列の値で範囲を変える条件、value は文字列で分ける区分（便座の貯湯式／瞬間式など）
     return [{k: c[k] for k in keys if k in c} for c in cfg["classes"]]
+
+
+def class_fields(classes):
+    """区分の where と alt に使う列"""
+    return ({c["where"]["field"] for c in classes if "where" in c}
+            | {a["field"] for c in classes for a in c.get("alt", [])})
 
 
 def collect(cat):
     path = CSV_DIR / f"{cat['file']}.csv"
     text = path.read_bytes().decode("cp932", errors="replace")
     # 区分の追加条件（where）に使う列（例：照明の明るさ）
-    fields = Genre(GENRES / cat["genre"])["catalog_csv"]["fields"] if cat.get("genre") and not cat.get("classes") else {}
-    wheres = {c["where"]["field"] for c in genre_classes(cat["genre"]) if "where" in c} if fields else set()
-    maps = Genre(GENRES / cat["genre"])["catalog_csv"].get("value_map", {}) if fields else {}  # 文字列の値で分ける条件（寒冷地用など）
+    cc = Genre(GENRES / cat["genre"])["catalog_csv"] if cat.get("genre") and not cat.get("classes") else {}
+    fields = {**cc.get("fields", {}), **cc.get("fill_fields", {})}
+    wheres = class_fields(genre_classes(cat["genre"])) if fields else set()
+    maps = cc.get("value_map", {}) if fields else {}  # 文字列の値で分ける条件（寒冷地用など）
     seen = {}
     for row in csv.DictReader(io.StringIO(text)):
         if jdate(row.get("本サイト掲載日")) < SINCE:
@@ -161,7 +168,7 @@ def main():
                 vals = [k for k, s, x in rows if s == c["value"] and in_where(c, x.get)]
             else:
                 vals = [k for k, s, x in rows
-                        if num(s) is not None and c["min"] <= num(s) <= c["max"] and in_where(c, x.get)]
+                        if in_class(c, num(s), x.get) and in_where(c, x.get)]
             if vals:
                 breakdown.append({"label": c["label"], "id": c.get("id"), **stats(vals)})
         entry = {k: cat[k] for k in ("id", "name", "number", "kwh_note", "source", "assumed") if k in cat}

@@ -141,13 +141,22 @@ def apply_usage(row, usage, uses):
     row["annual_water_l"] = row["water_per_use"] * uses if row["water_per_use"] is not None else None
 
 
-def in_class(c, v):
+def class_bounds(c, get=None):
+    """数値の区分の範囲（min, max）。alt（別の列の値で範囲を変える。LED電球のボール電球形は日本照明工業会の別の表）に合えばその範囲。get は列名から値を返す関数"""
+    for a in c.get("alt", []) if get else []:
+        if get(a["field"]) == a["value"]:
+            return a["min"], a["max"]
+    return c["min"], c["max"]
+
+
+def in_class(c, v, get=None):
     """区分に入るか：数値の範囲（min〜max）か、文字列の値（value。温水洗浄便座の貯湯式／瞬間式など）"""
     if v is None:
         return False
     if "value" in c:
         return v == c["value"]
-    return c["min"] <= v <= c["max"]
+    lo, hi = class_bounds(c, get)
+    return lo <= v <= hi
 
 
 def in_where(c, get):
@@ -163,7 +172,7 @@ def in_where(c, get):
 
 def class_of(genre, m):
     return next((c for c in genre["classes"]
-                 if in_class(c, m[genre["class_field"]]) and in_where(c, m.get)), None)
+                 if in_class(c, m[genre["class_field"]], m.get) and in_where(c, m.get)), None)
 
 
 def load_popular(genre):

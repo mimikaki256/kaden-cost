@@ -18,9 +18,8 @@ import statistics
 import time
 import unicodedata
 
-from common import ROOT
-from common import Genre
-from make_cost_ranking import CATEGORIES, CSV_DIR, GENRES, genre_classes, jdate, num, numstr, stats
+from common import ROOT, Genre, in_class
+from make_cost_ranking import CATEGORIES, CSV_DIR, GENRES, class_fields, genre_classes, jdate, num, numstr, stats
 
 OUT = ROOT / "data" / "kaikae.json"
 NEW = (2025, 2026)
@@ -44,8 +43,9 @@ def load_rows(cat):
     if len(targets) != 1:
         raise SystemExit(f"[{cat['id']}] 目標年度が混ざっている（測定方法が違う可能性）: {targets}")
     # 区分の where（エコキュートの寒冷地用、電球の口金など）に使う列と、値の読み替え
-    ws = {c["where"]["field"] for c in genre_classes(cat["genre"]) if "where" in c}
+    ws = class_fields(genre_classes(cat["genre"]))
     cc = Genre(GENRES / cat["genre"])["catalog_csv"] if ws else {}
+    cols = {**cc.get("fields", {}), **cc.get("fill_fields", {})}
     out = {"old": {}, "new": {}}
     for r in rows:
         d, kwh = jdate(r["本サイト掲載日"]), num(r[cat["kwh"]])
@@ -55,8 +55,8 @@ def load_rows(cat):
             continue
         if "hours" in cat:  # 消費電力(W) × 年間の点灯時間
             kwh = round(kwh * cat["hours"] / 1000, 1)
-        wv = {f: (cc.get("value_map", {}).get(f, {}).get(r.get(cc["fields"][f])) if f in cc.get("value_map", {})
-                  else numstr(r.get(cc["fields"][f]))) for f in ws}
+        wv = {f: (cc.get("value_map", {}).get(f, {}).get(r.get(cols[f])) if f in cc.get("value_map", {})
+                  else numstr(r.get(cols[f]))) for f in ws}
         y = int(d[:4])
         key = (r["メーカーまたはブランド"], re.sub(r"\s+", "", unicodedata.normalize("NFKC", r["機種名(型番)"])).upper())
         for name, (a, b) in (("old", OLD[cat["id"]]), ("new", NEW)):
@@ -78,7 +78,7 @@ def main():
             sel = {}
             for name, rs in rows.items():
                 sel[name] = [(k, s) for k, s, wv in rs
-                             if (s == c["value"] if "value" in c else num(s) is not None and c["min"] <= num(s) <= c["max"])
+                             if (s == c["value"] if "value" in c else in_class(c, num(s), wv.get))
                              and ("where" not in c or wv.get(c["where"]["field"]) == c["where"]["value"])]
             o, n = sel["old"], sel["new"]
             if min(len(o), len(n)) < MIN_N:
