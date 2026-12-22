@@ -22,7 +22,7 @@
   {% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}
   <div class="keys">
     <div class="k">{% if m.latest %}<span class="kl">本体最安値（在庫あり新品）</span><b class="kv">{{ m.latest.price|yen }}<small>円</small></b><small class="ks">{{ m.latest.shop }}／{{ m.latest.date }} 時点{% if m.low30 %}・30日の範囲 {{ m.low30|yen }}〜{{ m.high30|yen }}円{% endif %}</small>{% else %}<span class="kl">本体最安値</span><b class="kv none">取得できていません</b><small class="ks">在庫ありの新品の出品が見つかっていません{% if m.alt %}<br><a href="#alt">いま買える同じ{{ g.class_name }}の機種 ↓</a>{% endif %}</small>{% endif %}</div>
-    <div class="k run"><span class="kl">年間{{ cw }}</span><b class="kv"><span class="n-ac">{{ m.annual_cost|yen }}</span><small>円</small></b><small class="ks">月<span class="n-mo">{{ (m.annual_cost / 12)|yen }}</span>円</small></div>
+    <div class="k run"><span class="kl">年間{{ cw }}</span><b class="kv"><span class="n-ac">{{ m.annual_cost|yen }}</span><small>円</small></b><small class="ks">月<span class="n-mo">{{ (m.annual_cost / 12)|yen }}</span>円{% if mjs %}<br><a href="#mcalc">単価・年数を変える ↓</a>{% endif %}</small></div>
     {% if m.total %}{% set pp = (m.latest.price / m.total * 100)|round(1) %}
     <div class="k tot"><span class="kl"><span class="yrs">{{ years }}</span>年総額</span><b class="kv"><span class="n-tot">{{ m.total|yen }}</span><small>円</small></b>
       <span class="kbar" role="img" aria-label="総額の内訳"><i class="b" style="width:{{ pp }}%"></i><i class="r" style="width:{{ 100 - pp }}%"></i></span>
@@ -66,6 +66,14 @@
 
 <section>
 <h2><span><span class="yrs">{{ years }}</span>年トータルコスト</span></h2>
+{% if mjs %}{# 入力した値は recalc.js が保存し、ランキングなどほかのページでも同じ値で計算する #}
+<form class="mcalc" id="mcalc" onsubmit="return false">
+  <label>{{ en.price_label }}<input type="number" id="m-rate" value="{{ rate }}" min="1" max="{{ en.rmax }}" step="0.1" inputmode="decimal">{{ en.price_unit }}</label>
+  {% if usage %}<label>使う回数<input type="number" id="m-uses" value="{{ usage.default_uses }}" min="0" max="5000" step="1" inputmode="numeric">回/年</label>
+  {% if m.annual_water_cost is not none %}<label>水道料金<input type="number" id="m-water" value="{{ usage.default_water_yen_per_m3 }}" min="0" max="2000" step="1" inputmode="numeric">円/m³</label>{% endif %}{% endif %}
+  <label>使う年数<input type="number" id="m-years" value="{{ years }}" min="1" max="{{ g.max_years or 20 }}" step="1" inputmode="numeric">年</label>
+</form>
+{% endif %}
 <p class="saved" id="saved" hidden>入力した値で計算中（ほかのページも同じ値）<button type="button" id="reset">初期値に戻す</button></p>
 <table class="spec">
   <tr><th>本体価格</th><td>{% if m.latest %}{{ m.latest.price|yen }}円{% else %}—{% endif %}</td></tr>
