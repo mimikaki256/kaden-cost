@@ -39,6 +39,7 @@
     {"key": "lumen", "label": "全光束", "unit": "lm", "type": "int"},
     {"key": "efficiency", "label": "エネルギー消費効率", "unit": "lm/W", "type": "float"},
     {"key": "toning", "label": "調色機能", "unit": "", "type": "str"},
+    {"key": "ra", "label": "色の再現性（Ra）", "unit": "", "type": "int"},
     {"key": "stars", "label": "多段階評価点", "unit": "", "type": "float"}
   ],
   "search": {
@@ -70,7 +71,8 @@
       "efficiency": "省エネラベリング制度・エネルギー消費効率(lm/W)",
       "toning": "特性・調色機能"
     },
-    "annual_kwh_from_watts": {"watts": "watt", "hours": 2000}
+    "annual_kwh_from_watts": {"watts": "watt", "hours": 2000},
+    "fill_fields": {"ra": "特性・Ra"}
   },
   "guide_table": {
     "title": "畳数の表示と明るさ（lm）の範囲",

@@ -284,6 +284,14 @@ def add_new(genre, models, checked):
           f"（既存 {n_old} 機種、CSV から {len(models)} 機種）→ {genre.models_csv}")
 
 
+def same_value(a, b):
+    """数値なら数値として、文字列の区分（便座の「瞬間式」、照明の「～8畳」）なら文字列として比べる"""
+    try:
+        return float(a) == float(b)
+    except (TypeError, ValueError):
+        return str(a or "") == str(b or "")
+
+
 def fill_specs(genre, path):
     """genre.json の catalog_csv の fill_fields（列名→CSV の列）を、今の models.csv の全機種に書く（冷蔵庫の自動製氷など）。
     型番か色違いの型番が CSV にあり、大きさと年間消費電力量が同じ登録だけを使う。登録どうしで値が違う項目は空欄にする"""
@@ -303,7 +311,7 @@ def fill_specs(genre, path):
     missing, split, changed = [], [], []
     for row in rows:
         names = list(dict.fromkeys(n.upper() for n in [row["model"]] + (row.get("variants") or "").split()))
-        same = lambda rs: [r for r in rs if all(float(r[k]) == float(row[k]) for k in (genre["class_field"], "annual_kwh"))]
+        same = lambda rs: [r for r in rs if all(same_value(r[k], row[k]) for k in (genre["class_field"], "annual_kwh"))]
         hits = same([r for n in names for r in exact.get(n, [])]) \
             or same([r for k in dict.fromkeys(map(color_key, names)) for r in loose.get(k, [])])
         if not hits:
