@@ -19,3 +19,4 @@
 - push は `git pull --rebase origin main` → `git push origin HEAD:main`。競合したとき、両方が行を足しただけ（style.css・CLAUDE.md・build_site.py の別の場所）なら両方を残して解決してよい。中身がぶつかるときは `git rebase --abort` して、次の回に回す
 - `python scripts/build_site.py` は、PC がほかの作業で混んでいると7分ほどかかる（2026-12-22 に測定。空いていれば30秒）。コマンドのタイムアウトを10分にするか、バックグラウンドで実行して終わりを待つ。ビルドは1回の作業でまとめて1〜2回にする
 - Yahoo! API は使わない（本体だけ）。一括CSV は `catalog_csv/`（本体のフォルダへのリンク）を読むだけ
+- 一時ファイル（ビルドの記録・一時コピー・撮った画像など）は担当どうしで同じ場所を使うことがあるので、名前の頭に担当名を付ける（例 `seo_build.log`、`ux_tmp/`）。他の担当の一時ファイルは消さない（2026-12-23）
