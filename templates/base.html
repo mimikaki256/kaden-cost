@@ -39,14 +39,7 @@
   <nav class="gnav" aria-label="メニュー">
     {% for x in genres %}<a href="{{ root }}{{ x.id }}/index.html"{% if g is defined and g.id == x.id %} aria-current="page"{% endif %}>{{ x.name }}</a>{% endfor %}
     <span class="sep" aria-hidden="true"></span>
-    {% if reversal %}<a href="{{ root }}{{ reversal }}" class="feat"{% if rv is defined %} aria-current="page"{% endif %}>逆転のしくみ</a>{% endif %}
-    {% if kaikae %}<a href="{{ root }}{{ kaikae }}" class="feat"{% if kk is defined %} aria-current="page"{% endif %}>買い替えの電気代</a>{% endif %}
-    {% if uchi %}<a href="{{ root }}{{ uchi }}" class="feat"{% if ue is defined %} aria-current="page"{% endif %}>家じゅうの電気代</a>{% endif %}
-    {% if hitori %}<a href="{{ root }}{{ hitori }}" class="feat"{% if hs is defined %} aria-current="page"{% endif %}>一人暮らしの家電</a>{% endif %}
-    {% if scatter %}<a href="{{ root }}{{ scatter }}" class="feat"{% if sc is defined %} aria-current="page"{% endif %}>価格と電気代の図</a>{% endif %}
-    {% if nensu %}<a href="{{ root }}{{ nensu }}" class="feat"{% if ny is defined %} aria-current="page"{% endif %}>使用年数と電気代</a>{% endif %}
-    {% if cost_ranking %}<a href="{{ root }}{{ cost_ranking }}" class="feat"{% if cats is defined %} aria-current="page"{% endif %}>電気代ランキング</a>{% endif %}
-    {% if heating %}<a href="{{ root }}{{ heating }}" class="feat"{% if hd is defined %} aria-current="page"{% endif %}>暖房の燃料代</a>{% endif %}
+    {% if tools %}<a href="{{ root }}{{ tools }}" class="feat"{% if tl is defined %} aria-current="page"{% elif rv is defined or kk is defined or ue is defined or hs is defined or sc is defined or ny is defined or cats is defined or hd is defined %} aria-current="true"{% endif %}>解説・計算ツール</a>{% endif %}
   </nav>
 </header>
 <main>

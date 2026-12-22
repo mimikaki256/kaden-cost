@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
 {% from "_rows.html" import photo %}
+{% from "_features.html" import features with context %}
 {% block title %}家電の電気代比較｜本体価格＋電気代の総額で本当に安い機種がわかる｜{{ site.site_name }}{% endblock %}
 {% block description %}{{ site.site_tagline }}。{% for s in summary %}{{ s.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}{% set np = summary|map(attribute="priced")|sum %}{% if np %}の価格のある{{ np|yen }}機種{% endif %}を、本体の最安値（毎日更新）と国の省エネデータから計算した電気代の合計で比較。{% endblock %}
 {% block main %}
@@ -47,16 +48,7 @@
 {% endif %}
 
 <section class="guides">
-  <div class="features">
-    {% if reversal %}<a href="{{ reversal }}"><b>逆転のしくみ</b><span>本体が安いのに、トータルでは高くつくのはなぜ？</span></a>{% endif %}
-    {% if kaikae %}<a href="{{ kaikae }}"><b>買い替えの電気代</b><span>今の家電から替えると、いくら変わるか計算</span></a>{% endif %}
-    {% if uchi %}<a href="{{ uchi }}"><b>家じゅうの電気代</b><span>持っている家電を選ぶと、電気代の合計を計算</span></a>{% endif %}
-    {% if hitori %}<a href="{{ hitori }}"><b>一人暮らしの家電</b><span>冷蔵庫・洗濯機・レンジ・炊飯器の4点、電気代込みでいくら？</span></a>{% endif %}
-    {% if scatter %}<a href="{{ scatter }}"><b>価格と電気代の図</b><span>本体が高い機種ほど電気代は安い？ 大きさ別に点で見る</span></a>{% endif %}
-    {% if nensu %}<a href="{{ nensu }}"><b>使用年数と電気代</b><span>何年使う？ その間の電気代は本体の何倍？</span></a>{% endif %}
-    {% if cost_ranking %}<a href="{{ cost_ranking }}"><b>電気代ランキング</b><span>どの家電の電気代が高い？ 種類・サイズ別に</span></a>{% endif %}
-    {% if heating %}<a href="{{ heating }}"><b>暖房の燃料代くらべ</b><span>エアコン・灯油・ガス、暖房はどれが安い？</span></a>{% endif %}
-  </div>
+  {{ features(["reversal", "kaikae", "uchi", "hitori", "scatter", "nensu", "cost_ranking", "heating"]) }}
 </section>
 
 {% if drops %}

@@ -58,12 +58,10 @@ nav.gnav a { flex: none; font-size: 14px; color: var(--ink2); text-decoration: n
 nav.gnav a:hover { color: var(--brand); }
 nav.gnav a[aria-current] { color: var(--brand); border-bottom-color: var(--brand); font-weight: 700; }
 nav.gnav .sep { flex: none; width: 1px; background: var(--line2); margin: 12px 8px 14px; }
-nav.gnav .feat { color: var(--muted); }
-/* 広い画面では途中で切らず、ジャンルと解説ページの2段にする */
+nav.gnav .feat { color: var(--brand); }
+/* 広い画面では途中で切らずに折り返す（解説・計算は「解説・計算ツール」の1項目だけで、ジャンルの後ろに続ける） */
 @media (min-width: 980px) {
   nav.gnav { flex-wrap: wrap; overflow: visible; }
-  nav.gnav .sep { flex-basis: 100%; height: 0; margin: 0; }
-  nav.gnav .feat { font-size: 13px; padding-top: 5px; padding-bottom: 8px; }
 }
 
 /* 本文 */
@@ -536,6 +534,9 @@ header.site .bar .tofind svg { width: 16px; height: 16px; }
 .exbox .exn { margin: 8px 0 0; font-size: 14px; }
 .exbox .exn b { color: var(--brand); }
 section.guides { margin-top: 18px; }
+section.tools { margin-top: 20px; }
+section.tools h2 { font-size: 17px; margin: 0; }
+section.tools .features { margin-top: 10px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 @media (max-width: 640px) {
   .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .tiles a { padding: 10px 4px; }

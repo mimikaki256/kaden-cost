@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_features.html" import features with context %}
+{% block title %}家電の電気代の解説・計算ツール一覧｜{{ site.site_name }}{% endblock %}
+{% block description %}買い替え・家じゅう・一人暮らしの家電の電気代の計算と、本体価格と電気代の関係・使用年数・電気代ランキングなどの解説。数字はすべて公的な省エネデータと毎日の最安値から。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 解説・計算ツール</p>
+<section class="lead">
+  <h1>家電の電気代の解説・計算ツール</h1>
+  <p>数字は省エネ型製品情報サイトの登録データと、毎日の本体最安値から計算しています（{{ updated }}時点）。</p>
+</section>
+<section class="tools">
+  <h2>計算する</h2>
+  {{ features(["kaikae", "uchi", "hitori", "heating"]) }}
+</section>
+<section class="tools">
+  <h2>データで見る</h2>
+  {{ features(["reversal", "scatter", "nensu", "cost_ranking"]) }}
+</section>
+{% endblock %}

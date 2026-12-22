@@ -9,6 +9,6 @@
 <ul>
   <li><a href="{{ root }}index.html">トップページ</a></li>
   {% for x in genres %}<li><a href="{{ root }}{{ x.id }}/index.html">{{ icon(x.id) }}{{ x.name }}のトータルコストランキング</a></li>
-  {% endfor %}<li><a href="{{ root }}about.html">計算方法・出典</a></li>
+  {% endfor %}{% if tools %}<li><a href="{{ root }}{{ tools }}">解説・計算ツール</a></li>{% endif %}<li><a href="{{ root }}about.html">計算方法・出典</a></li>
 </ul>
 {% endblock %}

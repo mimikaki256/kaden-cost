@@ -55,6 +55,9 @@ HOME_ENERGY_ON = {"reizouko", "aircon", "tv", "washer", "microwave", "rice", "to
 SCATTER = "kakaku-denkidai.html"  # 本体価格と年間の電気代の図（区分ごとの散布図）のページ
 SCATTER_MIN = 3  # 価格のある機種がこれ未満の区分は、図の選択肢に出さない
 NENSU = "nensu-denkidai.html"  # 家電の使用年数の目安と、その間の電気代（本体価格の何倍か）のページ
+# 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
+# （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
+TOOLS = "kaisetsu.html"
 GUIDE = "erabikata.html"  # ジャンルごとの選び方のページ（<ジャンル>/erabikata.html。文章は短く固定、数字は毎日のデータから）
 GUIDE_MIN = 2  # 価格のある機種がこれ未満の区分は、選び方の表に載せない
 KAIKAE_MIN_RATE = 0.05  # 買い替え：年間電気代の変化がこの割合未満なら「ほとんど変わらない」
@@ -824,6 +827,7 @@ def build(genres_dir=None, out=None, only=None):
                 "scatter": SCATTER if genres else None,
                 "nensu": NENSU if genres else None,
                 "hitori": HITORI if sum(1 for g in genres if g.id in dict(HITORI_SET)) >= 2 else None,
+                "tools": TOOLS,
                 # CSS・JS を変えたときにブラウザの古いキャッシュを使わせないための版番号（static/ の中身から作る）
                 "asset_v": asset_version()}
 
@@ -1074,6 +1078,11 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[NENSU] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["nensu"] = None
+    # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
+    write(TOOLS, "tools.html", root="", tl=True,
+          ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])
+    urls.append(TOOLS)
+    lastmod[TOOLS] = max(lastmod.values(), default=today.isoformat())
     # トップの「逆転する例」は解説ページの実例と同じ（同じ冷房能力のエアコンで総額の差が最大のもの）
     fj = json.dumps(find, ensure_ascii=False, separators=(",", ":")).encode()
     (out / "models.json").write_bytes(fj)
