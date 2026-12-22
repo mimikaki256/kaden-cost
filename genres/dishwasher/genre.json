@@ -70,7 +70,16 @@
       "label": "運転時間（50Hz）",
       "unit": "分",
       "type": "int"
+    },
+    {
+      "key": "water_supply",
+      "label": "給水方法",
+      "unit": "",
+      "type": "str"
     }
+  ],
+  "filters": [
+    {"key": "water_supply", "all": "全給水方法", "options": {"タンク式": "タンク式対応", "タンク式・分岐水栓": "タンク式対応", "分岐水栓": "分岐水栓のみ"}}
   ],
   "search": {
     "price_from": 15000,
