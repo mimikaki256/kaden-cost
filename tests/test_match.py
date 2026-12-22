@@ -1001,3 +1001,11 @@ assert _mq64({"maker": "", "model": "X-1"}) is None
 assert _qn64({"model": "AI0312J"}, _gs["light"]) == ["AI03 12J"]
 assert _qn64({"model": "AI0312"}, _gs["light"]) == ["AI0312"]
 print("OK64")
+
+# 「広島・山口県配送限定」のように届け先が一部の県だけの出品は使わない。「ご自宅配送限定」「Aエリア限定配送」は使う（2026-12-23。エコキュート HE-S37LQS）
+from fetch_prices import is_restricted as _ir65
+for _n, _want in [("ダイキン [直送3]エコキュート Sシリーズ フルオート 370L HE-S37LQS アイボリー リモコン・脚部カバー付き【広島・山口県配送限定】【配送時間指定不可】", True),
+                  ("アイリスオーヤマ 炊飯器 RC-MGA30-WH 【メーカー直送】【ご自宅配送限定】", False),
+                  ("三菱 冷蔵庫 3ドア 272L MR-CX27M[W]マットホワイト[Aエリア限定配送]", False)]:
+    assert _ir65(unicodedata.normalize("NFKC", _n)) is _want, _n
+print("OK65")
