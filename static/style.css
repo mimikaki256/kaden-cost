@@ -301,7 +301,7 @@ h2.sub { margin-top: 24px; font-size: 16px; }
 .hero h1 em { font-style: normal; color: var(--brand); }
 .hero p { color: var(--ink2); max-width: 48em; }
 .hero .eqline { display: inline-block; }
-.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0 0; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0 0; }
 .features a { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; text-decoration: none; color: var(--ink); line-height: 1.6; }
 .features a:hover { border-color: var(--brand); }
 .features a b { display: block; font-size: 15px; color: var(--brand); margin-bottom: 2px; }
@@ -696,3 +696,10 @@ body.has-cmp { padding-bottom: 64px; }
   .cmpbar table.cbt th, .cmpbar table.cbt td { padding: 6px 4px; }
   .cmpbar table.cbt tr > th:first-child { width: 24%; }
 }
+
+/* 家じゅうの電気代のページ（static/home_energy.js）。表の形は一人暮らしの家電（.hset）と共通 */
+.uset .ue-in { display: flex; flex-wrap: wrap; gap: 6px; }
+.uset .ue-in[hidden] { display: none; }
+.uset td.name .ue-in select { display: inline-block; margin-top: 6px; }
+.uset td.name .ue-k { width: auto; }
+.uset tr.off td { color: var(--muted); }
