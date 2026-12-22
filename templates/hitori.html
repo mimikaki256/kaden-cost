@@ -1,13 +1,15 @@
 {% extends "base.html" %}
-{% block title %}一人暮らしの家電4点の総額は？ 冷蔵庫・洗濯機・電子レンジ・炊飯器を電気代込みで比較｜{{ site.site_name }}{% endblock %}
-{% block description %}一人暮らし向けの冷蔵庫・洗濯機・電子レンジ・炊飯器を、本体最安値と使用年数分の電気代の総額で選んだ組み合わせは{{ hs.sum_best|yen }}円。本体だけで選んだ組み合わせとの差を毎日のデータで計算します。{% endblock %}
+{# 人数別の家電4点のページ（build_site.py の SET_PAGES。一人暮らし・二人暮らし・4人家族で共通） #}
+{% block title %}{{ sp.name }}の家電4点の総額は？ 冷蔵庫・洗濯機・電子レンジ・炊飯器を電気代込みで比較｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ sp.name }}向けの冷蔵庫・洗濯機・電子レンジ・炊飯器を、本体最安値と使用年数分の電気代の総額で選んだ組み合わせは{{ hs.sum_best|yen }}円。本体だけで選んだ組み合わせとの差を毎日のデータで計算します。{% endblock %}
 {% macro cell(g, m, years, label) %}<a href="{{ g.id }}/models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span> {{ m.model }}</a><br><span class="note">本体 {{ m.latest.price|yen }}円<br>{{ label }} 年{{ m.annual_cost|yen }}円</span><br><b>{{ m.total|yen }}円</b><span class="note">（{{ years }}年）</span>{% endmacro %}
 {% block main %}
-<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 一人暮らしの家電4点の総額</p>
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › {{ sp.name }}の家電4点の総額</p>
 <section class="lead">
-  <h1>一人暮らしの家電4点、電気代込みの総額</h1>
+  <h1>{{ sp.name }}の家電4点、電気代込みの総額</h1>
   <p>総額（本体最安値＋使用年数分の電気代）で選ぶと<strong id="hs-lb">{{ hs.sum_best|yen }}円</strong>、本体の安さだけで選ぶと<span id="hs-lc">{{ hs.sum_cheap|yen }}円</span>です（{{ updated }}時点）。</p>
 </section>
+{% if others %}<nav class="nbcls" aria-label="ほかの人数">{% for o in others %}<a href="{{ o.file }}"{% if loop.last and not loop.first %} class="next"{% endif %}><small>人数を変える</small>{{ o.name }}の家電4点</a>{% endfor %}</nav>{% endif %}
 
 <section class="hset" id="hset">
   <div class="scroll">
@@ -35,7 +37,7 @@
   </table>
   </div>
   <p class="note" id="hs-saved" hidden>保存した単価・年数・回数で計算しています（各家電のページの計算式の欄で変えられます）。</p>
-  <p class="note hs-cond">大きさは各家電の選び方の表（メーカー公式の目安）で1人に合う区分です。年数は{% for x in hs.rows %}{{ x.g.name }}{{ x.years }}年{% if not loop.last %}・{% endif %}{% endfor %}、電気料金単価{{ rate }}円/kWh{% for x in hs.rows if x.g.usage %}、{{ x.g.name }}は年{{ x.g.usage.default_uses }}回{% if x.g.usage.water_field %}・水道代込み{% endif %}{% endfor %}（<a href="about.html">計算方法</a>）。</p>
+  <p class="note hs-cond">大きさは各家電の選び方の表（メーカー公式の目安）で{{ sp.who }}に合う区分です。年数は{% for x in hs.rows %}{{ x.g.name }}{{ x.years }}年{% if not loop.last %}・{% endif %}{% endfor %}、電気料金単価{{ rate }}円/kWh{% for x in hs.rows if x.g.usage %}、{{ x.g.name }}は年{{ x.g.usage.default_uses }}回{% if x.g.usage.water_field %}・水道代込み{% endif %}{% endfor %}（<a href="about.html">計算方法</a>）。</p>
   <p class="note">本体価格はYahoo!ショッピングの最安値で、送料・配送料・リサイクル料金は含みません。</p>
 </section>
 {% endblock %}

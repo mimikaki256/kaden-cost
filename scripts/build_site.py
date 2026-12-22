@@ -49,6 +49,16 @@ HITORI = "hitorigurashi.html"  # 一人暮らしの家電4点の総額のペー�
 # 一人暮らしの家電4点（ジャンル, 初めに選んでおく区分）。区分は各ジャンルの選び方の表（genre.json の guide_table。
 # メーカー公式の目安）の1人の行に合うもの：冷蔵庫 1人 290〜340L、洗濯機 1〜2人 5〜6kg（余裕をみて7kg）、電子レンジ 1人 20L未満、炊飯器 1〜2人 〜3合
 HITORI_SET = [("reizouko", "s350"), ("washer", "v7"), ("microwave", "l20"), ("rice", "go3")]
+# 人数別の家電4点のページ（templates/hitori.html を共通で使う）。区分は同じく選び方の表の、その人数の行に合うもの：
+# 2人＝冷蔵庫 360～410L・洗濯機 1～2人 5～6kg（余裕をみて7kg）・電子レンジ 20～25L・炊飯器 1～2人 ～3合
+# 4人＝冷蔵庫 500～550L・洗濯機 4人・毎日 8kg以上・電子レンジ 3～4人 25～30L・炊飯器 3～5人 5.5合
+SET_PAGES = [
+    {"key": "hitori", "file": HITORI, "name": "一人暮らし", "who": "1人", "pairs": HITORI_SET},
+    {"key": "futari", "file": "futarigurashi.html", "name": "二人暮らし", "who": "2人",
+     "pairs": [("reizouko", "m450"), ("washer", "v7"), ("microwave", "l29"), ("rice", "go3")]},
+    {"key": "kazoku", "file": "kazoku-kaden.html", "name": "4人家族", "who": "4人",
+     "pairs": [("reizouko", "l550"), ("washer", "v9"), ("microwave", "l29"), ("rice", "go55")]},
+]
 UCHI = "uchi-denkidai.html"  # 家じゅうの電気代のページ
 # 家じゅうの電気代のページで、初めに1台にしておく家電（ほかは0台。利用者が選び直す）
 HOME_ENERGY_ON = {"reizouko", "aircon", "tv", "washer", "microwave", "rice", "toilet", "light"}
@@ -829,7 +839,8 @@ def build(genres_dir=None, out=None, only=None):
                 # 本体価格と電気代の図（価格のある区分がないときは、ビルドの最後で None に戻す）
                 "scatter": SCATTER if genres else None,
                 "nensu": NENSU if genres else None,
-                "hitori": HITORI if sum(1 for g in genres if g.id in dict(HITORI_SET)) >= 2 else None,
+                **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
+                   for sp in SET_PAGES},
                 "tools": TOOLS,
                 # CSS・JS を変えたときにブラウザの古いキャッシュを使わせないための版番号（static/ の中身から作る）
                 "asset_v": asset_version()}
@@ -1052,12 +1063,17 @@ def build(genres_dir=None, out=None, only=None):
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("買い替えると電気代はいくら変わるか", KAIKAE)])])
         urls.append(KAIKAE)
     # 一人暮らしの家電4点の総額（価格のある区分が2ジャンル以上そろうときだけ）
-    hs = set_data(per_genre, HITORI_SET)
-    if hs:
-        write(HITORI, "hitori.html", root="", hs=hs, rate=DEFAULT_RATE,
-              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("一人暮らしの家電4点の総額", HITORI)])])
-        urls.append(HITORI)
-        lastmod[HITORI] = max(lastmod.values(), default=today.isoformat())
+    # 人数別（一人暮らし・二人暮らし・4人家族）の家電4点の総額（価格のある区分が2ジャンル以上そろうときだけ）
+    sets = [(sp, set_data(per_genre, sp["pairs"])) for sp in SET_PAGES]
+    made = [sp for sp, hs in sets if hs]
+    for sp, hs in sets:
+        if not hs:
+            base_ctx[sp["key"]] = None
+            continue
+        write(sp["file"], "hitori.html", root="", hs=hs, sp=sp, others=[o for o in made if o is not sp], rate=DEFAULT_RATE,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), (f"{sp['name']}の家電4点の総額", sp["file"])])])
+        urls.append(sp["file"])
+        lastmod[sp["file"]] = max(lastmod.values(), default=today.isoformat())
     # 家じゅうの電気代（電気のジャンルが2つ以上あるときだけ）
     ue = home_energy_data(per_genre, DEFAULT_RATE)
     if ue:
