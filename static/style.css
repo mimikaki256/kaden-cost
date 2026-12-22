@@ -711,6 +711,7 @@ body.has-cmp { padding-bottom: 64px; }
 .cmpbar table.cbt tr:last-child > * { border-bottom: 0; }
 .cmpbar button.cb-rm { font: inherit; font-size: 12px; line-height: 1; margin-top: 4px; padding: 3px 8px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; color: var(--muted); cursor: pointer; }
 .cmpbar .cb-best { color: var(--brand); font-weight: 700; }
+.cmpbar a.cb-shop { display: inline-block; font-size: 12px; padding: 3px 10px; border: 1px solid var(--line2); border-radius: 999px; color: var(--ink2); text-decoration: none; white-space: nowrap; }
 @media (max-width: 600px) {
   .cmpbar .cb-row { padding: 8px 12px; gap: 6px; }
   .cmpbar .cb-row button { padding: 6px 10px; font-size: 12.5px; }
@@ -718,6 +719,8 @@ body.has-cmp { padding-bottom: 64px; }
   .cmpbar table.cbt { font-size: 13px; }
   .cmpbar table.cbt th, .cmpbar table.cbt td { padding: 6px 4px; }
   .cmpbar table.cbt tr > th:first-child { width: 24%; }
+  .cmpbar a.cb-shop { padding: 3px 8px; }
+  .cmpbar a.cb-shop span { display: none; }
 }
 
 /* 家じゅうの電気代のページ（static/home_energy.js）。表の形は一人暮らしの家電（.hset）と共通 */

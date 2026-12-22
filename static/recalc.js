@@ -288,7 +288,7 @@
   const cbody = cbar.querySelector('.cb-body'), copen = cbar.querySelector('.cb-open');
   function cmpTable() {
     const years = parseInt(yearsEl.value) || 0, cost = costFn();
-    const rs = picks.map(x => { const d = byslug[x.s] || x.d, ac = cost(d); return { x, p: d.price, ac, tot: d.price + ac * years }; });
+    const rs = picks.map(x => { const d = byslug[x.s] || x.d, ac = cost(d); return { x, p: d.price, ac, tot: d.price + ac * years, y: yurl(x) }; });
     const min = Math.min(...rs.map(r => r.tot));
     const row = (th, f) => '<tr><th>' + th + '</th>' + rs.map(r => '<td>' + f(r) + '</td>').join('') + '</tr>';
     cbar.querySelector('.cbt').innerHTML = '<tr><th></th>' + rs.map(r => '<th><a href="' + esc(r.x.h) + '"><span class="mk">' + esc(r.x.mk) + '</span>' + esc(r.x.md)
@@ -297,8 +297,12 @@
       + row('本体最安値', r => fmt(r.p) + '円')
       + row(esc(head(4)), r => fmt(r.ac) + '円<small>月' + fmt(r.ac / 12) + '円</small>')
       + row(years + '年総額', r => '<b>' + fmt(r.tot) + '円</b>')
-      + (rs.length > 1 ? row('総額の差', r => r.tot - min < 0.5 ? '<span class="cb-best">最安</span>' : '＋' + fmt(r.tot - min) + '円') : '');
+      + (rs.length > 1 ? row('総額の差', r => r.tot - min < 0.5 ? '<span class="cb-best">最安</span>' : '＋' + fmt(r.tot - min) + '円') : '')
+      + (rs.some(r => r.y) ? row('店', r => r.y ? '<a class="cb-shop" aria-label="Yahoo!ショッピングで見る" href="' + esc(r.y) + '" rel="sponsored nofollow noopener" target="_blank">Yahoo!<span>で見る</span></a>' : '<span class="muted">−</span>') : '');
   }
+  // 店へのリンク：いまのページの行にあればその URL（毎日の価格の出品）、なければ選んだときの URL
+  const yhref = r => { const a = r && (r.querySelector('a.yh') || (r.nextElementSibling && r.nextElementSibling.querySelector('a.yh'))); return a ? a.href : ''; };
+  const yurl = x => yhref(document.querySelector('table.rank tr[data-slug="' + CSS.escape(x.s) + '"]')) || x.y || '';
   function cmpDraw() {
     const on = new Set(picks.map(x => x.s));
     document.querySelectorAll('table.rank tr[data-slug] > td.no').forEach(td => { // 1回で、ボタンを付けて状態を書く（変わるときだけ）
@@ -333,7 +337,7 @@
     const a = r.querySelector('td.name a'), d = byslug[s], z = r.cells[2];
     if (!a || !d) return;
     picks.push({ s, mk: a.querySelector('.mk').textContent, md: a.querySelector('b').textContent, h: a.href,
-      z: z && z.firstChild ? z.firstChild.textContent : '', d: { price: d.price, kwh: d.kwh, kpu: d.kpu, wpu: d.wpu } });
+      z: z && z.firstChild ? z.firstChild.textContent : '', y: yhref(r), d: { price: d.price, kwh: d.kwh, kpu: d.kpu, wpu: d.wpu } });
     cmpSave();
   });
   copen.addEventListener('click', () => { cbody.hidden = !cbody.hidden; cmpDraw(); });
