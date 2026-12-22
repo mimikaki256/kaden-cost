@@ -17,4 +17,5 @@
 - 記録は自分のリストの「記録」の節に書く（docs/dev-log.md と CLAUDE.md の作業リストは本体だけが書く。決まりとして残す必要があることは CLAUDE.md の「サイトの中身」などに1行足してよい）
 - コミットの前に `python tests/test_match.py`・`python tests/make_sample.py`・`python scripts/build_site.py` を通す。見た目を変えたら CLAUDE.md の「表示崩れを防ぐ決まり」どおり、幅375px と1000px で、変えていないページも見る（ヘッドレスの Edge で撮るときは AdSense のコードを外した一時コピーで）
 - push は `git pull --rebase origin main` → `git push origin HEAD:main`。競合したとき、両方が行を足しただけ（style.css・CLAUDE.md・build_site.py の別の場所）なら両方を残して解決してよい。中身がぶつかるときは `git rebase --abort` して、次の回に回す
+- `python scripts/build_site.py` は、PC がほかの作業で混んでいると7分ほどかかる（2026-12-22 に測定。空いていれば30秒）。コマンドのタイムアウトを10分にするか、バックグラウンドで実行して終わりを待つ。ビルドは1回の作業でまとめて1〜2回にする
 - Yahoo! API は使わない（本体だけ）。一括CSV は `catalog_csv/`（本体のフォルダへのリンク）を読むだけ
