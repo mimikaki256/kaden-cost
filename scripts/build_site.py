@@ -68,6 +68,7 @@ NENSU = "nensu-denkidai.html"  # 家電の使用年数の目安と、その間�
 ECO = "denkidai-yasui.html"  # 区分ごとの「電気代が最も安い機種」と総額1位の差（元が取れる年数）のページ
 ECO_TOP = 10  # 総額の上位この数の機種の中から、電気代などが最も安い機種を選ぶ（本体が飛び抜けて高い機種を外すため。ジャンルのトップの上位10機種と同じ）
 ECO_FAR = 30  # 差額を取り戻すのにこの年数以上かかるときは、年数を出さない（recalc.js の FAR と同じ値）
+YOSAN = "yosan-betsu.html"  # 本体の予算ごとの総額1位（予算を上げるごとに総額が下がる機種だけを並べる）のページ
 # 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
 TOOLS = "kaisetsu.html"
@@ -622,6 +623,40 @@ def eco_data(per_genre):
             "med_pay": statistics.median(pays) if pays else None}
 
 
+def yosan_data(per_genre):
+    """予算別のページ用：価格のある機種が GUIDE_MIN 以上の区分ごとに、本体の安い順に見て、それまでのどの機種より総額（初期値の年数）が
+    安い機種だけを並べる（＝本体をその価格までに抑えたときの総額1位。最後が区分の総額1位）。同じ本体価格なら総額の安いほう"""
+    out, n, steps_n, saves = [], 0, [], []
+    for g, classes in per_genre:
+        rows = []
+        for c in classes:
+            r = c["ranked"]
+            if len(r) < GUIDE_MIN:
+                continue
+            n += 1
+            rank = {m["slug"]: i for i, m in enumerate(r, 1)}
+            steps, low = [], None
+            for m in sorted(r, key=lambda m: (m["latest"]["price"], m["total"])):
+                if low is None or m["total"] < low:
+                    steps.append(m)
+                    low = m["total"]
+            top = steps[-1]
+            steps_n.append(len(steps))
+            if len(steps) > 1:
+                # いちばん安い本体の機種から総額1位に替えると、本体はいくら高く、総額はいくら安くなるか
+                saves.append(steps[0]["total"] - top["total"])
+            rows.append({"c": c, "n": len(r), "steps": [
+                {"m": m, "rk": rank[m["slug"]], "dt": m["total"] - top["total"]} for m in steps]})
+        if rows:
+            en, usage = energy_of(g), g.get("usage")
+            out.append({"g": g, "rows": rows, "years": g["default_years"],
+                        "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+    if len(out) < 2:
+        return None
+    return {"genres": out, "n": n, "n_one": sum(1 for x in steps_n if x == 1),
+            "med_save": statistics.median(saves) if saves else None}
+
+
 def set_data(per_genre, pairs):
     """一人暮らしの家電4点のページ（static/kaden_set.js）用：ジャンルごとの全区分の、単価・年数・回数を変えても
     総額1位・本体最安になりうる機種（本体価格・電力量・水量のどれかで勝る機種）だけ。初期値で計算した総額1位・本体最安も付ける"""
@@ -894,6 +929,7 @@ def build(genres_dir=None, out=None, only=None):
                 "scatter": SCATTER if genres else None,
                 "nensu": NENSU if genres else None,
                 "eco": ECO if genres else None,
+                "yosan": YOSAN if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
                    for sp in SET_PAGES},
                 "tools": TOOLS,
@@ -1178,6 +1214,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[ECO] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["eco"] = None
+    # 予算別の総額1位（価格のある区分が2ジャンル以上あるときだけ）
+    ys = yosan_data(per_genre)
+    if ys:
+        write(YOSAN, "yosan.html", root="", ys=ys, rate=DEFAULT_RATE,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("予算別の総額1位", YOSAN)])])
+        urls.append(YOSAN)
+        lastmod[YOSAN] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["yosan"] = None
     # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
     write(TOOLS, "tools.html", root="", tl=True,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])

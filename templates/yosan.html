@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}予算別 家電の選び方：本体○円までなら電気代込みの総額1位はどれ？｜{{ site.site_name }}{% endblock %}
+{% block description %}冷蔵庫・エアコン・テレビなど{{ ys.genres|length }}種類の家電の大きさ別に、本体の予算を上げるごとに本体＋電気代の総額が安くなる機種だけを並べました。予算に合わせて総額が最も安い機種がわかります（{{ updated }}時点の最安値）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 予算別の総額1位</p>
+<section class="lead">
+  <h1>予算別：本体○円までなら、総額1位はどれ？</h1>
+  <p>本体の安い順に、それより安いどの機種よりも総額が安い機種だけを並べました。予算の行の機種が、その予算で総額が最も安い機種です。{% if ys.med_save %}いちばん安い機種から総額1位に替えると、総額は中央値で<strong>約{{ ys.med_save|yen }}円</strong>安くなります{% endif %}（{{ updated }}時点）。</p>
+  <p class="ecojump">{% for x in ys.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}</a>{% endfor %}</p>
+</section>
+
+{% for x in ys.genres %}
+<section class="yosan" id="{{ x.g.id }}">
+  <h2>{{ x.g.name }}<span class="count">年＝年間の{{ x.cw }}・総額は使用年数の目安 {{ x.years }}年</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>本体の予算</th><th>総額が最も安い機種</th><th class="r">総額（{{ x.years }}年）</th></tr></thead>
+    {% for r in x.rows %}
+    <tbody>
+    <tr class="ycls"><td class="name" colspan="3"><a href="{{ x.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</b></a> <span class="note">価格のある{{ r.n }}機種</span></td></tr>
+    {% for s in r.steps %}
+    <tr{% if loop.last %} class="ytop"{% endif %}>
+      <td data-l="本体の予算"><b>{{ s.m.latest.price|yen }}円</b>まで{% if loop.last %}<br><span class="note">これより上げても総額は下がらない</span>{% endif %}</td>
+      <td data-l="機種"><a href="{{ x.g.id }}/models/{{ s.m.slug }}.html">{{ s.m.model }}</a><br><span class="note">{{ s.m.maker }}・年 {{ s.m.annual_cost|yen }}円</span></td>
+      <td class="r" data-l="総額">{{ s.m.total|yen }}円<br><span class="note">{% if loop.last %}総額1位{% else %}1位より{{ s.dt|yen }}円高い・{{ s.rk }}位{% endif %}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">本体価格は Yahoo!ショッピングの最安値（送料は含まない）。電気料金単価{{ rate }}円/kWh、水道代・ガス代・使用年数も初期値（<a href="about.html">計算方法</a>）。単価や年数を変えた順位、本体○円以下の絞り込みは各区分のページで。</p>
+{% endblock %}
