@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}型落ちと新型、電気代込みで安いのは？ 家電の掲載年別の総額くらべ｜{{ site.site_name }}{% endblock %}
+{% block description %}エアコン・テレビ・炊飯器など{{ ko.genres|length }}種類の家電の大きさ別に、いま売られている機種を省エネ型製品情報サイトへの掲載年で分け、本体最安値・年間の電気代の中央値と、本体＋電気代の総額が最も安い機種を比較（{{ updated }}時点の最安値）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 型落ちと新しい機種</p>
+<section class="lead">
+  <h1>型落ちと新しい機種、総額で安いのは？</h1>
+  <p>いま売られている機種を掲載年で3つに分けました。総額1位が最新の年の機種なのは<strong>{{ ko.n }}区分のうち{{ ko.wins[0] }}区分</strong>、1年前は{{ ko.wins[1] }}区分、2年以上前は{{ ko.wins[2] }}区分です（{{ updated }}時点）。</p>
+  <p class="ecojump">{% for x in ko.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}</a>{% endfor %}</p>
+</section>
+
+{% for x in ko.genres %}
+<section class="yosan kataochi" id="{{ x.g.id }}">
+  <h2>{{ x.g.name }}<span class="count">年＝年間の{{ x.cw }}・総額は使用年数の目安 {{ x.years }}年</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>掲載年</th><th class="r">本体の中央値</th><th class="r">年の中央値</th><th>総額が最も安い機種</th></tr></thead>
+    {% for r in x.rows %}
+    <tbody>
+    <tr class="ycls"><td class="name" colspan="4"><a href="{{ x.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</b></a> <span class="note">価格のある{{ r.n }}機種</span></td></tr>
+    {% for s in r.grp %}{% if s.n %}
+    <tr{% if r.win == loop.index0 %} class="ytop"{% endif %}>
+      <td class="name"><b>{{ s.name }}</b>の掲載 <span class="note">{{ s.n }}機種</span></td>
+      <td class="r" data-l="本体の中央値">{{ s.price|yen }}円</td>
+      <td class="r" data-l="年の中央値">{{ s.cost|yen }}円</td>
+      <td data-l="総額が最も安い機種"><a href="{{ x.g.id }}/models/{{ s.best.slug }}.html">{{ s.best.model }}</a><br><span class="note">{{ s.best.total|yen }}円・{% if s.rk == 1 %}<b>総額1位</b>{% else %}{{ s.rk }}位{% endif %}</span></td>
+    </tr>
+    {% endif %}{% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">掲載年は省エネ型製品情報サイトへの掲載日の年で、発売年とは限りません。{% if ko.missing %}{{ ko.missing|join('・') }}は掲載日のデータがないため載せていません。{% endif %}本体価格は Yahoo!ショッピングの最安値（送料は含まない）、電気料金単価{{ rate }}円/kWh、水道代・ガス代・使用年数も初期値（<a href="about.html">計算方法</a>）。{% if yosan %}予算から選ぶなら<a href="{{ root }}{{ yosan }}">予算別の総額1位</a>。{% endif %}</p>
+{% endblock %}

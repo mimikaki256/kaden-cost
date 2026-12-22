@@ -69,6 +69,9 @@ ECO = "denkidai-yasui.html"  # 区分ごとの「電気代が最も安い機種�
 ECO_TOP = 10  # 総額の上位この数の機種の中から、電気代などが最も安い機種を選ぶ（本体が飛び抜けて高い機種を外すため。ジャンルのトップの上位10機種と同じ）
 ECO_FAR = 30  # 差額を取り戻すのにこの年数以上かかるときは、年数を出さない（recalc.js の FAR と同じ値）
 YOSAN = "yosan-betsu.html"  # 本体の予算ごとの総額1位（予算を上げるごとに総額が下がる機種だけを並べる）のページ
+# 型落ちと新しい機種の総額くらべ（省エネ型製品情報サイトへの掲載年で、最新の年・1年前・2年以上前に分ける）のページ。
+# models.csv に listed_on（本サイト掲載日）があるジャンルだけ（冷蔵庫・洗濯機・食洗機・除湿機は列がないので出ない）
+KATAOCHI = "kataochi.html"
 # 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
 TOOLS = "kaisetsu.html"
@@ -657,6 +660,48 @@ def yosan_data(per_genre):
             "med_save": statistics.median(saves) if saves else None}
 
 
+def kataochi_data(per_genre):
+    """型落ちのページ用：価格のある機種が GUIDE_MIN 以上の区分ごとに、掲載年（listed_on の年）で
+    ジャンルの最新の年・その1年前・それより前の3つに分け、機種数・本体と年間の費用の中央値・総額（初期値の年数）が最も上位の機種。
+    2つ以上の組に機種がある区分だけ。掲載日は省エネ型製品情報サイトへの掲載日で、発売年とは限らない"""
+    out, n, wins, missing = [], 0, [0, 0, 0], []
+    for g, classes in per_genre:
+        ys = [int(m["listed_on"][:4]) for c in classes for m in c["ranked"] if m.get("listed_on")]
+        if not ys:
+            if any(c["ranked"] for c in classes):
+                missing.append(g["name"])
+            continue
+        y0 = max(ys)
+        names = [f"{y0}年", f"{y0 - 1}年", f"{y0 - 2}年以前"]
+        rows = []
+        for c in classes:
+            r = c["ranked"]
+            if len(r) < GUIDE_MIN:
+                continue
+            grp = [[], [], []]
+            for i, m in enumerate(r, 1):
+                if m.get("listed_on"):
+                    grp[min(y0 - int(m["listed_on"][:4]), 2)].append((i, m))
+            if sum(1 for x in grp if x) < 2:
+                continue
+            n += 1
+            win = next((k for k, x in enumerate(grp) if x and x[0][0] == 1), None)
+            if win is not None:
+                wins[win] += 1
+            rows.append({"c": c, "n": len(r), "win": win, "grp": [
+                {"name": names[k], "n": len(x), "best": x[0][1] if x else None, "rk": x[0][0] if x else None,
+                 "price": statistics.median(m["latest"]["price"] for _, m in x) if x else None,
+                 "cost": statistics.median(m["annual_cost"] for _, m in x) if x else None}
+                for k, x in enumerate(grp)]})
+        if rows:
+            en, usage = energy_of(g), g.get("usage")
+            out.append({"g": g, "rows": rows, "years": g["default_years"], "y0": y0, "names": names,
+                        "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+    if len(out) < 2:
+        return None
+    return {"genres": out, "n": n, "wins": wins, "missing": missing}
+
+
 def set_data(per_genre, pairs):
     """一人暮らしの家電4点のページ（static/kaden_set.js）用：ジャンルごとの全区分の、単価・年数・回数を変えても
     総額1位・本体最安になりうる機種（本体価格・電力量・水量のどれかで勝る機種）だけ。初期値で計算した総額1位・本体最安も付ける"""
@@ -930,6 +975,7 @@ def build(genres_dir=None, out=None, only=None):
                 "nensu": NENSU if genres else None,
                 "eco": ECO if genres else None,
                 "yosan": YOSAN if genres else None,
+                "kataochi": KATAOCHI if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
                    for sp in SET_PAGES},
                 "tools": TOOLS,
@@ -1223,6 +1269,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[YOSAN] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["yosan"] = None
+    # 型落ちと新しい機種の総額くらべ（掲載日のあるジャンルが2つ以上あるときだけ）
+    ko = kataochi_data(per_genre)
+    if ko:
+        write(KATAOCHI, "kataochi.html", root="", ko=ko, rate=DEFAULT_RATE,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("型落ちと新しい機種", KATAOCHI)])])
+        urls.append(KATAOCHI)
+        lastmod[KATAOCHI] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["kataochi"] = None
     # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
     write(TOOLS, "tools.html", root="", tl=True,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])
