@@ -85,6 +85,12 @@
       "type": "float"
     },
     {
+      "key": "heat_low_kw",
+      "label": "暖房能力（外気2℃）",
+      "unit": "kW",
+      "type": "float"
+    },
+    {
       "key": "voltage",
       "label": "電源電圧",
       "unit": "V",
@@ -208,6 +214,7 @@
       "heat_kwh": "暖房・暖房期間消費電力量(kWh)",
       "apf": "省エネラベリング制度・APF(通年エネルギー消費効率)",
       "cold_region": "寒冷地仕様"
-    }
+    },
+    "fill_fields": { "heat_low_kw": "暖房・暖房低温能力(外気2℃)(kW)" }
   }
 }

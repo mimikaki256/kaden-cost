@@ -44,7 +44,8 @@
     }
   ],
   "filters": [
-    {"key": "oven_kwh", "all": "オーブンの有無", "options": {"0": "レンジのみ"}, "other": "オーブンつき"}
+    {"key": "oven_kwh", "all": "オーブンの有無", "options": {"0": "レンジのみ"}, "other": "オーブンつき"},
+    {"key": "inverter", "all": "インバーター有無", "options": {"あり": "インバーター"}}
   ],
   "specs": [
     {
@@ -70,6 +71,12 @@
       "label": "年間消費電力量（オーブン部）",
       "unit": "kWh",
       "type": "float"
+    },
+    {
+      "key": "inverter",
+      "label": "インバーター",
+      "unit": "",
+      "type": "str"
     }
   ],
   "search": {
@@ -137,7 +144,9 @@
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",
       "range_kwh": "年間消費電力量・レンジ部(kWh/年)",
       "oven_kwh": "年間消費電力量・オーブン部(kWh/年)"
-    }
+    },
+    "fill_fields": { "inverter": "機能・インバーター" },
+    "value_map": { "inverter": { "○": "あり", "-": "なし" } }
   },
   "guide_table": {
     "title": "家族の人数と庫内容量のめやす",

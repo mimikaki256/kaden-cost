@@ -81,6 +81,12 @@
       "type": "int"
     },
     {
+      "key": "inverter",
+      "label": "インバーター制御",
+      "unit": "",
+      "type": "str"
+    },
+    {
       "key": "stars",
       "label": "多段階評価点",
       "unit": "",
@@ -146,6 +152,8 @@
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",
       "cooling": "冷却方式",
       "doors": "付加機能・ドア数"
-    }
+    },
+    "fill_fields": { "inverter": "付加機能・インバータ-制御" },
+    "value_map": { "inverter": { "○": "あり", "-": "なし" } }
   }
 }

@@ -376,6 +376,8 @@ def main():
                 r["checked_on"] = kept.get(r["model"]) or f"{got} {SOURCE}"
                 w.writerow(["" if r.get(c) is None else r.get(c) for c in cols])
         print(f"[{g.id}] {len(models)} 機種を書き出し（CSV {len(rows)} 行、掲載日が古く除外 {skipped} 行）→ {g.models_csv}")
+        if g["catalog_csv"].get("fill_fields"):  # 色違いのまとめ方に影響させずに、仕様の列を足す
+            fill_specs(g, path)
         for p in problems[:20]:
             print("  ", p)
         if len(problems) > 20:
