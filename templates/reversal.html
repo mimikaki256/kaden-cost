@@ -18,7 +18,7 @@
     <tbody>
     {% for x in rv.spreads %}
     <tr>
-      <td class="name"><b>{{ x.cat.name }}</b><span class="mk">{{ x.cls.label }}・{{ x.cls.n|yen }}機種</span></td>
+      <td class="name">{% if (x.cat.genre ~ "/" ~ x.cls.id) in priced_cls %}<a href="{{ x.cat.genre }}/class/{{ x.cls.id }}.html"><b>{{ x.cat.name }}</b><span class="mk">{{ x.cls.label }}・{{ x.cls.n|yen }}機種</span></a>{% else %}<b>{{ x.cat.name }}</b><span class="mk">{{ x.cls.label }}・{{ x.cls.n|yen }}機種</span>{% endif %}</td>
       <td class="r hide-sp">{{ (x.cls.p10 * rate)|yen }}〜{{ (x.cls.p90 * rate)|yen }}円</td>
       <td class="r">{{ ((x.cls.p90 - x.cls.p10) * rate)|yen }}円</td>
       <td class="r tot"><b>{{ ((x.cls.p90 - x.cls.p10) * rate * x.years)|yen }}円</b><br><span class="note">{{ x.years }}年</span></td>

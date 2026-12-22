@@ -53,7 +53,7 @@
     <tbody>
     {% for c in kk.cats %}{% for x in c.classes %}
     <tr>
-      <td class="name"><span class="mk">{{ c.name }}</span><b>{{ x.label }}</b></td>
+      <td class="name">{% if (c.genre ~ "/" ~ x.id) in priced_cls %}<a href="{{ c.genre }}/class/{{ x.id }}.html"><span class="mk">{{ c.name }}</span><b>{{ x.label }}</b></a>{% else %}<span class="mk">{{ c.name }}</span><b>{{ x.label }}</b>{% endif %}</td>
       <td class="r">{{ x.diff|abs|yen }}円</td>
       <td class="r">{{ x.spread|yen }}円</td>
     </tr>

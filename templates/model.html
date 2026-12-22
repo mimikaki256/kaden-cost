@@ -21,7 +21,7 @@
   {% endif %}
   {% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}
   <div class="keys">
-    <div class="k">{% if m.latest %}<span class="kl">本体最安値（在庫あり新品）</span><b class="kv">{{ m.latest.price|yen }}<small>円</small></b><small class="ks">{{ m.latest.shop }}／{{ m.latest.date }} 時点{% if m.low30 %}・30日の範囲 {{ m.low30|yen }}〜{{ m.high30|yen }}円{% endif %}</small>{% else %}<span class="kl">本体最安値</span><b class="kv none">取得できていません</b><small class="ks">在庫ありの新品の出品が見つかっていません</small>{% endif %}</div>
+    <div class="k">{% if m.latest %}<span class="kl">本体最安値（在庫あり新品）</span><b class="kv">{{ m.latest.price|yen }}<small>円</small></b><small class="ks">{{ m.latest.shop }}／{{ m.latest.date }} 時点{% if m.low30 %}・30日の範囲 {{ m.low30|yen }}〜{{ m.high30|yen }}円{% endif %}</small>{% else %}<span class="kl">本体最安値</span><b class="kv none">取得できていません</b><small class="ks">在庫ありの新品の出品が見つかっていません{% if m.alt %}<br><a href="#alt">いま買える同じ{{ g.class_name }}の機種 ↓</a>{% endif %}</small>{% endif %}</div>
     <div class="k run"><span class="kl">年間{{ cw }}</span><b class="kv"><span class="n-ac">{{ m.annual_cost|yen }}</span><small>円</small></b><small class="ks">月<span class="n-mo">{{ (m.annual_cost / 12)|yen }}</span>円</small></div>
     {% if m.total %}{% set pp = (m.latest.price / m.total * 100)|round(1) %}
     <div class="k tot"><span class="kl"><span class="yrs">{{ years }}</span>年総額</span><b class="kv"><span class="n-tot">{{ m.total|yen }}</span><small>円</small></b>
@@ -88,7 +88,7 @@
 {% endif %}
 
 {% if m.alt %}{# 価格のない機種のページ（recalc.js を読み込まない）なので、金額はいつも初期値の年数・単価 #}
-<section>
+<section id="alt">
 <h2>いま買える同じ{{ g.class_name }}の機種</h2>
 <p class="note">{{ m.cls.label }}で価格のある機種の、{{ years }}年総額の安い順です。右端は {{ m.model }} と比べた差（−は安い）です。</p>
 <div class="tablewrap">
