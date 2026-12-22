@@ -54,6 +54,7 @@ UCHI = "uchi-denkidai.html"  # 家じゅうの電気代のページ
 HOME_ENERGY_ON = {"reizouko", "aircon", "tv", "washer", "microwave", "rice", "toilet", "light"}
 SCATTER = "kakaku-denkidai.html"  # 本体価格と年間の電気代の図（区分ごとの散布図）のページ
 SCATTER_MIN = 3  # 価格のある機種がこれ未満の区分は、図の選択肢に出さない
+NENSU = "nensu-denkidai.html"  # 家電の使用年数の目安と、その間の電気代（本体価格の何倍か）のページ
 GUIDE = "erabikata.html"  # ジャンルごとの選び方のページ（<ジャンル>/erabikata.html。文章は短く固定、数字は毎日のデータから）
 GUIDE_MIN = 2  # 価格のある機種がこれ未満の区分は、選び方の表に載せない
 KAIKAE_MIN_RATE = 0.05  # 買い替え：年間電気代の変化がこの割合未満なら「ほとんど変わらない」
@@ -544,6 +545,30 @@ def scatter_data(per_genre):
             "first": {"x": x, "c": c, "best": c["ranked"][0], "cheap": cheap}}
 
 
+def nensu_data(per_genre):
+    """使用年数の目安のページ用：ジャンルごとに、目安の区分（選び方の表と同じ：価格のある機種が最も多い区分。上限のない区分は
+    ほかにあれば使わない）の本体最安値の中央値・年間の費用の中央値（価格のある機種）と、使用年数の初期値の分の費用が本体の何倍か"""
+    rows = []
+    for g, classes in per_genre:
+        cs = [c for c in classes if len(c["ranked"]) >= GUIDE_MIN]
+        if not cs:
+            continue
+        capped = [c for c in cs if c.get("max", 0) < 9999 and "以上" not in c["label"]] or cs
+        c = max(capped, key=lambda c: len(c["ranked"]))
+        r = c["ranked"]
+        en, usage = energy_of(g), g.get("usage")
+        years = g["default_years"]
+        price = statistics.median(m["latest"]["price"] for m in r)
+        cost = statistics.median(m["annual_cost"] for m in r)
+        rows.append({"g": g, "c": c, "n": len(r), "years": years, "price": price, "cost": cost, "life": cost * years,
+                     "ratio": cost * years / price, "cross": price / cost if cost > 0 else None,
+                     "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+    if len(rows) < 2:
+        return None
+    rows.sort(key=lambda x: -x["ratio"])
+    return {"rows": rows, "n_over": sum(1 for x in rows if x["ratio"] >= 1)}
+
+
 def set_data(per_genre, pairs):
     """一人暮らしの家電4点のページ（static/kaden_set.js）用：ジャンルごとの全区分の、単価・年数・回数を変えても
     総額1位・本体最安になりうる機種（本体価格・電力量・水量のどれかで勝る機種）だけ。初期値で計算した総額1位・本体最安も付ける"""
@@ -797,6 +822,7 @@ def build(genres_dir=None, out=None, only=None):
                 "uchi": UCHI if sum(1 for g in genres if not energy_of(g)["gas"]) >= 2 else None,
                 # 本体価格と電気代の図（価格のある区分がないときは、ビルドの最後で None に戻す）
                 "scatter": SCATTER if genres else None,
+                "nensu": NENSU if genres else None,
                 "hitori": HITORI if sum(1 for g in genres if g.id in dict(HITORI_SET)) >= 2 else None,
                 # CSS・JS を変えたときにブラウザの古いキャッシュを使わせないための版番号（static/ の中身から作る）
                 "asset_v": asset_version()}
@@ -1035,6 +1061,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[SCATTER] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["scatter"] = None
+    # 使用年数の目安と、その間の電気代（価格のある区分が2ジャンル以上あるときだけ）
+    ny = nensu_data(per_genre)
+    if ny:
+        write(NENSU, "nensu.html", root="", ny=ny, rate=DEFAULT_RATE,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("使用年数と電気代", NENSU)])])
+        urls.append(NENSU)
+        lastmod[NENSU] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["nensu"] = None
     # トップの「逆転する例」は解説ページの実例と同じ（同じ冷房能力のエアコンで総額の差が最大のもの）
     fj = json.dumps(find, ensure_ascii=False, separators=(",", ":")).encode()
     (out / "models.json").write_bytes(fj)

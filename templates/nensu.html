@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% set t = ny.rows[0] %}
+{% block title %}家電の使用年数の目安と、その間の電気代 本体価格の何倍？｜{{ site.site_name }}{% endblock %}
+{% block description %}冷蔵庫・エアコン・テレビなど{{ ny.rows|length }}種類の家電の使用年数の目安（内閣府の調査・メーカーの部品保有期間）と、その年数で電気代が本体価格の何倍になるか。例：{{ t.g.name }}（{{ t.c.label }}）は{{ t.years }}年で本体の{{ '%.1f'|format(t.ratio) }}倍。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 使用年数と電気代</p>
+<section class="lead">
+  <h1>家電の使用年数の目安と、その間の電気代</h1>
+  <p>使用年数の目安の間にかかる電気代などが本体価格を上回る家電は、<strong>{{ ny.rows|length }}種類のうち{{ ny.n_over }}種類</strong>です（いま売られている機種の中央値、{{ updated }}時点）。</p>
+</section>
+
+<section class="nensu">
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>家電・大きさ</th><th class="r">使用年数の目安</th><th class="r">本体</th><th class="r">年間の電気代など</th><th class="r">目安の年数分</th><th class="r">本体の何倍</th><th class="r">本体を超えるまで</th></tr></thead>
+    <tbody>
+    {% for x in ny.rows %}
+    <tr>
+      <td class="name"><a href="{{ x.g.id }}/class/{{ x.c.id }}.html"><span class="mk">{{ x.g.name }}</span><b>{{ x.c.label }}{% if x.c.fit %}（{{ x.c.fit }}）{% endif %}</b></a><span class="note">価格のある{{ x.n }}機種・{{ x.cw }}</span></td>
+      <td class="r" data-l="使用年数の目安"><b>{{ x.years }}年</b><br><span class="note">{{ x.g.years_basis or "" }}</span></td>
+      <td class="r" data-l="本体（中央値）">{{ x.price|yen }}円</td>
+      <td class="r" data-l="年間の{{ x.cw }}">{{ x.cost|yen }}円</td>
+      <td class="r" data-l="{{ x.years }}年分">{{ x.life|yen }}円</td>
+      <td class="r" data-l="本体の何倍"><b>{{ '%.1f'|format(x.ratio) }}倍</b></td>
+      <td class="r" data-l="本体を超えるまで">{% if x.cross is none %}―{% elif x.cross > 99 %}100年以上{% else %}約{{ '%.0f'|format(x.cross) if x.cross >= 1 else '%.1f'|format(x.cross) }}年{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">本体・年間の電気代などは、価格のある機種が最も多い大きさの中央値（それぞれ別に求めた値）。電気料金単価{{ rate }}円/kWh、水道代・ガス代も初期値（<a href="about.html">計算方法</a>）。大きさ別の機種は各区分のページで。</p>
+  <details class="why">
+    <summary>使用年数の目安の出典</summary>
+    <ul>
+    {% for x in ny.rows %}<li><b>{{ x.g.name }}（{{ x.years }}年）</b>：{{ x.g.years_source or x.g.years_short or "" }}</li>{% endfor %}
+    </ul>
+  </details>
+</section>
+{% endblock %}
