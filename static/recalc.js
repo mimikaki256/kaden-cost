@@ -127,7 +127,8 @@
     document.querySelectorAll('.top3[data-cls]').forEach(box => {
       const t = document.querySelector('table.rank[data-cls="' + box.dataset.cls + '"]');
       if (!t) return;
-      const rows = [...t.tBodies[0].querySelectorAll('tr[data-slug]')].filter(r => !r.hidden).sort((a, b) => noOf(a) - noOf(b)).slice(0, 3);
+      const rows = [...t.tBodies[0].querySelectorAll('tr[data-slug]')].filter(r => !r.hidden).map(r => [noOf(r), r]) // 順位は1行1回だけ読む（区分ページは数百行あるため）
+        .sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]);
       const old = Object.fromEntries([...box.children].map(a => [a.dataset.slug, a]));
       box.textContent = '';
       box.hidden = !rows.length;
@@ -173,19 +174,23 @@
   const ranks = [...document.querySelectorAll('table.rank[data-cls]')];
   const spEls = [...document.querySelectorAll('#filter .f-sp')]; // 仕様（genre.json の filters）。行の data-f<番号> と比べる
   const mkOf = r => (r.querySelector('.mk') || {}).textContent || '';
+  let fWas = true; // 前の呼び出しで行を隠したか（開いたときは念のため1回は全行を見る）
   function filter() {
     if (!fm) return;
     const mk = mkEl.value, max = parseFloat(maxEl.value);
     const sp = spEls.filter(e => e.value).map(e => ['data-f' + e.dataset.i, e.value]);
     const on = !!mk || max >= 0 || sp.length > 0;
     let n = 0, all = 0;
+    const skip = !on && !fWas; // 絞り込みがなく、隠した行もない：行には触らない（区分ページは数百行あり、開いたときの処理を軽くする）
+    fWas = on;
     ranks.forEach(t => {
       let shown = 0;
-      [...t.tBodies].forEach((b, i) => b.querySelectorAll('tr[data-slug]').forEach(r => {
+      if (skip) { shown = t.tBodies[0] ? t.tBodies[0].querySelectorAll('tr[data-slug]').length : 0; all += shown; }
+      else [...t.tBodies].forEach((b, i) => b.querySelectorAll('tr[data-slug]').forEach(r => {
         const d = byslug[r.dataset.slug];
         const ok = i > 0 || ((!mk || mkOf(r) === mk) && !(max >= 0 && !(d && d.price <= max))
           && sp.every(([k, v]) => r.getAttribute(k) === v));
-        r.hidden = r.nextElementSibling.hidden = !ok;
+        if (r.hidden !== !ok) r.hidden = r.nextElementSibling.hidden = !ok; // 変わる行だけ書き換える
         if (i === 0) { all++; if (ok) shown++; }
       }));
       n += shown;
@@ -288,17 +293,19 @@
       + (rs.length > 1 ? row('総額の差', r => r.tot - min < 0.5 ? '<span class="cb-best">最安</span>' : '＋' + fmt(r.tot - min) + '円') : '');
   }
   function cmpDraw() {
-    document.querySelectorAll('table.rank tr[data-slug] > td.no').forEach(td => {
-      if (td.querySelector('.cmpck')) return;
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'cmpck';
-      td.append(b);
-    });
     const on = new Set(picks.map(x => x.s));
-    document.querySelectorAll('.cmpck').forEach(b => {
-      const p = on.has(b.closest('tr').dataset.slug);
-      b.setAttribute('aria-pressed', p);
-      b.textContent = p ? '比較中' : '比べる';
+    document.querySelectorAll('table.rank tr[data-slug] > td.no').forEach(td => { // 1回で、ボタンを付けて状態を書く（変わるときだけ）
+      let b = td.querySelector('.cmpck');
+      if (!b) {
+        b = document.createElement('button');
+        b.type = 'button'; b.className = 'cmpck';
+        td.append(b);
+      }
+      const p = String(on.has(td.parentNode.dataset.slug));
+      if (b.getAttribute('aria-pressed') !== p) {
+        b.setAttribute('aria-pressed', p);
+        b.textContent = p === 'true' ? '比較中' : '比べる';
+      }
     });
     cbar.hidden = !picks.length;
     document.body.classList.toggle('has-cmp', picks.length > 0);
