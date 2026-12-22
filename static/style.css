@@ -145,6 +145,7 @@ table.cmpt tr.sp:not(.eq) td { font-weight: 700; }
 /* 区分の目次（チップ） */
 nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 .toc a { font-size: 13px; padding: 5px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line2); text-decoration: none; color: var(--ink2); white-space: nowrap; }
+.toc a small { margin-left: 6px; font-size: 11px; color: var(--muted); }
 .toc a:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-50); }
 
 /* 自動コメント */
@@ -269,6 +270,7 @@ h2.sub { margin-top: 24px; font-size: 16px; }
 .chartsum i.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 2.5px solid; margin-right: 5px; vertical-align: 0; }
 .chartsum i.dot.lo { background: var(--brand); border-color: var(--brand); }
 .chartsum i.dot.last { background: #fff; border-color: var(--run); }
+.chartsum .cdiff b { color: var(--run); }
 .pricelog { margin: 10px 0 0; font-size: 13px; }
 .pricelog summary { cursor: pointer; color: var(--muted); padding: 6px 0; }
 .pricelog summary:hover { color: var(--brand); }

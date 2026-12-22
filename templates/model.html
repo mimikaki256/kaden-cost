@@ -37,6 +37,32 @@
   <p class="note">{% if m.latest %}{% set other = m.latest.image and m.latest.image_shop and m.latest.image_shop != m.latest.shop %}上の最安値{% if m.latest.image and not other %}と写真{% endif %}は、Yahoo!ショッピングの出品（{{ m.latest.shop }}）のものです。{% if other %}写真は、同じ型番の別の出品（{{ m.latest.image_shop }}）のものです。{% endif %}{% if m.latest.image %}写真は色やセット内容が実際と違うことがあります。{% endif %}{% endif %}Amazonと楽天市場の価格は当サイトでは記録していません。ボタンから検索結果を開き、型番を確かめて比べてください。</p>
 </div>
 
+{% if m.alt %}{# 価格のない機種のページ（recalc.js を読み込まない）なので、金額はいつも初期値の年数・単価 #}
+<section id="alt">
+<h2>いま買える同じ{{ g.class_name }}の機種</h2>
+<p class="note">{{ m.cls.label }}で価格のある機種の、{{ years }}年総額の安い順です。右端は {{ m.model }} と比べた差（−は安い）です。</p>
+<div class="tablewrap">
+<table class="rank near">
+  <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r">{{ years }}年総額</th><th class="r">年間{{ cw }}の差</th></tr></thead>
+  <tbody>
+  {% for x in m.alt %}{% set d = x.annual_cost|round|int - m.annual_cost|round|int %}
+  <tr data-slug="{{ x.slug }}">
+    <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
+    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a></td>
+    <td class="r hide-sp">{{ size_cell(x, g) }}</td>
+    <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
+    <td class="r tot"><b>{{ x.total|yen }}円</b></td>
+    <td class="r df">{% if d == 0 %}同じ{% else %}{{ "+" if d > 0 else "−" }}{{ d|abs|yen }}円{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="more-link"><a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}の全機種のランキングを見る ›</a></p>
+{% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
+</section>
+{% endif %}
+
 <section>
 <h2><span><span class="yrs">{{ years }}</span>年トータルコスト</span></h2>
 <p class="saved" id="saved" hidden>入力した値で計算中（ほかのページも同じ値）<button type="button" id="reset">初期値に戻す</button></p>
@@ -88,31 +114,6 @@
 </section>
 {% endif %}
 
-{% if m.alt %}{# 価格のない機種のページ（recalc.js を読み込まない）なので、金額はいつも初期値の年数・単価 #}
-<section id="alt">
-<h2>いま買える同じ{{ g.class_name }}の機種</h2>
-<p class="note">{{ m.cls.label }}で価格のある機種の、{{ years }}年総額の安い順です。右端は {{ m.model }} と比べた差（−は安い）です。</p>
-<div class="tablewrap">
-<table class="rank near">
-  <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r">{{ years }}年総額</th><th class="r">年間{{ cw }}の差</th></tr></thead>
-  <tbody>
-  {% for x in m.alt %}{% set d = x.annual_cost|round|int - m.annual_cost|round|int %}
-  <tr data-slug="{{ x.slug }}">
-    <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
-    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a></td>
-    <td class="r hide-sp">{{ size_cell(x, g) }}</td>
-    <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
-    <td class="r tot"><b>{{ x.total|yen }}円</b></td>
-    <td class="r df">{% if d == 0 %}同じ{% else %}{{ "+" if d > 0 else "−" }}{{ d|abs|yen }}円{% endif %}</td>
-  </tr>
-  {% endfor %}
-  </tbody>
-</table>
-</div>
-<p class="more-link"><a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}の全機種のランキングを見る ›</a></p>
-{% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
-</section>
-{% endif %}
 
 {% if m.rank and m.rank_of > 1 %}{# 同じ区分のほかの機種と並べる。中身は recalc.js が作る（JS がなければ出さない） #}
 <section class="cmp" id="cmp" data-src="{{ groot }}class/{{ m.cls.id }}.json" hidden>
@@ -138,7 +139,7 @@
 {% set hist = m.history|selectattr("price")|list %}{% set lo = hist|map(attribute="price")|min %}
 <section>
 <h2>価格推移<span class="count">本体最安値・{{ hist|length }}回分</span></h2>
-<p class="chartsum">{% if hist[-1].price != lo %}<span><i class="dot lo"></i>最安 <b>{{ lo|yen }}円</b>（{{ (hist|selectattr("price", "equalto", lo)|list|last).date }}）</span>{% endif %}<span><i class="dot last"></i>最新 <b>{{ hist[-1].price|yen }}円</b>（{{ hist[-1].date }}）{% if hist[-1].price == lo %}＝この期間の最安{% endif %}</span></p>
+<p class="chartsum">{% if hist[-1].price != lo %}<span><i class="dot lo"></i>最安 <b>{{ lo|yen }}円</b>（{{ (hist|selectattr("price", "equalto", lo)|list|last).date }}）</span>{% endif %}<span><i class="dot last"></i>最新 <b>{{ hist[-1].price|yen }}円</b>（{{ hist[-1].date }}）{% if hist[-1].price == lo %}＝この期間の最安{% endif %}</span>{% if hist[-1].price != lo %}<span class="cdiff">最安より <b>＋{{ (hist[-1].price - lo)|yen }}円</b></span>{% endif %}</p>
 <div class="chartbox">{{ chart|safe }}</div>
 <details class="pricelog"><summary>日ごとの価格（直近{{ [hist|length, 30]|min }}回）</summary>
 <table class="spec">{% for e in hist[-30:]|reverse %}<tr><th>{{ e.date }}</th><td>{{ e.price|yen }}円<small>{{ e.shop }}</small></td></tr>{% endfor %}</table>

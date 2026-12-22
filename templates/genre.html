@@ -16,7 +16,7 @@
 {% include "_controls.html" %}
 
 <nav class="toc">
-{% for c in classes %}<a href="#{{ c.id }}">{{ c.label }}</a>{% endfor %}{% if drops %}<a href="#drops">値下がり</a>{% endif %}
+{% for c in classes %}<a href="#{{ c.id }}">{{ c.label }}{% if c.ranked %}<small data-best="{{ c.id }}">1位 <span class="bv">{{ c.ranked[0].total|yen }}</span>円</small>{% endif %}</a>{% endfor %}{% if drops %}<a href="#drops">値下がり</a>{% endif %}
 </nav>
 
 {% include "_ranking.html" %}
