@@ -43,6 +43,7 @@
     {"key": "stars", "label": "多段階評価点", "unit": "", "type": "float"}
   ],
   "search": {
+    "query_overrides": {"AI0312J": "AI03 12J"},
     "price_from": 2500,
     "small": {"field": "annual_kwh", "max": 50, "search": {"price_from": 1000, "min_price": 1000, "outlier_ratio": 0.6}},
     "require_words": ["シーリング", "照明", "ライト", "LED"],

@@ -991,3 +991,13 @@ assert _mg41(_h42("東芝 LEDシーリングライト 10畳用 調光 NLEH10002E
 _m63b = {"maker": "アイリスオーヤマ", "model": "SCL20N", "variants": "SCL20N-HL", "tatami": "～8畳", "annual_kwh": 32.2}
 assert not _mg41(_h42("IRIS OHYAMA アイリスオーヤマ SCL20N-U2 LED小型シーリングライト 薄形タイプ 2000lm 昼白色", 3135), _m63b, _gs["light"])
 print("OK63")
+
+# 型番だけの検索が別の商品で埋まったときの再検索の語と、型番ごとの検索語（2026-12-23。50C55S は工具、NW-WA10 は部品、AI0312J は出品名が「AI03 12J」）
+from fetch_prices import maker_query as _mq64, query_names as _qn64
+assert _mq64({"maker": "ZOJIRUSHI", "model": "NW-WA10"}) == "象印 NW-WA10"
+assert _mq64({"maker": "ハイセンス", "model": "50C55S"}) == "ハイセンス 50C55S"
+assert _mq64({"maker": "APEX、QUALL", "model": "X-1"}) == "APEX X-1"
+assert _mq64({"maker": "", "model": "X-1"}) is None
+assert _qn64({"model": "AI0312J"}, _gs["light"]) == ["AI03 12J"]
+assert _qn64({"model": "AI0312"}, _gs["light"]) == ["AI0312"]
+print("OK64")

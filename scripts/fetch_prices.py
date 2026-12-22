@@ -360,7 +360,22 @@ def model_names(m):
 def query_names(m, genre):
     """検索する型番。ふだんは基本型番だけ。genre.json の search.query_variants が true なら variants の型番も1つずつ検索する
     （ドラム式洗濯機の右開きのように、基本型番の検索では出てこない型番があるため。リクエスト数はその分増える）"""
-    return model_names(m) if genre["search"].get("query_variants") else [m.get("query") or m["model"]]
+    if genre["search"].get("query_variants"):
+        return model_names(m)
+    return [(genre["search"].get("query_overrides") or {}).get(m["model"]) or m.get("query") or m["model"]]
+
+
+def maker_query(m):
+    """型番だけの検索で別の商品（工具・車の部品・炊飯器の部品）が安い順の50件を埋めたときに、もう1回使う検索語「メーカー名 型番」。
+    英字のメーカー名に日本語の別名があれば日本語にする（ZOJIRUSHI → 象印。出品名は日本語が多いため）"""
+    names = re.split(r"[、,/・]", unicodedata.normalize("NFKC", m.get("maker") or ""))
+    maker = names[0].strip() if names else ""
+    if not maker:
+        return None
+    if maker.isascii():
+        jp = [a for a in MAKER_ALIASES.get(maker.upper(), ()) if not a.isascii()]
+        maker = jp[0] if jp else maker
+    return f"{maker} {m.get('query') or m['model']}"
 
 
 def merge_hits(hits):
@@ -525,6 +540,8 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
         print(f"[{genre.id}] 今日調べる機種: {len(models)}/{total}（価格が取れていない機種は{ROTATE_DAYS}日に1回"
               + (f"、価格が取れている機種も{thin_text(thin)}" if thin else "") + "）")
     found = 0
+    # 人気の上位（と --model で指定した機種）は、型番だけの検索が別の商品で埋まったとき「メーカー名 型番」でもう1回探す（2026-12-23）
+    retry = popular_slugs(genre, all_models) | ({m["slug"] for m in models} if args.model else set())
     for i_model, m in enumerate(models):
         if time.monotonic() > deadline:
             print(f"[時間切れ] {genre.id}: 残り{len(models) - i_model}機種は調べずに終える")
@@ -567,6 +584,16 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
                 print(f"      カテゴリ={(h.get('genreCategory') or {}).get('id')} {(h.get('genreCategory') or {}).get('name')}")
         history = [h for h in load_history(m["slug"], genre.prices_dir) if h["date"] != today]
         ok = matching_for_genre(hits, m, genre, known_listings(history, today), recent_low_price(history, today))
+        if not ok and m["slug"] in retry and total_hits > len(hits) and maker_query(m):
+            try:
+                pause()
+                more = search(dict(params, query=maker_query(m))).get("hits", [])
+                if args.dry_run:
+                    print(f"    再検索「{maker_query(m)}」: {len(more)}件")
+                hits = merge_hits(hits + more)
+                ok = matching_for_genre(hits, m, genre, known_listings(history, today), recent_low_price(history, today))
+            except Exception as e:
+                print(f"[error] {m['model']} の再検索: {e}")
         best = min(ok, key=lambda h: h["price"]) if ok else None
         checks[m["slug"]] = {"status": "ok" if best else "none", "recent": has_recent(history, today)}
         if best:
