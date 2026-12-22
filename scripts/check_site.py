@@ -37,6 +37,8 @@ TITLE_MAX = 60   # 検索結果で切れやすい長さの目安（全角も1文
 DESC_MAX = 160
 LD = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
 
+JS_HASH_PAGES = {"kakaku-denkidai.html"}
+
 
 def strip_code(s):
     """<script>・コメントの中は調べない（JS の文字列の中のタグを拾わないため）"""
@@ -185,7 +187,8 @@ def main():
             if target in noindex and target != r:
                 problems["noindex のページへのリンク"] += 1
                 examples.setdefault("noindex のページへのリンク", []).append(f"{r} → {target}")
-            if frag and target in ids and frag not in ids[target]:
+            # 本体価格と電気代の図は「#ジャンル/区分」をページの JS が読む（id のアンカーではない）
+            if frag and target in ids and frag not in ids[target] and target not in JS_HASH_PAGES:
                 bad("リンク切れ（アンカーがない）", f"{r} → {target}#{frag}")
         elif not (out / target.split("?")[0]).exists():
             bad("リンク切れ（ファイルがない）", f"{r} → {target}")

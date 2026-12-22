@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{# メーカー比較（<ジャンル>/maker/index.html）。順位は区分ページと同じ（同じ区分の全メーカーの中での総額の順位、初期値の単価・年数） #}
+{% block title %}{{ g.name }}のメーカー比較｜{{ cw }}と{{ years }}年総額で{{ mk_rows|length }}社を比べる｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ g.name }}の{{ mk_rows|length }}メーカーを、本体最安値＋{{ years }}年分の{{ cw }}の総額で比較。{% if mk_rows[0].top %}{{ g.class_name }}ごとの総額の上位{{ top_rank }}位に入る機種が多いのは{{ mk_rows[0].mk.name }}（{{ mk_rows[0].top }}機種）。{% endif %}各メーカーの総額がいちばん上位の機種と金額を毎日自動更新。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › メーカー比較</p>
+<div class="phead">{{ icon(g.id) }}<div><h1>{{ g.name }}のメーカー比較｜{{ cw }}と総額</h1>
+<ul class="chips"><li><b>{{ mk_rows|length }}</b>メーカー</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
+<p class="muted">{{ g.class_name }}ごとの{{ years }}年総額（本体最安値＋{{ cw }}）の上位{{ top_rank }}位に入る機種の数の多い順です。順位は同じ{{ g.class_name }}の全メーカーの中での順位（単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}・{{ years }}年で計算）。</p>
+<section>
+  <div class="tablewrap">
+  <table class="rank guide mkcmp">
+    <thead><tr><th>メーカー</th><th class="r">総額の上位{{ top_rank }}位の機種</th><th class="r">いちばん上位の機種</th></tr></thead>
+    <tbody>
+    {% for r in mk_rows %}
+    <tr>
+      <td class="name"><a href="{{ r.mk.slug }}.html"><b>{{ r.mk.name }}</b></a><span class="mk">価格のある{{ r.mk.n|yen }}機種・{{ r.ncls }}{{ g.class_name }}</span></td>
+      <td class="r rn" data-l="総額の上位{{ top_rank }}位の機種"><b>{{ r.top }}</b>機種</td>
+      <td class="r tot" data-l="いちばん上位の機種"><a href="{{ groot }}models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.cls.label }} {{ r.best.rank }}位</span> {{ r.best.model }}</a><b>{{ r.best.total|yen }}円</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">価格のある機種が{{ min_n }}機種以上のメーカーだけを載せています（価格のあるメーカーは全{{ n_all }}社）。メーカー名から、そのメーカーの機種を{{ g.class_name }}ごとに総額の安い順で見られます。</p>
+</section>
+<p class="guide-link"><a href="{{ groot }}index.html">{{ g.name }}の{{ cw }}比較ランキング（全メーカー） ›</a></p>
+{% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
+{% endblock %}

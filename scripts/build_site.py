@@ -74,6 +74,7 @@ KAIKAE_MIN_RATE = 0.05  # 買い替え：年間電気代の変化がこの割合
 HALF_MIN = 10  # 「安い半分と高い半分」の比較に使う区分の最小機種数
 DEFAULT_RATE = 31  # 電気料金単価の初期値（円/kWh）
 FLIP_RATES = (25, DEFAULT_RATE, 40)  # 逆転のページの「単価で1位は変わるか」で比べる電気料金単価（円/kWh）
+MAKER_TOP_RANK = 10  # メーカー比較：区分ごとの総額の上位この順位までに入る機種の数を数える
 MAKER_MIN = 5  # メーカー別のページ（<ジャンル>/maker/<メーカー>.html）：価格のある機種がこれ未満のメーカーは作らない
 MAKER_TOP_N = 20  # メーカー別のページ：区分ごとに載せる機種の数（総額の安い順。残りは区分ページで）
 # メーカー別のページのURLに使う名前。英字のメーカー名は小文字にして記号をハイフンにする。
@@ -765,6 +766,19 @@ def maker_groups(classes, warn=None):
     return out
 
 
+def maker_summary(makers):
+    """メーカー比較の表の行。総額の上位 MAKER_TOP_RANK 位（同じ区分の全メーカーの中で）に入る機種の数の多い順、
+    同じなら価格のある機種の多い順。best＝そのメーカーでいちばん順位の高い機種（同じ順位なら総額の安いほう）"""
+    rows = []
+    for mk in makers:
+        ms = [m for _, xs in mk["classes"] for m in xs]
+        rows.append({"mk": mk, "top": sum(1 for m in ms if m["rank"] <= MAKER_TOP_RANK),
+                     "best": min(ms, key=lambda m: (m["rank"], m["total"])),
+                     "ncls": len(mk["classes"])})
+    rows.sort(key=lambda r: (-r["top"], -r["mk"]["n"], r["mk"]["name"]))
+    return rows
+
+
 def popular_models(genre, models, classes, today):
     """人気順（popular.json）のうち、価格が取れている機種を人気順に並べ、同じ区分の総額1位との差 over_best を付ける。
     同じ出品を指す二重の機種（色違いの型番など）は1つにする"""
@@ -948,10 +962,23 @@ def build(genres_dir=None, out=None, only=None):
                   js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
                   pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]),
                   root="../../", groot="../", top_n=10**6, full=True, ld=ld)
+        # メーカー比較（<ジャンル>/maker/index.html）：メーカー別のページの一覧。総額の上位10位に入る機種の数と、いちばん上位の機種
+        mkcrumb = (f"{g['name']}のメーカー比較", f"{gid}/maker/index.html")
+        mk_rows = maker_summary(makers)
+        if makers:
+            write(f"{gid}/maker/index.html", "makers.html", **gctx, mk_rows=mk_rows, top_rank=MAKER_TOP_RANK, min_n=MAKER_MIN,
+                  n_all=len({maker_key(m["maker"]) for c in classes for m in c["ranked"]}),
+                  root="../../", groot="../",
+                  ld=[breadcrumb_ld(base, [top, gcrumb, mkcrumb]),
+                      {"@context": "https://schema.org", "@type": "ItemList", "name": mkcrumb[0],
+                       "numberOfItems": len(mk_rows),
+                       "itemListElement": [{"@type": "ListItem", "position": i, "name": r["mk"]["name"],
+                                            "url": page_url(base, f"{gid}/maker/{r['mk']['slug']}.html")}
+                                           for i, r in enumerate(mk_rows, 1)]}])
         for mk in makers:
             mkpath = f"{gid}/maker/{mk['slug']}.html"
             write(mkpath, "maker.html", **gctx, mk=mk, top_n=MAKER_TOP_N, root="../../", groot="../",
-                  ld=[breadcrumb_ld(base, [top, gcrumb, (f"{mk['name']}の{g['name']}", mkpath)])]
+                  ld=[breadcrumb_ld(base, [top, gcrumb, mkcrumb, (f"{mk['name']}の{g['name']}", mkpath)])]
                   + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{mk['name']}の{c['label']}の{g['name']} 総額の安い順")
                      for c, xs in mk["classes"]])
         # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
@@ -996,7 +1023,9 @@ def build(genres_dir=None, out=None, only=None):
         urls += ([f"{gid}/"] if priced else []) + ([f"{gid}/{GUIDE}"] if gd else []) \
             + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
             + [f"{gid}/models/{m['slug']}.html" for m in models if m["latest"]]
-        urls += [f"{gid}/maker/{mk['slug']}.html" for mk in makers]
+        urls += ([f"{gid}/maker/"] if makers else []) + [f"{gid}/maker/{mk['slug']}.html" for mk in makers]
+        if makers:
+            lastmod[f"{gid}/maker/"] = max(m["latest"]["date"] for mk in makers for _, xs in mk["classes"] for m in xs)
         for mk in makers:
             lastmod[f"{gid}/maker/{mk['slug']}.html"] = max(m["latest"]["date"] for _, xs in mk["classes"] for m in xs)
         # サイトマップの lastmod：機種＝最新の価格の日付、区分・ジャンル＝その中の最大
