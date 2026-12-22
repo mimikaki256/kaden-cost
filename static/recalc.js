@@ -347,7 +347,16 @@
   });
   showSaved();
   filter();
-  if (changed) update();
+  (changed ? update() : Promise.resolve()).then(jumpRow);
+  // 機種ページの「総額の安さ○位」から来たとき（#r-<slug>）：その機種の行に色を付けて画面の中ほどへ。絞り込みで隠れていれば解除する
+  function jumpRow() {
+    const m = /^#r-([a-z0-9-]+)$/.exec(location.hash);
+    const r = m && ranks.map(t => t.tBodies[0] && t.tBodies[0].querySelector('tr[data-slug="' + m[1] + '"]')).find(Boolean);
+    if (!r) return;
+    if (r.hidden && fm) document.getElementById('f-clr').click();
+    r.classList.add('hit');
+    r.scrollIntoView({ block: 'center' });
+  }
 
   // 機種ページ：保存した値があれば、総額・内訳・順位・総額が近い機種を計算し直す（入力欄はない）
   function modelPage(M) {

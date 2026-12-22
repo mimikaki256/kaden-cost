@@ -186,6 +186,9 @@ tr.both + tr.br .dup { display: block; }
 .dup i { font-style: normal; }
 table.rank tr.both > td, table.rank tr.both + tr.br > td { background: var(--both-bg); }
 table.rank tr.both > td.no { box-shadow: inset 4px 0 0 var(--both); }
+/* 機種ページの「総額の安さ○位」から来たときの行（#r-<slug>）。recalc.js の jumpRow が付ける */
+table.rank tr.hit > td, table.rank tr.hit + tr.br > td { background: var(--brand-50); }
+table.rank tr.hit > td.no { box-shadow: inset 4px 0 0 var(--brand); }
 table.rank td.tot, table.rank td.tot b { color: var(--brand); }
 table.rank td.tot b { font-size: 15.5px; }
 table.rank tbody tr:hover td { background: #f7faf9; }
@@ -234,6 +237,8 @@ table.rv td .note { font-size: 11px; }
 .rk[data-r="1"] { color: #fff; background: var(--gold); box-shadow: none; }
 .rk[data-r="2"] { color: #fff; background: var(--silver); box-shadow: none; }
 .rk[data-r="3"] { color: #fff; background: var(--bronze); box-shadow: none; }
+a.rk { text-decoration: none; }
+a.rk i { margin-left: 4px; font-style: normal; font-weight: 400; opacity: .7; }
 .rankline .dup { display: block; margin: 0; line-height: 34px; padding: 0 12px; }
 .rankline small { flex-basis: 100%; font-size: 12.5px; color: var(--muted); }
 table.near tr.me > td { background: var(--brand-50); }
