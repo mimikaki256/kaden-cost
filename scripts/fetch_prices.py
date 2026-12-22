@@ -587,7 +587,12 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
         if not ok and m["slug"] in retry and total_hits > len(hits) and maker_query(m):
             try:
                 pause()
-                more = search(dict(params, query=maker_query(m))).get("hits", [])
+                # genre.json の search.body_category があれば、再検索は本体のカテゴリだけにする
+                # （炊飯器は「象印 NW-BA10」でも内ぶたなどの部品が安い順の50件を埋めたため。2026-12-23）
+                rp = dict(params, query=maker_query(m))
+                if genre["search"].get("body_category"):
+                    rp["genre_category_id"] = genre["search"]["body_category"]
+                more = search(rp).get("hits", [])
                 if args.dry_run:
                     print(f"    再検索「{maker_query(m)}」: {len(more)}件")
                 hits = merge_hits(hits + more)

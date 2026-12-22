@@ -117,6 +117,7 @@
     ],
     "accessory_price_max": 15000,
     "exclude_categories": [26269],
+    "body_category": 26266,
     "min_price": 3000,
     "min_price_per_class_unit": 4000,
     "exclude_shops": [
