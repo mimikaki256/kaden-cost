@@ -6,7 +6,7 @@
 {% block title %}{% set h %}{{ mk.name }}の{{ g.name }} {{ en.cost }}比較{% endset %}{% set t %}{{ h }}｜本体＋{{ years }}年の{{ en.cost }}の総額が安い順｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ h }}｜{{ years }}年総額が安い順｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
 {% block description %}{% set b = mk.classes|map(attribute=1)|map("first")|sort(attribute="rank")|first %}{{ mk.name }}の{{ g.name }}{{ mk.n|yen }}機種を、本体最安値＋{{ years }}年分の{{ en.cost }}{% if usage and usage.water_field %}・水道代{% endif %}の総額で{{ g.class_name }}ごとに比較。{{ b.cls.label }}の{{ b.model }}は{{ years }}年総額{{ b.total|yen }}円（全メーカーで{{ b.rank }}位）。価格は毎日自動更新。{% endblock %}
 {% block main %}
-<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="index.html">メーカー比較</a> › {{ mk.name }}</p>
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="index.html">メーカー比較</a> › {{ mk.name }}{% if brand %}<a class="crumb-side" href="{{ root }}maker/{{ mk.slug }}.html">{{ mk.name }}のほかの家電 ›</a>{% endif %}</p>
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ mk.name }}の{{ g.name }} {{ en.cost }}比較ランキング</h1>
 <ul class="chips"><li>価格のある<b>{{ mk.n|yen }}</b>機種</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
 <p class="muted">順位は同じ{{ g.class_name }}の全メーカーの中での総額の順位です（単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}・{{ years }}年で計算。条件を変えるときは{{ g.class_name }}のランキングで）。</p>
@@ -30,5 +30,6 @@
   <p class="more-link"><a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}の全メーカー{{ c.ranked|length }}機種のランキング →</a>{% if xs|length > top_n %}<br><small class="muted">{{ mk.name }}のほか{{ xs|length - top_n }}機種も載っています</small>{% endif %}</p>
 </section>
 {% endfor %}
+{% if brand %}<p class="guide-link"><a href="{{ root }}maker/{{ mk.slug }}.html">{{ mk.name }}のほかの家電（{{ brand["items"]|length }}種類）の総額 ›</a></p>{% endif %}
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
 {% endblock %}

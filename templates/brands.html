@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{# ジャンルをまたいだメーカーの一覧（maker/index.html）。並びは家電の種類の数、総額の上位の機種の数の順 #}
+{% block title %}家電メーカー別の電気代比較｜{{ bl|length }}社の冷蔵庫・エアコンなど｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ bl|length }}の家電メーカーごとに、冷蔵庫・エアコン・テレビなどの機種を本体最安値＋使用年数分の電気代の総額で比較。{{ bl[0].name }}は{{ bl[0]["items"]|length }}種類の家電で、総額の上位{{ top_rank }}位に入る機種が{{ bl[0].top }}機種。価格は毎日自動更新。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › メーカー別</p>
+<h1>家電メーカー別の電気代比較</h1>
+<ul class="chips"><li><b>{{ bl|length }}</b>メーカー</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul>
+<p class="muted">価格のある機種が5機種以上ある家電が{{ brand_min }}種類以上のメーカーです。総額の上位{{ top_rank }}位は、家電の種類ごと・大きさの区分ごとの全メーカーの中での順位です。</p>
+<section>
+  <div class="tablewrap">
+  <table class="rank guide mkcmp">
+    <thead><tr><th>メーカー</th><th class="r">総額の上位{{ top_rank }}位の機種</th><th class="r">家電の種類</th></tr></thead>
+    <tbody>
+    {% for b in bl %}
+    <tr>
+      <td class="name"><a href="{{ b.slug }}.html"><b>{{ b.name }}</b></a><span class="mk">価格のある{{ b.n|yen }}機種</span></td>
+      <td class="r rn" data-l="総額の上位{{ top_rank }}位の機種"><b>{{ b.top }}</b>機種</td>
+      <td class="r rn" data-l="家電の種類"><b>{{ b["items"]|length }}</b>種類<small>{{ b.gnames|join("・") }}</small></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

@@ -83,6 +83,7 @@ DEFAULT_RATE = 31  # 電気料金単価の初期値（円/kWh）
 FLIP_RATES = (25, DEFAULT_RATE, 40)  # 逆転のページの「単価で1位は変わるか」で比べる電気料金単価（円/kWh）
 MAKER_TOP_RANK = 10  # メーカー比較：区分ごとの総額の上位この順位までに入る機種の数を数える
 MAKER_MIN = 5  # メーカー別のページ（<ジャンル>/maker/<メーカー>.html）：価格のある機種がこれ未満のメーカーは作らない
+BRAND_MIN = 2  # ジャンルをまたいだメーカーのページ（maker/<メーカー>.html）：メーカー別のページがこの数のジャンル以上にあるメーカーだけ
 MAKER_TOP_N = 20  # メーカー別のページ：区分ごとに載せる機種の数（総額の安い順。残りは区分ページで）
 # メーカー別のページのURLに使う名前。英字のメーカー名は小文字にして記号をハイフンにする。
 # ここにない日本語のメーカー名はページを作らない（ビルドのログに出るので、出たら足す）
@@ -998,6 +999,8 @@ def build(genres_dir=None, out=None, only=None):
     per_genre = []  # 解説ページ用
     find = []  # トップページの「型番で探す」用
     maker_warn = []  # メーカー別のページを作れなかったメーカー名（MAKER_SLUGS にない日本語の名前）
+    mk_pages = []  # ジャンルごとのメーカー別のページ（ジャンルのループのあとに書く）
+    brands = {}  # メーカーのURL名 → ジャンルごとのメーカー別のページの要約（ジャンルをまたいだメーカーのページ用）
     for g in genres:
         models, classes, drops = prepare_genre(g, today)
         per_genre.append((g, classes))
@@ -1098,12 +1101,14 @@ def build(genres_dir=None, out=None, only=None):
                        "itemListElement": [{"@type": "ListItem", "position": i, "name": r["mk"]["name"],
                                             "url": page_url(base, f"{gid}/maker/{r['mk']['slug']}.html")}
                                            for i, r in enumerate(mk_rows, 1)]}])
-        for mk in makers:
+        for r in mk_rows:
+            mk = r["mk"]
             mkpath = f"{gid}/maker/{mk['slug']}.html"
-            write(mkpath, "maker.html", **gctx, mk=mk, top_n=MAKER_TOP_N, root="../../", groot="../",
-                  ld=[breadcrumb_ld(base, [top, gcrumb, mkcrumb, (f"{mk['name']}の{g['name']}", mkpath)])]
-                  + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{mk['name']}の{c['label']}の{g['name']} 総額の安い順")
-                     for c, xs in mk["classes"]])
+            # 書くのはジャンルのループのあと（ジャンルをまたいだメーカーのページがあるかが決まってから）
+            mk_pages.append((mkpath, gctx, mk, [top, gcrumb, mkcrumb, (f"{mk['name']}の{g['name']}", mkpath)]))
+            brands.setdefault(mk["slug"], []).append({"g": g, "mk": mk, "top": r["top"], "best": r["best"],
+                                                      "years": gctx["years"], "cw": gctx["cw"], "gas": en["gas"],
+                                                      "date": max(m["latest"]["date"] for _, xs in mk["classes"] for m in xs)})
         # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
         def cost_key(x):
             k = [x["latest"]["price"], x["annual_kwh"]] + ([x["kwh_per_use"], x["water_per_use"]] if usage else [])
@@ -1170,6 +1175,43 @@ def build(genres_dir=None, out=None, only=None):
                         "main": main_c, "rest": [t for t in tops if t is not main_c], "mk": bool(makers)})
         home_drops += [(g, m) for m in drops]
         print(f"[{gid}] {len(models)} 機種（価格あり {priced}）")
+
+    # ジャンルをまたいだメーカーのページ（maker/<名前>.html）：メーカー別のページが BRAND_MIN ジャンル以上あるメーカーだけ
+    bl = []
+    for slug, xs in brands.items():
+        if len(xs) < BRAND_MIN:
+            continue
+        xs.sort(key=lambda x: (-x["top"], -x["mk"]["n"]))
+        bl.append({"slug": slug, "name": max(xs, key=lambda x: x["mk"]["n"])["mk"]["name"], "items": xs,
+                   # title・description に出す家電の名前は、メニューと同じジャンルの順（冷蔵庫・エアコン…）
+                   "gnames": [gg["name"] for gg in genres if any(x["g"] is gg for x in xs)],
+                   "n": sum(x["mk"]["n"] for x in xs), "top": sum(x["top"] for x in xs),
+                   "gas": any(x["gas"] for x in xs), "date": max(x["date"] for x in xs)})
+    bl.sort(key=lambda b: (-len(b["items"]), -b["top"], -b["n"], b["name"]))
+    base_ctx["brands"] = bl
+    bmap = {b["slug"]: b for b in bl}
+    for mkpath, gctx_, mk, crumbs in mk_pages:
+        g_ = gctx_["g"]
+        write(mkpath, "maker.html", **gctx_, mk=mk, top_n=MAKER_TOP_N, root="../../", groot="../", brand=bmap.get(mk["slug"]),
+              ld=[breadcrumb_ld(base, crumbs)]
+              + [itemlist_ld(base, g_.id, xs[:MAKER_TOP_N], f"{mk['name']}の{c['label']}の{g_['name']} 総額の安い順")
+                 for c, xs in mk["classes"]])
+    if bl:
+        bcrumb = ("メーカー別", "maker/index.html")
+        write("maker/index.html", "brands.html", root="../", bl=bl, top_rank=MAKER_TOP_RANK, brand_min=BRAND_MIN,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), bcrumb]),
+                  {"@context": "https://schema.org", "@type": "ItemList", "name": "家電メーカー別の電気代比較",
+                   "numberOfItems": len(bl),
+                   "itemListElement": [{"@type": "ListItem", "position": i, "name": b["name"],
+                                        "url": page_url(base, f"maker/{b['slug']}.html")} for i, b in enumerate(bl, 1)]}])
+        urls.append("maker/")
+        lastmod["maker/"] = max(b["date"] for b in bl)
+        for b in bl:
+            bpath = f"maker/{b['slug']}.html"
+            write(bpath, "brand.html", root="../", b=b, top_rank=MAKER_TOP_RANK,
+                  ld=[breadcrumb_ld(base, [("トップ", "index.html"), bcrumb, (f"{b['name']}の家電", bpath)])])
+            urls.append(bpath)
+            lastmod[bpath] = b["date"]
 
     # 電気代がかかる家電ランキング（data/cost_ranking.json は scripts/make_cost_ranking.py で作る）
     cr_path = ROOT / "data" / "cost_ranking.json"

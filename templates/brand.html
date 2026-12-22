@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{# ジャンルをまたいだメーカーのページ（maker/<メーカー>.html）。各ジャンルのメーカー別のページへの入口。順位は同じ区分の全メーカーの中での総額の順位（初期値の単価・年数） #}
+{% set cost = "電気代・ガス代" if b.gas else "電気代" %}
+{% set gnames = b.gnames %}
+{% block title %}{% set t %}{{ b.name }}の家電 {{ cost }}比較｜{{ gnames[:3]|join("・") }}{% if gnames|length > 3 %}など{{ gnames|length }}種類{% endif %}の総額｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ b.name }}の家電 {{ cost }}比較｜{{ gnames|length }}種類の総額｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
+{% block description %}{% set x = b["items"][0] %}{{ b.name }}の{{ gnames[:4]|join("・") }}{% if gnames|length > 4 %}など{{ gnames|length }}種類{% endif %}の家電（価格のある{{ b.n|yen }}機種）を、本体最安値＋使用年数分の{{ cost }}の総額で比較。{{ x.g.name }}の{{ x.best.model }}は{{ x.best.cls.label }}で{{ x.years }}年総額{{ x.best.total|yen }}円（全メーカーで{{ x.best.rank }}位）。価格は毎日自動更新。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="index.html">メーカー別</a> › {{ b.name }}</p>
+<h1>{{ b.name }}の家電 {{ cost }}比較｜{{ gnames|length }}種類の総額</h1>
+<ul class="chips"><li><b>{{ gnames|length }}</b>種類</li><li>価格のある<b>{{ b.n|yen }}</b>機種</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul>
+<p class="muted">家電の種類ごとに、{{ b.name }}の機種でいちばん順位の高い機種です。順位は同じ大きさの区分の全メーカーの中での総額（本体最安値＋使用年数分の{{ cost }}）の順位です。</p>
+<section>
+  <div class="tablewrap">
+  <table class="rank guide mkcmp">
+    <thead><tr><th>家電</th><th class="r">総額の上位{{ top_rank }}位の機種</th><th class="r">いちばん上位の機種</th></tr></thead>
+    <tbody>
+    {% for x in b["items"] %}
+    <tr>
+      <td class="name"><a href="{{ root }}{{ x.g.id }}/maker/{{ b.slug }}.html"><b>{{ b.name }}の{{ x.g.name }}</b></a><span class="mk">価格のある{{ x.mk.n|yen }}機種・{{ x.years }}年で計算</span></td>
+      <td class="r rn" data-l="総額の上位{{ top_rank }}位の機種"><b>{{ x.top }}</b>機種</td>
+      <td class="r tot" data-l="いちばん上位の機種"><a href="{{ root }}{{ x.g.id }}/models/{{ x.best.slug }}.html"><span class="mk">{{ x.best.cls.label }} {{ x.best.rank }}位</span> {{ x.best.model }}</a><b>{{ x.best.total|yen }}円</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">{{ b.name }}の価格のある機種が5機種以上ある家電だけを載せています。家電の名前から、{{ b.name }}の機種を区分ごとに総額の安い順で見られます。</p>
+</section>
+{% if brands|length > 1 %}
+<nav class="related mkrs" aria-label="ほかのメーカー"><span>ほかのメーカー</span>{% for o in brands if o.slug != b.slug %}<a href="{{ o.slug }}.html">{{ o.name }}</a>{% endfor %}</nav>
+{% endif %}
+<nav class="related" aria-label="家電のランキング"><span>全メーカーのランキング</span>{% for x in b["items"] %}<a href="{{ root }}{{ x.g.id }}/index.html">{{ icon(x.g.id) }}{{ x.g.name }}</a>{% endfor %}</nav>
+{% endblock %}

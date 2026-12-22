@@ -94,6 +94,9 @@
 </section>
 {% endfor %}
 </div>
+{% if brands %}
+<nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span><a href="maker/index.html"><b>メーカー一覧</b></a>{% for b in brands %}<a href="maker/{{ b.slug }}.html">{{ b.name }}</a>{% endfor %}</nav>
+{% endif %}
 {% endblock %}
 {% block scripts %}<script src="{{ root }}static/recalc.js?v={{ asset_v }}"></script>
 <script src="{{ root }}static/search.js?v={{ asset_v }}"></script>{% endblock %}
