@@ -705,3 +705,28 @@ body.has-cmp { padding-bottom: 64px; }
 .uset td.name .ue-in select { display: inline-block; margin-top: 6px; }
 .uset td.name .ue-k { width: auto; }
 .uset tr.off td { color: var(--muted); }
+
+/* 本体価格と電気代の図のページ（static/scatter.js）。図の部品は必ず .scat と組で書く */
+.scat .sc-sel { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.scat .sc-sel[hidden] { display: none; }
+.scat .sc-sel select { font: inherit; font-size: 14px; height: 36px; padding: 2px 8px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); max-width: 100%; }
+.scat .sc-fig { width: 100%; min-height: 270px; }
+.scat .sc-fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.scat .sc-fig .gl { stroke: var(--line); }
+.scat .sc-fig .ax { fill: none; stroke: var(--line2); }
+.scat .sc-fig text { font-size: 12px; fill: var(--muted); font-family: var(--font); }
+.scat .sc-fig text.axl { fill: var(--ink2); }
+.scat .sc-fig .pt { fill: var(--brand); fill-opacity: .28; stroke: var(--brand); stroke-opacity: .7; stroke-width: 1.2; }
+.scat .sc-fig .pt.best { fill: var(--gold); fill-opacity: 1; stroke: #fff; stroke-opacity: 1; stroke-width: 2; }
+.scat .sc-fig .pt.cheap { fill: var(--run); fill-opacity: 1; stroke: #fff; stroke-opacity: 1; stroke-width: 2; }
+.scat .sc-fig a:hover .pt, .scat .sc-fig a:focus .pt { stroke: var(--ink); stroke-width: 2; }
+.scat .sc-fig .iso { stroke: var(--gold); stroke-width: 2; }
+.scat .sc-fig .iso.iso10 { stroke-dasharray: 6 5; stroke-width: 1.5; opacity: .7; }
+.scat .sc-legend { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 6px 0 8px; font-size: 13px; color: var(--muted); }
+.scat .sc-legend[hidden] { display: none; }
+.scat .sc-legend .k::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.scat .sc-legend .k.best::before { background: var(--gold); }
+.scat .sc-legend .k.cheap::before { background: var(--run); }
+.scat .sc-legend .k.iso::before, .scat .sc-legend .k.iso10::before { width: 18px; height: 0; border-radius: 0; border-top: 2px solid var(--gold); vertical-align: 4px; }
+.scat .sc-legend .k.iso10::before { border-top-style: dashed; opacity: .7; }
+.scat .sc-info p { margin: 4px 0; font-size: 14px; line-height: 1.6; }

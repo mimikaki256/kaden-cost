@@ -52,6 +52,8 @@ HITORI_SET = [("reizouko", "s350"), ("washer", "v7"), ("microwave", "l20"), ("ri
 UCHI = "uchi-denkidai.html"  # 家じゅうの電気代のページ
 # 家じゅうの電気代のページで、初めに1台にしておく家電（ほかは0台。利用者が選び直す）
 HOME_ENERGY_ON = {"reizouko", "aircon", "tv", "washer", "microwave", "rice", "toilet", "light"}
+SCATTER = "kakaku-denkidai.html"  # 本体価格と年間の電気代の図（区分ごとの散布図）のページ
+SCATTER_MIN = 3  # 価格のある機種がこれ未満の区分は、図の選択肢に出さない
 GUIDE = "erabikata.html"  # ジャンルごとの選び方のページ（<ジャンル>/erabikata.html。文章は短く固定、数字は毎日のデータから）
 GUIDE_MIN = 2  # 価格のある機種がこれ未満の区分は、選び方の表に載せない
 KAIKAE_MIN_RATE = 0.05  # 買い替え：年間電気代の変化がこの割合未満なら「ほとんど変わらない」
@@ -491,6 +493,35 @@ def home_energy_data(per_genre, rate):
             "uses": [x["g"] for x in out if x["g"].get("usage")]}
 
 
+def scatter_data(per_genre):
+    """本体価格と年間の費用の図のページ（static/scatter.js）用：ジャンルごとの、価格のある機種が SCATTER_MIN 以上の区分。
+    機種の値は区分ごとの <ジャンル>/class/<区分>.json（機種ページの「ほかの機種と比べる」と共通）を読み込む。
+    初めに選んでおく区分は選び方の表の目安と同じ（価格のある機種が最も多い区分。上限のない区分はほかにあれば使わない）"""
+    out = []
+    for g, classes in per_genre:
+        cs = [c for c in classes if len(c["ranked"]) >= SCATTER_MIN]
+        if not cs:
+            continue
+        en, usage = energy_of(g), g.get("usage")
+        capped = [i for i, c in enumerate(cs) if c.get("max", 0) < 9999 and "以上" not in c["label"]] or range(len(cs))
+        d = max(capped, key=lambda i: len(cs[i]["ranked"]))
+        out.append({"g": g, "cs": cs, "d": d, "en": en,
+                    "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+    if not out:
+        return None
+    js = [{"id": x["g"].id, "n": x["g"]["name"], "y": x["g"]["default_years"], "d": x["d"],
+           "rk": x["en"]["key"], "r": x["en"]["price"], "ru": x["en"]["price_unit"], "cw": x["cw"],
+           **({"u": x["g"]["usage"]["default_uses"], "w": x["g"]["usage"].get("default_water_yen_per_m3")}
+              if x["g"].get("usage") else {}),
+           "c": [{"id": c["id"], "l": c["label"] + (f"（{c['fit']}）" if c.get("fit") else ""), "n": len(c["ranked"])}
+                 for c in x["cs"]]} for x in out]
+    x = out[0]
+    c = x["cs"][x["d"]]
+    cheap = min(c["ranked"], key=lambda m: (m["latest"]["price"], m["annual_cost"]))
+    return {"rows": out, "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+            "first": {"x": x, "c": c, "best": c["ranked"][0], "cheap": cheap}}
+
+
 def set_data(per_genre, pairs):
     """一人暮らしの家電4点のページ（static/kaden_set.js）用：ジャンルごとの全区分の、単価・年数・回数を変えても
     総額1位・本体最安になりうる機種（本体価格・電力量・水量のどれかで勝る機種）だけ。初期値で計算した総額1位・本体最安も付ける"""
@@ -742,6 +773,8 @@ def build(genres_dir=None, out=None, only=None):
                 "kaikae": KAIKAE if (ROOT / "data" / "kaikae.json").exists() else None,
                 # 一人暮らしの家電4点のページ（ジャンルが2つ以上あるときだけ作る。メニューにはジャンルの有無だけで出す）
                 "uchi": UCHI if sum(1 for g in genres if not energy_of(g)["gas"]) >= 2 else None,
+                # 本体価格と電気代の図（価格のある区分がないときは、ビルドの最後で None に戻す）
+                "scatter": SCATTER if genres else None,
                 "hitori": HITORI if sum(1 for g in genres if g.id in dict(HITORI_SET)) >= 2 else None,
                 # CSS・JS を変えたときにブラウザの古いキャッシュを使わせないための版番号（static/ の中身から作る）
                 "asset_v": asset_version()}
@@ -970,6 +1003,15 @@ def build(genres_dir=None, out=None, only=None):
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("家じゅうの電気代", UCHI)])])
         urls.append(UCHI)
         lastmod[UCHI] = max(lastmod.values(), default=today.isoformat())
+    # 本体価格と年間の費用の図（価格のある機種が SCATTER_MIN 以上の区分があるときだけ）
+    sc = scatter_data(per_genre)
+    if sc:
+        write(SCATTER, "scatter.html", root="", sc=sc,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("本体価格と電気代の図", SCATTER)])])
+        urls.append(SCATTER)
+        lastmod[SCATTER] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["scatter"] = None
     # トップの「逆転する例」は解説ページの実例と同じ（同じ冷房能力のエアコンで総額の差が最大のもの）
     fj = json.dumps(find, ensure_ascii=False, separators=(",", ":")).encode()
     (out / "models.json").write_bytes(fj)

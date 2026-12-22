@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set f = sc.first %}
+{% block title %}本体価格と電気代の関係を図で比較 冷蔵庫・エアコン・テレビなど大きさ別｜{{ site.site_name }}{% endblock %}
+{% block description %}家電の本体最安値（横）と年間の電気代（縦）を、同じ大きさの機種ごとに点で並べた図。総額1位と同じ総額の線から、本体が高くても電気代で取り戻せる機種がわかります。例：{{ f.c.label }}の{{ f.x.g.name }}{{ f.c.ranked|length }}機種。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 本体価格と電気代の図</p>
+<section class="lead">
+  <h1>本体価格と電気代の関係を図で見る</h1>
+  <p>同じ大きさの機種を、横に本体最安値・縦に年間の電気代で並べました。線の上の機種は総額1位と同じ総額で、線から右上に離れるほど総額が高くなります（{{ updated }}時点）。</p>
+</section>
+
+<section class="scat" id="scat">
+  <div class="sc-sel" hidden>
+    <select class="sc-g" aria-label="家電">{% for x in sc.rows %}<option value="{{ loop.index0 }}">{{ x.g.name }}</option>{% endfor %}</select>
+    <select class="sc-c" aria-label="大きさ"></select>
+  </div>
+  <div class="sc-fig" role="img" aria-label="{{ f.c.label }}の{{ f.x.g.name }}の本体最安値と年間の{{ f.x.cw }}"></div>
+  <p class="sc-legend" hidden><span class="k best">総額1位</span><span class="k cheap">本体が最安</span><span class="k iso">総額1位と同じ総額</span><span class="k iso10">総額1位より1割高い</span></p>
+  <div class="sc-info">
+    <p><b>{{ f.c.label }}の{{ f.x.g.name }}</b>（価格のある{{ f.c.ranked|length }}機種、{{ f.x.g.default_years }}年で計算）</p>
+    <p>総額1位：<a href="{{ f.x.g.id }}/models/{{ f.best.slug }}.html">{{ f.best.maker }} {{ f.best.model }}</a>　本体 {{ f.best.latest.price|yen }}円・{{ f.x.cw }} 年{{ f.best.annual_cost|yen }}円・総額 <b>{{ f.best.total|yen }}円</b></p>
+    {% if f.cheap.slug != f.best.slug %}<p>本体が最安：<a href="{{ f.x.g.id }}/models/{{ f.cheap.slug }}.html">{{ f.cheap.maker }} {{ f.cheap.model }}</a>　本体 {{ f.cheap.latest.price|yen }}円・{{ f.x.cw }} 年{{ f.cheap.annual_cost|yen }}円・総額 <b>{{ f.cheap.total|yen }}円</b>（総額1位より{{ (f.cheap.total - f.best.total)|yen }}円高い）</p>{% endif %}
+  </div>
+  <p class="note" id="sc-saved" hidden>保存した単価・年数・回数で計算しています（各家電のページの計算式の欄で変えられます）。</p>
+  <p class="note">点を押すと機種のページへ。総額＝本体最安値＋使用年数分の費用。単価・年数の初期値は家電ごと（<a href="about.html">計算方法</a>）。電力量は国の省エネデータかメーカー公式の値です。</p>
+  <noscript><p class="note">図を出すには JavaScript を有効にしてください。区分ごとの機種は各家電のページで見られます。</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.SCAT = {{ sc.js|safe }};</script>
+<script src="{{ root }}static/scatter.js?v={{ asset_v }}"></script>
+{% endblock %}
