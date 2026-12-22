@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_rows.html" import photo %}
+{% block title %}値下がりした家電の一覧（直近{{ drop_days }}日）｜電気代込みの総額の順位つき｜{{ site.site_name }}{% endblock %}
+{% block description %}{% for x in ns.genres %}{{ x.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}で、最安値の出品の価格が直近{{ drop_days }}日の最高値より下がった{{ ns.n }}機種を、値下がりの金額・率と、本体＋電気代の総額の順位つきで一覧にしました（{{ updated }}時点、毎日更新）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 値下がりした家電</p>
+<section class="lead">
+  <h1>値下がりした家電（直近{{ drop_days }}日）</h1>
+  <p>同じ出品の価格が、その前{{ drop_days }}日の最高値より{{ (drop_min_rate * 100)|int }}%以上（{{ drop_min_yen|yen }}円以上）下がった<strong>{{ ns.n }}機種</strong>。色の付いた{{ ns.n_top }}機種は、同じ大きさで総額{{ ntop }}位以内です（{{ updated }}時点）。</p>
+  <p class="ecojump">{% for x in ns.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}<small>{{ x.rows|length }}</small></a>{% endfor %}</p>
+</section>
+
+{% for x in ns.genres %}
+<section class="cls nesagari" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">{{ x.rows|length }}機種・総額は{{ x.years }}年</span></h2>
+  <div class="tablewrap">
+  <table class="rank drops">
+    <thead><tr><th>機種</th><th class="r">本体最安値</th><th class="r">値下がり</th></tr></thead>
+    <tbody>
+    {% for m in x.rows %}
+    <tr{% if m.rank and m.rank <= ntop %} class="ntop"{% endif %}>
+      <td class="name wp">{{ photo(m, x.g.id, x.g.id ~ "/models/" ~ m.slug ~ ".html") }}<a href="{{ x.g.id }}/models/{{ m.slug }}.html"><span class="mk">{{ m.cls.label.split("（")[0] }}・{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
+      <td class="r">{{ m.latest.price|yen }}円{% if m.rank %}<small class="nrk">総額 {{ m.rank }}位<span>／{{ m.rank_of }}</span></small>{% endif %}</td>
+      <td class="r down">−{{ m.drop.drop|yen }}円<small>（{{ "%.0f"|format(m.drop.rate * 100) }}%）</small></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">本体価格は Yahoo!ショッピングの最安値（送料は含まない）。最安値の店が替わっただけの機種は含みません。総額の順位は同じ大きさの区分の中で、電気料金単価・使用年数などは初期値（<a href="about.html">計算方法</a>）。</p>
+{% endblock %}

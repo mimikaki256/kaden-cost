@@ -72,6 +72,9 @@ YOSAN = "yosan-betsu.html"  # 本体の予算ごとの総額1位（予算を上�
 # 型落ちと新しい機種の総額くらべ（省エネ型製品情報サイトへの掲載年で、最新の年・1年前・2年以上前に分ける）のページ。
 # models.csv に listed_on（本サイト掲載日）があるジャンルだけ（冷蔵庫・洗濯機・食洗機・除湿機は列がないので出ない）
 KATAOCHI = "kataochi.html"
+# 全ジャンルの値下がりした機種（price_drop）を1ページに。ジャンルごとに下落率の大きい順、区分の総額の順位つき
+NESAGARI = "nesagari.html"
+NESAGARI_TOP = 10  # 区分の総額の順位がこれ以内の機種の行に色を付ける（ジャンルのトップの上位10機種と同じ）
 # 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
 TOOLS = "kaisetsu.html"
@@ -661,6 +664,23 @@ def yosan_data(per_genre):
             "med_save": statistics.median(saves) if saves else None}
 
 
+def nesagari_data(pairs):
+    """値下がりのページ用：home_drops（(ジャンル, 機種) の組）をジャンルの並びのまま、ジャンルごとに下落率の大きい順に。
+    値下がりした機種が2ジャンル以上にあるときだけ"""
+    by = {}
+    for g, m in pairs:
+        by.setdefault(g.id, (g, []))[1].append(m)
+    out = []
+    for g, ms in by.values():
+        ms.sort(key=lambda m: -m["drop"]["rate"])
+        out.append({"g": g, "rows": ms, "years": g["default_years"]})
+    if len(out) < 2:
+        return None
+    allm = [m for x in out for m in x["rows"]]
+    return {"genres": out, "n": len(allm), "n_top": sum(1 for m in allm if m["rank"] and m["rank"] <= NESAGARI_TOP),
+            "max_rate": max(m["drop"]["rate"] for m in allm)}
+
+
 def kataochi_data(per_genre):
     """型落ちのページ用：価格のある機種が GUIDE_MIN 以上の区分ごとに、掲載年（listed_on の年）で
     ジャンルの最新の年・その1年前・それより前の3つに分け、機種数・本体と年間の費用の中央値・総額（初期値の年数）が最も上位の機種。
@@ -977,6 +997,7 @@ def build(genres_dir=None, out=None, only=None):
                 "eco": ECO if genres else None,
                 "yosan": YOSAN if genres else None,
                 "kataochi": KATAOCHI if genres else None,
+                "nesagari": NESAGARI if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
                    for sp in SET_PAGES},
                 "tools": TOOLS,
@@ -1320,6 +1341,16 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[KATAOCHI] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["kataochi"] = None
+    # 値下がりした機種（2ジャンル以上で値下がりがあるときだけ。毎日変わるので lastmod は全体の最新の日付）
+    ns = nesagari_data(home_drops)
+    if ns:
+        write(NESAGARI, "nesagari.html", root="", ns=ns, ntop=NESAGARI_TOP,
+              drop_days=DROP_DAYS, drop_min_rate=DROP_MIN_RATE, drop_min_yen=DROP_MIN_YEN,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("値下がりした家電", NESAGARI)])])
+        urls.append(NESAGARI)
+        lastmod[NESAGARI] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["nesagari"] = None
     # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
     write(TOOLS, "tools.html", root="", tl=True,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])
