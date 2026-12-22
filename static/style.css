@@ -783,3 +783,27 @@ body.has-cmp { padding-bottom: 64px; }
   .yosan table.flip tr.ycls td { background: transparent; padding: 0; }
   .yosan table.flip tr.ytop { padding-left: 8px; padding-right: 8px; border-radius: 8px; }
 }
+/* スマホ：機種ページの「総額が近い機種」「いま買える同じ区分の機種」は、型番を1行の幅いっぱいに、総額と差はその下の段に（型番がハイフンで2行に割れないように） */
+@media (max-width: 600px) {
+  table.rank.near, table.rank.near tbody { display: block; }
+  table.rank.near thead { display: none; }
+  table.rank.near tbody tr[data-slug] { display: grid; grid-template-columns: 58px 1fr auto; column-gap: 10px; align-items: end; padding: 10px 6px 10px 0; border-bottom: 1px solid var(--line); }
+  table.rank.near tbody tr[data-slug]:last-child { border-bottom: 0; }
+  table.rank.near tbody tr[data-slug] td { border: 0; padding: 0; background: transparent; }
+  table.rank.near tr[data-slug] td.no { grid-row: 1 / 3; align-self: start; width: auto; padding: 0 0 0 7px; box-shadow: none; }
+  table.rank.near td.name { grid-column: 2 / -1; min-width: 0; }
+  table.rank.near td.name b { overflow-wrap: break-word; }
+  table.rank.near td.tot { grid-column: 2; text-align: left; padding-top: 4px; }
+  table.rank.near td.df { grid-column: 3; padding-top: 4px; white-space: nowrap; }
+  table.rank.near td.tot::before, table.rank.near td.df[data-l]::before { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+  table.rank.near td.tot::before { content: "総額"; }
+  table.rank.near td.df[data-l]::before { content: attr(data-l); }
+  table.rank.near tr.me { background: var(--brand-50); box-shadow: inset 4px 0 0 var(--brand); }
+  table.rank.near tr.gap { display: block; }
+  table.rank.near tr.gap td { display: block; }
+}
+/* スマホ：ランキング・人気の表は本体最安値の列をやめて機種名の下に出し、型番の幅を広げる（型番がハイフンで2行に割れないように） */
+table.rank td.name .nmp { display: none; }
+@media (max-width: 600px) {
+  table.rank td.name .nmp { display: block; margin-top: 3px; font-size: 11.5px; color: var(--ink2); white-space: nowrap; }
+}

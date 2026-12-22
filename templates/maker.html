@@ -19,7 +19,7 @@
   {% set bar_max = shown|map(attribute="total")|max %}
   <div class="tablewrap">
   <table class="rank">
-    <thead><tr><th>総額の順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r">{{ years }}年総額</th></tr></thead>
+    <thead><tr><th>総額の順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r">{{ years }}年総額</th></tr></thead>
     <tbody>
     {% for m in shown %}
     {{- rank_row(m, m.rank, bar_max, cost_word, loop.first and c is sameas mk.classes[0][0]) }}

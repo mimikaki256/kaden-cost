@@ -178,7 +178,7 @@
   const qEl = document.getElementById('f-q');
   const norm = s => s.normalize('NFKC').toUpperCase().replace(/[\s\-‐-―−－ー_\/・()（）]/g, '');
   const qKey = new WeakMap();
-  const qOf = r => { let k = qKey.get(r); if (k === undefined) { k = norm(r.querySelector('td.name').textContent); qKey.set(r, k); } return k; };
+  const qOf = r => { let k = qKey.get(r); if (k === undefined) { k = norm(r.querySelector('td.name a').textContent); qKey.set(r, k); } return k; };
   let fWas = true; // 前の呼び出しで行を隠したか（開いたときは念のため1回は全行を見る）
   function filter() {
     if (!fm) return;

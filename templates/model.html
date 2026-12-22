@@ -52,7 +52,7 @@
     <td class="r hide-sp">{{ size_cell(x, g) }}</td>
     <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>
-    <td class="r df">{% if d == 0 %}同じ{% else %}{{ "+" if d > 0 else "−" }}{{ d|abs|yen }}円{% endif %}</td>
+    <td class="r df" data-l="年間{{ cw }}の差">{% if d == 0 %}同じ{% else %}{{ "+" if d > 0 else "−" }}{{ d|abs|yen }}円{% endif %}</td>
   </tr>
   {% endfor %}
   </tbody>
@@ -105,7 +105,7 @@
     <td class="r hide-sp">{{ size_cell(x, g) }}</td>
     <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>
-    <td class="r df">{% if x is sameas m %}<b class="metag">この機種</b>{% else %}{% if x.total >= m.total %}+{{ (x.total - m.total)|yen }}{% else %}−{{ (m.total - x.total)|yen }}{% endif %}円{% endif %}</td>
+    <td class="r df"{% if x is not sameas m %} data-l="この機種との差"{% endif %}>{% if x is sameas m %}<b class="metag">この機種</b>{% else %}{% if x.total >= m.total %}+{{ (x.total - m.total)|yen }}{% else %}−{{ (m.total - x.total)|yen }}{% endif %}円{% endif %}</td>
   </tr>
   {% endfor %}
   </tbody>

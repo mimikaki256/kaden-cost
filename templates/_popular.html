@@ -4,14 +4,14 @@
   <h3>人気の機種<span class="count">人気順の上位{{ c.popular|length }}機種</span></h3>
   <div class="tablewrap pop">
   <table class="rank" data-pop>
-    <thead><tr><th>人気</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
+    <thead><tr><th>人気</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
     <tbody>
     {% for m in c.popular %}
     <tr data-slug="{{ m.slug }}"{% if m.rank <= dup_n %} class="both"{% endif %}>
       <td class="no" rowspan="2"><span data-r="{{ loop.index }}">{{ loop.index }}</span>{{ photo(m, g.id, groot ~ "models/" ~ m.slug ~ ".html", loop.first and c is sameas classes[0]) }}</td>
-      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
+      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a><small class="nmp">本体 {{ m.latest.price|yen }}円</small></td>
       <td class="r hide-sp">{{ size_cell(m, g) }}</td>
-      <td class="r">{{ m.latest.price|yen }}円</td>
+      <td class="r hide-sp">{{ m.latest.price|yen }}円</td>
       <td class="r ac hide-sp">{{ m.annual_cost|yen }}円<small class="mo">月{{ (m.annual_cost / 12)|yen }}円</small></td>
       <td class="r tot"><b>{{ m.total|yen }}円</b></td>
     </tr>

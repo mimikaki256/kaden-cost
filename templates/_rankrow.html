@@ -3,9 +3,9 @@
 {% macro rank_row(m, no, bar_max, cost_word, eager=False) %}
     <tr data-slug="{{ m.slug }}"{% if m.pop_rank %} data-poprank="{{ m.pop_rank }}"{% if no <= dup_n %} class="both"{% endif %}{% endif %}{% for x in m.flt %}{% if x %} data-f{{ loop.index0 }}="{{ x }}"{% endif %}{% endfor %}>
       <td class="no" rowspan="2"><span data-r="{{ no }}">{{ no }}</span>{{ photo(m, g.id, groot ~ "models/" ~ m.slug ~ ".html", eager) }}</td>
-      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
+      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a><small class="nmp">本体 {{ m.latest.price|yen }}円</small></td>
       <td class="r hide-sp">{{ size_cell(m, g) }}</td>
-      <td class="r">{{ m.latest.price|yen }}円</td>
+      <td class="r hide-sp">{{ m.latest.price|yen }}円</td>
       <td class="r ac hide-sp">{{ m.annual_cost|yen }}円<small class="mo">月{{ (m.annual_cost / 12)|yen }}円</small></td>
       <td class="r tot"><b>{{ m.total|yen }}円</b></td>
     </tr>
