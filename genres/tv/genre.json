@@ -129,6 +129,7 @@
     }
   ],
   "search": {
+    "query_overrides": {"32S25S": "REGZA 32S25S"},
     "price_from": 8000,
     "require_words": ["テレビ", "TV", "モニター", "ディスプレイ", "BRAVIA", "ブラビア", "REGZA", "レグザ", "AQUOS", "VIERA", "ビエラ"],
     "exclude_words": [

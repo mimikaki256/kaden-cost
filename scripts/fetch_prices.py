@@ -594,6 +594,18 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
                 ok = matching_for_genre(hits, m, genre, known_listings(history, today), recent_low_price(history, today))
             except Exception as e:
                 print(f"[error] {m['model']} の再検索: {e}")
+        # 基本型番では0件でも、色コード付きの型番（JF161HM01WH など。ハイフンなしで続くと検索で別の語になる）なら出ることがある（2026-12-23）
+        if not ok and m["slug"] in retry and total_hits == 0:
+            for v in [v for v in model_names(m) if v != m["model"] and v not in query_names(m, genre)][:2]:
+                try:
+                    pause()
+                    more = search(dict(params, query=v)).get("hits", [])
+                    if args.dry_run:
+                        print(f"    色違いの型番で再検索「{v}」: {len(more)}件")
+                    hits = merge_hits(hits + more)
+                except Exception as e:
+                    print(f"[error] {m['model']} の再検索: {e}")
+            ok = matching_for_genre(hits, m, genre, known_listings(history, today), recent_low_price(history, today))
         best = min(ok, key=lambda h: h["price"]) if ok else None
         checks[m["slug"]] = {"status": "ok" if best else "none", "recent": has_recent(history, today)}
         if best:
