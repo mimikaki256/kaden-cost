@@ -113,6 +113,7 @@
       "カバー"
     ],
     "accessory_price_max": 15000,
+    "exclude_categories": [26286],
     "min_price": 15000,
     "exclude_shops": [
       "リサイクル",
