@@ -46,6 +46,7 @@
 {% include "_seen.html" %}
 {% if sc_url %}<p class="guide-link"><a href="{{ root }}{{ sc_url }}">{{ g.name }}の本体価格と{{ en.cost }}の図｜{{ g.class_name }}ごとに点で見る ›</a></p>{% endif %}
 {% if eco and classes|selectattr("ranked")|map(attribute="ranked")|map("length")|select(">=", 2)|list %}<p class="guide-link"><a href="{{ root }}{{ eco }}#{{ g.id }}">{{ en.cost }}が最も安い{{ g.name }}は元が取れる？｜{{ g.class_name }}ごとに総額1位と比べる ›</a></p>{% endif %}
+{% if ko_url %}<p class="guide-link"><a href="{{ ko_url }}">{{ g.name }}は型落ちと新型どっちが安い？｜掲載年別に総額で比べる ›</a></p>{% endif %}
 {% if makers %}
 <nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span><a href="maker/index.html"><b>メーカー比較</b></a>{% for x in makers %}<a href="maker/{{ x.slug }}.html">{{ x.name }}<small>{{ x.n }}</small></a>{% endfor %}</nav>
 {% endif %}

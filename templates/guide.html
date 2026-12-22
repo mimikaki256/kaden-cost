@@ -40,6 +40,7 @@
   </div>
   <p class="note">棒は年間{{ cw }}の安い機種から高い機種までの幅、縦の線は中央値です。{{ g.class_name }}の名前から、その{{ g.class_name }}のランキングへ進めます。</p>
   {% if sc_url %}<p class="guide-link"><a href="{{ root }}{{ sc_url }}">{{ gd.top.c.label }}の本体価格と{{ en.cost }}の図｜{{ gd.top.n|yen }}機種を点で見る ›</a></p>{% endif %}
+  {% if ko_url %}<p class="guide-link"><a href="{{ ko_url }}">{{ g.name }}は型落ちと新型どっちが安い？｜掲載年別に総額で比べる ›</a></p>{% endif %}
 </section>
 
 {% if g.guide_table %}{% set gt = g.guide_table %}

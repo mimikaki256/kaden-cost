@@ -681,46 +681,55 @@ def nesagari_data(pairs):
             "max_rate": max(m["drop"]["rate"] for m in allm)}
 
 
-def kataochi_data(per_genre):
-    """型落ちのページ用：価格のある機種が GUIDE_MIN 以上の区分ごとに、掲載年（listed_on の年）で
+def kataochi_genre(g, classes):
+    """型落ちのページ用（1ジャンル分）：価格のある機種が GUIDE_MIN 以上の区分ごとに、掲載年（listed_on の年）で
     ジャンルの最新の年・その1年前・それより前の3つに分け、機種数・本体と年間の費用の中央値・総額（初期値の年数）が最も上位の機種。
-    2つ以上の組に機種がある区分だけ。掲載日は省エネ型製品情報サイトへの掲載日で、発売年とは限らない"""
-    out, n, wins, missing = [], 0, [0, 0, 0], []
-    for g, classes in per_genre:
-        ys = [int(m["listed_on"][:4]) for c in classes for m in c["ranked"] if m.get("listed_on")]
-        if not ys:
-            if any(c["ranked"] for c in classes):
-                missing.append(g["name"])
+    2つ以上の組に機種がある区分だけ。掲載日は省エネ型製品情報サイトへの掲載日で、発売年とは限らない。
+    掲載日のデータがないジャンルは "missing"、載せる区分がなければ None"""
+    ys = [int(m["listed_on"][:4]) for c in classes for m in c["ranked"] if m.get("listed_on")]
+    if not ys:
+        return "missing" if any(c["ranked"] for c in classes) else None
+    y0 = max(ys)
+    names = [f"{y0}年", f"{y0 - 1}年", f"{y0 - 2}年以前"]
+    rows, wins = [], [0, 0, 0]
+    for c in classes:
+        r = c["ranked"]
+        if len(r) < GUIDE_MIN:
             continue
-        y0 = max(ys)
-        names = [f"{y0}年", f"{y0 - 1}年", f"{y0 - 2}年以前"]
-        rows = []
-        for c in classes:
-            r = c["ranked"]
-            if len(r) < GUIDE_MIN:
-                continue
-            grp = [[], [], []]
-            for i, m in enumerate(r, 1):
-                if m.get("listed_on"):
-                    grp[min(y0 - int(m["listed_on"][:4]), 2)].append((i, m))
-            if sum(1 for x in grp if x) < 2:
-                continue
-            n += 1
-            win = next((k for k, x in enumerate(grp) if x and x[0][0] == 1), None)
-            if win is not None:
-                wins[win] += 1
-            rows.append({"c": c, "n": len(r), "win": win, "grp": [
-                {"name": names[k], "n": len(x), "best": x[0][1] if x else None, "rk": x[0][0] if x else None,
-                 "price": statistics.median(m["latest"]["price"] for _, m in x) if x else None,
-                 "cost": statistics.median(m["annual_cost"] for _, m in x) if x else None}
-                for k, x in enumerate(grp)]})
-        if rows:
-            en, usage = energy_of(g), g.get("usage")
-            out.append({"g": g, "rows": rows, "years": g["default_years"], "y0": y0, "names": names,
-                        "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+        grp = [[], [], []]
+        for i, m in enumerate(r, 1):
+            if m.get("listed_on"):
+                grp[min(y0 - int(m["listed_on"][:4]), 2)].append((i, m))
+        if sum(1 for x in grp if x) < 2:
+            continue
+        win = next((k for k, x in enumerate(grp) if x and x[0][0] == 1), None)
+        if win is not None:
+            wins[win] += 1
+        rows.append({"c": c, "n": len(r), "win": win, "grp": [
+            {"name": names[k], "n": len(x), "best": x[0][1] if x else None, "rk": x[0][0] if x else None,
+             "price": statistics.median(m["latest"]["price"] for _, m in x) if x else None,
+             "cost": statistics.median(m["annual_cost"] for _, m in x) if x else None}
+            for k, x in enumerate(grp)]})
+    if not rows:
+        return None
+    en, usage = energy_of(g), g.get("usage")
+    return {"g": g, "rows": rows, "years": g["default_years"], "y0": y0, "names": names, "wins": wins,
+            "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")}
+
+
+def kataochi_data(per_genre):
+    """型落ちのページ（全ジャンル）用：kataochi_genre をジャンルごとにまとめる"""
+    out, missing = [], []
+    for g, classes in per_genre:
+        x = kataochi_genre(g, classes)
+        if x == "missing":
+            missing.append(g["name"])
+        elif x:
+            out.append(x)
     if len(out) < 2:
         return None
-    return {"genres": out, "n": n, "wins": wins, "missing": missing}
+    return {"genres": out, "n": sum(len(x["rows"]) for x in out),
+            "wins": [sum(x["wins"][k] for x in out) for k in range(3)], "missing": missing}
 
 
 def set_data(per_genre, pairs):
@@ -1070,6 +1079,16 @@ def build(genres_dir=None, out=None, only=None):
         # 本体価格と電気代の図（SCATTER）へのリンク。図に出る区分（価格のある機種が SCATTER_MIN 以上）だけ、#ジャンル/区分 で開く
         sc_cls = {c["id"] for c in classes if len(c["ranked"]) >= SCATTER_MIN} if base_ctx.get("scatter") else set()
         sc_genre = f"{SCATTER}#{gid}" if sc_cls else None
+        # ジャンル別の型落ちと新しい機種（<ジャンル>/kataochi.html。「エアコン 型落ち」で来る人向け）
+        ko_g = kataochi_genre(g, classes) if base_ctx.get("kataochi") else None
+        ko_url = None
+        if isinstance(ko_g, dict):
+            ko_url = KATAOCHI
+            kpath = f"{gid}/{KATAOCHI}"
+            write(kpath, "kataochi_genre.html", **gctx, x=ko_g, root="../", groot="",
+                  ld=[breadcrumb_ld(base, [top, gcrumb, ("型落ちと新しい機種", kpath)])])
+            urls.append(kpath)
+            lastmod[kpath] = max(s_["best"]["latest"]["date"] for r in ko_g["rows"] for s_ in r["grp"] if s_["best"])
         # 年数・単価を変えたときだけ要る隠しの行は別のファイルにする（ジャンルのトップを軽くするため。recalc.js が読み込む）
         has_more = any(c["ranked"] and c["more"] for c in classes)
         if has_more:
@@ -1078,7 +1097,7 @@ def build(genres_dir=None, out=None, only=None):
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
-              related=related, makers=makers, sc_url=sc_genre,
+              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -1088,7 +1107,7 @@ def build(genres_dir=None, out=None, only=None):
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
             # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
-            write(gpath, "guide.html", **gctx, root="../", groot="",
+            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):
