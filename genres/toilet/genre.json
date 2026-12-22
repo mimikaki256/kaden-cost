@@ -69,7 +69,7 @@
     { "key": "deodor", "label": "脱臭", "unit": "", "type": "str" }
   ],
   "search": {
-    "price_from": 8000,
+    "price_from": 12000,
     "require_words": ["便座", "ウォシュレット", "シャワートイレ", "ウォッシュレット", "洗浄"],
     "exclude_words": [
       "中古",
