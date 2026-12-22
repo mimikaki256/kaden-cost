@@ -245,7 +245,7 @@
     }).catch(() => { moreP = null; });
     return moreP;
   }
-  const update = () => loadMore().then(() => { recalc(); sortRows(); filter(); });
+  const update = () => loadMore().then(() => { recalc(); sortRows(); filter(); cmpDraw(); });
   document.getElementById('calc')?.addEventListener('focusin', () => loadMore(), { once: true });
   inputs.forEach(([e, k]) => e.addEventListener('input', () => {
     const n = num(k, e.value);
@@ -261,6 +261,70 @@
     inputs.forEach(([e, k]) => { e.value = e.defaultValue; put(ls, k, null); });
     showSaved(); update();
   });
+  // 並べて比べる：表の行の「比べる」で3機種まで選び、画面の下の欄に本体・年間の費用・総額を並べる
+  // 選んだ機種は同じジャンルの中で保つ（localStorage の kc:cmp:<ジャンル>。区分ページとジャンルのトップで共通）。価格はページの DATA を優先し、なければ選んだときの値
+  const CMP_N = 3, ckey = 'kc:cmp:' + gid;
+  let picks = [], cmsg = '';
+  try { picks = (JSON.parse(get(ls, ckey)) || []).filter(x => x && x.s && x.d).slice(0, CMP_N); } catch (e) { picks = []; }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const head = i => { const t = document.querySelector('table.rank[data-cls] thead'); return t ? t.rows[0].cells[i].textContent : ''; };
+  const cbar = document.createElement('div');
+  cbar.className = 'cmpbar'; cbar.hidden = true;
+  cbar.innerHTML = '<div class="cb-body" id="cb-body" hidden><div class="tablewrap"><table class="cbt"></table></div></div>'
+    + '<div class="cb-row"><span class="cb-n" aria-live="polite"></span><button type="button" class="cb-open" aria-expanded="false" aria-controls="cb-body">並べて比べる</button><button type="button" class="cb-x">選択を解除</button></div>';
+  document.body.append(cbar);
+  const cbody = cbar.querySelector('.cb-body'), copen = cbar.querySelector('.cb-open');
+  function cmpTable() {
+    const years = parseInt(yearsEl.value) || 0, cost = costFn();
+    const rs = picks.map(x => { const d = byslug[x.s] || x.d, ac = cost(d); return { x, p: d.price, ac, tot: d.price + ac * years }; });
+    const min = Math.min(...rs.map(r => r.tot));
+    const row = (th, f) => '<tr><th>' + th + '</th>' + rs.map(r => '<td>' + f(r) + '</td>').join('') + '</tr>';
+    cbar.querySelector('.cbt').innerHTML = '<tr><th></th>' + rs.map(r => '<th><a href="' + esc(r.x.h) + '"><span class="mk">' + esc(r.x.mk) + '</span>' + esc(r.x.md)
+      + '</a><button type="button" class="cb-rm" data-s="' + esc(r.x.s) + '" aria-label="' + esc(r.x.md) + 'を外す">×</button></th>').join('') + '</tr>'
+      + (rs.some(r => r.x.z) ? row(esc(head(2)), r => esc(r.x.z || '')) : '')
+      + row('本体最安値', r => fmt(r.p) + '円')
+      + row(esc(head(4)), r => fmt(r.ac) + '円<small>月' + fmt(r.ac / 12) + '円</small>')
+      + row(years + '年総額', r => '<b>' + fmt(r.tot) + '円</b>')
+      + (rs.length > 1 ? row('総額の差', r => r.tot - min < 0.5 ? '<span class="cb-best">最安</span>' : '＋' + fmt(r.tot - min) + '円') : '');
+  }
+  function cmpDraw() {
+    document.querySelectorAll('table.rank tr[data-slug] > td.no').forEach(td => {
+      if (td.querySelector('.cmpck')) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'cmpck';
+      td.append(b);
+    });
+    const on = new Set(picks.map(x => x.s));
+    document.querySelectorAll('.cmpck').forEach(b => {
+      const p = on.has(b.closest('tr').dataset.slug);
+      b.setAttribute('aria-pressed', p);
+      b.textContent = p ? '比較中' : '比べる';
+    });
+    cbar.hidden = !picks.length;
+    document.body.classList.toggle('has-cmp', picks.length > 0);
+    cbar.querySelector('.cb-n').innerHTML = cmsg || '比べる機種 <b>' + picks.length + '</b>/' + CMP_N + (picks.length < 2 ? '<small>もう1機種選ぶと並べられます</small>' : '');
+    copen.disabled = picks.length < 2;
+    if (picks.length < 2) cbody.hidden = true;
+    copen.setAttribute('aria-expanded', !cbody.hidden);
+    copen.textContent = cbody.hidden ? '並べて比べる' : '閉じる';
+    if (!cbody.hidden) cmpTable();
+  }
+  const cmpSave = () => { put(ls, ckey, picks.length ? JSON.stringify(picks) : null); cmsg = ''; cmpDraw(); };
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('.cmpck, .cb-rm');
+    if (!b) return;
+    const r = b.closest('tr'), s = b.dataset.s || r.dataset.slug, i = picks.findIndex(x => x.s === s);
+    if (i >= 0) { picks.splice(i, 1); cmpSave(); return; }
+    if (picks.length >= CMP_N) { cmsg = CMP_N + '機種まで選べます。どれかを外してください'; cmpDraw(); return; }
+    const a = r.querySelector('td.name a'), d = byslug[s], z = r.cells[2];
+    if (!a || !d) return;
+    picks.push({ s, mk: a.querySelector('.mk').textContent, md: a.querySelector('b').textContent, h: a.href,
+      z: z && z.firstChild ? z.firstChild.textContent : '', d: { price: d.price, kwh: d.kwh, kpu: d.kpu, wpu: d.wpu } });
+    cmpSave();
+  });
+  copen.addEventListener('click', () => { cbody.hidden = !cbody.hidden; cmpDraw(); });
+  cbar.querySelector('.cb-x').addEventListener('click', () => { picks = []; cbody.hidden = true; cmpSave(); });
+  cmpDraw();
   // ページを開いたとき：保存した値があれば入れて計算し直す
   let changed = false;
   inputs.forEach(([e, k]) => {

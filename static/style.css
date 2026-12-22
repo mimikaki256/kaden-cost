@@ -664,3 +664,35 @@ td.wp a:not(.ph), table.rank td.wp b { white-space: normal; overflow-wrap: anywh
 @media (max-width: 600px) {
   .hset table.flip tfoot { display: block; }
 }
+/* 並べて比べる（recalc.js の cmpDraw）：表の行の「比べる」と、画面の下の欄 */
+table.rank td.no button.cmpck { display: block; margin: 6px auto 0; font: inherit; font-size: 11px; line-height: 1.6; padding: 1px 7px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; color: var(--ink2); cursor: pointer; white-space: nowrap; }
+table.rank td.no button.cmpck:hover { border-color: var(--brand); color: var(--brand); }
+table.rank td.no button.cmpck[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+body.has-cmp { padding-bottom: 64px; }
+.cmpbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #fff; border-top: 1px solid var(--line2); box-shadow: 0 -4px 16px rgba(0, 0, 0, .08); }
+.cmpbar .cb-row { display: flex; align-items: center; gap: 8px; max-width: 980px; margin: 0 auto; padding: 8px 20px; }
+.cmpbar .cb-n { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--ink2); }
+.cmpbar .cb-n small { display: block; font-size: 11px; color: var(--muted); }
+.cmpbar .cb-row button { flex: none; font: inherit; font-size: 13px; padding: 6px 14px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; color: var(--ink2); cursor: pointer; white-space: nowrap; }
+.cmpbar .cb-row button.cb-open { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+.cmpbar .cb-row button.cb-open:disabled { background: #fff; border-color: var(--line2); color: var(--muted); font-weight: 400; cursor: default; }
+.cmpbar .cb-body { max-height: 60vh; overflow: auto; border-bottom: 1px solid var(--line); }
+.cmpbar .cb-body .tablewrap { max-width: 980px; margin: 0 auto; padding: 4px 20px; }
+.cmpbar table.cbt { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; }
+.cmpbar table.cbt th, .cmpbar table.cbt td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: bottom; line-height: 1.45; }
+.cmpbar table.cbt tr > th:first-child { width: 28%; text-align: left; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.cmpbar table.cbt tr:first-child th { overflow-wrap: anywhere; font-size: 13px; }
+.cmpbar table.cbt tr:first-child th a { display: block; text-decoration: none; }
+.cmpbar table.cbt .mk { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+.cmpbar table.cbt td small { display: block; font-size: 11px; color: var(--muted); }
+.cmpbar table.cbt tr:last-child > * { border-bottom: 0; }
+.cmpbar button.cb-rm { font: inherit; font-size: 12px; line-height: 1; margin-top: 4px; padding: 3px 8px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; color: var(--muted); cursor: pointer; }
+.cmpbar .cb-best { color: var(--brand); font-weight: 700; }
+@media (max-width: 600px) {
+  .cmpbar .cb-row { padding: 8px 12px; gap: 6px; }
+  .cmpbar .cb-row button { padding: 6px 10px; font-size: 12.5px; }
+  .cmpbar .cb-body .tablewrap { padding: 4px 8px; }
+  .cmpbar table.cbt { font-size: 13px; }
+  .cmpbar table.cbt th, .cmpbar table.cbt td { padding: 6px 4px; }
+  .cmpbar table.cbt tr > th:first-child { width: 24%; }
+}
