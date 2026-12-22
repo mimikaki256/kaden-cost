@@ -80,7 +80,8 @@
   },
   "filters": [
     {"key": "oled", "all": "液晶・有機EL", "options": {"": "液晶", "有機EL": "有機EL"}},
-    {"key": "resolution", "all": "全解像度", "options": {"2K未満": "2K未満", "2K": "2K", "4K": "4K", "8K": "8K"}}
+    {"key": "resolution", "all": "全解像度", "options": {"2K未満": "2K未満", "2K": "2K", "4K": "4K", "8K": "8K"}},
+    {"key": "speed", "all": "全表示速度", "options": {"倍速": "倍速", "ノーマル": "ノーマル"}}
   ],
   "specs": [
     {
@@ -104,6 +105,18 @@
     {
       "key": "oled",
       "label": "有機EL",
+      "unit": "",
+      "type": "str"
+    },
+    {
+      "key": "speed",
+      "label": "動画表示速度",
+      "unit": "",
+      "type": "str"
+    },
+    {
+      "key": "tuner2",
+      "label": "ダブルチューナー",
       "unit": "",
       "type": "str"
     },
@@ -179,7 +192,10 @@
       "size_v": "テレビサイズ(V型)",
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",
       "resolution": "画素数",
-      "oled": "有機EL"
-    }
+      "oled": "有機EL",
+      "speed": "動画表示速度",
+      "tuner2": "付加機能ダブルチューナー"
+    },
+    "value_map": { "tuner2": { "○": "あり", "-": "なし" } }
   }
 }
