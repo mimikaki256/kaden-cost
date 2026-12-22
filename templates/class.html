@@ -16,5 +16,8 @@
 {% include "_controls.html" %}
 {% include "_ranking.html" %}
 {% include "_seen.html" %}
+{% if c_makers %}
+<nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span>{% for x, n in c_makers %}<a href="../maker/{{ x.slug }}.html#{{ c.id }}">{{ x.name }}<small>{{ n }}</small></a>{% endfor %}</nav>
+{% endif %}
 {% endblock %}
 {% block scripts %}{% include "_recalc.html" %}{% endblock %}

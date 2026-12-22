@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
 {% from "_rows.html" import answer %}
-{% block title %}{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ cw }}と{{ years }}年総額の目安｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ g.name }}を{{ g.class_name }}ごとに、年間{{ cw }}の幅・本体最安値・{{ years }}年総額の1位で比べました。{{ gd.top.c.label }}では、年間{{ cw }}が{{ gd.top.lo|yen }}〜{{ gd.top.hi|yen }}円。価格は毎日更新。{% endblock %}
+{% block title %}{{ g.name }}の選び方{% if g.guide_hint %}（{{ g.guide_hint }}）{% endif %}｜{{ g.class_name }}ごとの{{ cw }}と{{ years }}年総額の目安｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ g.name }}を{{ g.class_name }}ごと{% if g.guide_hint %}（{{ g.guide_hint }}）{% endif %}に、年間{{ cw }}の幅・本体最安値・{{ years }}年総額の1位で比べました。{{ gd.top.c.label }}では、年間{{ cw }}が{{ gd.top.lo|yen }}〜{{ gd.top.hi|yen }}円。価格は毎日更新。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › 選び方</p>
 <section class="lead">

@@ -751,9 +751,13 @@ def build(genres_dir=None, out=None, only=None):
         # メーカー別のページ（価格のある機種が MAKER_MIN 以上のメーカーだけ）。機種ページのメーカー名からもリンクする
         makers = maker_groups(classes, maker_warn)
         mk_slugs = {x["slug"] for x in makers}
+        mk_cls = {(x["slug"], c["id"]): len(xs) for x in makers for c, xs in x["classes"]}  # メーカー×区分の機種数
         for m in models:
             s_ = maker_slug(m["maker"])
             m["maker_page"] = f"maker/{s_}.html" if s_ in mk_slugs else None
+            # 機種ページから「このメーカーの同じ区分の機種」へ（メーカー別のページの区分の見出し #区分）
+            n_ = mk_cls.get((s_, m["cls"]["id"])) if m["cls"] else None
+            m["maker_cls_n"] = n_ if n_ and n_ > 1 else None
         # 関係の深いジャンル（genre.json の related。ないジャンルは無視）
         related = [x for r in g.get("related", []) for x in genres if x.id == r]
         # 年数・単価を変えたときだけ要る隠しの行は別のファイルにする（ジャンルのトップを軽くするため。recalc.js が読み込む）
@@ -786,7 +790,9 @@ def build(genres_dir=None, out=None, only=None):
             prev_c, next_c = priced_neighbors(classes, i)
             # 区分ページの再計算に要るのはこの区分の機種だけ（ページを軽くするため。となりの区分の分も残す）
             near_ids = {x["id"] for x in (c, prev_c, next_c) if x}
-            write(cpath, "class.html", **gctx, c=c, classes=[c],
+            # 区分ページの下部の「メーカー別」（この区分に価格のある機種があるメーカーのページの、この区分の見出しへ）
+            c_makers = sorted(((x, len(xs)) for x in makers for cc, xs in x["classes"] if cc is c), key=lambda t: -t[1])
+            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers,
                   js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
                   pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]),
                   root="../../", groot="../", top_n=10**6, full=True, ld=ld)
