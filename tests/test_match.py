@@ -874,6 +874,22 @@ _t55 = [{"name": "( SCS-T160S の先代モデル)温水洗浄便座 SCS-T160 東
 assert not matching(_t55, "SCS-T160S", []) and matching(_t55, "SCS-T160", [])
 print("OK55")
 
+# 最近の最安値以上の出品は、高い転売の出品で中央値が上がっても相場外れとして捨てない（JB-SS51A。2026-12-22）
+from fetch_prices import recent_low_price  # noqa: E402
+
+_h56 = [{"name": f"Haier JB-SS51A 温水洗浄便座 {i}", "price": p, "url": str(i), "inStock": True}
+        for i, p in enumerate([29220, 48421, 54670])]
+_e56 = [{"date": "2026-12-20", "price": 17279, "url": "z"}]
+_low56 = lambda hist, hits=_h56, day="2026-12-22": min(h["price"] for h in matching(
+    hits, "JB-SS51A", [], outlier_ratio=.7, recent_low=recent_low_price(hist, day)))
+assert recent_low_price(_e56, "2026-12-22") == 17279 and recent_low_price(_e56, "2027-01-20") is None
+assert _low56([]) == 48421  # 記録がなければ今までどおり捨てる
+assert _low56(_e56) == 29220
+assert _low56([dict(_e56[0], price=30000)]) == 48421  # 前より安い出品は今までどおり判定する
+assert _low56(_e56, [dict(_h56[0], price=20000)] + _h56[1:]) == 48421  # 中央値の半分未満は認めない
+assert _low56(_e56, day="2027-01-20") == 48421  # 古い記録は使わない
+print("OK56")
+
 # 括弧で終わる型番は「(SL)A」（後継機）に一致させない。「-13A」は都市ガス用の印で、部品の枝番ではない（2026-12-21）
 _m56 = lambda name, model: bool(matching([{"name": name, "price": 20000, "url": "x", "inStock": True}], model, []))
 assert not _m56("都市ガス(12A/13A) リンナイ【RTS-336-2FTS(SL)A-R】ガステーブルコンロ", "RTS-336-2FTS(SL)")

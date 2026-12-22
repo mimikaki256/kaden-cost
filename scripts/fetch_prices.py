@@ -208,7 +208,7 @@ def maker_names(m):
 
 def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max=0, min_price=1,
                   exclude_shops=(), outlier_ratio=0, outlier_min_count=3, require_words=(), makers=(),
-             body_pattern=None, known=None):
+             body_pattern=None, known=None, recent_low=None):
     """型番が一致する新品・在庫ありの商品だけを返す。
     exclude_words … 含むと常に除外（中古など）
     accessory_words … 含み、かつ accessory_price_max 円未満なら付属品とみなして除外
@@ -222,7 +222,9 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
                     （「AF156」「60D」のような短い型番が、車の部品など無関係の商品に一致するため。空なら判定しない）
     body_pattern … 商品名がこの正規表現に当たれば本体とみなし、accessory_words では除外しない
                    （「電子レンジ 17L ターンテーブル」のように、本体の商品名にも付属品の言葉が入るジャンル用）
-    known … これまで続けて最安値だった出品 {商品URL: 価格}（known_listings）。相場外れの判定で捨てない"""
+    known … これまで続けて最安値だった出品 {商品URL: 価格}（known_listings）。相場外れの判定で捨てない
+    recent_low … 最近（RECENT_DAYS 日以内）に最安値として使ったいちばん安い価格（recent_low_price）。
+                 これ以上の出品は、中央値×OUTLIER_FLOOR 以上なら相場外れとして捨てない"""
     models = [model] if isinstance(model, str) else list(model)  # 色違いの型番も並べて渡せる
     pats = [model_pattern(x) for x in models]
     ok = []
@@ -262,7 +264,8 @@ def matching(hits, model, exclude_words, accessory_words=(), accessory_price_max
         n = len(prices)
         median = prices[n // 2] if n % 2 else (prices[n // 2 - 1] + prices[n // 2]) / 2
         ok = [h for h in ok if h["price"] >= median * outlier_ratio
-              or (h["price"] >= median * OUTLIER_FLOOR and (is_corroborated(h, ok) or is_known(h, known)))
+              or (h["price"] >= median * OUTLIER_FLOOR and (is_corroborated(h, ok) or is_known(h, known)
+                                                             or (recent_low and h["price"] >= recent_low)))
               or (h["price"] >= median * OFFICIAL_FLOOR and is_maker_shop(h, makers))]
     return ok
 
@@ -288,6 +291,15 @@ def is_maker_shop(h, makers):
     （アイリスプラザの RC-IF50 19,800円を捨てて、転売店の40,000円を最安値にしていたため。2026-12-21）"""
     shop = (h.get("seller") or {}).get("name") or ""
     return bool(shop) and any(is_official(shop, x) for x in makers)
+
+
+def recent_low_price(history, today):
+    """最近（RECENT_DAYS 日以内）に最安値として使ったいちばん安い価格。
+    安い店が消えたあと、高い転売の出品が中央値を押し上げ、前より高いが妥当な出品を相場外れとして捨てていたため
+    （JB-SS51A：17,279円の店が消え、29,220円を捨てて48,421円を最安値にしていた。2026-12-22）"""
+    prices = [e["price"] for e in history if e.get("price")
+              and 0 < (dt.date.fromisoformat(today) - dt.date.fromisoformat(e["date"])).days <= RECENT_DAYS]
+    return min(prices) if prices else None
 
 
 def known_listings(history, today):
@@ -390,7 +402,7 @@ def is_multi_pack(name):
     return bool(_MULTI_PACK.search(unicodedata.normalize("NFKC", name).upper()))
 
 
-def matching_for_genre(hits, m, genre, known=None):
+def matching_for_genre(hits, m, genre, known=None, recent_low=None):
     """genre.json の search 設定で matching を呼ぶ"""
     s = search_for(m, genre)
     if s.get("strict_suffix"):
@@ -402,7 +414,7 @@ def matching_for_genre(hits, m, genre, known=None):
     return matching(hits, model_names(m), s.get("exclude_words", []), s.get("accessory_words", []),
                     s.get("accessory_price_max", 0), min_price_for(m, genre), s.get("exclude_shops", []),
                     s.get("outlier_ratio", 0), s.get("outlier_min_count", 3),
-                    s.get("require_words", []), maker_names(m), s.get("body_pattern"), known)
+                    s.get("require_words", []), maker_names(m), s.get("body_pattern"), known, recent_low)
 
 
 def pick_for_genre(hits, m, genre):
@@ -547,7 +559,7 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
                 print(f"      url={h.get('url', '')[:120]}")
                 print(f"      カテゴリ={(h.get('genreCategory') or {}).get('id')} {(h.get('genreCategory') or {}).get('name')}")
         history = [h for h in load_history(m["slug"], genre.prices_dir) if h["date"] != today]
-        ok = matching_for_genre(hits, m, genre, known_listings(history, today))
+        ok = matching_for_genre(hits, m, genre, known_listings(history, today), recent_low_price(history, today))
         best = min(ok, key=lambda h: h["price"]) if ok else None
         checks[m["slug"]] = {"status": "ok" if best else "none", "recent": has_recent(history, today)}
         if best:
