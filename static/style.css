@@ -625,6 +625,7 @@ table.ex td { white-space: nowrap; }
 .filter input.fq { width: 7.5em; text-align: left; }     /* 型番の絞り込み（区分ページ） */
 table.rank.near tbody tr[data-slug] td { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
 table.rank.near tbody tr[data-slug]:last-child td { border-bottom: 0; }
+table.rank.near tr.gap td { padding: 0 0 2px; text-align: center; color: var(--muted); line-height: 1.2; border-bottom: 1px solid var(--line); }
 td.wp a:not(.ph), table.rank td.wp b { white-space: normal; overflow-wrap: anywhere; }
 @media (min-width: 761px) and (max-width: 940px) {
   .keys { grid-template-columns: 1fr 1fr; }

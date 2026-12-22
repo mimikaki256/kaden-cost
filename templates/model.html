@@ -98,7 +98,8 @@
   <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">この機種との差</th></tr></thead>
   <tbody>
   {% for x in m.near %}
-  <tr data-slug="{{ x.slug }}"{% if x is sameas m %} class="me"{% endif %}>
+  {% if not loop.first and x.rank - loop.previtem.rank > 1 %}<tr class="gap" aria-hidden="true"><td colspan="6">⋮</td></tr>{% endif %}
+  <tr data-slug="{{ x.slug }}"{% if x is sameas m %} class="me"{% elif loop.first and m.near[1].rank - x.rank > 1 %} data-top{% endif %}>
     <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
     <td class="name">{% if x is sameas m %}<span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a>{% endif %}</td>
     <td class="r hide-sp">{{ size_cell(x, g) }}</td>

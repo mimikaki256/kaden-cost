@@ -710,7 +710,8 @@ def prepare_genre(genre, today, models_path=None):
             m["rank"] = i + 1
             m["rank_of"] = len(priced)
             start = max(0, min(i - NEAR_N // 2, len(priced) - NEAR_N))
-            m["near"] = priced[start: start + NEAR_N]
+            # 上位から離れた機種では、総額1位も先頭に足す（あいだは「⋮」の行。model.html・recalc.js）
+            m["near"] = ([priced[0]] if start > 0 else []) + priced[start: start + NEAR_N]
         for m in unpriced:  # 価格が取れない機種のページに出す、同じ区分のいま買える機種（総額の安い順）
             m["alt"] = priced[:NEAR_N]
         classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})

@@ -413,13 +413,25 @@
     }
     const tb = document.querySelector('table.near tbody');
     if (tb) {
-      const rows = [...tb.querySelectorAll('tr[data-slug]')].map(r => ({ r, t: tot(M.m[r.dataset.slug]) })).sort((a, b) => a.t - b.t);
+      // 先頭に足した総額1位（data-top）は、保存した年数・単価でこの機種より安くなければ出さない
+      tb.querySelectorAll('tr[data-top]').forEach(r => { r.hidden = tot(M.m[r.dataset.slug]) >= myTot; });
+      const rows = [...tb.querySelectorAll('tr[data-slug]:not([hidden])')].map(r => ({ r, t: tot(M.m[r.dataset.slug]) })).sort((a, b) => a.t - b.t);
       rows.forEach(({ r, t }) => {
         const no = r.querySelector('.no span');
         no.dataset.r = no.textContent = rank(t);
         r.querySelector('.tot').innerHTML = '<b>' + fmt(t) + '円</b>';
         if (r.dataset.slug !== M.me) r.querySelector('.df').textContent = (t >= myTot ? '+' + fmt(t - myTot) : '−' + fmt(myTot - t)) + '円';
         tb.append(r);
+      });
+      // 順位が飛ぶところ（総額1位と、この機種の近く）に「⋮」の行
+      tb.querySelectorAll('tr.gap').forEach(g => g.remove());
+      rows.forEach(({ r }, i) => {
+        if (i && +r.querySelector('.no span').dataset.r - rows[i - 1].r.querySelector('.no span').dataset.r > 1) {
+          const g = document.createElement('tr');
+          g.className = 'gap'; g.setAttribute('aria-hidden', 'true');
+          g.innerHTML = '<td colspan="6">⋮</td>';
+          r.before(g);
+        }
       });
     }
   }
