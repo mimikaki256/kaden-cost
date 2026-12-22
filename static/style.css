@@ -329,6 +329,7 @@ h2.sub { margin-top: 24px; font-size: 16px; }
 .genre table.tops td.tot { text-align: right; color: var(--brand); font-weight: 700; font-size: 17px; line-height: 1.35; white-space: nowrap; padding-right: 0; }
 .genre table.tops td.tot small { display: block; font-size: 12px; font-weight: 400; color: var(--ink2); }
 .genre .more-link { margin-top: 10px; }
+.genre .more-link a + a { margin-left: 1.2em; }
 .genre table.tops + details { margin-bottom: auto; }
 .genre table.tops:has(+ details) { margin-bottom: 0; }
 .more-tops summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 6px 0; }

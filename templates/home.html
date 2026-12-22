@@ -90,7 +90,7 @@
   {% else %}
   <p class="muted">価格は毎日少しずつ取得しています。取得でき次第、ランキングに載ります。</p>
   {% endif %}
-  <p class="more-link"><a href="{{ s.g.id }}/index.html">{{ s.g.name }}のランキング ›</a></p>
+  <p class="more-link"><a href="{{ s.g.id }}/index.html">{{ s.g.name }}のランキング ›</a>{% if s.mk %}<a href="{{ s.g.id }}/maker/index.html">メーカー比較 ›</a>{% endif %}</p>
 </section>
 {% endfor %}
 </div>
