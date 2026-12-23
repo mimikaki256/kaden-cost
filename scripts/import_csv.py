@@ -303,9 +303,15 @@ def same_value(a, b):
 MANUAL_COLUMNS = ["size", "door_type", "pressure"]  # 一括CSVにない、メーカー公式で確かめて手で書く列（取り込み直しても消さない）
 
 
-def fill_specs(genre, path):
+def keep_order(cols, old_cols):
+    """列が前と同じなら前の並びのまま書く（取り込み直しただけで、値は同じでもファイル全体が差分にならないように）"""
+    return list(old_cols) if old_cols and set(old_cols) == set(cols) and len(old_cols) == len(cols) else cols
+
+
+def fill_specs(genre, path, old_cols=None):
     """genre.json の catalog_csv の fill_fields（列名→CSV の列）を、今の models.csv の全機種に書く（冷蔵庫の自動製氷など）。
-    型番か色違いの型番が CSV にあり、大きさと年間消費電力量が同じ登録だけを使う。登録どうしで値が違う項目は空欄にする"""
+    型番か色違いの型番が CSV にあり、大きさと年間消費電力量が同じ登録だけを使う。登録どうしで値が違う項目は空欄にする。
+    old_cols：取り込み直す前の列の並び（同じ列なら、その並びで書く）"""
     cfg = genre["catalog_csv"]
     fill = cfg["fill_fields"]
     full = {**genre.cfg, "catalog_csv": {**cfg, "fields": {**cfg["fields"], **fill}}}
@@ -318,6 +324,7 @@ def fill_specs(genre, path):
         cols, rows = list(reader.fieldnames), list(reader)
     at = cols.index("checked_on")
     cols[at:at] = [k for k in list(fill) + (["nickname"] if cfg.get("fill_nickname") else []) if k not in cols]
+    cols = keep_order(cols, old_cols or reader.fieldnames)
     fmt = lambda v: "" if v is None else str(int(v)) if isinstance(v, float) and v.is_integer() else str(v)
     missing, split, changed = [], [], []
     for row in rows:
@@ -400,6 +407,7 @@ def main():
         for r in models:
             for c in extra:
                 r[c] = (manual.get(r["model"]) or {}).get(c, "")
+        cols = keep_order(cols, old_cols)
         with open(g.models_csv, "w", encoding="utf-8", newline="") as f:
             w = csv.writer(f)
             w.writerow(cols)
@@ -408,7 +416,7 @@ def main():
                 w.writerow(["" if r.get(c) is None else r.get(c) for c in cols])
         print(f"[{g.id}] {len(models)} 機種を書き出し（CSV {len(rows)} 行、掲載日が古く除外 {skipped} 行）→ {g.models_csv}")
         if g["catalog_csv"].get("fill_fields"):  # 色違いのまとめ方に影響させずに、仕様の列を足す
-            fill_specs(g, path)
+            fill_specs(g, path, old_cols)
         for p in problems[:20]:
             print("  ", p)
         if len(problems) > 20:
