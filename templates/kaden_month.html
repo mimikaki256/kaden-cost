@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}家電の電気代は1か月いくら？ 冷凍庫・便座・照明・エコキュートなど大きさ別｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ names }}の1か月の電気代を、大きさ別に載っている機種の年間消費電力量（省エネ型製品情報サイトの登録データ）の中央値と最も少ない機種から計算（単価{{ km[0].rate }}円/kWh）。総額1位の機種の1か月の電気代も（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 家電の1か月の電気代</p>
+<section class="lead">
+  <h1>家電の電気代は1か月いくら？</h1>
+  <p>年間消費電力量を12か月で割った平均です（中央値と最も少ない機種）。{% for x in km %}<a href="#{{ x.g.id }}">{{ x.g.name }}</a>{% if not loop.last %}・{% endif %}{% endfor %}</p>
+</section>
+
+{% for x in km %}
+<section class="yosan saizu rzmonth" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">{{ x.n }}機種・単価{{ x.rate }}円/kWh</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>{{ x.g.class_column_label or '大きさ' }}</th><th class="r">1か月</th><th class="r">{% if x.hours %}1時間{% else %}1日{% endif %}</th><th class="r">1年</th><th>総額1位の機種</th></tr></thead>
+    <tbody>
+    {% for r in x.rows %}
+    <tr>
+      <td class="name">{% if r.c.ranked %}<a href="{{ x.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種</span></td>
+      <td class="r" data-l="1か月"><b>{{ r.md.m|yen }}円</b><br><span class="note">最少 {{ r.mn.m|yen }}円</span></td>
+      {% if x.hours %}
+      <td class="r" data-l="1時間"><b>{{ '%.2f'|format(r.md.h) }}円</b><br><span class="note">最少 {{ '%.2f'|format(r.mn.h) }}円</span></td>
+      {% else %}
+      <td class="r" data-l="1日"><b>{{ '%.1f'|format(r.md.d) }}円</b><br><span class="note">最少 {{ '%.1f'|format(r.mn.d) }}円</span></td>
+      {% endif %}
+      <td class="r" data-l="1年">{{ r.md.y|yen }}円<br><span class="note">{{ r.md.kwh|round|int }}kWh</span></td>
+      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ x.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>1か月 {{ r.bb.m|yen }}円</span>・<span>{{ r.best.annual_kwh|round|int }}kWh/年</span></span>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">1か月＝年間消費電力量÷12×単価、1日＝÷365×単価{% if km|selectattr('hours')|list %}、照明・電球の1時間＝消費電力（W）×単価（年間の点灯時間{{ (km|selectattr('hours')|first).hours|yen }}時間で年間消費電力量にした値）{% endif %}。年間消費電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データで、使い方で変わります{% if km|selectattr("g.id", "equalto", "ecocute")|list %}。エコキュートは夜間の割安な単価の契約なら、それに合わせて下がります{% endif %}（<a href="about.html">計算方法</a>）。{% if reizo_month %}冷蔵庫は<a href="{{ root }}{{ reizo_month }}">冷蔵庫の1か月の電気代</a>、{% endif %}{% if tere %}テレビは<a href="{{ root }}{{ tere }}">テレビの1時間の電気代</a>、{% endif %}{% if eakon %}エアコンは<a href="{{ root }}{{ eakon }}">エアコンの1時間の電気代</a>、{% endif %}{% if ikkai %}洗濯機などは<a href="{{ root }}{{ ikkai }}">1回の電気代</a>で。{% endif %}</p>
+{% endblock %}

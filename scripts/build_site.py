@@ -122,6 +122,10 @@ REIZOUKO_MONTH = "reizouko-1kagetsu.html"  # 冷蔵庫の1か月の電気代（�
 TERE = "terebi-denkidai.html"  # テレビの1時間・1か月の電気代（画面サイズ別）
 TERE_HOURS = 1861.5  # 2026年度基準の年間の視聴時間（5.1h/日×365日。テレビ告示の改正の説明資料）
 TERE_SRC = "https://www.cao.go.jp/consumer/iinkai/2021/349/doc/20210805_shiryou1_8.pdf"
+# ほかの家電の1か月の電気代のページ：冷蔵庫・テレビ・エアコン（専用のページあり）、回数で決まるジャンル（1回の電気代のページ）、
+# ガスのジャンルを除いた電気のジャンル。照明・電球は登録の W×点灯時間（catalog_csv.annual_kwh_from_watts）なので1時間の電気代も出す
+KADEN_MONTH = "kaden-1kagetsu.html"
+KADEN_MONTH_SKIP = ("reizouko", "tv", "aircon")
 # 1回あたりの電気代・水道代のページ（回数で決まるジャンル＝genre.json の usage。洗濯機・食洗機・衣類乾燥除湿機）。
 # 載っている機種（価格のない機種も）が IKKAI_MIN 以上の区分ごとに、1回の電気代・水道代の最小・中央値・最大と、総額1位の1回の費用
 IKKAI = "ikkai-denkidai.html"
@@ -1357,6 +1361,36 @@ def tere_data(per_genre):
     return None
 
 
+def kaden_month_data(per_genre):
+    """ほかの家電の1か月の電気代のページ用：ジャンルごとに、載っている機種（価格のない機種も）が KEISAN_MIN 以上の区分の
+    年間消費電力量の中央値・最も少ない機種の1か月（÷12）・1日（÷365）・1年の電気代。照明・電球は1時間（÷点灯時間）も。
+    価格のある機種が GUIDE_MIN 以上なら総額1位の1か月も。区分が2つ未満のジャンルは載せない"""
+    out = []
+    for g, classes in per_genre:
+        if g.id in KADEN_MONTH_SKIP or g.get("usage") or g.get("energy"):
+            continue
+        rate = energy_of(g)["price"]
+        hours = ((g.get("catalog_csv") or {}).get("annual_kwh_from_watts") or {}).get("hours")
+
+        def per(kwh):
+            return {"h": kwh / hours * rate if hours else None, "d": kwh / 365 * rate,
+                    "m": kwh / 12 * rate, "y": kwh * rate, "kwh": kwh}
+        rows = []
+        for c in classes:
+            ms = [m for m in c["ranked"] + c["unpriced"] if m.get("annual_kwh")]
+            if len(ms) < KEISAN_MIN:
+                continue
+            row = {"c": c, "n": len(ms), "md": per(statistics.median(m["annual_kwh"] for m in ms)),
+                   "mn": per(min(m["annual_kwh"] for m in ms)), "best": None}
+            if len(c["ranked"]) >= GUIDE_MIN:
+                row["best"] = c["ranked"][0]
+                row["bb"] = per(c["ranked"][0]["annual_kwh"])
+            rows.append(row)
+        if len(rows) >= 2:
+            out.append({"g": g, "rows": rows, "rate": rate, "hours": hours, "n": sum(r["n"] for r in rows)})
+    return out
+
+
 def ikkai_data(per_genre):
     """1回あたりの電気代・水道代のページ用（単価は初期値）。ジャンルごとに区分の行。洗濯機は洗濯乾燥1回の電気代（公表のある機種）も"""
     out = []
@@ -1860,6 +1894,7 @@ def build(genres_dir=None, out=None, only=None):
                 "eakon": EAKON if any(g.id == "aircon" for g in genres) else None,
                 "reizo_month": REIZOUKO_MONTH if any(g.id == "reizouko" for g in genres) else None,
                 "tere": TERE if any(g.id == "tv" for g in genres) else None,
+                "kaden_month": KADEN_MONTH if genres else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
@@ -2478,6 +2513,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[TERE] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["tere"] = None
+    # ほかの家電の1か月の電気代
+    km = kaden_month_data(per_genre)
+    if km:
+        write(KADEN_MONTH, "kaden_month.html", root="", km=km, names="・".join(x["g"]["name"] for x in km),
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("家電の1か月の電気代", KADEN_MONTH)])])
+        urls.append(KADEN_MONTH)
+        lastmod[KADEN_MONTH] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["kaden_month"] = None
     # 1回あたりの電気代・水道代（回数で決まるジャンルがあるときだけ）
     ik = ikkai_data(per_genre)
     if ik:
