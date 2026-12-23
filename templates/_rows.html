@@ -18,6 +18,9 @@
     </tr>
 {% endmacro %}
 
+{# 値下がりの印（price_drop：同じ出品の直前7日の最高値から下がったときだけ）。ランキング・人気の表の本体の価格の下 #}
+{% macro pdn(m) %}{% if m.drop %}<small class="pdn" title="同じ出品の直前{{ drop_days }}日の最高値 {{ m.drop.prev|yen }}円から">▼{{ m.drop.drop|yen }}円 値下がり</small>{% endif %}{% endmacro %}
+
 {# 表の大きさの列。区分に short（LED電球の「60W形」など）があれば先に出し、数値は小さく添える #}
 {% macro size_cell(x, g) %}{% if x.cls and x.cls.short %}{{ x.cls.short }}<small class="sz">{{ x[g.class_field]|num }}{{ g.class_unit }}</small>{% else %}{{ x[g.class_field]|num }}{{ g.class_unit }}{% endif %}{% endmacro %}
 

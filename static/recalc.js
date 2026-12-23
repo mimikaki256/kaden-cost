@@ -143,7 +143,7 @@
           a.querySelector('.cimg').innerHTML = ph ? ph.innerHTML : '';
           a.querySelector('.mk').textContent = n.querySelector('.mk').textContent;
           a.querySelector('.md').textContent = n.querySelector('b').textContent;
-          a.querySelector('.cp').textContent = '本体 ' + r.cells[3].textContent;
+          a.querySelector('.cp').textContent = '本体 ' + r.cells[3].firstChild.textContent; // 値下がりの印（.pdn）は除く
         }
         const no = r.querySelector('.no span').textContent;
         const cn = a.querySelector('.cn');

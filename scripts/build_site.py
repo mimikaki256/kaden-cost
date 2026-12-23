@@ -1303,6 +1303,7 @@ def build(genres_dir=None, out=None, only=None):
     env.filters["yen"] = yen
     env.filters["num"] = num
     env.globals["dup_n"] = DUP_N
+    env.globals["drop_days"] = DROP_DAYS  # 値下がりの印（_rows.html の pdn）
     # 表の小さい写真は146px（APIの image.medium と同じ大きさ）、機種ページは300px（exImage）
     env.filters["thumb"] = lambda u: u.replace("item-shopping.c.yimg.jp/i/j/", "item-shopping.c.yimg.jp/i/g/")
     env.filters["amazon"] = lambda m: amazon_url(m, site.get("amazon_tag", ""))

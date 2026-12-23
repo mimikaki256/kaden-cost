@@ -1,5 +1,5 @@
 {# 区分 c の人気の機種（_ranking.html から読み込む。並びは人気順で、総額の順位とは別の表） #}
-{% from "_rows.html" import bar_row, photo, size_cell %}
+{% from "_rows.html" import bar_row, photo, size_cell, pdn %}
 {% set pop_max = c.popular|map(attribute="total")|max %}
   <h3>人気の機種<span class="count">人気順の上位{{ c.popular|length }}機種</span></h3>
   <div class="tablewrap pop">
@@ -9,9 +9,9 @@
     {% for m in c.popular %}
     <tr data-slug="{{ m.slug }}"{% if m.rank <= dup_n %} class="both"{% endif %}>
       <td class="no" rowspan="2"><span data-r="{{ loop.index }}">{{ loop.index }}</span>{{ photo(m, g.id, groot ~ "models/" ~ m.slug ~ ".html", loop.first and c is sameas classes[0]) }}</td>
-      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a><small class="nmp">本体 {{ m.latest.price|yen }}円</small></td>
+      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a><small class="nmp">本体 {{ m.latest.price|yen }}円{{ pdn(m) }}</small></td>
       <td class="r hide-sp">{{ size_cell(m, g) }}</td>
-      <td class="r hide-sp">{{ m.latest.price|yen }}円</td>
+      <td class="r hide-sp">{{ m.latest.price|yen }}円{{ pdn(m) }}</td>
       <td class="r ac hide-sp">{{ m.annual_cost|yen }}円<small class="mo">月{{ (m.annual_cost / 12)|yen }}円</small></td>
       <td class="r tot"><b>{{ m.total|yen }}円</b></td>
     </tr>
