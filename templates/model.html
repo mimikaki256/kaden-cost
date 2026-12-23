@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_rows.html" import photo, size_cell %}
 {% block title %}{% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}{{ m.maker }} {{ m.model }} の{{ cw }}（年{{ m.annual_cost|yen }}円）と最安値・{{ years }}年総額｜{{ site.site_name }}{% endblock %}
-{% block description %}{% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}{{ m.maker }} {{ m.model }}（{% if m.cls and m.cls.short %}{{ m.cls.short }}・{% endif %}{{ m[g.class_field]|num }}{{ g.class_unit }}）{% if m.latest %}の本体最安値{{ m.latest.price|yen }}円、年間{{ cw }}{{ m.annual_cost|yen }}円、{{ years }}年総額{{ m.total|yen }}円（{{ m.latest.date }}時点）。最安値は毎日更新、同じ{{ g.class_name }}の総額ランキングと比べられます。{% else %}の年間{{ cw }}{{ m.annual_cost|yen }}円、本体最安値の推移、{{ years }}年使った場合のトータルコストを毎日更新。{% endif %}{% endblock %}
+{% block description %}{% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}{{ m.maker }} {{ m.model }}（{% if m.cls and m.cls.short %}{{ m.cls.short }}・{% endif %}{{ m[g.class_field]|num }}{{ g.class_unit }}）{% if m.latest %}の本体最安値{{ m.latest.price|yen }}円、年間{{ cw }}{{ m.annual_cost|yen }}円（月約{{ (m.annual_cost / 12)|yen }}円）、{{ years }}年総額{{ m.total|yen }}円（{{ m.latest.date }}時点）。最安値は毎日更新、同じ{{ g.class_name }}の総額ランキングと比べられます。{% else %}の年間{{ cw }}{{ m.annual_cost|yen }}円（月約{{ (m.annual_cost / 12)|yen }}円）、本体最安値の推移、{{ years }}年使った場合のトータルコストを毎日更新。{% endif %}{% endblock %}
 {% block head %}{% if not m.latest %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {% if m.cls %}<a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}</a> › {% endif %}{{ m.model }}</p>

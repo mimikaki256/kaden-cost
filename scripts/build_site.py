@@ -1665,6 +1665,8 @@ def build(genres_dir=None, out=None, only=None):
             # 区分ページの下部の「メーカー別」（この区分に価格のある機種があるメーカーのページの、この区分の見出しへ）
             c_makers = sorted(((x, len(xs)) for x in makers for cc, xs in x["classes"] if cc is c), key=lambda t: -t[1])
             write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, ec_url=ec_url, nk_url=nk_url,
+                  # 1ヶ月の電気代のページのこの区分の行（description の月額と、ページへのリンクに使う）
+                  gk_url=gk_url, gk_row=next((r for r in gk_g["rows"] if r["c"] is c), None) if gk_g else None,
                   sc_url=f"{SCATTER}#{gid}/{c['id']}" if c["id"] in sc_cls else None,
                   js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
                   pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]),

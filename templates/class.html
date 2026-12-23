@@ -2,7 +2,7 @@
 {% from "_icons.html" import icon %}
 {# title が60字を超える区分（区分名の長い電球・エコキュートなど）は、後ろを「○年総額ランキング」に縮め、それでも超えるときは区分名の括弧の中（電球の lm の範囲など）を省く #}
 {% block title %}{% set h %}{{ c.label }}の{{ g.name }}{% if c.fit %}（{{ c.fit }}）{% endif %} {{ en.cost }}比較{% endset %}{% set t %}{{ h }}｜本体＋{{ years }}年の{{ en.cost }}の総額ランキング｜{{ site.site_name }}{% endset %}{% set t2 %}{{ h }}｜{{ years }}年総額ランキング｜{{ site.site_name }}{% endset %}{% if t|length <= 60 %}{{ t }}{% elif t2|length <= 60 or '（' not in c.label %}{{ t2 }}{% else %}{{ c.label.split('（')[0] }}の{{ g.name }}{% if c.fit %}（{{ c.fit }}）{% endif %} {{ en.cost }}比較｜{{ years }}年総額ランキング｜{{ site.site_name }}{% endif %}{% endblock %}
-{% block description %}{{ c.label }}の{{ g.name }}{% if c.fit %}（{{ c.fit }}）{% endif %}を、本体最安値＋{{ years }}年分の{{ en.cost }}{% if usage and usage.water_field %}・水道代{% endif %}で比較したランキング。{% if c.ranked %}{% set b = c.ranked[0] %}価格のある{{ c.ranked|length }}機種中、{{ years }}年総額の1位は{{ b.maker }} {{ b.model }}（{{ b.total|yen }}円）。{% endif %}価格は毎日自動更新。{% endblock %}
+{% block description %}{{ c.label }}の{{ g.name }}{% if c.fit %}（{{ c.fit }}）{% endif %}を、本体最安値＋{{ years }}年分の{{ en.cost }}{% if usage and usage.water_field %}・水道代{% endif %}で比較したランキング。{% if c.ranked %}{% set b = c.ranked[0] %}価格のある{{ c.ranked|length }}機種中、{{ years }}年総額の1位は{{ b.maker }} {{ b.model }}（{{ b.total|yen }}円）。{% endif %}{% if gk_row %}1ヶ月の{{ en.cost }}{% if usage and usage.water_field %}・水道代{% endif %}は中央値で約{{ (gk_row.med / 12)|yen }}円。{% endif %}価格は毎日自動更新。{% endblock %}
 {% block head %}{% if not c.ranked %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {{ c.label }}</p>
@@ -19,6 +19,7 @@
 {% include "_seen.html" %}
 {% if sc_url %}<p class="guide-link"><a href="{{ root }}{{ sc_url }}">{{ c.label }}の本体価格と{{ en.cost }}の図｜{{ c.ranked|length|yen }}機種を点で見る ›</a></p>{% endif %}
 {% if ec_url and c.ranked|length >= 2 %}<p class="guide-link"><a href="{{ groot }}{{ ec_url }}#{{ c.id }}">{{ en.cost }}が安い{{ c.label }}の{{ g.name }}｜安い順と元が取れる年数 ›</a></p>{% endif %}
+{% if gk_url and gk_row %}<p class="guide-link"><a href="{{ groot }}{{ gk_url }}#{{ c.id }}">{{ c.label }}の{{ g.name }}の{{ en.cost }}は1ヶ月いくら？｜月額の幅と中央値 ›</a></p>{% endif %}
 {% if c_makers %}
 <nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span><a href="../maker/index.html"><b>メーカー比較</b></a>{% for x, n in c_makers %}<a href="../maker/{{ x.slug }}.html#{{ c.id }}">{{ x.name }}<small>{{ n }}</small></a>{% endfor %}</nav>
 {% endif %}
