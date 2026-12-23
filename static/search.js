@@ -68,6 +68,21 @@
     }).map(function (h) { return h[1]; });
   }
 
+  // 一致がないとき：型番の前のほうが同じ機種（同じシリーズの別の年式・容量など）。古い型番で来た人が、今の近い機種へ進めるように
+  // いちばん長い語（型番と思われる）の前から、5文字か半分の長いほうまで縮めて、最初に当たった長さの機種を出す
+  function near(q) {
+    var w = q.split(/[\s　]+/).map(norm).filter(function (x) { return /[0-9]/.test(x); })
+      .sort(function (a, b) { return b.length - a.length; })[0];
+    if (!w) return [];
+    for (var L = w.length - 1; L >= Math.max(5, Math.ceil(w.length / 2)); L--) {
+      var p = w.slice(0, L), hits = rows.filter(function (r) {
+        return r.n.indexOf(p) === 0 || r.v.some(function (n) { return n.indexOf(p) === 0; });
+      });
+      if (hits.length) return hits.sort(function (a, b) { return !a.price - !b.price || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0); });
+    }
+    return [];
+  }
+
   function el(tag, text, cls) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -78,14 +93,18 @@
   function show() {
     var q = box.value;
     try { sessionStorage.setItem(KEY, q); } catch (e) {}
+    var old = list.parentNode.querySelector('.fold');
+    if (old) old.remove();
     if (!q.trim()) { list.textContent = ''; msg.textContent = ''; return; }
     if (!rows) msg.textContent = '読み込み中…';
     load().then(function () {
       if (q !== box.value) return;
-      var hits = search(q);
+      var hits = search(q), nr = false;
       list.textContent = '';
       if (!hits) { msg.textContent = '2文字以上入れてください'; return; }
+      if (!hits.length) { hits = near(q).slice(0, 5); nr = hits.length > 0; }
       msg.textContent = !hits.length ? '見つかりませんでした。型番の一部だけでも探せます'
+        : nr ? '一致する型番はありません。型番の前のほうが同じ機種'
         : hits.length > MAX ? hits.length.toLocaleString('ja-JP') + '機種のうち' + MAX + '機種を表示。続きを入れると絞れます'
         : hits.length + '機種';
       if (hits.length) msg.textContent += '（右は本体の最安値と、初期値の単価で計算した年間の費用）';
@@ -101,6 +120,12 @@
         li.appendChild(a);
         list.appendChild(li);
       });
+      if (nr || !hits.length) {  // 載っていない古い機種：年間消費電力量を入れると、買い替えの電気代の差を計算できる
+        var p = el('p', '載っていない型番（古い機種など）は、本体のラベルの年間消費電力量から', 'fold'), a = el('a', '買い替えの電気代の差を計算 ›');
+        a.href = ROOT + 'kaikae.html#swap';
+        p.appendChild(a);
+        list.parentNode.insertBefore(p, list.nextSibling);
+      }
     }).catch(function () { msg.textContent = '読み込めませんでした。もう一度お試しください'; });
   }
 

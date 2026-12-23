@@ -571,6 +571,7 @@ section.find { margin-top: 22px; scroll-margin-top: 8px; }
 .find .fp.none { font-weight: 400; font-size: 12px; color: var(--muted); }
 .find .fp { text-align: right; }
 .find .fp .fa { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); }
+.find .fold { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 /* トップ以外のページで、ヘッダーの虫めがねから開く欄（base.html のスクリプトが main の先頭に作る） */
 section.find.hfind { margin-top: 12px; padding-top: 16px; padding-bottom: 16px; }
 .find.hfind #find-form { display: flex; align-items: center; gap: 8px; max-width: 600px; }
