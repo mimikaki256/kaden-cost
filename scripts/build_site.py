@@ -190,8 +190,11 @@ DORAMU = "doramu-tategata.html"
 # 効率（APF）で変わる電気代のページ：（ジャンル id, models.csv の列, 名前, 帯の区切り（小数1桁の値で、この値以上を次の帯に））。
 # 区分ごとに、帯ごとの機種が HOUSHIKI_MIN 以上で2帯以上そろう区分だけ（method_groups）
 APF = "apf-denkidai.html"
+# (ジャンル, 列, 名前, 区切り[, 単位])。単位のある効率（照明の lm/W）は整数で区切り、帯の名前は「100〜120未満」の形
 APF_FIELDS = (("aircon", "apf", "APF（通年エネルギー消費効率）", (5.0, 5.5, 6.0, 6.5, 7.0)),
-              ("ecocute", "efficiency", "年間給湯保温効率", (3.0, 3.3, 3.6, 3.9)))
+              ("ecocute", "efficiency", "年間給湯保温効率", (3.0, 3.3, 3.6, 3.9)),
+              ("light", "efficiency", "エネルギー消費効率", (100, 120, 140, 160), "lm/W"),
+              ("bulb", "efficiency", "エネルギー消費効率", (100, 115, 130, 145), "lm/W"))
 DORAMU_BANDS = (("7kg以下", 0, 7, "v7"), ("7.5〜9kg", 7.5, 9, "v9"), ("10kg以上", 10, 999, "v10"))
 KEISAN_MIN = 10  # 載っている機種がこれ以上の区分だけ選べるようにする
 # 本体価格の動きのページ：表示している最安値（店が替わったものも含む）を、UGOKI_DAYS 日前ごろ（UGOKI_DAYS〜2倍の日数前の最後の記録）と比べる。
@@ -1716,8 +1719,12 @@ def kinou_data(per_genre):
 
 
 def apf_bands(cuts):
-    """APF_FIELDS の区切りから帯の名前（低い順）と、値→帯の名前の関数。値は小数1桁に丸めて分ける"""
-    names = [f"{cuts[0]:.1f}未満"] + [f"{a:.1f}〜{b - 0.1:.1f}" for a, b in zip(cuts, cuts[1:])] + [f"{cuts[-1]:.1f}以上"]
+    """APF_FIELDS の区切りから帯の名前（低い順）と、値→帯の名前の関数。値は小数1桁に丸めて分ける。
+    区切りが整数（照明の lm/W）なら「100〜120未満」の形"""
+    if all(isinstance(c, int) for c in cuts):
+        names = [f"{cuts[0]}未満"] + [f"{a}〜{b}未満" for a, b in zip(cuts, cuts[1:])] + [f"{cuts[-1]}以上"]
+    else:
+        names = [f"{cuts[0]:.1f}未満"] + [f"{a:.1f}〜{b - 0.1:.1f}" for a, b in zip(cuts, cuts[1:])] + [f"{cuts[-1]:.1f}以上"]
 
     def band(v):
         try:
@@ -1733,7 +1740,7 @@ def apf_data(per_genre):
     帯ごとに、電気代が最も高い帯（ふつうは効率が最も低い帯）との電気代の差と、本体の中央値の差を取り戻す年数"""
     by = dict((g.id, (g, classes)) for g, classes in per_genre)
     out = []
-    for gid, col, name, cuts in APF_FIELDS:
+    for gid, col, name, cuts, *unit in APF_FIELDS:
         if gid not in by:
             continue
         g, classes = by[gid]
@@ -1751,7 +1758,7 @@ def apf_data(per_genre):
                 r["pay"] = r["dp"] / r["save"] if r["dp"] and r["dp"] > 0 and r["save"] > 0 else None
         # 最初の1行：機種の最も多い区分の、効率が最も高い帯と最も低い帯
         t = x["top"]
-        x.update(name=name, col=col, lo_band=t["rows"][0], hi_band=t["rows"][-1])
+        x.update(name=name, col=col, unit=unit[0] if unit else "", lo_band=t["rows"][0], hi_band=t["rows"][-1])
         out.append(x)
     return out
 
