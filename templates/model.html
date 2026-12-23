@@ -128,18 +128,15 @@
 </section>
 {% endif %}
 
-{% if m.sibs %}{# 同じメーカーで型番の数字だけ違う、ほかの大きさの機種（build_site.py の size_siblings）。金額は recalc.js が保存した単価・年数で計算し直す #}
-<section id="sib">
-<h2>{{ g.class_name }}が違う機種</h2>
-<p class="note">型番の数字だけが違う{{ m.maker }}の機種（大きさ違いのシリーズのことが多い）を、{{ g.class_name }}ごとに1機種ずつ。順位はそれぞれの{{ g.class_name }}の中の<span class="yrs">{{ years }}</span>年総額の順位です。</p>
+{% macro sibtable(rows, by_cls, cw) %}{# 区分が違う機種・型番が近い機種の表（table.sib）。金額は recalc.js が保存した単価・年数で計算し直す #}
 <div class="tablewrap">
 <table class="rank near sib">
   <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">年間{{ cw }}</th></tr></thead>
   <tbody>
-  {% for x in m.sibs %}{% set me = x is sameas m %}
+  {% for x in rows %}{% set me = x is sameas m %}{% set lb = x.cls.label if by_cls else x.maker %}
   <tr data-slug="{{ x.slug }}"{% if me %} class="me"{% endif %}{% if x.latest %} data-t='{{ ([x.latest.price, x.annual_kwh] + ([x.kwh_per_use, x.water_per_use] if usage else []))|tojson }}'{% endif %}>
     <td class="no">{% if x.rank %}<span data-r="{{ x.rank }}">{{ x.rank }}</span>{% endif %}{{ photo(x, g.id, x.slug ~ ".html") if x.latest else "" }}</td>
-    <td class="name">{% if me %}<span class="mk">{{ x.cls.label }}・この機種</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ x.cls.label }}</span><b>{{ x.model }}</b></a>{% endif %}</td>
+    <td class="name">{% if me %}<span class="mk">{{ lb }}・この機種</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ lb }}</span><b>{{ x.model }}</b></a>{% endif %}</td>
     <td class="r hide-sp">{% if x.latest %}{{ x.latest.price|yen }}円{% else %}—{% endif %}</td>
     <td class="r tot">{% if x.total %}<b>{{ x.total|yen }}円</b>{% else %}—{% endif %}</td>
     <td class="r df" data-l="年間{{ cw }}">{{ x.annual_cost|yen }}円</td>
@@ -148,6 +145,21 @@
   </tbody>
 </table>
 </div>
+{% endmacro %}
+
+{% if m.gens %}{# 同じ区分で型番が1文字だけ違う、価格のある機種（build_site.py の model_neighbors） #}
+<section id="gen">
+<h2>型番が近い機種</h2>
+<p class="note">同じ{{ g.class_name }}（{{ m.cls.label }}）で、型番が1文字だけ違う{{ m.maker }}の機種（年式・グレード・左右の違いのことが多い）。順位は<span class="yrs">{{ years }}</span>年総額の順位です。</p>
+{{ sibtable(m.gens, false, cw) }}
+</section>
+{% endif %}
+
+{% if m.sibs %}{# 同じメーカーで型番の数字だけ違う、ほかの大きさの機種（build_site.py の size_siblings） #}
+<section id="sib">
+<h2>{{ g.class_name }}が違う機種</h2>
+<p class="note">型番の数字だけが違う{{ m.maker }}の機種（大きさ違いのシリーズのことが多い）を、{{ g.class_name }}ごとに1機種ずつ。順位はそれぞれの{{ g.class_name }}の中の<span class="yrs">{{ years }}</span>年総額の順位です。</p>
+{{ sibtable(m.sibs, true, cw) }}
 </section>
 {% endif %}
 

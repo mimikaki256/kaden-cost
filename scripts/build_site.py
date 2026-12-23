@@ -75,6 +75,7 @@ YOSAN_G = "yosan.html"  # ジャンル別の予算のページ（<ジャンル>/
 # 型落ちと新しい機種の総額くらべ（省エネ型製品情報サイトへの掲載年で、最新の年・1年前・2年以上前に分ける）のページ。
 # models.csv に listed_on（本サイト掲載日）があるジャンルだけ（冷蔵庫・洗濯機・食洗機・除湿機は列がないので出ない）
 KATAOCHI = "kataochi.html"
+GEN_N = 4  # 機種ページの「型番が近い機種」の数（この機種を除く）
 # 省エネの星（省エネ型製品情報サイトの多段階評価点。models.csv の stars）で機種を分け、区分ごとに総額をくらべるページ。
 # stars の列があるジャンルだけ（冷蔵庫・エアコン・テレビ・冷凍庫・便座・照明・エコキュート）
 HOSHI = "hoshi-sougaku.html"
@@ -1146,6 +1147,7 @@ def prepare_genre(genre, today, models_path=None):
             m["alt"] = priced[:NEAR_N]
         classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})
     size_siblings(genre, models)
+    model_neighbors(models)
     drops = sorted([m for m in models if m["drop"] and m["cls"]], key=lambda m: -m["drop"]["rate"])
     return models, classes, drops
 
@@ -1183,6 +1185,30 @@ def size_siblings(genre, models):
                     best[c] = (k, x)
             if best:
                 m["sibs"] = sorted([x for _, x in best.values()] + [m], key=lambda x: order[x["cls"]["id"]])
+
+
+def model_neighbors(models, n=GEN_N):
+    """機種ページの「型番が近い機種」：同じメーカー・同じ区分で、型番が同じ長さで英数字1文字だけ違う、価格のある機種
+    （年式違い・左右違い・仕様違いのことが多い）。n 機種まで（総額の安い順に選び、表は型番の順。この機種も入れる）"""
+    groups = collections.defaultdict(list)
+    for m in models:
+        m["gens"] = []
+        if m["cls"]:
+            groups[(m["maker"], m["cls"]["id"], len(m["model"]))].append(m)
+    for xs in groups.values():
+        if len(xs) < 2:
+            continue
+        for m in xs:
+            a = m["model"].upper()
+            hit = []
+            for x in xs:
+                if x is m or x["total"] is None:
+                    continue
+                d = [(p, q) for p, q in zip(a, x["model"].upper()) if p != q]
+                if len(d) == 1 and d[0][0].isalnum() and d[0][1].isalnum():
+                    hit.append(x)
+            if hit:
+                m["gens"] = sorted(sorted(hit, key=lambda x: x["total"])[:n] + [m], key=lambda x: x["model"].upper())
 
 
 def filter_label(f, m):
