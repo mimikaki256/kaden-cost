@@ -228,9 +228,9 @@
 <h2>{{ g.class_name }}が違う機種</h2>
 <p class="note">型番の数字だけが違う{{ m.maker }}の機種（大きさ違いのシリーズのことが多い）を、{{ g.class_name }}ごとに1機種ずつ。順位はそれぞれの{{ g.class_name }}の中の<span class="yrs">{{ years }}</span>年総額の順位です。</p>
 {{ sibtable(m.sibs, true, cw) }}
-{% if m.line %}<p class="more-link"><a href="../line/{{ m.line.slug }}.html">{{ m.line.name }}の{{ g.class_name }}別の総額（{{ m.line.xs|length }}機種）→</a></p>{% endif %}
+{% if m.line %}<p class="more-link"><a href="../line/{{ m.line.slug }}.html">{{ m.line.name }}の{{ m.line.dim }}別の総額（{{ m.line.xs|length }}機種）→</a></p>{% endif %}
 </section>
-{% elif m.line %}<p class="guide-link"><a href="../line/{{ m.line.slug }}.html">{{ m.line.name }}の{{ g.class_name }}別の総額（{{ m.line.xs|length }}機種）›</a></p>
+{% elif m.line %}<p class="guide-link"><a href="../line/{{ m.line.slug }}.html">{{ m.line.name }}の{{ m.line.dim }}別の総額（{{ m.line.xs|length }}機種）›</a></p>
 {% endif %}
 
 {% if m.rank and m.rank_of > 1 %}{# 同じ区分のほかの機種と並べる。中身は recalc.js が作る（JS がなければ出さない） #}

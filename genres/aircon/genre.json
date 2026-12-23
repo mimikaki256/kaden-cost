@@ -10,6 +10,7 @@
   "kwh_label": "期間消費電力量（冷房＋暖房）",
   "energy_source": "省エネ型製品情報サイト（資源エネルギー庁）に登録された、JISの条件による冷房と暖房の期間消費電力量の合計です。地域や部屋、使い方で実際の電力量は変わります。",
   "default_unit_price_yen_per_kwh": 31,
+  "line_pages": {"min": 4, "field": "cool_kw", "scale": 10, "name": "冷房能力", "unit": "kW"},
   "default_years": 13,
   "maker_class_min": 10,
   "years_basis": "平均使用年数",

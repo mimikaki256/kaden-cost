@@ -3970,17 +3970,23 @@ def series_groups(g, classes):
 def line_groups(g, models, series):
     """型番のシリーズのページ（<ジャンル>/line/<メーカー>-<記号>.html。「レグザ Z890S 電気代」「ブラビア X81L 55と65」で来る人向け）。
     genre.json の line_pages（min＝価格のある機種がこの数以上）があるジャンルだけ。型番の中の大きさの数字（class_field の値。
-    55Z890S の 55）だけが違う同じメーカーの価格のある機種を、大きさの順に1つの表で並べる"""
+    55Z890S の 55）だけが違う同じメーカーの価格のある機種を、大きさの順に1つの表で並べる。
+    field・scale・name・unit を書くと、class_field の代わりに models.csv の field の値×scale を型番の中で探す
+    （エアコンは冷房能力×10＝AC-22TFC の 22、洗濯機は洗濯容量＝NA-FA10K6 の 10）。そのときページの名前は
+    「最初の型番〜最後の型番」（実際の型番で検索されるため）、並びの札は「AC-○TFC」"""
     lp = g.get("line_pages")
     if not lp:
         return []
-    f = g["class_field"]
+    f = lp.get("field", g["class_field"])
+    scale = float(lp.get("scale", 1))
+    rng_name = "field" in lp
+    dim, unit = lp.get("name", g["class_name"]), lp.get("unit", g.get("class_unit", ""))
     groups = collections.defaultdict(list)
     for m in models:
         if m["total"] is None or not m["cls"]:
             continue
         try:
-            v = str(int(float(m[f])))
+            v = str(int(round(float(m[f]) * scale)))
         except (TypeError, ValueError, KeyError):
             continue
         k = re.sub(rf"(?<!\d){v}(?!\d)", "#", m["model"], count=1)
@@ -3991,18 +3997,24 @@ def line_groups(g, models, series):
         if len(xs) < lp["min"] or len({x[f] for x in xs}) < len(xs):
             continue
         pre, rest = k.split("#", 1)
-        # 「4T-C」「KJ-」のような区切りのある頭は外し、「OLED」「RGB」のような語の頭は残す（「OLED C5PJA」）
-        code = rest if ("-" in pre or not pre) else f"{pre} {rest}"
         xs = sorted(xs, key=lambda x: float(x[f]))
-        ser = next((s for s in series if s["hit"](xs[0])), None)
         label = maker_label(mk)
-        name = f"{label} {ser['name']} {code}" if ser else f"{label} {code}"
+        if rng_name:
+            code = f"{pre}○{rest}"
+            ser = None
+            name = f"{label} {xs[0]['model']}〜{xs[-1]['model']}"
+        else:
+            # 「4T-C」「KJ-」のような区切りのある頭は外し、「OLED」「RGB」のような語の頭は残す（「OLED C5PJA」）
+            code = rest if ("-" in pre or not pre) else f"{pre} {rest}"
+            ser = next((s for s in series if s["hit"](xs[0])), None)
+            name = f"{label} {ser['name']} {code}" if ser else f"{label} {code}"
         slug = re.sub(r"[^a-z0-9]+", "-", f"{maker_slug(mk)}-{code}".lower()).strip("-")
         if slug in used:
             continue
         used.add(slug)
         out.append({"slug": slug, "code": code, "name": name, "maker": label, "mslug": maker_slug(mk), "ser": ser, "xs": xs,
-                    "lo": xs[0][f], "hi": xs[-1][f], "date": max(x["latest"]["date"] for x in xs)})
+                    "lo": f"{float(xs[0][f]):g}", "hi": f"{float(xs[-1][f]):g}", "dim": dim, "unit": unit,
+                    "date": max(x["latest"]["date"] for x in xs)})
         for x in xs:
             x["line"] = out[-1]
     out.sort(key=lambda t: (t["maker"], t["code"]))
@@ -4793,14 +4805,16 @@ def build(genres_dir=None, out=None, only=None):
             urls.append(spath)
             lastmod[spath] = max(m["latest"]["date"] for _, xs in s["classes"] for m in xs)
         # 型番のシリーズのページ（<ジャンル>/line/<id>.html）。パンくずはメーカー比較 › メーカー › シリーズ別（あるとき） › 型番のシリーズ
+        # 区分ごとの価格のある機種の数（m["cls"] は genre.json の区分で ranked を持たないため）
+        ccount = {c["id"]: len(c["ranked"]) for c in classes}
         for ln in lines:
             lpath = f"{gid}/line/{ln['slug']}.html"
             mkc = [(f"{ln['maker']}の{g['name']}", f"{gid}/maker/{ln['mslug']}.html")] if ln["mslug"] in mk_slugs_ else []
             sc = [(ln["ser"]["name"], f"{gid}/series/{ln['ser']['id']}.html")] if ln["ser"] else []
             crumbs = [top, gcrumb] + ([mkcrumb] if makers else []) + mkc + sc + [(ln["name"], lpath)]
             sib = [x for x in lines if x is not ln and x["mslug"] == ln["mslug"]]
-            write(lpath, "line.html", **gctx, ln=ln, mk_page=bool(mkc), sib=sib, root="../../", groot="../",
-                  ld=[breadcrumb_ld(base, crumbs), itemlist_ld(base, gid, ln["xs"], f"{ln['name']} {g['class_name']}別の総額")])
+            write(lpath, "line.html", **gctx, ln=ln, mk_page=bool(mkc), sib=sib, ccount=ccount, root="../../", groot="../",
+                  ld=[breadcrumb_ld(base, crumbs), itemlist_ld(base, gid, ln["xs"], f"{ln['name']} {ln['dim']}別の総額")])
             urls.append(lpath)
             lastmod[lpath] = ln["date"]
         if lines:
