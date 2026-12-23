@@ -3,6 +3,7 @@
 (function () {
   var D = window.SWAP, box = document.getElementById('swap');
   if (!D || !D.length || !box) return;
+  var root = box.getAttribute('data-root') || '';  // ジャンル別のページ（<ジャンル>/kaikae.html）では '../'
   var $ = function (id) { return document.getElementById(id); };
   var gs = $('sw-g'), cs = $('sw-c'), kw = $('sw-k'), rt = $('sw-r'), out = $('sw-out');
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -19,7 +20,7 @@
 
   function row(label, g, m, now, rate, years) {
     var tr = el('tr'), td = el('td', '', 'name'), a = el('a'), save = (now - m[3]) * rate;
-    a.href = g.id + '/models/' + m[1] + '.html';
+    a.href = root + g.id + '/models/' + m[1] + '.html';
     a.appendChild(el('span', label, 'mk'));
     a.appendChild(el('b', m[0]));
     td.appendChild(a);

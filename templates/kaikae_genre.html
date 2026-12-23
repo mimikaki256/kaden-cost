@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% macro signed(v) %}{% if v|round >= 1 %}−{{ v|yen }}円{% elif v|round <= -1 %}＋{{ (-v)|yen }}円{% else %}ほぼ同じ{% endif %}{% endmacro %}
+{% set cat = x.cat %}{% set old = cat.old[0] ~ "〜" ~ cat.old[1] ~ "年" %}{% set new = x.new[0] ~ "〜" ~ x.new[1] ~ "年" %}{% set b = x.best %}
+{% block title %}{{ g.name }}を買い替えると電気代はいくら変わる？ {{ old }}の機種と比較｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ g.name }}の{{ g.class_name }}ごとに、{{ old }}と{{ new }}に掲載された機種の年間電気代の中央値を国の省エネデータで比較。{% if b %}差が最も大きい{{ b.x.label }}は年{{ b.diff|yen }}円、{{ years }}年で{{ (b.diff * years)|yen }}円。{% else %}どの{{ g.class_name }}も、最近の機種の中央値のほうが安くはなっていません。{% endif %}{% if js_swap %}今の{{ g.name }}の年間消費電力量から、いま買える機種との差も計算できます。{% endif %}{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › 買い替えの電気代</p>
+<section class="lead">
+  <h1>{{ icon(g.id) }}{{ g.name }}を買い替えると、電気代はいくら変わる？</h1>
+  <p>{{ old }}と最近（{{ new }}）に掲載された{{ g.name }}の年間電気代の中央値を、{{ g.class_name }}ごとに比べました（{{ rate }}円/kWh）。比べた{{ x.rows|length }}区分のうち、{{ x.min_rate }}%以上下がったのは<strong>{{ x.n_down }}区分</strong>です。</p>
+</section>
+{% if js_swap %}
+<section class="swap" id="swap" data-root="{{ root }}" hidden>
+  <h2>今の{{ g.name }}から買い替えたら？</h2>
+  <p>今の{{ g.name }}の年間消費電力量（説明書やメーカーの仕様表にあります）を入れると、いま買える機種との電気代の差を計算します。</p>
+  <div class="swap-in">
+    <select id="sw-g" hidden aria-hidden="true"></select>
+    <label>{{ g.class_name }} <select id="sw-c"></select></label>
+    <label>今の年間消費電力量 <span><input type="number" id="sw-k" min="1" max="9999" step="1" inputmode="decimal"> kWh</span></label>
+    <label>電気料金単価 <span><input type="number" id="sw-r" value="{{ rate }}" min="1" max="100" step="0.1" inputmode="decimal"> 円/kWh</span></label>
+  </div>
+  <div id="sw-out" aria-live="polite"></div>
+  <p class="note">本体価格はYahoo!ショッピングの最安値（{{ updated }}時点{% if g.id == "aircon" %}。工事費は含みません{% endif %}）。</p>
+</section>
+{% endif %}
+<section>
+  <h2>{{ g.class_name }}ごとの年間電気代の変化</h2>
+  <div class="scroll">
+  <table class="rank rv">
+    <thead><tr><th>{{ g.class_name }}</th><th class="r">{{ old }}の機種</th><th class="r">最近の機種</th><th class="r">年間の差</th></tr></thead>
+    <tbody>
+    {% for r in x.rows %}
+    <tr>
+      <td class="name">{% if r.c and (g.id ~ "/" ~ r.c.id) in priced_cls %}<a href="class/{{ r.c.id }}.html"><b>{{ r.x.label }}</b></a>{% else %}<b>{{ r.x.label }}</b>{% endif %}</td>
+      <td class="r">{{ r.old|yen }}円<br><span class="note">{{ r.x.old.n|yen }}機種</span></td>
+      <td class="r">{{ r.new|yen }}円<br><span class="note">{{ r.x.new.n|yen }}機種</span></td>
+      <td class="r{% if r.kind == 'down' %} tot{% endif %}">{% if r.kind == 'down' %}<b>{{ signed(r.diff) }}</b>{% else %}{{ signed(r.diff) }}{% endif %}<br><span class="note">{{ "%+.0f"|format(r.rate * 100) if (r.rate * 100)|round|abs >= 1 else "±0" }}%</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">「−」は最近の機種のほうが安いこと。中央値どうしの比較で、特定の機種から買い替えたときの差ではありません。最近の機種どうしでも、電気代の安い機種と高い機種（安いほうから10%目と90%目）で年{{ x.spread[0]|yen }}〜{{ x.spread[1]|yen }}円の差があります。</p>
+  {% if g.id == "aircon" %}<p class="note">「＋」は性能が落ちたという意味ではありません。今の基準は2022年度に決まったため、{{ old }}の掲載分は今の基準で登録された一部の機種に限られます。</p>{% endif %}
+  {% if b %}<p>{{ b.x.label }}の年{{ b.diff|yen }}円の差は、{{ years }}年（使用年数の目安）で<strong>{{ (b.diff * years)|yen }}円</strong>。まだ使える{{ g.name }}を、本体がこれより高い機種に替えても、電気代の差だけでは元が取れません。</p>{% endif %}
+</section>
+<section>
+  <h2>集計の方法と注意</h2>
+  <ul>
+    <li>出典：<a href="https://seihinjyoho.go.jp/csvdl.html" rel="noopener">省エネ型製品情報サイト（資源エネルギー庁）の登録データ</a>（{{ cat.downloaded }}取得）。時期は発売日ではなく「本サイト掲載日」で分け、同じ基準（目標年度）で登録された値だけを使っています。</li>
+    {% if g.id == "reizouko" %}<li>冷蔵庫は2015年にJISの測定方法が改正され、それより前のカタログの数字とは比べられません（<a href="https://www.cao.go.jp/consumer/iinkai/2015/205/doc/20151106_shiryou1_3.pdf" rel="noopener">日本電機工業会の資料</a>）。</li>{% endif %}
+    {% if g.id == "aircon" %}<li>今の基準は2013年版のJIS、それより前の基準は2005年版のJISで計算しており、古いカタログの数字とは比べられません（<a href="https://www.cao.go.jp/consumer/iinkai/2022/379/doc/20220916_shiryou2-6.pdf" rel="noopener">消費者委員会の資料</a>）。</li>{% endif %}
+    {% if g.id == "tv" %}<li>今の基準（2026年度目標）は1日5.1時間、それより前の基準は1日4.5時間の視聴で計算しています（<a href="https://www.cao.go.jp/consumer/iinkai/2021/349/doc/20210805_shiryou1_8.pdf" rel="noopener">消費者委員会の資料</a>）。</li>{% endif %}
+    {% if g.id == "bulb" %}<li>LED電球は、消費電力（W）に年2,000時間の点灯を掛けて計算しています。</li>{% endif %}
+    {% if g.id == "ecocute" %}<li>給湯（保温）モードの消費電力量で、お湯を使う量の条件が違う少人数仕様の機種は除いています。</li>{% endif %}
+    {% if cat.excluded %}<li>どちらかの時期が{{ x.min_n }}機種未満か、大きさの中央値が{{ (x.max_size_shift * 100)|round|int }}%より大きくずれている区分は外しました：{% for e in cat.excluded %}{{ e.label }}{% if not loop.last %}、{% endif %}{% endfor %}。</li>{% endif %}
+  </ul>
+</section>
+<p class="note">単価や年数を変えた順位は<a href="{{ groot }}index.html">{{ g.name }}のランキング</a>で。ほかの家電は<a href="{{ root }}{{ kaikae }}">買い替えると電気代はいくら変わるか</a>。</p>
+{% include "_glinks.html" %}
+{% endblock %}
+{% block scripts %}{% if js_swap %}
+<script>window.SWAP = {{ js_swap|safe }};</script>
+<script src="{{ root }}static/swap.js?v={{ asset_v }}"></script>
+{% endif %}{% endblock %}
