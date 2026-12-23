@@ -85,6 +85,7 @@ NESAGARI_TOP = 10  # 区分の総額の順位がこれ以内の機種の行に�
 # 人気の機種（区分ページの「人気の機種」と同じ c["popular"]）が、同じ区分の総額で何位かを全ジャンル1ページに
 NINKI = "ninki-sougaku.html"
 NINKI_N = 3  # 区分ごとに載せる人気の上位の数（区分ページの表は POPULAR_N）
+NINKI_G = "ninki.html"  # ジャンル別の人気のページ（<ジャンル>/ninki.html。区分ごとに人気の上位 POPULAR_N 機種）
 # 大きさの順に並ぶ区分ごとの総額1位と、ひとつ小さい区分の1位との総額の差（大きめを買うといくら増えるか）のページ
 SAIZU = "saizu-sougaku.html"
 # 数値の範囲（min）がない区分のジャンルで、大きさの順に並べる区分の id（照明の「小型」は〜8畳のうち暗いもの＝6畳用の下限未満）
@@ -784,6 +785,19 @@ def nesagari_data(pairs):
             "max_rate": max(m["drop"]["rate"] for m in allm)}
 
 
+def ninki_genre(g, classes, top_id=None):
+    """ジャンル別の人気のページ用（<ジャンル>/ninki.html。「冷蔵庫 人気ランキング」で来る人向け）：区分ごとに人気の上位 POPULAR_N 機種
+    （区分ページと同じ c["popular"]）の総額の順位と総額1位との差。人気の機種がある区分がなければ None"""
+    rows = [{"c": c, "best": c["ranked"][0], "ms": c["popular"]} for c in classes if c.get("popular")]
+    if not rows:
+        return None
+    en, usage = energy_of(g), g.get("usage")
+    main = next((x for x in rows if x["c"]["id"] == top_id), None) or max(rows, key=lambda x: len(x["c"]["ranked"]))
+    return {"g": g, "rows": rows, "years": g["default_years"], "main": main,
+            "n_same": sum(1 for r in rows if r["ms"][0]["rank"] == 1),
+            "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")}
+
+
 def ninki_data(per_genre, pop_dates):
     """人気の機種と総額のページ用：区分ごとに人気の上位 NINKI_N 機種の、同じ区分の総額の順位と総額1位との差。
     人気の機種がある区分が2つ以上あるときだけ。要約は人気1位の機種が総額1位・NESAGARI_TOP 位以内の区分の数"""
@@ -1369,6 +1383,16 @@ def build(genres_dir=None, out=None, only=None):
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{ec_g['cw']}が安い{g['name']}", epath)])])
             urls.append(epath)
             lastmod[epath] = max(m["latest"]["date"] for r in ec_g["rows"] for m in [r["best"], r["eco"]] + [s_["m"] for s_ in r["low"]])
+        # ジャンル別の人気のページ（<ジャンル>/ninki.html。「冷蔵庫 人気ランキング」で来る人向け）
+        nk_g = ninki_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("ninki") else None
+        nk_url = None
+        if nk_g:
+            nk_url = NINKI_G
+            npath = f"{gid}/{NINKI_G}"
+            write(npath, "ninki_genre.html", **gctx, x=nk_g, pop_date=pop_date, ntop=NESAGARI_TOP, root="../", groot="",
+                  ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の人気ランキング", npath)])])
+            urls.append(npath)
+            lastmod[npath] = max(m["latest"]["date"] for r in nk_g["rows"] for m in r["ms"])
         # 年数・単価を変えたときだけ要る隠しの行は別のファイルにする（ジャンルのトップを軽くするため。recalc.js が読み込む）
         has_more = any(c["ranked"] and c["more"] for c in classes)
         if has_more:
@@ -1377,7 +1401,7 @@ def build(genres_dir=None, out=None, only=None):
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
-              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, ys_url=ys_url, ec_url=ec_url,
+              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -1387,7 +1411,7 @@ def build(genres_dir=None, out=None, only=None):
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
             # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
-            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, ys_url=ys_url, ec_url=ec_url,
+            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):

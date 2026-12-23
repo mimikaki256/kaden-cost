@@ -45,6 +45,7 @@
 {% endif %}
 {% include "_seen.html" %}
 {% if sc_url %}<p class="guide-link"><a href="{{ root }}{{ sc_url }}">{{ g.name }}の本体価格と{{ en.cost }}の図｜{{ g.class_name }}ごとに点で見る ›</a></p>{% endif %}
+{% if nk_url %}<p class="guide-link"><a href="{{ nk_url }}">{{ g.name }}の人気ランキング｜人気の上位は総額で何位？ ›</a></p>{% endif %}
 {% if ec_url %}<p class="guide-link"><a href="{{ ec_url }}">{{ en.cost }}が安い{{ g.name }}｜{{ g.class_name }}ごとの安い順と元が取れる年数 ›</a></p>{% endif %}
 {% if ys_url %}<p class="guide-link"><a href="{{ ys_url }}">{{ g.name }}を予算で選ぶ｜○円以下で総額が最も安い機種 ›</a></p>{% endif %}
 {% if ko_url %}<p class="guide-link"><a href="{{ ko_url }}">{{ g.name }}は型落ちと新型どっちが安い？｜掲載年別に総額で比べる ›</a></p>{% endif %}

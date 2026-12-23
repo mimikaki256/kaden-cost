@@ -31,6 +31,7 @@
   </table>
   </div>
   {% if x.date %}<p class="note">人気順は{{ x.date[0] }}時点。</p>{% endif %}
+  <p class="more-link"><a href="{{ x.g.id }}/ninki.html">{{ x.g.name }}の人気ランキング（{{ x.g.class_name }}ごとに上位5機種） ›</a></p>
 </section>
 {% endfor %}
 <p class="note">人気順は、Yahoo!ショッピングの注文した人の数やレビュー評価などの順位をもとに、型番が一致し価格が取れた機種を大きさごとに集計（<a href="about.html#popular">調べ方</a>）。色の付いた行は同じ大きさで総額{{ ntop }}位以内。本体は Yahoo!ショッピングの最安値（送料は含まない）、電気料金単価・使用年数などは初期値（<a href="about.html">計算方法</a>）。</p>
