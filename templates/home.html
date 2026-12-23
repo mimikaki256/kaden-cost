@@ -91,7 +91,7 @@
   {% else %}
   <p class="muted">価格は毎日少しずつ取得しています。取得でき次第、ランキングに載ります。</p>
   {% endif %}
-  <p class="more-link"><a href="{{ s.g.id }}/index.html">{{ s.g.name }}のランキング ›</a>{% if s.mk %}<a href="{{ s.g.id }}/maker/index.html">メーカー比較 ›</a>{% endif %}</p>
+  <p class="more-link"><a href="{{ s.g.id }}/index.html">{{ s.g.name }}のランキング ›</a>{% if s.mk %}<a href="{{ s.g.id }}/maker/index.html">メーカー比較 ›</a>{% endif %}{% if s.gk %}<a href="{{ s.g.id }}/{{ s.gk }}">1ヶ月の{{ s.ecost }} ›</a>{% endif %}{% if s.sb %}<a href="{{ s.g.id }}/{{ s.sb }}">値段の相場 ›</a>{% endif %}</p>
 </section>
 {% endfor %}
 </div>

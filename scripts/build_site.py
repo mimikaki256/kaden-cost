@@ -1933,7 +1933,8 @@ def build(genres_dir=None, out=None, only=None):
         pop_cls = [m["cls"]["id"] for m in (pop["items"][:10] if pop else [])]
         main_c = max(tops, key=lambda t: (pop_cls.count(t[0]["id"]), len(t[0]["ranked"])), default=None)
         summary.append({"g": g, "count": len(models), "priced": priced, "tops": tops, "gd": gd, "cw": gctx["cw"],
-                        "main": main_c, "rest": [t for t in tops if t is not main_c], "mk": bool(makers)})
+                        "main": main_c, "rest": [t for t in tops if t is not main_c], "mk": bool(makers),
+                        "gk": gk_url, "sb": sb_url, "ecost": en["cost"]})
         home_drops += [(g, m) for m in drops]
         print(f"[{gid}] {len(models)} 機種（価格あり {priced}）")
 
