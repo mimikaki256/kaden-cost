@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% set g = hj.g %}
+{% block title %}除湿機は何L？ 部屋の広さ（畳数）から選ぶ｜総額の安い衣類乾燥除湿機｜{{ site.site_name }}{% endblock %}
+{% block description %}畳数と木造・鉄筋を選ぶと、足りる除湿能力（木造{{ hj.t0 }}畳なら{{ hj.need }}L/日以上など）と、その能力以上の衣類乾燥除湿機を本体最安値＋{{ g.default_years }}年の電気代の総額の安い順に並べます（価格のある{{ hj.n }}機種、{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 部屋の広さから除湿機</p>
+<section class="lead">
+  <h1>部屋の広さから除湿機を選ぶ</h1>
+  <p>木造{{ hj.t0 }}畳なら除湿能力<strong>{{ hj.need }}L/日以上</strong>が目安。その能力以上の機種を総額の安い順に。</p>
+</section>
+
+<section class="szk" id="heya-j">
+  <div class="sz-sel" hidden>
+    <label>部屋の広さ<select class="hj-t">{% for t in hj.jou %}<option value="{{ t }}"{% if t == hj.t0 %} selected{% endif %}>{{ t }}畳</option>{% endfor %}</select></label>
+    <label>建物<select class="hj-k"><option value="0"{% if hj.k0 == 0 %} selected{% endif %}>木造</option><option value="1"{% if hj.k0 == 1 %} selected{% endif %}>鉄筋</option></select></label>
+    {% if hj.kinds|length > 1 %}<label>除湿方式<select class="hj-m"><option value="">すべて</option>{% for k in hj.kinds %}<option value="{{ k }}">{{ k }}</option>{% endfor %}</select></label>{% endif %}
+  </div>
+  <p class="sz-cap"><b class="hj-ans">木造{{ hj.t0 }}畳なら{{ hj.need }}L/日以上</b>：<span class="hj-sub">この能力以上の価格のある{{ hj.cnt }}機種から、総額の安い順に</span></p>
+  <div class="scroll">
+  <table class="rank rv flip sz-t">
+    <thead><tr><th>機種</th><th class="r">本体最安値</th><th class="r">年間の電気代</th><th class="r">{{ g.default_years }}年総額</th></tr></thead>
+    <tbody class="hj-out">
+    {% for r in hj.first %}{% set m = r.m %}
+    <tr>
+      <td class="name"><a href="{{ g.id }}/models/{{ m.slug }}.html"><span class="mk"><span class="sz-no">{{ loop.index }}</span> {{ m.maker }}</span> {{ m.model }}</a> <span class="note">{{ r.v }}L/日{% if r.k %}・{{ r.k }}{% endif %}</span></td>
+      <td class="r" data-l="本体最安値">{{ m.latest.price|yen }}円</td>
+      <td class="r" data-l="年間の電気代">{{ m.annual_cost|yen }}円<br><span class="note">月 {{ (m.annual_cost / 12)|yen }}円</span></td>
+      <td class="r" data-l="{{ g.default_years }}年総額"><b>{{ m.total|yen }}円</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note" id="hj-saved" hidden>保存した単価・回数・年数で計算しています（<a href="{{ g.id }}/index.html">衣類乾燥除湿機のページ</a>の計算式の欄で変えられます）。</p>
+  <p class="note">目安は{{ hj.src }}。除湿能力は各機種の定格（60Hz）で比べます。総額＝本体最安値＋1回（洗濯物2kg・最速モード）の電気代×年{{ hj.uses }}回×{{ g.default_years }}年（<a href="about.html">計算方法</a>）。</p>
+  {% if hj.trows %}
+  <p class="sz-cap"><b>部屋の広さと除湿能力のめやす</b></p>
+  <div class="scroll">
+  <table class="rank rv flip sz-t">
+    <thead><tr>{% for h in hj.head %}<th{% if not loop.first %} class="r"{% endif %}>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in hj.trows %}<tr>{% for c in r %}{% if loop.first %}<td class="name">{{ c }}</td>{% else %}<td class="r" data-l="{{ hj.head[loop.index0] }}">{{ c }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  {% endif %}
+  <noscript><p class="note">広さを変えて計算するには JavaScript を有効にしてください。能力別の一覧は<a href="{{ g.id }}/index.html">衣類乾燥除湿機のページ</a>にあります。</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.HEYA_J = {{ hj.js|safe }};</script>
+<script src="{{ root }}static/heya_joshitsu.js?v={{ asset_v }}"></script>
+{% endblock %}

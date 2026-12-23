@@ -10,6 +10,8 @@
 - [x] 済（2026-12-23 05:00 auto-content）メニューの解説・計算のページ8つを「解説・計算ツール」の1項目にまとめ、一覧のページ `kaisetsu.html`（計算する4・データで見る4）を作る（ユーザーの指示「メニューの項目が増えすぎた」）
 - [x] 済（2026-12-23 05:50 auto-content）二人暮らし・4人家族の家電4点（一人暮らしのページと同じ作りで、選び方の表の2人・4人の行に合う区分。`SET_PAGES`）
 - [ ] ほかに必要なページを考えて末尾に足す（公的なデータとこのサイトの価格だけで作れるもの）
+  - 済（2026-12-24 06:10 auto-content）部屋の広さから除湿機（`heya-joshitsuki.html`、templates/heya_joshitsu.html、static/heya_joshitsu.js、build_site.py の `heya_j_data`・`HEYA_J_*`）。畳数（6〜22畳）・木造/鉄筋・除湿方式を選ぶと、除湿機の guide_table（パナソニック公式の部屋の広さと除湿能力のめやす）の行の下限以上の定格除湿能力（60Hz）の機種を総額の安い順に5機種。除湿機の「解説・データ」と解説・計算ツールの一覧（計算する）に追加
+  - 案：除湿機の選び方（部屋の広さと除湿能力のめやすの表の下）・区分ページから `heya-joshitsuki.html` へのリンク（「除湿機 何畳 何L」で来る人向け）は使いやすさ・流入の担当で
   - 済（2026-12-24 05:55 auto-content）人数から洗濯機の容量（`ninzu-sentakuki.html`、templates/ninzu_sentaku.html、static/ninzu_sentaku.js、build_site.py の `ninzu_w_data`）。1〜6人と形（すべて・縦型・ドラム式）を選ぶと、洗濯機の guide_table の lead の目安（パナソニック公式「1.5kg×人数＋1kg以上」）以上の容量の機種を、電気代＋水道代込みの総額の安い順に5機種。洗濯機の「解説・データ」（`GENRE_EXPLAIN`）と解説・計算ツールの一覧（計算する）に追加
   - 案：洗濯機の選び方（家族の人数と容量のめやすの表の下）から `ninzu-sentakuki.html` へのリンク（「洗濯機 何キロ 4人家族」で来る人向け）は使いやすさ・流入の担当で
   - 済（2026-12-24 05:40 auto-content）人数から冷蔵庫の容量（`ninzu-reizouko.html`、templates/ninzu.html、static/ninzu.js、build_site.py の `ninzu_data`）。1〜6人を選ぶと、冷蔵庫の guide_table の lead の計算式（パナソニック公式、70L×人数＋常備品120〜170L＋予備100L）で容量の目安を出し、その範囲の価格のある機種を総額の安い順に5機種。保存した単価・年数で計算。解説・計算ツールの一覧の「計算する」と、冷蔵庫の「解説・データ」（GENRE_EXPLAIN）にリンク。あわせて部屋の広さからエアコン・視聴距離からテレビのサイズも、エアコン・テレビの「解説・データ」に足した
@@ -113,6 +115,8 @@
 - 済（2026-12-24 01:50 auto-content。title 47字・description 97字に）（2026-12-24 流入の担当から）`check_site.py` で denki-tanka.html の title が65字（60字超）・description が175字（160字超）。少し縮める
 
 ## 記録
+
+- 2026-12-24 06:10 auto-content：部屋の広さから除湿機のページ（`heya-joshitsuki.html`）を追加。test_match・make_sample・build_site を通し、`check_site.py --genre dehumidifier` で問題0。幅375px（iframe）と1000pxで新ページ（初期・鉄筋20畳デシカントで0件の表示）と除湿機のトップを見て崩れなし（めやすの表の caption がスマホの縦並びで縦書きになったので見出しの行に変更）
 
 - 2026-12-24 05:55 auto-content：人数から洗濯機の容量のページを追加（初期値4人＝7kg以上、価格のある198機種から165機種。1位はドラム式の AQW-F8N で、水道代が安く10年総額147,948円）。test_match・make_sample・build_site を通し、6人・ドラム式に切り替えた結果が機種ページの総額と一致。幅375px（iframe）・1000px で新しいページ・一覧・洗濯機のトップに崩れなし、`check_site.py --genre washer` で問題0件
 - 2026-12-24 05:40 auto-content：人数から冷蔵庫の容量のページを追加し、冷蔵庫・エアコン・テレビの「解説・データ」に人数・部屋の広さ・視聴距離のページへのリンク。test_match・make_sample・build_site を通し、幅375px（iframe）と1000px で新しいページ・一覧・冷蔵庫のトップを見て崩れなし（人数の欄を変えると表が作り直されることも確認）。`check_site.py --genre reizouko` は既知の title 60字超だけ
