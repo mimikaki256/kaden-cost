@@ -179,7 +179,10 @@
   "spec_pages": [
     {"id": "compressor", "name": "コンプレッサー式の衣類乾燥除湿機", "filter": "method", "value": "コンプレッサー"},
     {"id": "desiccant", "name": "デシカント式の衣類乾燥除湿機", "filter": "method", "value": "デシカント"},
-    {"id": "hybrid", "name": "ハイブリッド式の衣類乾燥除湿機", "filter": "method", "value": "ハイブリッド"}
+    {"id": "hybrid", "name": "ハイブリッド式の衣類乾燥除湿機", "filter": "method", "value": "ハイブリッド"},
+    {"id": "compressor-large", "name": "大型（15L/日～）のコンプレッサー式衣類乾燥除湿機", "filter": "method", "value": "コンプレッサー", "classes": ["large"]},
+    {"id": "desiccant-small", "name": "小型（～8L/日）のデシカント式衣類乾燥除湿機", "filter": "method", "value": "デシカント", "classes": ["small"]},
+    {"id": "hybrid-medium", "name": "中型（8～15L/日）のハイブリッド式衣類乾燥除湿機", "filter": "method", "value": "ハイブリッド", "classes": ["medium"]}
   ],
   "filters": [
     {

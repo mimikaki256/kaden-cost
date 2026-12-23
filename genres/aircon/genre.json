@@ -80,7 +80,12 @@
     {"id": "20jou", "name": "おもに20畳用のエアコン（6.3kW）", "field": "cool_kw", "eq": 6.3},
     {"id": "23jou", "name": "おもに23畳用のエアコン（7.1kW）", "field": "cool_kw", "eq": 7.1},
     {"id": "26jou", "name": "おもに26畳用のエアコン（8.0kW）", "field": "cool_kw", "eq": 8.0},
-    {"id": "9kw", "name": "冷房能力9.0kWのエアコン", "field": "cool_kw", "eq": 9.0}
+    {"id": "9kw", "name": "冷房能力9.0kWのエアコン", "field": "cool_kw", "eq": 9.0},
+    {"id": "200v-10jou", "name": "おもに10畳用の200Vエアコン（2.8kW）", "filter": "voltage", "value": "200V", "classes": ["k28"]},
+    {"id": "100v-12jou", "name": "おもに12畳用の100Vエアコン（3.6kW）", "filter": "voltage", "value": "100V", "classes": ["k36"]},
+    {"id": "200v-12jou", "name": "おもに12畳用の200Vエアコン（3.6kW）", "filter": "voltage", "value": "200V", "classes": ["k36"]},
+    {"id": "100v-18jou", "name": "おもに18畳用の100Vエアコン（5.6kW）", "filter": "voltage", "value": "100V", "classes": ["k56"]},
+    {"id": "kanreichi-20jou", "name": "おもに20畳以上の寒冷地エアコン（6.3kW以上）", "filter": "cold_region", "value": "寒冷地仕様", "classes": ["k63"]}
   ],
   "filters": [
     {"key": "voltage", "all": "100V・200V", "options": {"100": "100V", "200": "200V"}},

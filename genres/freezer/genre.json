@@ -57,7 +57,13 @@
     {"id": "kanrei", "name": "間冷式の冷凍庫", "filter": "cooling", "value": "間冷式"},
     {"id": "inverter", "name": "インバーターの冷凍庫", "field": "inverter", "text": "あり", "note": "登録データ（省エネ型製品情報サイト）で、インバーターが「あり」の機種だけです。"},
     {"id": "maebiraki", "name": "前開きの冷凍庫", "filter": "door_type", "value": "前開き", "note": "扉の向きは、登録データの愛称（アップライト型・チェスト型など）とメーカー公式の製品ページで確かめられた機種だけです。"},
-    {"id": "uebiraki", "name": "上開きの冷凍庫", "filter": "door_type", "value": "上開き", "note": "扉の向きは、登録データの愛称（アップライト型・チェスト型など）とメーカー公式の製品ページで確かめられた機種だけです。"}
+    {"id": "uebiraki", "name": "上開きの冷凍庫", "filter": "door_type", "value": "上開き", "note": "扉の向きは、登録データの愛称（アップライト型・チェスト型など）とメーカー公式の製品ページで確かめられた機種だけです。"},
+    {"id": "kanrei-60l", "name": "60L以下の間冷式の冷凍庫", "filter": "cooling", "value": "間冷式", "classes": ["s60"]},
+    {"id": "kanrei-120l", "name": "61～120Lの間冷式の冷凍庫", "filter": "cooling", "value": "間冷式", "classes": ["s120"]},
+    {"id": "maebiraki-60l", "name": "60L以下の前開きの冷凍庫", "filter": "door_type", "value": "前開き", "classes": ["s60"]},
+    {"id": "maebiraki-120l", "name": "61～120Lの前開きの冷凍庫", "filter": "door_type", "value": "前開き", "classes": ["s120"]},
+    {"id": "uebiraki-120l", "name": "61～120Lの上開きの冷凍庫", "filter": "door_type", "value": "上開き", "classes": ["s120"]},
+    {"id": "uebiraki-200l", "name": "121～200Lの上開きの冷凍庫", "filter": "door_type", "value": "上開き", "classes": ["m200"]}
   ],
   "filters": [
     {"key": "cooling", "all": "全冷却方式", "options": {"直冷式": "直冷式", "間冷式": "間冷式"}},

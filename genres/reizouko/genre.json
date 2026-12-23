@@ -78,7 +78,11 @@
     {"id": "reitou-100l", "name": "冷凍室100L以上の冷蔵庫", "field": "freezer_l", "min": 100},
     {"id": "reitou-150l", "name": "冷凍室150L以上の冷蔵庫", "field": "freezer_l", "min": 150},
     {"id": "yasai-100l", "name": "野菜室100L以上の冷蔵庫", "field": "veg_l", "min": 100},
-    {"id": "hidaribiraki", "name": "左開きが選べる冷蔵庫", "suffix": "L", "note": "左開きの型番（末尾に L）が右開きと同じ性能で登録されている機種。本体最安値は右開き・左開きのどちらかの出品の価格です。"}
+    {"id": "hidaribiraki", "name": "左開きが選べる冷蔵庫", "suffix": "L", "note": "左開きの型番（末尾に L）が右開きと同じ性能で登録されている機種。本体最安値は右開き・左開きのどちらかの出品の価格です。"},
+    {"id": "jidou-seihyou-350l", "name": "201～350Lの自動製氷つき冷蔵庫", "filter": "ice", "value": "自動製氷つき", "classes": ["s350"]},
+    {"id": "jidou-seihyou-450l", "name": "351～450Lの自動製氷つき冷蔵庫", "filter": "ice", "value": "自動製氷つき", "classes": ["m450"]},
+    {"id": "kannon-450l", "name": "351～450Lの観音開きの冷蔵庫", "filter": "french", "value": "観音開き", "classes": ["m450"]},
+    {"id": "kannon-550l", "name": "451～550Lの観音開きの冷蔵庫", "filter": "french", "value": "観音開き", "classes": ["l550"]}
   ],
   "filters": [
     { "key": "ice", "all": "自動製氷の有無", "options": { "あり": "自動製氷つき", "なし": "自動製氷なし" } },

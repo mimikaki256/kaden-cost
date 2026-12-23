@@ -95,7 +95,14 @@
     {"id": "48v", "name": "48V型テレビ", "field": "size_v", "eq": 48},
     {"id": "50v", "name": "50V型テレビ", "field": "size_v", "eq": 50},
     {"id": "75v", "name": "75V型テレビ", "field": "size_v", "eq": 75},
-    {"id": "85v", "name": "85V型テレビ", "field": "size_v", "eq": 85}
+    {"id": "85v", "name": "85V型テレビ", "field": "size_v", "eq": 85},
+    {"id": "43v-4k", "name": "43V型の4Kテレビ", "field": "size_v", "eq": 43, "filter": "resolution", "value": "4K"},
+    {"id": "43v-baisoku", "name": "43V型の倍速駆動テレビ", "field": "size_v", "eq": 43, "filter": "speed", "value": "倍速"},
+    {"id": "2k-32", "name": "32V型前後の2Kテレビ", "filter": "resolution", "value": "2K", "classes": ["v32"]},
+    {"id": "baisoku-50", "name": "48～52V型の倍速駆動テレビ", "filter": "speed", "value": "倍速", "classes": ["v50"]},
+    {"id": "baisoku-55", "name": "55V型前後の倍速駆動テレビ", "filter": "speed", "value": "倍速", "classes": ["v55"]},
+    {"id": "baisoku-65", "name": "65V型前後の倍速駆動テレビ", "filter": "speed", "value": "倍速", "classes": ["v65"]},
+    {"id": "baisoku-70", "name": "70V型以上の倍速駆動テレビ", "filter": "speed", "value": "倍速", "classes": ["v75"]}
   ],
   "filters": [
     {"key": "oled", "all": "液晶・有機EL", "options": {"": "液晶", "有機EL": "有機EL"}},

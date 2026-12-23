@@ -2980,7 +2980,7 @@ def haba_groups(g, classes, dim=DIM_W):
 
 def spec_groups(g, classes):
     """仕様で選ぶページ（<ジャンル>/spec/<id>.html。「有機ELテレビ 電気代」「IH炊飯器 電気代」で来る人向け）の中身。
-    genre.json の spec_pages（id・name・filter＝filters の key・value＝その選択肢の名前。または field＝models.csv の列・eq＝その値か min＝その値以上〔max＝その値以下も〕か text＝その文字。suffix＝variants に型番＋その末尾があるもの。classes＝区分の id の並びで、その区分だけに限る）ごとに、
+    genre.json の spec_pages（id・name・filter＝filters の key・value＝その選択肢の名前。または field＝models.csv の列・eq＝その値か min＝その値以上〔max＝その値以下も〕か text＝その文字。suffix＝variants に型番＋その末尾があるもの。classes＝区分の id の並びで、その区分だけに限る。field・suffix と filter・value を両方書くと両方に当たる機種だけ）ごとに、
     絞り込みと同じ判定（m["flt"]）か列の値がちょうど eq の機種を、
     区分ごとに総額の安い順（順位は区分の全機種の中での順位）。価格のある機種が MAKER_MIN 以上で、全機種ではない仕様だけ"""
     keys = [f["key"] for f in g.get("filters", [])]
@@ -3017,6 +3017,12 @@ def spec_groups(g, classes):
                 return bool(m.get("flt")) and m["flt"][i] == v
         else:
             continue
+        if "filter" in sp and ("field" in sp or "suffix" in sp):
+            # 列の値と絞り込みを組み合わせるページ（「43V型の4Kテレビ」。filter・value も書く）
+            if sp["filter"] not in keys:
+                continue
+            def hit(m, h=hit, i=keys.index(sp["filter"]), v=sp["value"]):
+                return bool(m.get("flt")) and m["flt"][i] == v and h(m)
         if sp.get("classes"):
             # 区分を限るページ（「縦型の洗濯乾燥機」「55V型前後の有機ELテレビ」。classes＝区分の id の並び）
             def hit(m, h=hit, ids=frozenset(sp["classes"])):
