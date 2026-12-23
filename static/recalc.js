@@ -595,6 +595,28 @@
       kEl.value = alt ? 'a' : '';
       kEl.addEventListener('change', () => { alt = kEl.value === 'a'; put(ss, kk, alt ? 'a' : null); apply(); });
     }
+    // 散布図の点を押すと、その機種の型番・本体・年間の費用・総額の差を図の下に出す（一覧は「ほかの機種と比べる」と同じ class/<区分>.json）
+    let mapS = null, mapSel = null;
+    const cmapEl = document.getElementById('cmap');
+    if (cmapEl && refresh.load) cmapEl.addEventListener('click', e => {
+      const pb = e.target.closest('button.mpc');
+      if (pb) { refresh.show(pb.dataset.slug); return; }
+      const svg = e.target.closest('svg');
+      if (!svg || !mapS || !svg.getScreenCTM) return;
+      const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+      refresh.load().then(() => {
+        let b = null, bd = Infinity;
+        (refresh.list() || []).forEach(o => {
+          const c = cost(o.t);
+          if (o.slug === M.me || !isFinite(c) || o.t[0] > mapS.x1 || c > mapS.y1) return;
+          const dx = mapS.X(o.t[0]) - q.x, dy = mapS.Y(c) - q.y, dd = dx * dx + dy * dy;
+          if (dd < bd) { bd = dd; b = o; }
+        });
+        mapSel = b && bd <= 400 ? b.slug : null; // 図の単位で20以内（スマホで約16px）
+        mapPick();
+      });
+    });
     if (changed() || alt) apply(); else { vsChart(); costMap(); }
     mcmp();
     oldSwap(true);
@@ -730,11 +752,26 @@
         prev = ty;
       });
       const cw = box.dataset.cw || M.cw || '電気代';
-      box.innerHTML = '<p class="vsleg">横＝本体価格、縦＝年間の' + cw + '</p>'
+      mapS = { X, Y, x1, y1 };
+      const kn = alt && kEl ? '（' + kEl.options[1].textContent + '）' : '';
+      box.innerHTML = '<p class="vsleg">横＝本体価格、縦＝年間の' + cw + kn + (refresh.load ? '<span>点を押すと型番が出ます</span>' : '') + '</p>'
         + '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="同じ' + (box.dataset.cn || '区分') + 'の' + pts.length + '機種の本体価格と年間の' + cw + '。' + v.years + '年の総額がこの機種より安い機種は' + lo + '機種">' + s + '</svg>'
         + '<p class="note">点線は' + v.years + '年の総額がこの機種と同じ線。' + (lo ? '点線より左下の<b>' + lo + '機種</b>は、この機種より総額が安く済みます。' : '点線より左下（総額が安い側）に機種はなく、この機種が総額1位です。')
-        + (out ? '本体か' + cw + 'が高い' + out + '機種は図の外です。' : '') + '</p>';
+        + (out ? '本体か' + cw + 'が高い' + out + '機種は図の外です。' : '') + '</p><p class="mpick" aria-live="polite"></p>';
       box.hidden = false;
+      mapPick();
+    }
+    // 散布図で選んだ機種：点に輪を付け、図の下に型番・本体・年間の費用・総額の差と「並べて比べる」
+    function mapPick() {
+      const box = document.getElementById('cmap'), cap = box && box.querySelector('.mpick'), svg = box && box.querySelector('svg');
+      if (!cap || !mapS) return;
+      const L = refresh.list && refresh.list(), o = mapSel && L && L.find(x => x.slug === mapSel), c = o ? cost(o.t) : NaN;
+      if (!o || !isFinite(c)) { cap.innerHTML = ''; return; }
+      if (o.t[0] <= mapS.x1 && c <= mapS.y1) svg.insertAdjacentHTML('beforeend', '<circle cx="' + mapS.X(o.t[0]).toFixed(1) + '" cy="' + mapS.Y(c).toFixed(1) + '" r="8.5" class="sel"/>');
+      const d = tot(M.m[M.me]) - tot(o.t), esc = t => String(t).replace(/[&<>"]/g, ch => '&#' + ch.charCodeAt(0) + ';');
+      cap.innerHTML = '<a href="' + esc(o.slug) + '.html">' + esc(o.name) + '</a> 本体 ' + fmt(o.t[0]) + '円・年' + fmt(c) + '円、' + v.years + '年総額 <b>' + fmt(tot(o.t)) + '円</b>'
+        + '<span class="muted">（この機種より' + (Math.abs(d) < 0.5 ? '同じ' : fmt(Math.abs(d)) + '円' + (d > 0 ? '安い' : '高い')) + '）</span>'
+        + '<button type="button" class="mpc" data-slug="' + esc(o.slug) + '">並べて比べる ↓</button>';
     }
     // 比べるリスト：ランキングの「比べる」と同じ localStorage の kc:cmp:<ジャンル> に、この機種を入れる・外す。並べるのは区分ページの画面の下の欄（#cmp で開く）
     function mcmp() {
@@ -921,7 +958,11 @@
       const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '400px' });
       io.observe(box);
     } else load();
-    return () => { if (list) { order(); if (sel.value) show(sel.value); else out.innerHTML = ''; } };
+    const re = () => { if (list) { order(); if (sel.value) show(sel.value); else out.innerHTML = ''; } };
+    // 散布図（#cmap）の点を押したときに使う：一覧の読み込み・一覧・この欄で並べる
+    re.load = load; re.list = () => list;
+    re.show = slug => load().then(() => { show(slug); box.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    return re;
   }
 })();
 
