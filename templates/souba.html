@@ -19,7 +19,7 @@
     {% for r in x.rows %}
     <tr{% if r.body_rank == 1 %} class="ytop"{% endif %}>
       <td class="name"><a href="{{ x.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</b></a> <span class="note">価格のある{{ r.n }}機種</span></td>
-      <td class="r" data-l="相場（1/4〜3/4）"><b>{{ r.q1|round|int|yen }}〜{{ r.q3|round|int|yen }}円</b><br><span class="note"><span>最安 {{ r.lo|yen }}円</span>・<span>最高 {{ r.hi|yen }}円</span></span></td>
+      <td class="r srng" data-l="相場（1/4〜3/4）"><b>{{ r.q1|round|int|yen }}〜{{ r.q3|round|int|yen }}円</b><br><span class="note"><span>最安 {{ r.lo|yen }}円</span>・<span>最高 {{ r.hi|yen }}円</span></span></td>
       <td class="r" data-l="中央値"><b>{{ r.med|round|int|yen }}円</b></td>
       <td class="sbest" data-l="総額1位の機種"><a href="{{ x.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.best.latest.price|yen }}円</span>・<span>安いほうから{{ r.body_rank }}位</span>・<span>総額 {{ r.best.total|yen }}円</span></span></td>
     </tr>

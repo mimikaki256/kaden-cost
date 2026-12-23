@@ -694,7 +694,7 @@ td.wp a:not(.ph), table.rank td.wp b { white-space: normal; overflow-wrap: anywh
   table.guide, table.guide tbody, table.flip, table.flip tbody { display: block; }
   table.guide thead, table.flip thead { display: none; }
   table.guide tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  table.flip tr { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  table.flip tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
   table.guide tr:last-child, table.flip tr:last-child { border-bottom: 0; }
   table.rank.guide td, table.rank.flip td { border: 0; padding: 0; }
   table.rank.guide td { display: block; }
@@ -708,6 +708,9 @@ td.wp a:not(.ph), table.rank td.wp b { white-space: normal; overflow-wrap: anywh
   table.rank.guide td.tot::before { flex: none; }
   table.rank.guide td.tot a { flex: 1; min-width: 0; }
   table.flip td { font-size: 12.5px; }
+  /* 縦に並べた表は、数字を列の左にそろえる（右寄せだと列の中ほどに浮いて見え、行ごとに位置がずれるため。列の幅も3等分にそろえる） */
+  table.flip td, table.flip td.r { text-align: left; }
+  table.flip td .note { word-break: auto-phrase; overflow-wrap: anywhere; }
   table.rank.near th { white-space: normal; }
 }
 
@@ -848,6 +851,7 @@ body.has-cmp { padding-bottom: 64px; }
 /* 本体価格の相場のページ：スマホでは総額1位の機種を1行の幅いっぱいに（本体・順位・総額の注記が横にはみ出さないように） */
 @media (max-width: 600px) {
   .souba table.flip td.sbest { grid-column: 1 / -1; }
+  .souba table.flip td.srng { grid-column: span 2; }  /* 相場の幅（○〜○円）は2列分に（3等分の1列では中央値に重なるため） */
 }
 /* サイズと総額のページ：本体・年の金額を途中で折り返さない */
 .saizu table.flip td .note span, .nenbetsu table.flip td .note span { white-space: nowrap; }
