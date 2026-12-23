@@ -170,6 +170,10 @@ LED_INC = {"e26-40": (36, "JIS規格 一般照明用電球 40形"), "e26-60": (5
            "e26-100": (90, "JIS規格 一般照明用電球 100形"), "e17-60": (54, "ミニクリプトン電球 60形")}
 LED_SRC = "https://panasonic.jp/content/dam/panasonic/jp/ja/catalog/pdf/ledlamp.pdf"
 KADEN_MONTH_SKIP = ("reizouko", "tv", "aircon")
+# ガスコンロのガス代（都市ガスとLPガス）のページ。登録の年間ガス消費量は都市ガス13A（45MJ/m³）の値なので、
+# LPガスは data/heating.json の発熱量（暖房の燃料代くらべと同じ）で同じ熱量のm³に直し、同じページの LPガスの単価を掛ける
+GASU = "gasconro-gasudai.html"
+GASU_MIN = 3
 # 1回あたりの電気代・水道代のページ（回数で決まるジャンル＝genre.json の usage。洗濯機・食洗機・衣類乾燥除湿機）。
 # 載っている機種（価格のない機種も）が IKKAI_MIN 以上の区分ごとに、1回の電気代・水道代の最小・中央値・最大と、総額1位の1回の費用
 IKKAI = "ikkai-denkidai.html"
@@ -1487,6 +1491,54 @@ def renji_data(per_genre):
     return None
 
 
+def gasu_data(per_genre):
+    """ガスコンロのガス代のページ用：ガスのジャンル（ガステーブル）の、載っている機種（価格のない機種も）が GASU_MIN 以上の区分ごとに、
+    年間ガス消費量の中央値・最も少ない機種の都市ガス・LPガスの1か月・1年・使用年数分のガス代。
+    価格のある機種があれば都市ガスでの総額1位と、LPガスの単価で計算し直したときの総額1位（違う機種なら両方）"""
+    hp = ROOT / "data" / "heating.json"
+    if not hp.exists():
+        return None
+    d = json.loads(hp.read_text(encoding="utf-8"))
+    pr, hv = d.get("prices") or {}, d.get("heat_value") or {}
+    if not (pr.get("lpg") and hv.get("citygas") and hv.get("lpg")):
+        return None
+    lp_rate = pr["lpg"]["value"]
+    ratio = hv["citygas"] / hv["lpg"]
+    for g, classes in per_genre:
+        en = energy_of(g)
+        if not en.get("gas"):
+            continue
+        rate, years = en["price"], g["default_years"]
+
+        def cost(m3):
+            lp = m3 * ratio
+            return {"m3": m3, "lp3": lp, "cy": m3 * rate, "cm": m3 * rate / 12, "ly": lp * lp_rate, "lm": lp * lp_rate / 12}
+        rows = []
+        for c in classes:
+            ms = [m for m in c["ranked"] + c["unpriced"] if m.get("annual_kwh")]
+            if len(ms) < GASU_MIN:
+                continue
+            row = {"c": c, "n": len(ms), "md": cost(statistics.median(m["annual_kwh"] for m in ms)),
+                   "mn": cost(min(m["annual_kwh"] for m in ms)), "best": None, "lpbest": None}
+            if c["ranked"]:
+                def lp_total(m):
+                    return m["latest"]["price"] + m["annual_kwh"] * ratio * lp_rate * years
+                b = c["ranked"][0]
+                lb = min(c["ranked"], key=lambda m: (lp_total(m), m["rank"]))
+                row["best"] = b
+                row["bb"] = cost(b["annual_kwh"])
+                row["blt"] = lp_total(b)
+                if lb is not b:
+                    row["lpbest"] = lb
+                    row["lbt"] = lp_total(lb)
+            rows.append(row)
+        if len(rows) < 2:
+            return None
+        return {"g": g, "rows": rows, "rate": rate, "lp_rate": lp_rate, "years": years, "ratio": ratio,
+                "hv": hv, "lp_src": pr["lpg"]["source"], "n": sum(r["n"] for r in rows)}
+    return None
+
+
 def led_data(per_genre):
     """白熱電球からLED電球に替えたときの電気代のページ用：LED_INC の区分ごとに、白熱電球の年間電気代（W×点灯時間×単価）と、
     載っている機種（価格のない機種も）の年間電気代の中央値・最も少ない機種、その差（1年・1か月）。
@@ -2423,6 +2475,7 @@ def build(genres_dir=None, out=None, only=None):
                 "benza": BENZA if any(g.id == "toilet" for g in genres) else None,
                 "kaden_month": KADEN_MONTH if genres else None,
                 "led": LED if any(g.id == "bulb" for g in genres) else None,
+                "gasu": GASU if any(energy_of(g).get("gas") for g in genres) else None,
                 "houshiki": HOUSHIKI if any(g.id in dict(HOUSHIKI_FIELDS) for g in genres) else None,
                 "kinou": KINOU if any(g.id in {f[0] for f in KINOU_FIELDS} for g in genres) else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
@@ -3186,6 +3239,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[LED] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["led"] = None
+    # ガスコンロのガス代（都市ガスとLPガス）
+    gu = gasu_data(per_genre)
+    if gu:
+        write(GASU, "gasu.html", root="", gu=gu,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("ガスコンロのガス代", GASU)])])
+        urls.append(GASU)
+        lastmod[GASU] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["gasu"] = None
     # 方式で変わる電気代（冷却方式・除湿方式）
     hs = houshiki_data(per_genre)
     if hs:
