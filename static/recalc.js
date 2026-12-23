@@ -299,8 +299,22 @@
       + row(esc(head(4)), r => fmt(r.ac) + '円<small>月' + fmt(r.ac / 12) + '円</small>')
       + row(years + '年総額', r => '<b>' + fmt(r.tot) + '円</b>')
       + (rs.length > 1 ? row('総額の差', r => r.tot - min < 0.5 ? '<span class="cb-best">最安</span>' : '＋' + fmt(r.tot - min) + '円') : '')
+      + cmpBack(rs, row)
       + cmpSpecs()
       + (rs.some(r => r.y) ? row('店', r => r.y ? '<a class="cb-shop" aria-label="Yahoo!ショッピングで見る" href="' + esc(r.y) + '" rel="sponsored nofollow noopener" target="_blank">Yahoo!<span>で見る</span></a>' : '<span class="muted">−</span>') : '');
+  }
+  // 差額が戻る年数：本体がいちばん安い機種と比べ、本体の差額を年間の費用の差で取り戻す年数（機種ページの「ほかの機種と比べる」と同じ計算、FAR 年以上は年数を出さない）
+  function cmpBack(rs, row) {
+    if (rs.length < 2) return '';
+    const b = rs.reduce((a, r) => r.p < a.p ? r : a);
+    if (rs.every(r => r.p === b.p)) return '';
+    return row('差額が戻る年数<small>本体最安と比べ</small>', r => {
+      if (r === b) return '<span class="muted">本体が最安</span>';
+      if (r.p === b.p) return '<span class="muted">−</span>';
+      if (r.ac >= b.ac) return '<span class="muted">戻らない</span>';
+      const y = (r.p - b.p) / (b.ac - r.ac);
+      return y >= FAR ? FAR + '年以上' : '約' + y.toFixed(1) + '年';
+    });
   }
   // 仕様の行：選んだ機種の区分の一覧 class/<区分>.json（機種ページの「ほかの機種と比べる」と同じ）を開いたときに読み、届いたら表を書き直す
   // どの機種にも値がない項目は出さない。同じ値の行は薄く、違う行は太字（機種ページと同じ）
