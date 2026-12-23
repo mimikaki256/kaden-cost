@@ -40,6 +40,29 @@
   <p class="note hs-cond">大きさは各家電の選び方の表（メーカー公式の目安）で{{ sp.who }}に合う区分です。年数は{% for x in hs.rows %}{{ x.g.name }}{{ x.years }}年{% if not loop.last %}・{% endif %}{% endfor %}、電気料金単価{{ rate }}円/kWh{% for x in hs.rows if x.g.usage %}、{{ x.g.name }}は年{{ x.g.usage.default_uses }}回{% if x.g.usage.water_field %}・水道代込み{% endif %}{% endfor %}（<a href="about.html">計算方法</a>）。</p>
   <p class="note">本体価格はYahoo!ショッピングの最安値で、送料・配送料・リサイクル料金は含みません。</p>
 </section>
+
+{% if hs.bud %}
+<section class="hset hbud" id="hbud">
+  <h2>本体の予算の中で選ぶ</h2>
+  <div class="formula">
+    <form class="eq" onsubmit="return false">
+      <label class="term">4点の本体の合計 <input type="number" id="hb-yen" value="{{ hs.b0 }}" min="0" max="10000000" step="{{ hs.step }}" inputmode="numeric" aria-label="4点の本体の予算"> 円まで</label>
+    </form>
+  </div>
+  <p class="hb-res" id="hb-res">本体{{ hs.b0|yen }}円までで総額が最も安い組み合わせは<strong>{{ hs.bud.t|yen }}円</strong>（本体 {{ hs.bud.p|yen }}円）。{% if hs.bud.t > hs.sum_best %}総額で選ぶより{{ (hs.bud.t - hs.sum_best)|yen }}円高くなります。{% else %}総額で選んだ組み合わせと同じです。{% endif %}</p>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>家電</th><th>予算の中で総額が最も安い機種</th></tr></thead>
+    <tbody>
+    {% for x in hs.rows %}{% set m = hs.bud.ms[loop.index0] %}{% set cw = "電気＋水道" if x.g.usage and x.g.usage.water_field else "電気代" %}
+    <tr><td class="name"><b>{{ x.g.name }}</b></td><td data-l="予算の中で選ぶ" class="hb-m">{{ cell(x.g, m, x.years, cw) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">上の表で選んだ大きさの中から、本体の合計が予算以下で、総額の合計が最も安い1台ずつを選びます。</p>
+</section>
+{% endif %}
 {% endblock %}
 {% block scripts %}
 <script>window.HSET = {{ hs.js|safe }};</script>

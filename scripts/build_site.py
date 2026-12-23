@@ -55,6 +55,7 @@ HITORI_SET = [("reizouko", "s350"), ("washer", "v7"), ("microwave", "l20"), ("ri
 # 人数別の家電4点のページ（templates/hitori.html を共通で使う）。区分は同じく選び方の表の、その人数の行に合うもの：
 # 2人＝冷蔵庫 360～410L・洗濯機 1～2人 5～6kg（余裕をみて7kg）・電子レンジ 20～25L・炊飯器 1～2人 ～3合
 # 4人＝冷蔵庫 500～550L・洗濯機 4人・毎日 8kg以上・電子レンジ 3～4人 25～30L・炊飯器 3～5人 5.5合
+SET_BUDGET_STEP = 10000  # 家電4点のページの「本体の予算」の刻み（static/kaden_set.js では入力欄の step）
 SET_PAGES = [
     {"key": "hitori", "file": HITORI, "name": "一人暮らし", "who": "1人", "pairs": HITORI_SET},
     {"key": "futari", "file": "futarigurashi.html", "name": "二人暮らし", "who": "2人",
@@ -3446,6 +3447,38 @@ def tanka_data(per_genre):
             "gas": out["g"][0] if out["g"] else None}
 
 
+def set_frontier(r):
+    """本体価格の安い順に、それより安い機種のどれよりも総額が安い機種だけ（予算の中で選ぶときの候補。static/kaden_set.js の front と同じ）"""
+    out = []
+    for m in sorted(r, key=lambda m: (m["latest"]["price"], m["total"])):
+        if not out or m["total"] < out[-1]["total"]:
+            out.append(m)
+    return out
+
+
+def set_budget(lists, budget):
+    """家電ごとの候補 lists（set_frontier）から1機種ずつ、本体の合計が budget 以下で総額の合計が最も安い組み合わせ
+    （同じなら本体の合計が安いほう）。予算が足りなければ None。static/kaden_set.js の combo と同じ"""
+    rest = [0] * (len(lists) + 1)
+    for i in range(len(lists) - 1, -1, -1):
+        rest[i] = rest[i + 1] + lists[i][0]["latest"]["price"]
+    best = [None]
+
+    def go(i, p, t, pick):
+        if i == len(lists):
+            if best[0] is None or (t, p) < (best[0][0], best[0][1]):
+                best[0] = (t, p, pick)
+            return
+        for m in lists[i]:
+            q = p + m["latest"]["price"]
+            if q + rest[i + 1] > budget:
+                break
+            go(i + 1, q, t + m["total"], pick + [m])
+
+    go(0, 0, 0, [])
+    return best[0]
+
+
 def set_data(per_genre, pairs):
     """一人暮らしの家電4点のページ（static/kaden_set.js）用：ジャンルごとの全区分の、単価・年数・回数を変えても
     総額1位・本体最安になりうる機種（本体価格・電力量・水量のどれかで勝る機種）だけ。初期値で計算した総額1位・本体最安も付ける"""
@@ -3475,10 +3508,17 @@ def set_data(per_genre, pairs):
               if x["g"].get("usage") else {}),
            "c": [{"l": c["l"], "m": c["m"]} for c in x["cs"]]} for x in out]
     sel = [x["cs"][x["d"]] for x in out]
-    return {"rows": out, "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+    # 本体の予算（4点の合計）の初期値：本体の安さで選んだ合計と総額で選んだ合計のまん中を1万円単位に（本体最安の合計より少なくしない）
+    body_best = sum(c["best"]["latest"]["price"] for c in sel)
+    body_cheap = sum(c["cheap"]["latest"]["price"] for c in sel)
+    step = SET_BUDGET_STEP
+    b0 = max(-(-body_cheap // step) * step, round((body_cheap + body_best) / 2 / step) * step)
+    bud = set_budget([set_frontier(next(cc for cc in classes if cc["id"] == c["id"])["ranked"])
+                      for c, (g, classes) in zip(sel, (gs[x["g"].id] for x in out))], b0)
+    return {"rows": out, "b0": b0, "step": step,
+            "bud": {"t": bud[0], "p": bud[1], "ms": bud[2]} if bud else None, "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
             "sum_best": sum(c["best"]["total"] for c in sel), "sum_cheap": sum(c["cheap"]["total"] for c in sel),
-            "body_best": sum(c["best"]["latest"]["price"] for c in sel),
-            "body_cheap": sum(c["cheap"]["latest"]["price"] for c in sel)}
+            "body_best": body_best, "body_cheap": body_cheap}
 
 
 def prepare_genre(genre, today, models_path=None):

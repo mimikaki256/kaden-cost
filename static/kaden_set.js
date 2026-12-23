@@ -61,7 +61,54 @@
     var lb = document.getElementById('hs-lb'), lc = document.getElementById('hs-lc');
     if (lb) lb.textContent = yen(sb);
     if (lc) lc.textContent = yen(sp);
+    budget(sb, bp);
   }
+  // 本体の予算の中で選ぶ：家電ごとに、本体の安い順でそれより安い機種のどれよりも総額が安い機種だけを候補にし（build_site.py の set_frontier）、
+  // 本体の合計が予算以下で総額の合計が最も安い組み合わせ（同じなら本体の合計が安いほう。build_site.py の set_budget と同じ）
+  var bud = document.getElementById('hbud'), byen = document.getElementById('hb-yen');
+  function front(g, c) {
+    var xs = c.m.map(function (m) { var a = g.cost(m); return { m: m, a: a, t: m[3] + a * g.yy }; });
+    xs.sort(function (x, y) { return x.m[3] - y.m[3] || x.t - y.t; });
+    var out = [];
+    xs.forEach(function (x) { if (!out.length || x.t < out[out.length - 1].t) out.push(x); });
+    return out;
+  }
+  function combo(ls, cap) {
+    var rest = [], best = null, i;
+    rest[ls.length] = 0;
+    for (i = ls.length - 1; i >= 0; i--) rest[i] = rest[i + 1] + ls[i][0].m[3];
+    (function go(i, p, t, pk) {
+      if (i === ls.length) {
+        if (!best || t < best.t || (t === best.t && p < best.p)) best = { t: t, p: p, pk: pk.slice() };
+        return;
+      }
+      for (var j = 0; j < ls[i].length; j++) {
+        var x = ls[i][j], q = p + x.m[3];
+        if (q + rest[i + 1] > cap) break;
+        pk.push(x); go(i + 1, q, t + x.t, pk); pk.pop();
+      }
+    })(0, 0, 0, []);
+    return best;
+  }
+  function budget(sb, bp) {
+    if (!bud || !byen) return;
+    var gs = [], ls = [];
+    rows.forEach(function (tr) { var g = D[tr.dataset.i]; gs.push(g); ls.push(front(g, g.c[tr.querySelector('select').value])); });
+    var cap = parseFloat(byen.value), res = document.getElementById('hb-res'), tds = bud.querySelectorAll('td.hb-m');
+    var b = isFinite(cap) ? combo(ls, cap) : null;
+    res.textContent = '';
+    if (!b) {
+      res.appendChild(document.createTextNode('本体の安さで選んでも合計' + yen(bp) + 'かかります。予算を増やしてください。'));
+      tds.forEach(function (td) { td.textContent = '—'; });
+      return;
+    }
+    res.appendChild(document.createTextNode('本体' + yen(cap) + 'までで総額が最も安い組み合わせは'));
+    res.appendChild(el('strong', yen(b.t)));
+    res.appendChild(document.createTextNode('（本体 ' + yen(b.p) + '）。' +
+      (rnd(b.t) > rnd(sb) ? '総額で選ぶより' + yen(b.t - sb) + '高くなります。' : '総額で選んだ組み合わせと同じです。')));
+    tds.forEach(function (td, i) { cell(td, gs[i], b.pk[i]); });
+  }
+  if (byen) byen.addEventListener('input', function () { draw(); });
   rows.forEach(function (tr) {
     var sel = tr.querySelector('select');
     sel.hidden = false;

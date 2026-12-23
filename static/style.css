@@ -799,6 +799,8 @@ td.wp a:not(.ph), table.rank td.wp b { white-space: normal; overflow-wrap: anywh
 .hset td.name select[hidden] { display: none; }
 .hset td.name .note { display: block; }
 .hset tfoot td { border-top: 2px solid var(--line2); background: var(--surface); }
+.hset.hbud .formula input { width: 7.5em; }  /* 家電4点のページの本体の予算（6〜7桁） */
+.hset.hbud .hb-res { margin: 10px 0; }
 @media (max-width: 600px) {
   .hset table.flip tfoot { display: block; }
   /* メーカー名を別の行にして、型番が列の幅で途中から折り返さないように（家じゅうの電気代のページも） */
