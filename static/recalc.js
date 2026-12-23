@@ -217,6 +217,7 @@
   const mkOf = r => (r.querySelector('.mk') || {}).textContent || '';
   // 型番の絞り込み（区分ページだけ。保存しない）。search.js の norm と同じ（全角・半角、大文字・小文字、区切りの違いを無視）
   const qEl = document.getElementById('f-q');
+  const szEl = document.getElementById('f-sz'); // 大きさ（区分ページだけ。区分の中の大きさが2〜8種類のとき。行の data-sz と比べる。保存しない）
   const norm = s => s.normalize('NFKC').toUpperCase().replace(/[\s\-‐-―−－ー_\/・()（）]/g, '');
   const qKey = new WeakMap();
   const qOf = r => { let k = qKey.get(r); if (k === undefined) { k = norm(r.querySelector('td.name a').textContent); qKey.set(r, k); } return k; };
@@ -226,10 +227,11 @@
     const mk = mkEl.value, max = parseFloat(maxEl.value);
     const sp = spEls.filter(e => e.value).map(e => ['data-f' + e.dataset.i, e.value]);
     const q = qEl ? norm(qEl.value) : '';
+    const sz = szEl ? szEl.value : '';
     const pw = wEl ? parseFloat(wEl.value) : NaN, pd = dEl ? parseFloat(dEl.value) : NaN;
     const pl = pw > 0 || pd > 0;
     const fits = r => !pl || (r.dataset.w && !(pw > 0 && +r.dataset.w > pw * 10) && !(pd > 0 && +r.dataset.d > pd * 10));
-    const on = !!mk || max >= 0 || sp.length > 0 || !!q || pl;
+    const on = !!sz || !!mk || max >= 0 || sp.length > 0 || !!q || pl;
     const alt = kAlt(); // 「冷房だけ」のとき、冷房の電力量のない機種は隠す（絞り込みの表示には数えない）
     let n = 0, all = 0;
     const skip = !on && !alt && !fWas; // 絞り込みがなく、隠した行もない：行には触らない（区分ページは数百行あり、開いたときの処理を軽くする）
@@ -241,7 +243,7 @@
       else [...t.tBodies].forEach((b, i) => b.querySelectorAll('tr[data-slug]').forEach(r => {
         const d = byslug[r.dataset.slug];
         const ok = i > 0 || ((!mk || mkOf(r) === mk) && !(max >= 0 && !(d && d.price <= max))
-          && sp.every(([k, v]) => r.getAttribute(k) === v) && (!q || qOf(r).includes(q)) && fits(r)) && !(alt && d && d.k2 == null);
+          && sp.every(([k, v]) => r.getAttribute(k) === v) && (!q || qOf(r).includes(q)) && (!sz || r.dataset.sz === sz) && fits(r)) && !(alt && d && d.k2 == null);
         if (r.hidden !== !ok) r.hidden = r.nextElementSibling.hidden = !ok; // 変わる行だけ書き換える
         if (i === 0) { all++; if (ok) shown++; }
       }));
@@ -253,7 +255,7 @@
     st.hidden = !on;
     const top = fm.dataset.top;
     const plTxt = pl ? '置き場所 ' + [pw > 0 ? '幅' + pw : '', pd > 0 ? '奥行' + pd : ''].filter(Boolean).join('×') + 'cm以下' : '';
-    st.firstChild.textContent = [q ? '「' + qEl.value.trim() + '」' : '', mk, max >= 0 ? fmt(max) + '円以下' : '', plTxt, ...sp.map(x => x[1])].filter(Boolean).join('・') + '：'
+    st.firstChild.textContent = [q ? '「' + qEl.value.trim() + '」' : '', sz, mk, max >= 0 ? fmt(max) + '円以下' : '', plTxt, ...sp.map(x => x[1])].filter(Boolean).join('・') + '：'
       + (top ? '各区分の上位' + top + '機種のうち' : all + '機種中') + n + '機種（順位は絞り込む前' + (pl ? '。大きさの登録がない機種は除く' : '') + '）';
     spEls.forEach(e => { keep[e.dataset.i] = e.value; }); // この区分にない項目は、選んだ値をそのまま残す
     const any = on || Object.values(keep).some(Boolean);
@@ -288,8 +290,9 @@
     mkEl.addEventListener('change', filter);
     maxEl.addEventListener('input', filter);
     if (qEl) { qEl.value = ''; qEl.addEventListener('input', filter); }
+    if (szEl) { szEl.value = ''; szEl.addEventListener('change', filter); }
     if (sortEl) { sortEl.value = ''; sortEl.addEventListener('change', sortRows); }
-    document.getElementById('f-clr').addEventListener('click', () => { mkEl.value = ''; maxEl.value = ''; if (wEl) wEl.value = ''; if (dEl) dEl.value = ''; if (qEl) qEl.value = ''; spEls.forEach(e => { e.value = ''; }); Object.keys(keep).forEach(k => delete keep[k]); filter(); });
+    document.getElementById('f-clr').addEventListener('click', () => { mkEl.value = ''; maxEl.value = ''; if (wEl) wEl.value = ''; if (dEl) dEl.value = ''; if (qEl) qEl.value = ''; if (szEl) szEl.value = ''; spEls.forEach(e => { e.value = ''; }); Object.keys(keep).forEach(k => delete keep[k]); filter(); });
   }
   // ジャンルのトップ：値を変えると上位に入りうる機種の行は別のファイル（table の data-more）。値を変えるときに読み込む
   // 読み込めなかったときは、表にある機種だけで計算し、次に値を変えたときにもう一度読み込む

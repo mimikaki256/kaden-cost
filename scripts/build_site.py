@@ -3031,6 +3031,8 @@ def prepare_genre(genre, today, models_path=None):
     water_rate = usage.get("default_water_yen_per_m3", 0) if usage else 0
     models = load_models(genre, models_path)
     for m in models:
+        # 登録データの全角のメーカー名（「ＬＩＸＩＬ」「ＬＧ」「ＡＱＵＡ」）を半角に。見出し・表で1文字ずつ離れて見えていた
+        m["maker"] = maker_key(m["maker"])
         hist = load_history(m["slug"], genre.prices_dir)
         m["history"] = hist
         latest = hist[-1] if hist else None
@@ -3050,6 +3052,7 @@ def prepare_genre(genre, today, models_path=None):
         m["cls"] = class_of(genre, m)
         m["flt"] = [filter_label(f, m) for f in genre.get("filters", [])]
         m["wd"] = size_mm(m.get("size")) if genre.get("place_filter") else None
+        m["szv"], m["szl"] = size_label(genre, m)
         m["vs"] = None
         m["near"] = []
         m["alt"] = []
@@ -3303,6 +3306,28 @@ def size_mm(s):
 def page_place(genre, models):
     """そのページで「置き場所の幅・奥行」の絞り込みを出すか（genre.json の place_filter、大きさの分かる機種が5つ以上）"""
     return bool(genre.get("place_filter")) and sum(1 for m in models if m.get("wd")) >= PLACE_MIN
+
+
+SIZE_MAX = 8  # 区分ページの「大きさ」の絞り込み：区分の中の大きさがこの数以下（2つ以上）のときだけ出す
+
+
+def size_label(genre, m):
+    """区分ページの「大きさ」の絞り込み用：(並べる数値, 表示「43V型」「6kg」「5.5合」)。
+    洗濯機は genre.json の size_field（洗濯容量）、ほかは区分の数値。区分に short のあるジャンル（電球の lm）と、数値でない区分は出さない"""
+    f, unit = (genre["size_field"], genre.get("size_unit")) if genre.get("size_field") else (genre["class_field"], genre.get("class_unit"))
+    v = m.get(f)
+    if not unit or not isinstance(v, (int, float)) or any(c.get("short") for c in genre["classes"]):
+        return None, ""
+    return v, (f"{num(v)}{unit}" if genre.get("size_field") else class_size(v, genre))
+
+
+def page_sizes(models):
+    """区分ページで選べる大きさ（小さい順）。2つ以上 SIZE_MAX 以下のときだけ（それ以外は空）"""
+    d = {}
+    for m in models:
+        if m["szl"]:
+            d.setdefault(m["szl"], m["szv"])
+    return sorted(d, key=d.get) if 2 <= len(d) <= SIZE_MAX else []
 
 
 def page_filters(genre, models):
@@ -4085,7 +4110,7 @@ def build(genres_dir=None, out=None, only=None):
                   sc_url=f"{SCATTER}#{gid}/{c['id']}" if c["id"] in sc_cls else None,
                   js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
                   pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]), place=page_place(g, c["ranked"]),
-                  root="../../", groot="../", top_n=10**6, full=True, ld=ld)
+                  sizes=page_sizes(c["ranked"]), root="../../", groot="../", top_n=10**6, full=True, ld=ld)
         # メーカー比較（<ジャンル>/maker/index.html）：メーカー別のページの一覧。総額の上位10位に入る機種の数と、いちばん上位の機種
         mkcrumb = (f"{g['name']}のメーカー比較", f"{gid}/maker/index.html")
         mk_rows = maker_summary(makers)
