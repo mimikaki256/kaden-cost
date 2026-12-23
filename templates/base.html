@@ -85,32 +85,45 @@
     document.body.appendChild(s);
   });
 })();
-// 長いページ（機種ページ・区分ページなど）で、画面2枚半より下まで読んだら右下に「先頭へ」を出す。「比べる」の欄が出ているときはその上に
+// 長いページ（機種ページ・区分ページなど）で、画面2枚半より下まで読んだら右端に細い「先頭へ」のつまみを出す。「比べる」の欄が出ているときはその上に。
+// 表の数字に重ならないよう、つまみはカードの余白（右端から約26px）に収まる幅にし、その真下に文字の入る場所（余白のない見出し・表など）がある間は隠す
 (function () {
-  if (!window.requestAnimationFrame) return;
+  if (!window.requestAnimationFrame || !document.elementFromPoint) return;
   var b = document.createElement('a'), on = false, q = false;
-  b.href = '#'; b.className = 'totop'; b.hidden = true;
+  b.href = '#'; b.className = 'totop';
   b.setAttribute('aria-label', 'ページの先頭へ');
-  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg><span>先頭へ</span>';
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span>先頭へ</span>';
   document.body.appendChild(b);
+  function clear(x, y) {  // (x, y) が要素の余白（文字の入らない所）なら true
+    var e = document.elementFromPoint(x, y);
+    if (!e || e === document.body || e === document.documentElement || e.tagName === 'MAIN') return true;
+    if (e === b) return true;
+    var r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+    return x > r.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
+  }
   function upd() {
     q = false;
     var h = window.innerHeight, show = window.scrollY > h * 2.5 && document.documentElement.scrollHeight > h * 4;
     if (show) {
       var c = document.querySelector('.cmpbar'), off = 0;
       if (c && !c.hidden) off = c.getBoundingClientRect().height;
-      b.style.bottom = (off + 14) + 'px';
+      b.style.bottom = (off + 16) + 'px';
       if (off > h * 0.5) show = false;  // 比べる表を開いているあいだは出さない
     }
-    if (show !== on) { on = show; b.hidden = !show; }
+    if (show) {
+      var r = b.getBoundingClientRect(), x = r.left - 2;
+      if (!r.height) { r = { top: h - 16 - 72, bottom: h - 16 }; x = document.documentElement.clientWidth - 24; }
+      for (var y = r.top - 4; y <= r.bottom + 4; y += 10) if (!clear(x, y)) { show = false; break; }
+    }
+    if (show !== on) { on = show; b.classList.toggle('on', show); }
   }
   window.addEventListener('scroll', function () { if (!q) { q = true; requestAnimationFrame(upd); } }, { passive: true });
   window.addEventListener('resize', upd);
   document.addEventListener('click', function () { setTimeout(upd, 0); });  // 「比べる」の欄が出た・消えたとき
   b.addEventListener('click', function (e) {
     e.preventDefault();
-    var r = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: r ? 'auto' : 'smooth' });
+    var m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: m ? 'auto' : 'smooth' });
     var l = document.querySelector('header.site .logo'); if (l) l.focus({ preventScroll: true });
   });
 })();
