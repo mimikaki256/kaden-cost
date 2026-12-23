@@ -36,5 +36,8 @@
 {% if c_habas %}
 <nav class="related mkrs" aria-label="幅で選ぶ"><span>幅で選ぶ</span><a href="../haba.html"><b>幅の一覧</b></a>{% for h, n in c_habas %}<a href="../haba/{{ h.id }}.html#{{ c.id }}">{{ h.label }}<small>{{ n }}</small></a>{% endfor %}</nav>
 {% endif %}
+{% if c_chigai %}
+<nav class="related mkrs" aria-label="型番の違い"><span>型番の違い</span>{% for pr in c_chigai %}<a href="../chigai/{{ pr.id }}.html">{{ pr.a.model }}と{{ pr.b.model }}</a>{% endfor %}</nav>
+{% endif %}
 {% endblock %}
 {% block scripts %}{% include "_recalc.html" %}{% endblock %}

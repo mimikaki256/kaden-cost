@@ -98,6 +98,8 @@ SAIZU = "saizu-sougaku.html"
 SPEC = "shiyou.html"  # 仕様で選ぶ（<ジャンル>/shiyou.html と spec/<id>.html。genre.json の spec_pages。「有機ELテレビ 電気代」で来る人向け）
 CHIGAI_MAX = 2  # 型番の違いのページ（<ジャンル>/chigai/<A>-<B>.html）：1機種が載る組の数の上限（総額の順位の高い相手から）
 CHIGAI_TOP = 30  # 型番の違いのページ：どちらかが区分の総額の上位これ以内か、人気の上位の組だけ作る（ページを増やしすぎない）
+CHIGAI_CLASS_N = 8  # 区分ページの「型番の違い」の並びに出す組の数（メーカー別のページは区分ごとに CHIGAI_MAKER_N）
+CHIGAI_MAKER_N = 4
 WIDTH = "haba.html"  # 幅で選ぶ（<ジャンル>/haba.html と haba/<id>.html。genre.json の width_pages。「冷蔵庫 幅60cm」で来る人向け）
 SAIZU_G = "saizu.html"  # ジャンル別のサイズと総額（<ジャンル>/saizu.html。「冷蔵庫 サイズ 電気代」で来る人向け）
 # 数値の範囲（min）がない区分のジャンルで、大きさの順に並べる区分の id（照明の「小型」は〜8畳のうち暗いもの＝6畳用の下限未満）
@@ -2341,6 +2343,14 @@ def build(genres_dir=None, out=None, only=None):
             pr["a"]["chigai"].append((pr, pr["b"]))
             pr["b"]["chigai"].append((pr, pr["a"]))
         print(f"  型番の違いのページ {len(chigai)}")
+        # 区分ページ・メーカー別のページの区分の見出しの下からも、型番の違いのページへ（総額の順位の高い組から）
+        for x in makers:
+            x["chigai"] = {}
+        mk_by = {x["slug"]: x for x in makers}
+        for pr in chigai:
+            x = mk_by.get(maker_slug(pr["a"]["maker"]))
+            if x is not None:
+                x["chigai"].setdefault(pr["c"]["id"], []).append(pr)
         # 関係の深いジャンル（genre.json の related。ないジャンルは無視）
         related = [x for r in g.get("related", []) for x in genres if x.id == r]
         # 本体価格と電気代の図（SCATTER）へのリンク。図に出る区分（価格のある機種が SCATTER_MIN 以上）だけ、#ジャンル/区分 で開く
@@ -2539,7 +2549,9 @@ def build(genres_dir=None, out=None, only=None):
             c_habas = [(h, len(xs)) for h in habas for cc, xs in h["classes"] if cc is c]
             # 仕様で選ぶページのうち、この区分の機種が2つ以上あるもの
             c_specs = [(h, len(xs)) for h in specs_p for cc, xs in h["classes"] if cc is c and len(xs) > 1]
-            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, c_series=c_series, c_habas=c_habas, c_specs=c_specs, ec_url=ec_url, nk_url=nk_url,
+            # この区分の型番の違いのページ（総額の順位の高い組から CHIGAI_CLASS_N まで）
+            c_chigai = [pr for pr in chigai if pr["c"] is c][:CHIGAI_CLASS_N]
+            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, c_series=c_series, c_habas=c_habas, c_specs=c_specs, c_chigai=c_chigai, ec_url=ec_url, nk_url=nk_url,
                   # 1ヶ月の電気代のページのこの区分の行（description の月額と、ページへのリンクに使う）
                   gk_url=gk_url, gk_row=next((r for r in gk_g["rows"] if r["c"] is c), None) if gk_g else None,
                   # 本体価格の相場のページのこの区分の行（中央値をリンクの文に添える）
@@ -2685,7 +2697,7 @@ def build(genres_dir=None, out=None, only=None):
         write(mpath, "model.html", **kw, brand=bmap.get(maker_slug(m["maker"])))
     for mkpath, gctx_, mk, crumbs in mk_pages:
         g_ = gctx_["g"]
-        write(mkpath, "maker.html", **gctx_, mk=mk, top_n=MAKER_TOP_N, root="../../", groot="../", brand=bmap.get(mk["slug"]),
+        write(mkpath, "maker.html", **gctx_, mk=mk, top_n=MAKER_TOP_N, chigai_n=CHIGAI_MAKER_N, root="../../", groot="../", brand=bmap.get(mk["slug"]),
               ld=[breadcrumb_ld(base, crumbs)]
               + [itemlist_ld(base, g_.id, xs[:MAKER_TOP_N], f"{mk['name']}の{c['label']}の{g_['name']} 総額の安い順")
                  for c, xs in mk["classes"]])
