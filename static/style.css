@@ -1144,3 +1144,17 @@ p.ychips button[aria-pressed="true"] small { color: #fff; opacity: .85; }
 }
 /* 家電のCO2排出量のページ（kaden-co2.html）：スマホでは中央値の欄も幅いっぱいに（総額1位・CO2が最も少ない機種は .rzmonth で幅いっぱい） */
 @media (max-width: 600px) { .co2page table.flip td.r { grid-column: 1 / -1; } }
+/* 区分ページの最初の画面の総額1位（class.html の a.c1st。recalc.js が年数・単価を変えたとき書き直す） */
+a.c1st { display: flex; align-items: center; gap: 10px; margin: -4px 0 12px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: var(--radius-s); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); }
+a.c1st:hover { border-color: var(--line2); border-left-color: var(--gold); }
+a.c1st[hidden] { display: none; }
+a.c1st .ci { flex: none; display: grid; place-items: center; width: 44px; height: 44px; }
+a.c1st .ci img { width: 44px; height: 44px; object-fit: contain; }
+a.c1st .ct { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+a.c1st .ct small { font-size: 12px; color: var(--gold); font-weight: 700; }
+a.c1st .cm { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+a.c1st .cm .mk { font-size: 12px; color: var(--ink2); }
+a.c1st .cm b { color: var(--ink); font-size: 15px; overflow-wrap: anywhere; }
+a.c1st .cv { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.35; }
+a.c1st .cv b { color: var(--brand); font-size: 18px; font-variant-numeric: tabular-nums; }
+a.c1st .cv small { font-size: 12px; color: var(--brand); font-weight: 700; }

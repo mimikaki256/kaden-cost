@@ -133,7 +133,22 @@
       if (v != null && isFinite(v)) e.querySelector('.bv').textContent = fmt(v);
     });
     cards();
+    // 区分ページの最初の画面の総額1位：表の1位の行（絞り込み・並び替えに関係なく順位の数字が1の行）で書き直す
+    document.querySelectorAll('a.c1st[data-cls]').forEach(a => {
+      const t = document.querySelector('table.rank[data-cls="' + a.dataset.cls + '"]:not([data-pop])');
+      const r = t && [...t.querySelectorAll('tr[data-slug]')].find(x => x.querySelector('.no span').textContent === '1');
+      a.hidden = !r;
+      if (!r || a.dataset.slug === r.dataset.slug + tot1(r)) return;
+      const n = r.querySelector('td.name a'), ph = r.querySelector('.ph');
+      const cm = a.querySelector('.cm');
+      cm.querySelector('.mk').textContent = n.querySelector('.mk').textContent;
+      cm.querySelector('b').textContent = n.querySelector('b').textContent;
+      a.querySelector('.cv b').textContent = tot1(r);
+      if (ph) a.querySelector('.ci').innerHTML = ph.innerHTML;
+      a.dataset.slug = r.dataset.slug + tot1(r);
+    });
   }
+  const tot1 = r => r.querySelector('.tot b').textContent;
   const noOf = r => +r.querySelector('.no span').textContent; // 総額の順位
   // 上位3機種の写真カード：総額の表（1つ目の tbody）の見えている行のうち、総額の順位の上から3機種で作り直す（表の並び順には左右されない）
   function cards() {
