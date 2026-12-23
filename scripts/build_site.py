@@ -196,6 +196,10 @@ APF_FIELDS = (("aircon", "apf", "APF（通年エネルギー消費効率）", (5
               ("ecocute", "efficiency", "年間給湯保温効率", (3.0, 3.3, 3.6, 3.9)),
               ("light", "efficiency", "エネルギー消費効率", (100, 120, 140, 160), "lm/W"),
               ("bulb", "efficiency", "エネルギー消費効率", (100, 115, 130, 145), "lm/W"))
+# 大きいほど電気代は安い？のページ：（ジャンル id, 容量の幅 L）。載っている機種（価格のない機種も）が OOKISA_MIN 以上の幅だけ
+OOKISA = "ookisa-denkidai.html"
+OOKISA_GENRES = (("reizouko", 50), ("freezer", 50))
+OOKISA_MIN = 5
 DORAMU_BANDS = (("7kg以下", 0, 7, "v7"), ("7.5〜9kg", 7.5, 9, "v9"), ("10kg以上", 10, 999, "v10"))
 KEISAN_MIN = 10  # 載っている機種がこれ以上の区分だけ選べるようにする
 # 本体価格の動きのページ：表示している最安値（店が替わったものも含む）を、UGOKI_DAYS 日前ごろ（UGOKI_DAYS〜2倍の日数前の最後の記録）と比べる。
@@ -1785,6 +1789,60 @@ def apf_data(per_genre):
     return out
 
 
+def ookisa_data(per_genre):
+    """大きいほど電気代は安い？のページ用：OOKISA_GENRES のジャンルごとに、容量（class_field の L）を幅 step で分け、
+    載っている機種（価格のない機種も）の年間電気代の中央値・最少の機種・100Lあたり（中央値の電力量÷中央値の容量）、
+    ひとつ小さい幅との中央値の差、価格のある機種が GUIDE_MIN 以上なら本体最安値の中央値と幅の中の総額1位（区分の順位も）。
+    要約は、中央値が最も少ない幅（150L以上）と、それより小さい幅で中央値が最も多い幅"""
+    by = dict((g.id, (g, classes)) for g, classes in per_genre)
+    out = []
+    for gid, step in OOKISA_GENRES:
+        if gid not in by:
+            continue
+        g, classes = by[gid]
+        f = g["class_field"]
+        rate = energy_of(g)["price"]
+        rank = {}
+        for c in classes:
+            for i, m in enumerate(c["ranked"]):
+                rank[m["slug"]] = (c, i + 1)
+        bins = {}
+        for c in classes:
+            for m in c["ranked"] + c["unpriced"]:
+                v = m.get(f)
+                if v is None or not m.get("annual_kwh"):
+                    continue
+                bins.setdefault(int(v // step) * step, []).append(m)
+        rows = []
+        for lo in sorted(bins):
+            ms = bins[lo]
+            if len(ms) < OOKISA_MIN:
+                continue
+            kwh = statistics.median(m["annual_kwh"] for m in ms)
+            cap = statistics.median(m[f] for m in ms)
+            mn = min(ms, key=lambda m: (m["annual_kwh"], m["model"]))
+            priced = [m for m in ms if m["slug"] in rank]
+            best = min(priced, key=lambda m: m["total"]) if len(priced) >= GUIDE_MIN else None
+            rows.append({"lo": lo, "hi": lo + step - 1, "n": len(ms), "kwh": kwh, "y": kwh * rate, "m": kwh * rate / 12,
+                         "per100": kwh / cap * 100 * rate if cap else None, "mn": mn, "mn_y": mn["annual_kwh"] * rate,
+                         "n_direct": sum(1 for m in ms if m.get("cooling") == "直冷式"),
+                         "price": statistics.median(m["latest"]["price"] for m in priced) if len(priced) >= GUIDE_MIN else None,
+                         "best": best, "best_rank": rank[best["slug"]] if best else None})
+        if len(rows) < 3:
+            continue
+        for a, b in zip(rows, rows[1:]):
+            b["d"] = b["y"] - a["y"]
+        rows[0]["d"] = None
+        big = [r for r in rows if r["lo"] >= 150]
+        low = min(big, key=lambda r: r["y"]) if big else None
+        small = [r for r in rows if r["lo"] < low["lo"]] if low else []
+        high = max(small, key=lambda r: r["y"]) if small else None
+        out.append({"g": g, "rows": rows, "rate": rate, "step": step, "n": sum(r["n"] for r in rows),
+                    "low": low, "high": high if high and high["y"] > low["y"] else None,
+                    "n_down": sum(1 for r in rows if r["d"] is not None and r["d"] < 0)})
+    return out or None
+
+
 def doramu_data(per_genre):
     """ドラム式と縦型の洗濯機のページ用：DORAMU_BANDS の容量の幅ごとに、縦型・ドラム式それぞれの載っている機種（価格のない機種も）の
     1回の電気代・水道代（初期値の単価）の中央値、年間（初期値の回数）、乾燥まで使う1回の電気代の中央値（公表のある機種）、
@@ -2616,6 +2674,7 @@ def build(genres_dir=None, out=None, only=None):
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
                 "doramu": DORAMU if any(g.id == "washer" for g in genres) else None,
                 "apf": APF if any(g.id in {f[0] for f in APF_FIELDS} for g in genres) else None,
+                "ookisa": OOKISA if any(g.id in dict(OOKISA_GENRES) for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
@@ -3464,6 +3523,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[APF] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["apf"] = None
+    # 大きいほど電気代は安い？（冷蔵庫・冷凍庫の容量の幅ごとの電気代）
+    oo = ookisa_data(per_genre)
+    if oo:
+        write(OOKISA, "ookisa.html", root="", oo=oo, omin=OOKISA_MIN,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("大きさと電気代", OOKISA)])])
+        urls.append(OOKISA)
+        lastmod[OOKISA] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["ookisa"] = None
     # 元が取れる年数の計算（選べる電気のジャンルが2つ以上あるときだけ）
     mt = moto_data(per_genre, DEFAULT_RATE)
     if mt:

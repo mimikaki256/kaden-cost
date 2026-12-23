@@ -31,5 +31,5 @@
   {% endfor %}
 </section>
 {% endfor %}
-<p class="note">「ひとつ小さいサイズ」は、すぐ下の大きさの区分（価格のある機種が2つ以上のとき）。本体価格は Yahoo!ショッピングの最安値（送料は含まない）、電気料金単価{{ rate }}円/kWh、使用年数も初期値（<a href="about.html">計算方法</a>）。{% if scatter %}区分の中の機種は<a href="{{ root }}{{ scatter }}">価格と電気代の図</a>で。{% endif %}</p>
+<p class="note">「ひとつ小さいサイズ」は、すぐ下の大きさの区分（価格のある機種が2つ以上のとき）。本体価格は Yahoo!ショッピングの最安値（送料は含まない）、電気料金単価{{ rate }}円/kWh、使用年数も初期値（<a href="about.html">計算方法</a>）。{% if scatter %}区分の中の機種は<a href="{{ root }}{{ scatter }}">価格と電気代の図</a>で。{% endif %}{% if ookisa %}冷蔵庫・冷凍庫の容量50Lごとの電気代は<a href="{{ root }}{{ ookisa }}">大きさと電気代</a>で。{% endif %}</p>
 {% endblock %}

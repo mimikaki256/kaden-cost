@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% macro lbl(r) %}{% if r.lo == 0 %}〜{{ r.hi }}L{% else %}{{ r.lo }}〜{{ r.hi }}L{% endif %}{% endmacro %}
+{% block title %}大きい冷蔵庫ほど電気代は安い？ 容量50Lごとの電気代の中央値｜{{ site.site_name }}{% endblock %}
+{% block description %}{% for x in oo %}{{ x.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}の容量50Lごとに、{{ oo|sum(attribute='n') }}機種の年間電気代の中央値・最も少ない機種・100Lあたりと、ひとつ小さい容量との差（単価{{ oo[0].rate }}円/kWh）。本体価格の中央値と総額1位も（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 大きさと電気代</p>
+<section class="lead">
+  <h1>大きい冷蔵庫ほど電気代は安い？</h1>
+  {% for x in oo %}<p>{% if x.high %}{{ x.g.name }}は<strong>{{ lbl(x.low) }}の中央値が年{{ x.low.y|yen }}円</strong>で、小さい{{ lbl(x.high) }}（年{{ x.high.y|yen }}円）より<strong>年{{ (x.high.y - x.low.y)|yen }}円安い</strong>。{% else %}{{ x.g.name }}は大きいほど電気代も増えます（{{ lbl(x.rows[0]) }} 年{{ x.rows[0].y|yen }}円、{{ lbl(x.rows[-1]) }} 年{{ x.rows[-1].y|yen }}円）。{% endif %}</p>{% endfor %}
+  {% if oo|length > 1 %}<p class="ecojump">{% for x in oo %}<a href="#{{ x.g.id }}">{{ x.g.name }}</a>{% endfor %}</p>{% endif %}
+</section>
+
+{% for x in oo %}
+<section class="yosan saizu ookisa" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">容量{{ x.step }}Lごと・単価{{ x.rate }}円/kWh・小さい容量より安い幅に色</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>容量</th><th class="r">年間電気代（中央値）</th><th class="r">ひとつ小さい容量との差</th><th>電気代が最も少ない機種</th><th>総額1位の機種</th></tr></thead>
+    <tbody>
+    {% for r in x.rows %}
+    <tr{% if r.d is not none and r.d < 0 %} class="ytop"{% endif %}>
+      <td class="name"><b>{{ lbl(r) }}</b> <span class="note">{{ r.n }}機種{% if r.n_direct %}（直冷式{{ r.n_direct }}）{% endif %}</span></td>
+      <td class="r" data-l="年間電気代（中央値）"><b>{{ r.y|yen }}円</b><br><span class="note">月 {{ r.m|yen }}円{% if r.per100 %}・100Lあたり 年{{ r.per100|yen }}円{% endif %}</span></td>
+      <td class="r" data-l="小さい容量との差">{% if r.d is none %}—{% else %}<b>{{ '+' if r.d >= 0 else '−' }}{{ r.d|abs|yen }}円</b>{% endif %}</td>
+      <td class="ebest" data-l="電気代が最も少ない機種"><a href="{{ x.g.id }}/models/{{ r.mn.slug }}.html">{{ r.mn.model }}</a><br><span class="note"><span>{{ r.mn.maker }}</span>・<span>{{ r.mn[x.g.class_field]|round|int }}L</span>・<span>年 {{ r.mn_y|yen }}円</span></span></td>
+      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ x.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>総額 {{ r.best.total|yen }}円</span>・<span><a href="{{ x.g.id }}/class/{{ r.best_rank[0].id }}.html">{{ r.best_rank[0].label.split('（')[0] }}</a>の{{ r.best_rank[1] }}位</span>{% if r.price %}・<span>本体の中央値 {{ r.price|yen }}円</span>{% endif %}</span>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">年間電気代＝年間消費電力量×単価の、容量の幅ごとの中央値（価格のない機種も含む。{{ omin }}機種以上の幅だけ）。100Lあたり＝中央値の電力量÷中央値の容量。年間消費電力量は「省エネ性能カタログ」と省エネ型製品情報サイト（資源エネルギー庁）の登録データ（JISの測定方法）で、掲載年の違う機種も含みます。総額＝本体最安値（Yahoo!ショッピング、送料は含まない）＋電気代の初期値の年数分（<a href="about.html">計算方法</a>）。{% if saizu %}区分ごとの総額1位どうしは<a href="{{ root }}{{ saizu }}">サイズと総額</a>、{% endif %}{% if reizo_month %}冷蔵庫の1か月・1日は<a href="{{ root }}{{ reizo_month }}">冷蔵庫の1か月の電気代</a>、{% endif %}{% if houshiki %}直冷式・間冷式の違いは<a href="{{ root }}{{ houshiki }}">方式で変わる電気代</a>で。{% endif %}</p>
+{% endblock %}
