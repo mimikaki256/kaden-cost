@@ -100,6 +100,9 @@ NENBETSU_MAX = 20
 # 電気代の計算のページ（消費電力 W×時間、年間消費電力量 kWh から。static/denkidai_calc.js）。
 # 年間消費電力量は、同じ区分の載っている機種（価格のない機種も）の中で少ないほうから何%かも出す
 KEISAN = "denkidai-keisan.html"
+# エアコンの冷房と暖房の電気代のページ（期間消費電力量の内訳 cool_kwh・heat_kwh から）。区分ごとの中央値と、
+# 冷房だけに使うとき（本体最安値＋冷房の電気代×使用年数）の総額1位
+REIBOU = "reibou-danbou.html"
 KEISAN_MIN = 10  # 載っている機種がこれ以上の区分だけ選べるようにする
 # 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
@@ -1041,6 +1044,42 @@ def nenbetsu_data(per_genre, max_years=NENBETSU_MAX):
     return {"genres": out, "n": n, "n_change": n_change, "max": max_years}
 
 
+def reibou_data(per_genre):
+    """エアコンの冷房と暖房のページ用：載っている機種（価格のない機種も）で冷房・暖房の内訳がある機種が KEISAN_MIN 以上の区分ごとに、
+    冷房・暖房の期間消費電力量の中央値と、暖房÷冷房の中央値。価格のある機種が GUIDE_MIN 以上なら、総額1位と
+    冷房だけに使うときの総額1位（同じ総額なら初期値の順位が上の機種）"""
+    for g, classes in per_genre:
+        if g.id != "aircon":
+            continue
+        rate, years = energy_of(g)["price"], g["default_years"]
+        rows, ratios = [], []
+        for c in classes:
+            ms = [m for m in c["ranked"] + c["unpriced"] if m.get("cool_kwh") and m.get("heat_kwh")]
+            if len(ms) < KEISAN_MIN:
+                continue
+            rs = [m["heat_kwh"] / m["cool_kwh"] for m in ms]
+            ratios += rs
+            row = {"c": c, "n": len(ms), "cool": statistics.median(m["cool_kwh"] for m in ms) * rate,
+                   "heat": statistics.median(m["heat_kwh"] for m in ms) * rate, "ratio": statistics.median(rs),
+                   "best": None, "cbest": None}
+            r = [m for m in c["ranked"] if m.get("cool_kwh")]
+            if len(c["ranked"]) >= GUIDE_MIN and r:
+                row["best"] = c["ranked"][0]
+                _, cb = min(enumerate(r), key=lambda t: (t[1]["latest"]["price"] + t[1]["cool_kwh"] * rate * years, t[0]))
+                row["cbest"] = cb
+                row["same"] = cb is row["best"]
+                row["ctot"] = cb["latest"]["price"] + cb["cool_kwh"] * rate * years
+                row["btot_c"] = (row["best"]["latest"]["price"] + row["best"]["cool_kwh"] * rate * years
+                                 if row["best"].get("cool_kwh") else None)
+            rows.append(row)
+        if len(rows) < 2:
+            return None
+        return {"g": g, "rows": rows, "years": years, "ratio": statistics.median(ratios), "n": len(ratios),
+                "n_diff": sum(1 for x in rows if x["cbest"] and not x["same"]),
+                "n_best": sum(1 for x in rows if x["cbest"])}
+    return None
+
+
 def _quantile(xs, p):
     """並べ替え済みの xs の p（0〜1）の分位点（直線で補う。static/denkidai_calc.js がこの21点から何%かを出す）"""
     i = p * (len(xs) - 1)
@@ -1421,6 +1460,7 @@ def build(genres_dir=None, out=None, only=None):
                 "saizu": SAIZU if genres else None,
                 "nenbetsu": NENBETSU if genres else None,
                 "keisan": KEISAN if genres else None,
+                "reibou": REIBOU if any(g.id == "aircon" for g in genres) else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
                    for sp in SET_PAGES},
                 "tools": TOOLS,
@@ -1894,6 +1934,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[KEISAN] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["keisan"] = None
+    # エアコンの冷房と暖房の電気代（エアコンのジャンルがあり、内訳のある区分が2つ以上のときだけ）
+    rb = reibou_data(per_genre)
+    if rb:
+        write(REIBOU, "reibou.html", root="", rb=rb, rate=DEFAULT_RATE,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("エアコンの冷房と暖房の電気代", REIBOU)])])
+        urls.append(REIBOU)
+        lastmod[REIBOU] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["reibou"] = None
     # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
     write(TOOLS, "tools.html", root="", tl=True,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])

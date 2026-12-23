@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}エアコンの電気代 冷房と暖房はどっちが高い？ 畳数別の年間の電気代｜{{ site.site_name }}{% endblock %}
+{% block description %}エアコンの冷房と暖房の年間の電気代を、冷房能力（畳数）別に{{ rb.n }}機種の中央値で比較。暖房は冷房の約{{ '%.1f'|format(rb.ratio) }}倍。冷房だけに使うときの総額1位も（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › エアコンの冷房と暖房の電気代</p>
+<section class="lead">
+  <h1>エアコンの電気代、冷房と暖房はどっちが高い？</h1>
+  <p>JISの条件の期間消費電力量では、暖房の電気代は冷房の<strong>約{{ '%.1f'|format(rb.ratio) }}倍</strong>（{{ rb.n }}機種の中央値）。暖房をほかの器具でまかなって冷房だけに使うなら、{{ rb.n_best }}区分のうち<strong>{{ rb.n_diff }}区分</strong>で総額1位が替わります（{{ updated }}時点）。</p>
+</section>
+
+<section class="yosan saizu" id="aircon">
+  <h2><a href="{{ rb.g.id }}/index.html">{{ rb.g.name }}</a><span class="count">年＝1年分の電気代・総額は使用年数の目安 {{ rb.years }}年</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>冷房能力</th><th class="r">冷房</th><th class="r">暖房</th><th>総額1位（冷房＋暖房）</th><th>冷房だけに使うときの総額1位</th></tr></thead>
+    <tbody>
+    {% for r in rb.rows %}
+    <tr{% if r.cbest and not r.same %} class="ytop"{% endif %}>
+      <td class="name">{% if r.best %}<a href="{{ rb.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種・暖房は冷房の{{ '%.1f'|format(r.ratio) }}倍</span></td>
+      <td class="r" data-l="冷房（中央値）">年 {{ r.cool|yen }}円</td>
+      <td class="r" data-l="暖房（中央値）"><b>年 {{ r.heat|yen }}円</b></td>
+      <td data-l="総額1位（冷房＋暖房）">{% if r.best %}<a href="{{ rb.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note">総額 {{ r.best.total|yen }}円{% if r.btot_c is not none %}・冷房だけなら {{ r.btot_c|yen }}円{% endif %}</span>{% else %}—{% endif %}</td>
+      <td data-l="冷房だけの1位">{% if r.cbest %}{% if r.same %}同じ機種{% else %}<a href="{{ rb.g.id }}/models/{{ r.cbest.slug }}.html">{{ r.cbest.model }}</a><br><span class="note"><span>本体 {{ r.cbest.latest.price|yen }}円</span>・<span>総額 {{ r.ctot|yen }}円</span></span>{% endif %}{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<p class="note">冷房・暖房は、省エネ型製品情報サイト（資源エネルギー庁）に登録された JIS の条件による期間消費電力量（載っている機種の中央値。地域や部屋、使い方で変わります）×電気料金単価{{ rate }}円/kWh。冷房だけの総額は本体最安値（Yahoo!ショッピング、送料は含まない）＋冷房の電気代×{{ rb.years }}年（<a href="about.html">計算方法</a>）。{% if heating %}暖房をどの器具でまかなうかは<a href="{{ root }}{{ heating }}">暖房の燃料代くらべ</a>で。{% endif %}</p>
+{% endblock %}
