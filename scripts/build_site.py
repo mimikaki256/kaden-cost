@@ -4205,9 +4205,13 @@ def build(genres_dir=None, out=None, only=None):
                 # 同じ区分のほかのメーカー（ページがあればそこへ、なければメーカー別のページの #区分）と、同じメーカーのほかの区分
                 o_mk = sorted(((o, len(oxs), o["mc"].get(c["id"]) or f"{o['slug']}.html#{c['id']}")
                                for o in makers if o is not x for cc, oxs in o["classes"] if cc is c), key=lambda t: -t[1])
-                o_cls = [(cc, len(cxs), x["mc"].get(cc["id"]) or f"{x['slug']}.html#{cc['id']}") for cc, cxs in x["classes"]]
-                mcname = f"{x['name']}の{c['label']}の{g['name']}"
-                write(mcpath, "maker_class.html", **gctx, mk=x, c=c, xs=xs, o_mk=o_mk, o_cls=o_cls, root="../../", groot="../",
+                # 区分の名前。LED電球のように label が長く where（口金）と short のある区分は「E26 60W形相当」に
+                def cname(cc):
+                    return f"{cc['where']['value']} {cc['short']}" if cc.get("short") and (cc.get("where") or {}).get("value") else cc["label"]
+                o_cls = [(cc, len(cxs), x["mc"].get(cc["id"]) or f"{x['slug']}.html#{cc['id']}", cname(cc)) for cc, cxs in x["classes"]]
+                cl = cname(c)
+                mcname = f"{x['name']}の{cl}の{g['name']}"
+                write(mcpath, "maker_class.html", **gctx, mk=x, c=c, cl=cl, xs=xs, o_mk=o_mk, o_cls=o_cls, root="../../", groot="../",
                       ld=[breadcrumb_ld(base, [top, gcrumb, mkcrumb, (f"{x['name']}の{g['name']}", f"{gid}/maker/{x['slug']}.html"),
                                                (mcname, mcpath)]),
                           itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{mcname} 総額の安い順")])

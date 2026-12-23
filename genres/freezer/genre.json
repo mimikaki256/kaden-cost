@@ -1,5 +1,6 @@
 {
   "order": 4,
+  "maker_class_min": 10,
   "popular_category": 26256,
   "name": "冷凍庫",
   "related": ["reizouko"],
