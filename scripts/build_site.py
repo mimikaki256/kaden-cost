@@ -204,6 +204,12 @@ TEION_MIN = 3
 OOKISA = "ookisa-denkidai.html"
 OOKISA_GENRES = (("reizouko", 50), ("freezer", 50))
 OOKISA_MIN = 5
+# 省エネ基準を満たす機種と満たさない機種のページ：一括CSVの「省エネ基準達成率」（fill_fields の achieve）が100%以上か未満かで、
+# 区分ごとに分ける。目標年度は一括CSVの「省エネラベリング制度・目標年度」（ジャンルの全行で同じ。2026-12 の CSV で確認）
+KIJUN = "kijun-tassei.html"
+KIJUN_YEAR = {"aircon": 2027, "tv": 2026, "reizouko": 2021, "freezer": 2021, "ecocute": 2025, "light": 2020,
+              "bulb": 2027, "rice": 2008, "microwave": 2008, "toilet": 2012}
+KIJUN_MIN = 3  # 満たす・満たさないの両方に、載っている機種がこれ以上ある区分だけ
 # 冷凍室の大きさと電気代のページ：冷蔵庫の容量の区分ごとに、冷凍室の容量（一括CSVの fill_fields）を REITOU_STEP L ごとの幅に分け、
 # 載っている機種（価格のない機種も）が REITOU_MIN 以上の幅が2つ以上ある区分だけ
 REITOU = "reitoushitsu.html"
@@ -1957,6 +1963,58 @@ def reitou_data(per_genre):
     return None
 
 
+def kijun_data(per_genre):
+    """省エネ基準を満たす機種と満たさない機種のページ用：achieve の列があるジャンル（KIJUN_YEAR）の区分ごとに、
+    載っている機種（価格のない機種も）を達成率100%以上・未満に分け、年間の費用の中央値（初期値の単価）、
+    価格のある機種が GUIDE_MIN 以上なら本体最安値の中央値とその中の総額1位（区分の順位も）。両方に KIJUN_MIN 以上ある区分だけ"""
+    def ach(m):
+        try:
+            return float(m.get("achieve"))
+        except (TypeError, ValueError):
+            return None
+
+    out = []
+    for g, classes in per_genre:
+        if g.id not in KIJUN_YEAR or g.get("usage"):
+            continue
+        rate = energy_of(g)["price"]
+        rows = []
+        for c in classes:
+            rank = dict((m["slug"], i + 1) for i, m in enumerate(c["ranked"]))
+            ms = [m for m in c["ranked"] + c["unpriced"] if ach(m) is not None and m.get("annual_kwh")]
+            grp = [[m for m in ms if ach(m) >= 100], [m for m in ms if ach(m) < 100]]
+            if min(len(x) for x in grp) < KIJUN_MIN:
+                continue
+            parts = []
+            for x in grp:
+                priced = [m for m in x if m["slug"] in rank]
+                ok = len(priced) >= GUIDE_MIN
+                best = min(priced, key=lambda m: m["total"]) if ok else None
+                parts.append({"n": len(x), "np": len(priced), "y": statistics.median(m["annual_kwh"] for m in x) * rate,
+                              "price": statistics.median(m["latest"]["price"] for m in priced) if ok else None,
+                              "best": best, "rk": rank[best["slug"]] if best else None,
+                              "ach": statistics.median(ach(m) for m in x)})
+            top = c["ranked"][0] if c["ranked"] else None
+            name = c["label"] if "地用" in c["label"] else c["label"].split("（")[0]  # エコキュートは一般地用・寒冷地用を残す
+            rows.append({"c": c, "name": name, "ok": parts[0], "ng": parts[1], "d": parts[1]["y"] - parts[0]["y"],
+                         "top": top, "top_ok": top is not None and (ach(top) or 0) >= 100,
+                         "dp": parts[0]["price"] - parts[1]["price"] if parts[0]["price"] and parts[1]["price"] else None})
+        if not rows:
+            continue
+        # 要約は機種の多い区分（上限のない「〜以上」の区分は使わない）
+        lead = max([r for r in rows if "以上" not in r["c"]["label"]] or rows, key=lambda r: r["ok"]["n"] + r["ng"]["n"])
+        out.append({"g": g, "rows": rows, "rate": rate, "year": KIJUN_YEAR[g.id], "years": g["default_years"], "lead": lead,
+                    "n_top": sum(1 for r in rows if r["top"]), "n_top_ok": sum(1 for r in rows if r["top_ok"]),
+                    "n_ok": sum(r["ok"]["n"] for r in rows), "n_ng": sum(r["ng"]["n"] for r in rows),
+                    "cw": energy_of(g)["cost"], "unit": energy_of(g)["price_unit"]})
+    if not out:
+        return None
+    order = list(KIJUN_YEAR)
+    out.sort(key=lambda x: order.index(x["g"].id))
+    return {"genres": out, "n_top": sum(x["n_top"] for x in out), "n_top_ok": sum(x["n_top_ok"] for x in out),
+            "n": sum(x["n_ok"] + x["n_ng"] for x in out), "min": KIJUN_MIN}
+
+
 def doramu_data(per_genre):
     """ドラム式と縦型の洗濯機のページ用：DORAMU_BANDS の容量の幅ごとに、縦型・ドラム式それぞれの載っている機種（価格のない機種も）の
     1回の電気代・水道代（初期値の単価）の中央値、年間（初期値の回数）、乾燥まで使う1回の電気代の中央値（公表のある機種）、
@@ -2809,6 +2867,7 @@ def build(genres_dir=None, out=None, only=None):
                 "ookisa": OOKISA if any(g.id in dict(OOKISA_GENRES) for g in genres) else None,
                 "teion": TEION if any(g.id == "aircon" for g in genres) else None,
                 "reitou": REITOU if any(g.id == "reizouko" for g in genres) else None,
+                "kijun": KIJUN if any(g.id in KIJUN_YEAR for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
@@ -3686,6 +3745,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[REITOU] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["reitou"] = None
+    # 省エネ基準を満たす機種と満たさない機種（達成率100%以上・未満の区分ごとの電気代と総額1位）
+    kj = kijun_data(per_genre)
+    if kj:
+        write(KIJUN, "kijun.html", root="", kj=kj,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("省エネ基準と電気代", KIJUN)])])
+        urls.append(KIJUN)
+        lastmod[KIJUN] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["kijun"] = None
     # 元が取れる年数の計算（選べる電気のジャンルが2つ以上あるときだけ）
     mt = moto_data(per_genre, DEFAULT_RATE)
     if mt:

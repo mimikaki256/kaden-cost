@@ -159,7 +159,7 @@
       "cooling": "冷却方式",
       "doors": "付加機能・ドア数"
     },
-    "fill_fields": { "inverter": "付加機能・インバータ-制御" },
+    "fill_fields": { "achieve": "省エネラベリング制度・省エネ基準達成率(%)", "inverter": "付加機能・インバータ-制御" },
     "value_map": { "inverter": { "○": "あり", "-": "なし" } }
   },
   "series": [

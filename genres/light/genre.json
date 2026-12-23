@@ -77,7 +77,7 @@
       "toning": "特性・調色機能"
     },
     "annual_kwh_from_watts": {"watts": "watt", "hours": 2000},
-    "fill_fields": {"ra": "特性・Ra"}
+    "fill_fields": { "achieve": "省エネラベリング制度・省エネ基準達成率(%)","ra": "特性・Ra"}
   },
   "guide_table": {
     "title": "畳数の表示と明るさ（lm）の範囲",

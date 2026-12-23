@@ -250,7 +250,7 @@
       "apf": "省エネラベリング制度・APF(通年エネルギー消費効率)",
       "cold_region": "寒冷地仕様"
     },
-    "fill_fields": { "heat_low_kw": "暖房・暖房低温能力(外気2℃)(kW)" }
+    "fill_fields": { "achieve": "省エネラベリング制度・省エネ基準達成率(%)", "heat_low_kw": "暖房・暖房低温能力(外気2℃)(kW)" }
   },
   "series": [
     {"id": "shirokumakun", "name": "白くまくん", "maker": "日立", "match": ["白くまくん"]},

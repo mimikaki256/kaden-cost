@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% set x0 = kj.genres[0] %}{% set l0 = x0.lead %}
+{% block title %}省エネ基準を満たす家電は電気代がいくら安い？ 達成率100%以上と未満の総額比較｜{{ site.site_name }}{% endblock %}
+{% block description %}{% for x in kj.genres[:3] %}{{ x.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}など{{ kj.n|yen }}機種を、省エネ基準の達成率100%以上と未満に分けて、区分ごとの年間電気代・本体価格の中央値と総額1位を比べます。{{ x0.g.name }}（{{ l0.name }}）は年{{ l0.d|abs|yen }}円の差（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 省エネ基準と電気代</p>
+<section class="lead">
+  <h1>省エネ基準を満たす家電は、電気代がいくら安い？</h1>
+  <p>{{ x0.g.name }}（{{ l0.name }}）の電気代の中央値は、基準を満たす機種で<strong>年{{ l0.ok.y|yen }}円</strong>、満たさない機種で<strong>年{{ l0.ng.y|yen }}円</strong>{% if l0.dp %}（本体の中央値は満たす機種が{{ '+' if l0.dp >= 0 else '−' }}{{ l0.dp|abs|yen }}円）{% endif %}。{{ kj.n_top }}区分のうち{{ kj.n_top_ok }}区分で、総額1位は基準を満たす機種。</p>
+</section>
+
+{% for x in kj.genres %}
+<section class="yosan saizu rzmonth benza kijun" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">{{ x.year }}年度の基準・単価{{ x.rate }}{{ x.unit }}</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>{{ x.g.class_name }}・基準</th><th class="r">{{ x.cw }}</th><th class="r">満たす機種との差</th><th class="r">本体価格</th><th>その中の総額1位</th></tr></thead>
+    {% for r in x.rows %}
+    <tbody id="{{ x.g.id }}-{{ r.c.id }}">
+    {% for key, lab in (("ok", "満たす"), ("ng", "満たさない")) %}{% set p = r[key] %}
+    <tr>
+      <td class="name">{% if r.c.ranked %}<a href="{{ x.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.name }}</b></a>{% else %}<b>{{ r.name }}</b>{% endif %}・<b>{{ lab }}</b> <span class="note">{{ p.n }}機種・達成率{{ p.ach|round|int }}%</span></td>
+      <td class="r" data-l="{{ x.cw }}"><b>年{{ p.y|yen }}円</b><br><span class="note">月 {{ (p.y / 12)|yen }}円</span></td>
+      <td class="r" data-l="満たす機種との差">{% if key == "ok" %}—{% else %}{{ '+' if r.d >= 0 else '−' }}{{ r.d|abs|yen }}円{% endif %}</td>
+      <td class="r" data-l="本体価格">{% if p.price %}{{ p.price|yen }}円<br><span class="note">中央値・{{ p.np }}機種</span>{% else %}—{% if p.np %}<br><span class="note">価格のある機種{{ p.np }}</span>{% endif %}{% endif %}</td>
+      <td class="ebest" data-l="その中の総額1位">{% if p.best %}<a href="{{ x.g.id }}/models/{{ p.best.slug }}.html"><span class="mk">{{ p.best.maker }}</span> {{ p.best.model }}</a><br><span class="note"><span>{{ x.years }}年総額 {{ p.best.total|yen }}円</span>・<span>{% if p.rk == 1 %}区分の1位{% else %}区分の{{ p.rk }}位{% endif %}</span></span>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">省エネ基準達成率・年間消費電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（目標年度は家電ごとに表の見出しのとおり）で、価格のない機種も含む中央値です（満たす・満たさないの両方に{{ kj.min }}機種以上ある区分だけ）。総額は本体最安値（Yahoo!ショッピング、送料は含まない）＋電気代×使用年数（<a href="about.html">計算方法</a>）。{% if hoshi %}星の数との関係は<a href="{{ root }}{{ hoshi }}">省エネの星と総額</a>、{% endif %}{% if apf %}APFは<a href="{{ root }}{{ apf }}">APFで変わる電気代</a>へ。{% endif %}</p>
+{% endblock %}

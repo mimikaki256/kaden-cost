@@ -191,7 +191,7 @@
       "doors": "機能・ドア数"
     },
     "fill_nickname": true,
-    "fill_fields": {
+    "fill_fields": { "achieve": "省エネラベリング制度・省エネ基準達成率(%)",
       "doors": "機能・ドア数",
       "fridge_l": "定格内容積(L)・冷蔵室",
       "freezer_l": "定格内容積(L)・冷凍室計",
