@@ -90,6 +90,10 @@ NINKI_G = "ninki.html"  # ジャンル別の人気のページ（<ジャンル>/
 SAIZU = "saizu-sougaku.html"
 # 数値の範囲（min）がない区分のジャンルで、大きさの順に並べる区分の id（照明の「小型」は〜8畳のうち暗いもの＝6畳用の下限未満）
 SAIZU_ORDER = {"washer": ("v7", "v9", "v10"), "light": ("small", "j8", "j10", "j12", "j14", "j16")}
+# 電気代の計算のページ（消費電力 W×時間、年間消費電力量 kWh から。static/denkidai_calc.js）。
+# 年間消費電力量は、同じ区分の載っている機種（価格のない機種も）の中で少ないほうから何%かも出す
+KEISAN = "denkidai-keisan.html"
+KEISAN_MIN = 10  # 載っている機種がこれ以上の区分だけ選べるようにする
 # 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
 TOOLS = "kaisetsu.html"
@@ -961,6 +965,42 @@ def saizu_data(per_genre):
             "median": statistics.median(steps)}
 
 
+def _quantile(xs, p):
+    """並べ替え済みの xs の p（0〜1）の分位点（直線で補う。static/denkidai_calc.js がこの21点から何%かを出す）"""
+    i = p * (len(xs) - 1)
+    lo = int(i)
+    return xs[lo] if lo + 1 >= len(xs) else xs[lo] + (xs[lo + 1] - xs[lo]) * (i - lo)
+
+
+def keisan_data(per_genre):
+    """電気代の計算のページ用：回数で決まるジャンルとガスのジャンルを除き、載っている機種が KEISAN_MIN 以上の区分ごとに、
+    年間消費電力量の5%きざみの分位点（21点）。初めに選んでおく区分は家じゅうの電気代と同じ（価格のある機種が最も多い区分）"""
+    out = []
+    for g, classes in per_genre:
+        if energy_of(g)["gas"] or g.get("usage"):
+            continue
+        cs = []
+        for c in classes:
+            ks = sorted(m["annual_kwh"] for m in c["ranked"] + c["unpriced"] if m.get("annual_kwh"))
+            if len(ks) < KEISAN_MIN:
+                continue
+            cs.append({"id": c["id"], "l": c["label"] + (f"（{c['fit']}）" if c.get("fit") else ""), "n": len(ks),
+                       "p": len(c["ranked"]), "q": [round(_quantile(ks, i / 20), 1) for i in range(21)],
+                       "u": f"{g.id}/class/{c['id']}.html" if c["ranked"] else None,
+                       "cap": c.get("max", 0) < 9999 and "以上" not in c["label"]})
+        if not cs:
+            continue
+        capped = [i for i, x in enumerate(cs) if x["cap"]] or range(len(cs))
+        d = max(capped, key=lambda i: (cs[i]["p"], cs[i]["n"]))
+        out.append({"id": g.id, "n": g["name"], "k": g.get("kwh_label") or "年間消費電力量", "d": d,
+                    "c": [{k: v for k, v in x.items() if k not in ("cap", "p")} for x in cs]})
+    if len(out) < 2:
+        return None
+    first = out[0]["c"][out[0]["d"]]
+    return {"genres": out, "first": out[0], "fc": first, "n_models": sum(x["n"] for g in out for x in g["c"]),
+            "js": json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
+
+
 def set_data(per_genre, pairs):
     """一人暮らしの家電4点のページ（static/kaden_set.js）用：ジャンルごとの全区分の、単価・年数・回数を変えても
     総額1位・本体最安になりうる機種（本体価格・電力量・水量のどれかで勝る機種）だけ。初期値で計算した総額1位・本体最安も付ける"""
@@ -1277,6 +1317,7 @@ def build(genres_dir=None, out=None, only=None):
                 "ninki": NINKI if genres else None,
                 "hoshi": HOSHI if genres else None,
                 "saizu": SAIZU if genres else None,
+                "keisan": KEISAN if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
                    for sp in SET_PAGES},
                 "tools": TOOLS,
@@ -1708,6 +1749,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[SAIZU] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["saizu"] = None
+    # 電気代の計算（W×時間はいつも出せるが、年間消費電力量の区分が2ジャンル以上あるときだけ作る）
+    ks = keisan_data(per_genre)
+    if ks:
+        write(KEISAN, "keisan.html", root="", ks=ks, rate=DEFAULT_RATE,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("電気代の計算", KEISAN)])])
+        urls.append(KEISAN)
+        lastmod[KEISAN] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["keisan"] = None
     # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
     write(TOOLS, "tools.html", root="", tl=True,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])

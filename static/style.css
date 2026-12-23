@@ -845,3 +845,9 @@ table.rank td.name .nmp { display: none; }
 .pricebox p.mcmp button:hover { border-color: var(--brand); color: var(--brand); }
 .pricebox p.mcmp button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
 .pricebox p.mcmp a { font-weight: 700; }
+/* 電気代の計算のページ（keisan.html） */
+.lead .dk-rate input { width: 4.2em; font: inherit; font-weight: 700; text-align: right; padding: 3px 7px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); }
+.dkcalc .formula select { font: inherit; font-size: 15px; height: 36px; padding: 2px 8px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); max-width: 100%; }
+.dkcalc .formula .term { white-space: normal; }
+.dkcalc table.dkres { max-width: 520px; }
+.dkcalc #dk-pos { margin: 12px 0 4px; }

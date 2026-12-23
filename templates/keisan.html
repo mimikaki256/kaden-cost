@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set w0, h0 = 100, 8 %}{% set f = ks.first %}{% set c0 = ks.fc %}
+{% block title %}家電の電気代の計算｜消費電力（W）・年間消費電力量（kWh）から1日・1か月・1年の電気代｜{{ site.site_name }}{% endblock %}
+{% block description %}消費電力（W）と使う時間、または年間消費電力量（kWh/年）を入れると、1時間・1日・1か月・1年の電気代を計算します。年間消費電力量は、同じ大きさの{{ ks.genres|map(attribute='n')|join('・') }}の中で少ないほうから何%かもわかります。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 電気代の計算</p>
+<section class="lead">
+  <h1>家電の電気代を計算する</h1>
+  <p>消費電力（W）か年間消費電力量（kWh/年）を入れると、電気代を計算します。単価は<label class="dk-rate"><input type="number" id="dk-rate" value="{{ rate }}" min="1" max="100" step="0.1" inputmode="decimal" aria-label="電気料金単価"> 円/kWh</label>（ほかのページと共通）。</p>
+</section>
+
+<section class="dkcalc" id="watt">
+  <h2>消費電力（W）から</h2>
+  <div class="formula">
+    <form class="eq" onsubmit="return false">
+      <label class="term"><input type="number" id="dk-w" value="{{ w0 }}" min="0" max="10000" step="1" inputmode="decimal" aria-label="消費電力"> W</label><span class="op">×</span>
+      <label class="term"><input type="number" id="dk-h" value="{{ h0 }}" min="0" max="24" step="0.1" inputmode="decimal" aria-label="1日に使う時間"> 時間/日</label>
+    </form>
+  </div>
+  {% set kd = w0 * h0 / 1000 %}
+  <table class="rank dkres">
+    <thead><tr><th>期間</th><th class="r">電力量</th><th class="r">電気代</th></tr></thead>
+    <tbody>
+    {% for lbl, n in [("1時間", 0), ("1日", 1), ("1か月（30日）", 30), ("1年（365日）", 365)] %}
+    {% set kwh = (w0 / 1000) if n == 0 else kd * n %}
+    <tr data-n="{{ n }}"><td>{{ lbl }}</td><td class="r dk-k">{{ '{:,.2f}'.format(kwh) if kwh < 10 else '{:,.1f}'.format(kwh) }}kWh</td><td class="r dk-y"><b>{{ '{:,.1f}'.format(kwh * rate) if kwh * rate < 100 else (kwh * rate)|yen }}円</b></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">冷蔵庫・エアコン・ヒーターなど入り切りする家電は、表示のW（最大の消費電力）で計算すると実際より高くなります。年間消費電力量がわかる家電は下で計算してください。</p>
+</section>
+
+<section class="dkcalc" id="kwh">
+  <h2>年間消費電力量（kWh/年）から</h2>
+  <div class="formula">
+    <form class="eq" onsubmit="return false">
+      <label class="term"><select id="dk-g" aria-label="家電の種類">{% for g in ks.genres %}<option value="{{ loop.index0 }}"{% if loop.first %} selected{% endif %}>{{ g.n }}</option>{% endfor %}</select></label>
+      <label class="term"><select id="dk-c" aria-label="大きさ">{% for c in f.c %}<option value="{{ loop.index0 }}"{% if loop.index0 == f.d %} selected{% endif %}>{{ c.l }}</option>{% endfor %}</select></label>
+      <label class="term"><input type="number" id="dk-kwh" value="{{ c0.q[10]|round|int }}" min="0" max="100000" step="1" inputmode="decimal" aria-label="年間消費電力量"> kWh/年</label>
+    </form>
+  </div>
+  <table class="rank dkres" id="dk-cmp">
+    <thead><tr><th>年間消費電力量</th><th class="r">年</th><th class="r">月</th></tr></thead>
+    <tbody>
+    {% for lbl, v in [("入れた値", c0.q[10]|round|int), ("同じ大きさの真ん中", c0.q[10]), ("いちばん少ない機種", c0.q[0])] %}
+    <tr><td>{{ lbl }}<span class="note"> {{ '{:,}'.format(v|round|int) }}kWh</span></td><td class="r"><b>{{ (v * rate)|yen }}円</b></td><td class="r">{{ (v * rate / 12)|yen }}円</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p id="dk-pos">同じ大きさの{{ f.n }}{{ c0.n }}機種の中で、少ないほうから<strong>約50%</strong>です。</p>
+  <p class="note" id="dk-links"><a class="dk-cls" href="{{ c0.u or (f.id ~ '/index.html') }}"{% if not c0.u %} hidden{% endif %}>{{ f.n }} {{ c0.l }}の総額ランキング</a>　{% if kaikae %}<a href="{{ kaikae }}">買い替えると電気代はいくら変わるか</a>{% endif %}</p>
+  <p class="note">年間消費電力量は、省エネラベル・カタログの値（エアコンは期間消費電力量、照明・LED電球は消費電力×年2,000時間）。比べる機種は、このサイトに載っている機種（国の省エネ型製品情報サイトの登録データ、{{ updated }}時点）で、%は5%きざみの値から補った目安です。</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.DKC = {{ ks.js|safe }};</script>
+<script src="{{ root }}static/denkidai_calc.js?v={{ asset_v }}"></script>
+{% endblock %}
