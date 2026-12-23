@@ -305,6 +305,12 @@ HEYA_L_T = 8  # 初めに入れておく畳数
 # （アイリスオーヤマ公式の家族の人数と庫内容量のめやす）の行の容量の範囲に入る機種を総額の安い順に並べる
 NINZU_R = "ninzu-denshirenji.html"
 NINZU_R_N = 2  # 初めに入れておく人数
+# お茶碗の杯数から炊飯器を選ぶページ（static/ninzu_rice.js）：1回に炊くお茶碗の杯数を選ぶと、genre.json の rice の guide_table の lead
+# （パナソニック公式「0.5合がお茶碗約1杯分」）で合に直し、炊飯容量（L を RICE_GOU_L で1合として合に直した値）が足りる機種を総額の安い順に
+NINZU_RICE = "ninzu-suihanki.html"
+NINZU_RICE_HAI = 6  # 初めに入れておく杯数（3合）
+NINZU_RICE_MAX = 20  # 選べる杯数の上限（10合＝1升）
+RICE_GOU_L = 0.18  # 1合の容量 L（メーカーの仕様表の 0.54L＝3合・1.0L＝5.5合・1.8L＝1升）。合に直した値を JS に渡す
 # 今の家電の電気代を型番で調べるページ（static/kata.js）：data/kata.json（scripts/make_kata.py が一括CSVの全掲載分から作る）の型番を
 # 欄に触れたときに読み込み、見つかった機種の年間消費電力量と大きさを買い替えの計算欄（static/swap.js）に入れる
 KATA = "kata-denkidai.html"
@@ -1284,6 +1290,47 @@ def ninzu_r_data(per_genre):
     return None
 
 
+def rice_gou(v):
+    """炊飯容量 v L を合に直す（0.5合単位で切り捨て）"""
+    return math.floor(v / RICE_GOU_L * 2 + 1e-6) / 2
+
+
+def ninzu_rice_data(per_genre):
+    """お茶碗の杯数から炊飯器を選ぶページ用：価格のある炊飯器
+    [slug, メーカーの番号, 型番, 炊ける合, 1＝IH式, 本体価格, 年間消費電力量 kWh]。guide_table の lead に「0.5合」がなければ作らない"""
+    for g, classes in per_genre:
+        if g.id != "rice":
+            continue
+        gt = g.get("guide_table") or {}
+        if "0.5合" not in (gt.get("lead") or ""):
+            return None
+        ms = []
+        for c in classes:
+            for m in c["ranked"]:
+                try:
+                    v = float(m.get("capacity_l") or 0)
+                except ValueError:
+                    continue
+                if v > 0:
+                    ms.append({"m": m, "v": rice_gou(v), "ih": 1 if m.get("heating") == "IH式" else 0})
+        if not ms:
+            return None
+        mks = sorted({x["m"]["maker"] for x in ms})
+        num = lambda v: int(v) if isinstance(v, float) and v.is_integer() else v
+        data = [[x["m"]["slug"], mks.index(x["m"]["maker"]), x["m"]["model"], num(x["v"]), x["ih"],
+                 x["m"]["latest"]["price"], num(float(x["m"]["annual_kwh"]))] for x in ms]
+        top = max(x["v"] for x in ms)
+        hai = [k for k in range(1, NINZU_RICE_MAX + 1) if k / 2 <= top]
+        js = {"id": g.id, "y": g["default_years"], "r": DEFAULT_RATE, "mk": mks, "m": data}
+        g0 = NINZU_RICE_HAI / 2
+        xs = sorted((x for x in ms if x["v"] >= g0), key=lambda x: x["m"]["total"])
+        return {"g": g, "n": len(ms), "h0": NINZU_RICE_HAI, "g0": num(g0), "cnt": len(xs), "hai": hai,
+                "first": [{"m": x["m"], "v": num(x["v"]), "ih": x["ih"]} for x in xs[:NINZU_ROWS]],
+                "src": gt.get("source"), "grows": gt.get("rows") or [],
+                "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
+    return None
+
+
 def heya_j_rows(g):
     """dehumidifier の guide_table の行から [(除湿能力の下限 L/日, (木造の下限, 上限), (鉄筋の下限, 上限), 表の能力の文字)]。読めなければ None"""
     out = []
@@ -2084,6 +2131,7 @@ GENRE_EXPLAIN = (
     ("heya_j", "dehumidifier", "部屋の広さから除湿機を選ぶ｜何畳なら何L/日？その能力以上の総額の安い順"),
     ("heya_l", "light", "部屋の広さからシーリングライトを選ぶ｜何畳なら何lm？その明るさ以上の総額の安い順"),
     ("ninzu_r", "microwave", "家族の人数から電子レンジの容量を選ぶ｜何人なら何L？その容量の総額の安い順"),
+    ("ninzu_rice", "rice", "お茶碗の杯数から炊飯器を選ぶ｜何杯なら何合炊き？足りる炊飯器の総額の安い順"),
     ("reizo_month", "reizouko", "冷蔵庫の電気代は1か月いくら？｜容量別の1か月・1日・1年"),
     ("reitou", "reizouko", "冷凍室が大きい冷蔵庫の電気代は高い？｜冷凍室の容量別"),
     ("kaitashi", "reizouko", "冷凍庫を足す？大きい冷蔵庫にする？｜2台と1台の総額"),
@@ -4334,6 +4382,7 @@ def build(genres_dir=None, out=None, only=None):
                 "heya_l": HEYA_L if any(g.id == "light" for g in genres) else None,
                 "ninzu_e": NINZU_E if any(g.id == "ecocute" for g in genres) else None,
                 "ninzu_r": NINZU_R if any(g.id == "microwave" for g in genres) else None,
+                "ninzu_rice": NINZU_RICE if any(g.id == "rice" for g in genres) else None,
                 "tanka": TANKA if genres else None,
                 "kata": KATA if (ROOT / "data" / "kata.json").exists() else None,
                 "ugoki": UGOKI if genres else None,
@@ -5423,6 +5472,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[NINZU_R] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["ninzu_r"] = None
+    # お茶碗の杯数から炊飯器（rice の guide_table の lead に 0.5合＝お茶碗約1杯があり、価格のある炊飯器があるときだけ）
+    nrc = ninzu_rice_data(per_genre)
+    if nrc:
+        write(NINZU_RICE, "ninzu_rice.html", root="", nrc=nrc,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("お茶碗の杯数から炊飯器", NINZU_RICE)])])
+        urls.append(NINZU_RICE)
+        lastmod[NINZU_RICE] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["ninzu_rice"] = None
     # 部屋の広さから除湿機（dehumidifier の guide_table の目安が読めて、価格のある除湿機があるときだけ）
     hj = heya_j_data(per_genre)
     if hj:

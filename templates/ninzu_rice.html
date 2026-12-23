@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% set g = nrc.g %}
+{% macro gou(h) %}{{ (h / 2)|int if h % 2 == 0 else h / 2 }}合{% endmacro %}
+{% block title %}炊飯器は何合炊き？ お茶碗の杯数から選ぶ｜足りる炊飯器の総額の安い順｜{{ site.site_name }}{% endblock %}
+{% block description %}1回に炊くお茶碗の杯数を選ぶと（0.5合＝約1杯）、その合数が炊ける炊飯器を、本体最安値＋{{ g.default_years }}年の電気代の総額の安い順に並べます。IH式・マイコン式でも絞れます（価格のある{{ nrc.n }}機種、{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › お茶碗の杯数から炊飯器</p>
+<section class="lead">
+  <h1>お茶碗の杯数から炊飯器を選ぶ</h1>
+  <p>0.5合がお茶碗約1杯。{{ nrc.h0 }}杯なら<strong>{{ nrc.g0 }}合</strong>炊ける炊飯器が要ります。人数のめやすは{% for x in nrc.grows %}{{ x[0] }}が{{ x[1] }}{% if not loop.last %}、{% endif %}{% endfor %}。</p>
+</section>
+
+<section class="szk" id="ninzu-rice">
+  <div class="sz-sel" hidden>
+    <label>1回に炊く量<select class="nc-h">{% for k in nrc.hai %}<option value="{{ k }}"{% if k == nrc.h0 %} selected{% endif %}>お茶碗{{ k }}杯（{{ gou(k) }}）</option>{% endfor %}</select></label>
+    <label>加熱方式<select class="nc-o"><option value="">すべて</option><option value="1">IH式</option><option value="0">マイコン式など</option></select></label>
+  </div>
+  <p class="sz-cap"><b class="nc-ans">{{ nrc.h0 }}杯なら{{ nrc.g0 }}合以上</b>：<span class="nc-sub">{{ nrc.g0 }}合以上炊ける価格のある{{ nrc.cnt }}機種から、総額の安い順に</span></p>
+  <div class="scroll">
+  <table class="rank rv flip sz-t">
+    <thead><tr><th>機種</th><th class="r">本体最安値</th><th class="r">年間の電気代</th><th class="r">{{ g.default_years }}年総額</th></tr></thead>
+    <tbody class="nc-out">
+    {% for r in nrc.first %}{% set m = r.m %}
+    <tr>
+      <td class="name"><a href="{{ g.id }}/models/{{ m.slug }}.html"><span class="mk"><span class="sz-no">{{ loop.index }}</span> {{ m.maker }}</span> {{ m.model }}</a> <span class="note">{{ r.v }}合・{{ "IH式" if r.ih else "マイコン式など" }}</span></td>
+      <td class="r" data-l="本体最安値">{{ m.latest.price|yen }}円</td>
+      <td class="r" data-l="年間の電気代">{{ m.annual_cost|yen }}円<br><span class="note">月 {{ (m.annual_cost / 12)|yen }}円</span></td>
+      <td class="r" data-l="{{ g.default_years }}年総額"><b>{{ m.total|yen }}円</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note" id="nc-saved" hidden>保存した単価・年数で計算しています（<a href="{{ g.id }}/index.html">炊飯器のページ</a>の計算式の欄で変えられます）。</p>
+  <p class="note">出典：{{ nrc.src }}。炊ける合は炊飯容量（L）を0.18L＝1合で直した値。総額＝本体最安値＋年間消費電力量×電気料金単価×{{ g.default_years }}年（<a href="{{ g.id }}/erabikata.html">炊飯器の選び方</a>・<a href="about.html">計算方法</a>）。</p>
+  <noscript><p class="note">杯数を変えて計算するには JavaScript を有効にしてください。容量別の一覧は<a href="{{ g.id }}/index.html">炊飯器のページ</a>にあります。</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.NINZU_RICE = {{ nrc.js|safe }};</script>
+<script src="{{ root }}static/ninzu_rice.js?v={{ asset_v }}"></script>
+{% endblock %}
