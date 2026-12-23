@@ -54,7 +54,8 @@
     {"id": "maicon-55go", "name": "5.5合炊き前後のマイコン式などの炊飯器", "filter": "heating", "value": "マイコン式など", "classes": ["go55"]}
   ],
   "filters": [
-    { "key": "heating", "all": "加熱方式", "options": { "IH式": "IH式", "マイコン式など": "マイコン式など" }, "nickname": { "IH": "IH式", "ＩＨ": "IH式", "マイコン": "マイコン式など" } }
+    { "key": "heating", "all": "加熱方式", "options": { "IH式": "IH式", "マイコン式など": "マイコン式など" }, "nickname": { "IH": "IH式", "ＩＨ": "IH式", "マイコン": "マイコン式など" } },
+    { "key": "pressure", "all": "圧力（IH）", "options": { "あり": "圧力IH", "なし": "圧力なしIH" }, "nickname": { "圧力": "圧力IH" } }
   ],
   "specs": [
     {
@@ -64,6 +65,7 @@
       "type": "float"
     },
     { "key": "heating", "label": "加熱方式", "unit": "", "type": "str" },
+    { "key": "pressure", "label": "圧力（IH式）", "unit": "", "type": "str" },
     {
       "key": "annual_kwh",
       "label": "年間消費電力量",
