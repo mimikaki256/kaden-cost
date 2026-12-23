@@ -118,6 +118,7 @@ EAKON_COOL_DAYS = 135
 EAKON_HEAT_DAYS = 160
 EAKON_HOURS = 18
 EAKON_SRC = "https://panasonic.jp/aircon/contents/cost_cooling.html"
+REIZOUKO_MONTH = "reizouko-1kagetsu.html"  # 冷蔵庫の1か月の電気代（容量別）
 # 1回あたりの電気代・水道代のページ（回数で決まるジャンル＝genre.json の usage。洗濯機・食洗機・衣類乾燥除湿機）。
 # 載っている機種（価格のない機種も）が IKKAI_MIN 以上の区分ごとに、1回の電気代・水道代の最小・中央値・最大と、総額1位の1回の費用
 IKKAI = "ikkai-denkidai.html"
@@ -1271,6 +1272,42 @@ def eakon_data(per_genre):
     return None
 
 
+def reizo_month_data(per_genre, kaikae=None):
+    """冷蔵庫の1か月の電気代のページ用：載っている機種（価格のない機種も）が KEISAN_MIN 以上の容量の区分ごとに、
+    年間消費電力量の中央値・最も少ない機種の1日・1か月（年÷12）・1年の電気代。価格のある機種が GUIDE_MIN 以上なら総額1位も。
+    data/kaikae.json に古い時期の中央値がある区分は、その1か月の電気代も"""
+    for g, classes in per_genre:
+        if g.id != "reizouko":
+            continue
+        rate = energy_of(g)["price"]
+        old = {}
+        old_years = None
+        for cat in (kaikae or {}).get("categories", []):
+            if cat.get("genre") == "reizouko":
+                old_years = cat.get("old")
+                old = {c["id"]: c["old"]["median"] for c in cat.get("classes", []) if c.get("old")}
+
+        def per(kwh):
+            return {"d": kwh / 365 * rate, "m": kwh / 12 * rate, "y": kwh * rate, "kwh": kwh}
+        rows = []
+        for c in classes:
+            ms = [m for m in c["ranked"] + c["unpriced"] if m.get("annual_kwh")]
+            if len(ms) < KEISAN_MIN:
+                continue
+            row = {"c": c, "n": len(ms), "md": per(statistics.median(m["annual_kwh"] for m in ms)),
+                   "mn": per(min(m["annual_kwh"] for m in ms)), "best": None,
+                   "old": per(old[c["id"]]) if c["id"] in old else None}
+            if len(c["ranked"]) >= GUIDE_MIN:
+                row["best"] = c["ranked"][0]
+                row["bb"] = per(c["ranked"][0]["annual_kwh"])
+            rows.append(row)
+        if len(rows) < 2:
+            return None
+        return {"g": g, "rows": rows, "rate": rate, "n": sum(r["n"] for r in rows),
+                "old_years": old_years if any(r["old"] for r in rows) else None}
+    return None
+
+
 def ikkai_data(per_genre):
     """1回あたりの電気代・水道代のページ用（単価は初期値）。ジャンルごとに区分の行。洗濯機は洗濯乾燥1回の電気代（公表のある機種）も"""
     out = []
@@ -1771,6 +1808,7 @@ def build(genres_dir=None, out=None, only=None):
                 "keisan": KEISAN if genres else None,
                 "reibou": REIBOU if any(g.id == "aircon" for g in genres) else None,
                 "eakon": EAKON if any(g.id == "aircon" for g in genres) else None,
+                "reizo_month": REIZOUKO_MONTH if any(g.id == "reizouko" for g in genres) else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
@@ -2363,6 +2401,16 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[EAKON] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["eakon"] = None
+    # 冷蔵庫の1か月の電気代
+    kkp = ROOT / "data" / "kaikae.json"
+    rm = reizo_month_data(per_genre, json.loads(kkp.read_text(encoding="utf-8")) if kkp.exists() else None)
+    if rm:
+        write(REIZOUKO_MONTH, "reizo_month.html", root="", rm=rm,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("冷蔵庫の1か月の電気代", REIZOUKO_MONTH)])])
+        urls.append(REIZOUKO_MONTH)
+        lastmod[REIZOUKO_MONTH] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["reizo_month"] = None
     # 1回あたりの電気代・水道代（回数で決まるジャンルがあるときだけ）
     ik = ikkai_data(per_genre)
     if ik:

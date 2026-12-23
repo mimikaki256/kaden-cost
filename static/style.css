@@ -956,6 +956,11 @@ table.rank td small.pdn { display: block; margin-top: 2px; font-size: 11px; font
   .eakon table.flip td.r { text-align: left; }
   .eakon table.flip td.ebest { grid-column: 1 / -1; }
 }
+/* 冷蔵庫の1か月の電気代のページ：スマホでは1か月・1日・1年の3列、総額1位の機種は幅いっぱいに */
+.rzmonth table.flip td .note span { white-space: nowrap; }
+@media (max-width: 600px) {
+  .rzmonth table.flip td.ebest { grid-column: 1 / -1; }
+}
 /* 区分ページで機種が多いときは上から30機種だけ（_ranking.html の clip_n。1機種2行なので61行目から隠す）。ボタン・絞り込み・行へのジャンプで開く（recalc.js） */
 table.rank.clip > tbody > tr:nth-child(n+61) { display: none; }
 table.rank.clip > tbody > tr:nth-child(60) td, table.rank.clip > tbody > tr:nth-child(59) > td.no { border-bottom: 0; }
