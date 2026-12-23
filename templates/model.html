@@ -45,6 +45,7 @@
 {% set _ = ts.append(("total", "総額の計算")) %}
 {% if mjs and not usage and not en.gas %}{% set _ = ts.append(("mswap", "買い替えると")) %}{% endif %}
 {% if m.near and m.near|length > 1 %}{% set _ = ts.append(("near", "総額が近い機種")) %}{% endif %}
+{% if m.same %}{% set _ = ts.append(("same", "同じ条件で安い機種")) %}{% endif %}
 {% if m.gens %}{% set _ = ts.append(("gen", "型番が近い機種")) %}{% endif %}
 {% if m.sibs %}{% set _ = ts.append(("sib", g.class_name ~ "が違う機種")) %}{% endif %}
 {% if mjs and m.rank and m.rank_of > 1 %}{% set _ = ts.append(("cmp", "ほかの機種と比べる")) %}{% endif %}
@@ -156,6 +157,31 @@
 {% if m.maker_cls_n %}<p class="more-link"><a href="../{{ m.maker_page }}#{{ m.cls.id }}">{{ m.maker }}の{{ m.cls.label }}の{{ g.name }}（{{ m.maker_cls_n }}機種）を見る ›</a></p>{% endif %}
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
 {% set gl = g_links %}{% if gl %}{% set cid = m.cls.id %}{% set gls = [] %}{% if cid in gl.eco %}{% set _ = gls.append((gl.ec_url ~ '#' ~ cid, gl.ec_cw ~ 'が安い' ~ m.cls.label ~ 'の' ~ g.name)) %}{% endif %}{% if cid in gl.gk %}{% set _ = gls.append((gl.gk_url ~ '#' ~ cid, '1ヶ月の' ~ gl.cost)) %}{% endif %}{% if cid in gl.ys %}{% set _ = gls.append((gl.ys_url ~ '#' ~ cid, '予算別の総額1位')) %}{% endif %}{% if cid in gl.sb %}{% set _ = gls.append((gl.sb_url ~ '#' ~ cid, '値段の相場')) %}{% endif %}{% if gl.ko_url %}{% set _ = gls.append((gl.ko_url, '型落ちと新型')) %}{% endif %}{% if cid in gl.sz %}{% set _ = gls.append((gl.sz_url ~ '#' ~ cid, 'サイズと総額')) %}{% endif %}{% if cid in gl.jm %}{% set _ = gls.append((gl.jm_url ~ '#' ~ cid, '使用年数の目安')) %}{% endif %}{% if cid in gl.hs %}{% set _ = gls.append((gl.hs_url ~ '#' ~ cid, '省エネの星と総額')) %}{% endif %}{% if gls %}<p class="more-link rel">{% for href, t in gls %}{% if not loop.first %}｜{% endif %}<a href="{{ groot }}{{ href }}">{{ t }}</a>{% endfor %}</p>{% endif %}{% endif %}
+</div>
+</section>
+{% endif %}
+
+{% if m.same %}{# 同じ区分で、絞り込みの条件（観音開き・有機EL など）がこの機種と同じ機種（build_site.py の same_conditions）。並べ替え・金額は recalc.js が計算し直す #}
+{% set sc = m.same %}
+<section id="same">
+<h2>同じ条件で総額が安い機種</h2>
+<p class="note">{{ m.cls.label }}のうち「{{ sc.conds|join('・') }}」の{{ sc.n }}機種を、<span class="yrs">{{ years }}</span>年総額の安い順に<span class="same-rk">（この機種は{{ sc.rank }}位）</span>。数字は{{ m.cls.label }}全体の中の順位です。</p>
+<div class="tablewrap">
+<table class="rank near same">
+  <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">この機種との差</th></tr></thead>
+  <tbody>
+  {% for x in sc.rows %}
+  <tr data-slug="{{ x.slug }}"{% if x is sameas m %} class="me"{% endif %}>
+    <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
+    <td class="name">{% if x is sameas m %}<span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a>{% endif %}</td>
+    <td class="r hide-sp">{{ size_cell(x, g) }}</td>
+    <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
+    <td class="r tot"><b>{{ x.total|yen }}円</b></td>
+    <td class="r df"{% if x is not sameas m %} data-l="この機種との差"{% endif %}>{% if x is sameas m %}<b class="metag">この機種</b>{% else %}{% if x.total >= m.total %}+{{ (x.total - m.total)|yen }}{% else %}−{{ (m.total - x.total)|yen }}{% endif %}円{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
 </div>
 </section>
 {% endif %}

@@ -627,8 +627,10 @@
         r.querySelector('.df').textContent = fmt(cost(t)) + '円';
         if (b) b.hidden = changed() || alt;
       });
-      const tb = document.querySelector('table.near:not(.sib) tbody');
-      if (tb) {
+      // 総額が近い機種・同じ条件で総額が安い機種（table.same。順位が飛ぶのは当たり前なので「⋮」は付けない。条件の中の順位は隠す）
+      document.querySelectorAll('.same-rk').forEach(e => { e.hidden = changed() || alt; });
+      document.querySelectorAll('table.near:not(.sib) tbody').forEach(tb => {
+        const sm = tb.parentNode.classList.contains('same');
         // 先頭に足した総額1位（data-top）は、保存した年数・単価でこの機種より安くなければ出さない
         tb.querySelectorAll('tr[data-slug]:not([data-top])').forEach(r => { r.hidden = !isFinite(tot(M.m[r.dataset.slug])); });
         tb.querySelectorAll('tr[data-top]').forEach(r => { r.hidden = !(tot(M.m[r.dataset.slug]) < myTot); });
@@ -642,7 +644,7 @@
         });
         // 順位が飛ぶところ（総額1位と、この機種の近く）に「⋮」の行
         tb.querySelectorAll('tr.gap').forEach(g => g.remove());
-        rows.forEach(({ r }, i) => {
+        if (!sm) rows.forEach(({ r }, i) => {
           if (i && +r.querySelector('.no span').dataset.r - rows[i - 1].r.querySelector('.no span').dataset.r > 1) {
             const g = document.createElement('tr');
             g.className = 'gap'; g.setAttribute('aria-hidden', 'true');
@@ -650,7 +652,7 @@
             r.before(g);
           }
         });
-      }
+      });
     }
   }
 

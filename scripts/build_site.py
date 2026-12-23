@@ -76,6 +76,7 @@ YOSAN_G = "yosan.html"  # ジャンル別の予算のページ（<ジャンル>/
 # 型落ちと新しい機種の総額くらべ（省エネ型製品情報サイトへの掲載年で、最新の年・1年前・2年以上前に分ける）のページ。
 # models.csv に listed_on（本サイト掲載日）があるジャンルだけ（冷蔵庫・洗濯機・食洗機・除湿機は列がないので出ない）
 KATAOCHI = "kataochi.html"
+SAME_MAX = 0.8  # 機種ページの「同じ条件で総額が安い機種」：区分の価格のある機種のこの割合より多くに当たる条件は使わない
 GEN_N = 4  # 機種ページの「型番が近い機種」の数（この機種を除く）
 # 省エネの星（省エネ型製品情報サイトの多段階評価点。models.csv の stars）で機種を分け、区分ごとに総額をくらべるページ。
 # stars の列があるジャンルだけ（冷蔵庫・エアコン・テレビ・冷凍庫・便座・照明・エコキュート）
@@ -2110,6 +2111,7 @@ def prepare_genre(genre, today, models_path=None):
         classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})
     size_siblings(genre, models)
     model_neighbors(models)
+    same_conditions(genre, classes)
     drops = sorted([m for m in models if m["drop"] and m["cls"]], key=lambda m: -m["drop"]["rate"])
     return models, classes, drops
 
@@ -2206,6 +2208,35 @@ def model_neighbors(models, n=GEN_N):
                     hit.append(x)
             if hit:
                 m["gens"] = sorted(sorted(hit, key=lambda x: x["total"])[:n] + [m], key=lambda x: x["model"].upper())
+
+
+def same_conditions(genre, classes):
+    """機種ページの「同じ条件で総額が安い機種」：同じ区分で、絞り込み（genre.json の filters）の値がこの機種と同じ機種を総額の安い順に。
+    条件は、この機種に値があり、区分の価格のある機種の SAME_MAX 以下に当たる項目（観音開き・自動製氷・有機EL など）。
+    当たる機種がこの機種のほかに2つ未満なら、後ろの条件から外して数をそろえる。
+    表は上から NEAR_N 機種（この機種が入らなければ NEAR_N-1 機種とこの機種）。「総額が近い機種」と同じ機種だけなら出さない"""
+    for c in classes:
+        priced = c["ranked"]
+        for m in priced + c["unpriced"]:
+            m["same"] = None
+        if len(priced) < 3:
+            continue
+        idx = [i for i in range(len(genre.get("filters", []))) if len({x["flt"][i] for x in priced}) > 1]
+        share = {(i, x["flt"][i]): sum(1 for y in priced if y["flt"][i] == x["flt"][i]) for i in idx for x in priced}
+        for m in priced:
+            # 1つで区分の8割より多くに当たる条件（2.2kW のエアコンの「100V」など）は、絞り込みにならないので使わない
+            conds = [i for i in idx if m["flt"][i] and share[(i, m["flt"][i])] <= len(priced) * SAME_MAX]
+            while conds:
+                hit = [x for x in priced if all(x["flt"][i] == m["flt"][i] for i in conds)]
+                if len(hit) >= 3:
+                    break
+                conds.pop()
+            if not conds or len(hit) > len(priced) * SAME_MAX:
+                continue
+            rows = hit[:NEAR_N] if m in hit[:NEAR_N] else hit[:NEAR_N - 1] + [m]
+            if all(x in m["near"] for x in rows):
+                continue
+            m["same"] = {"conds": [m["flt"][i] for i in conds], "rows": rows, "n": len(hit), "rank": hit.index(m) + 1}
 
 
 def filter_label(f, m):
@@ -2969,7 +3000,7 @@ def build(genres_dir=None, out=None, only=None):
         def model_js(m):
             if not m["rank"]:
                 return None
-            xs = list(m["near"]) + ([m["vs"]["base"]] if m["vs"] else [])
+            xs = list(m["near"]) + ([m["vs"]["base"]] if m["vs"] else []) + (m["same"]["rows"] if m["same"] else [])
             return json.dumps({**mdef, "me": m["slug"], "c": m["cls"]["id"], "base": m["vs"]["base"]["slug"] if m["vs"] else None,
                                "m": {x["slug"]: cost_key(x) for x in xs + [m]}, "cls": cls_keys[m["cls"]["id"]],
                                **({"dry": m[usage["dry_field"]]} if usage and usage.get("dry_field") and m.get(usage["dry_field"]) else {})},
