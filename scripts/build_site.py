@@ -120,6 +120,10 @@ UGOKI_DAYS = 7
 UGOKI_FRESH = 3
 UGOKI_RATE = 0.03
 UGOKI_MIN = 5  # 比べられた機種がこれ未満の区分は載せない
+# 区分ごとの総額の差のページ：価格のある機種が HABA_MIN 以上の区分ごとに、総額1位と総額の中央値の差、1位の総額から HABA_NEAR 以内の機種の数
+HABA = "sougaku-haba.html"
+HABA_MIN = 5
+HABA_NEAR = 0.1
 # 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
 TOOLS = "kaisetsu.html"
@@ -1089,6 +1093,32 @@ def souba_genre(g, classes, top_id=None, min_n=SOUBA_MIN):
             "n_below": sum(1 for r in rows if r["below"]), "n_cheapest": sum(1 for r in rows if r["body_rank"] == 1)}
 
 
+def haba_data(per_genre, min_n=HABA_MIN, near=HABA_NEAR):
+    """総額の差のページ用：価格のある機種が min_n 以上の区分ごとに、総額1位・総額の中央値・最高と、中央値−1位の差（月あたりも）、
+    1位の総額の (1+near) 倍以内の機種の数。2区分以上あるときだけ。要約は差の中央値と、差が最も大きい区分"""
+    out, diffs = [], []
+    for g, classes in per_genre:
+        years = g["default_years"]
+        rows = []
+        for c in classes:
+            r = c["ranked"]
+            if len(r) < min_n:
+                continue
+            ts = [m["total"] for m in r]
+            best, med = ts[0], statistics.median(ts)
+            d = med - best
+            rows.append({"c": c, "n": len(r), "best": r[0], "med": med, "hi": max(ts), "diff": d,
+                         "month": d / (years * 12), "near": sum(1 for t in ts if t <= best * (1 + near))})
+        if rows:
+            out.append({"g": g, "rows": rows, "years": years})
+            diffs += [(x["diff"], g, x) for x in rows]
+    if len(diffs) < 2:
+        return None
+    top = max(diffs, key=lambda t: t[0])
+    return {"genres": out, "n": len(diffs), "median": statistics.median(d for d, _, _ in diffs),
+            "top_g": top[1], "top": top[2], "near_pct": round(near * 100)}
+
+
 def souba_data(per_genre, min_n=SOUBA_MIN):
     """本体価格の相場のページ（全ジャンル）用：souba_genre をジャンルごとにまとめる。2区分以上あるときだけ"""
     out = [x for x in (souba_genre(g, classes, min_n=min_n) for g, classes in per_genre) if x]
@@ -1602,6 +1632,7 @@ def build(genres_dir=None, out=None, only=None):
                 "hoshi": HOSHI if genres else None,
                 "saizu": SAIZU if genres else None,
                 "souba": SOUBA if genres else None,
+                "haba": HABA if genres else None,
                 "nenbetsu": NENBETSU if genres else None,
                 "keisan": KEISAN if genres else None,
                 "reibou": REIBOU if any(g.id == "aircon" for g in genres) else None,
@@ -2098,6 +2129,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[SOUBA] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["souba"] = None
+    # 区分ごとの総額の差（価格のある機種が HABA_MIN 以上の区分が2つ以上あるときだけ）
+    hb = haba_data(per_genre)
+    if hb:
+        write(HABA, "haba.html", root="", hb=hb, rate=DEFAULT_RATE, hmin=HABA_MIN,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("選び方で変わる総額", HABA)])])
+        urls.append(HABA)
+        lastmod[HABA] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["haba"] = None
     # 使う年数別の総額1位（年数で1位が入れ替わる区分があるときだけ）
     nb = nenbetsu_data(per_genre)
     if nb:

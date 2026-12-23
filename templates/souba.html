@@ -29,5 +29,5 @@
   </div>
 </section>
 {% endfor %}
-<p class="note">価格のある機種が{{ smin }}つ以上の区分だけ。本体価格は Yahoo!ショッピングの最安値（送料は含まない）。色付きの行は、総額1位の機種が本体も区分で最も安い区分。総額は電気料金単価{{ rate }}円/kWh・使用年数などの初期値で計算（<a href="about.html">計算方法</a>）。{% if yosan %}本体の予算から選ぶなら<a href="{{ root }}{{ yosan }}">予算別の総額1位</a>。{% endif %}</p>
+<p class="note">価格のある機種が{{ smin }}つ以上の区分だけ。本体価格は Yahoo!ショッピングの最安値（送料は含まない）。色付きの行は、総額1位の機種が本体も区分で最も安い区分。総額は電気料金単価{{ rate }}円/kWh・使用年数などの初期値で計算（<a href="about.html">計算方法</a>）。{% if haba %}総額で見た差は<a href="{{ root }}{{ haba }}">選び方で変わる総額</a>。{% endif %}{% if yosan %}本体の予算から選ぶなら<a href="{{ root }}{{ yosan }}">予算別の総額1位</a>。{% endif %}</p>
 {% endblock %}

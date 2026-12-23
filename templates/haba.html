@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}選び方で変わる家電の総額｜同じ大きさで総額1位と中央値の機種の差｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ hb.genres|map(attribute='g')|map(attribute='name')|join('・') }}の大きさごとに、本体＋電気代の総額1位と、総額がまん中の機種との差（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 選び方で変わる総額</p>
+<section class="lead">
+  <h1>選び方で変わる家電の総額（大きさ別）</h1>
+  <p>同じ大きさの中で、総額1位とまん中（中央値）の機種の差は、{{ hb.n }}区分の中央値で<strong>{{ hb.median|round|int|yen }}円</strong>。いちばん大きいのは{{ hb.top_g.name }} {{ hb.top.c.label }}の{{ hb.top.diff|round|int|yen }}円です（{{ updated }}時点）。</p>
+  <p class="ecojump">{% for x in hb.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}</a>{% endfor %}</p>
+</section>
+
+{% for x in hb.genres %}
+<section class="yosan saizu souba" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">総額は使用年数の目安 {{ x.years }}年</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>大きさ</th><th>総額1位の機種</th><th class="r">中央値の機種との差</th><th class="r">1位との差が{{ hb.near_pct }}%以内</th></tr></thead>
+    <tbody>
+    {% for r in x.rows %}
+    <tr>
+      <td class="name"><a href="{{ x.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</b></a> <span class="note">価格のある{{ r.n }}機種</span></td>
+      <td class="sbest" data-l="総額1位の機種"><a href="{{ x.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>総額 {{ r.best.total|yen }}円</span>・<span>中央値 {{ r.med|round|int|yen }}円</span></span></td>
+      <td class="r" data-l="中央値の機種との差"><b>{{ r.diff|round|int|yen }}円</b><br><span class="note">月あたり {{ r.month|round|int|yen }}円</span></td>
+      <td class="r" data-l="1位との差が{{ hb.near_pct }}%以内"><b>{{ r.near }}機種</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">価格のある機種が{{ hmin }}つ以上の区分だけ。総額＝本体最安値（Yahoo!ショッピング、送料は含まない）＋電気代など×使用年数の初期値（電気料金単価{{ rate }}円/kWh。<a href="about.html">計算方法</a>）。「月あたり」は差を使用年数の月数で割った金額、「{{ hb.near_pct }}%以内」は1位を含む機種の数。{% if souba %}本体だけの相場は<a href="{{ root }}{{ souba }}">本体価格の相場</a>。{% endif %}</p>
+{% endblock %}
