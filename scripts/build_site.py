@@ -127,6 +127,13 @@ TERE_SRC = "https://www.cao.go.jp/consumer/iinkai/2021/349/doc/20210805_shiryou1
 # ガスのジャンルを除いた電気のジャンル。照明・電球は登録の W×点灯時間（catalog_csv.annual_kwh_from_watts）なので1時間の電気代も出す
 SUIHAN = "suihanki-denkidai.html"  # 炊飯器の炊飯1回・保温1時間の電気代（炊飯容量別）
 KADEN_MONTH = "kaden-1kagetsu.html"
+# 白熱電球からLED電球に替えたときの電気代のページ。白熱電球の消費電力はパナソニックの LED電球カタログ（2026年版）の
+# 年間電気代比較の値：E26 は JIS規格 一般照明用電球 40形36W・60形54W・100形90W、E17 は同社ミニクリプトン電球60形54W
+# （どれも年2,000時間・31円/kWh で、同じ計算＝54W は約3,348円・90W は約5,580円）。確かめられない区分（E17 40形・40W形未満）は載せない
+LED = "led-denkidai.html"
+LED_INC = {"e26-40": (36, "JIS規格 一般照明用電球 40形"), "e26-60": (54, "JIS規格 一般照明用電球 60形"),
+           "e26-100": (90, "JIS規格 一般照明用電球 100形"), "e17-60": (54, "ミニクリプトン電球 60形")}
+LED_SRC = "https://panasonic.jp/content/dam/panasonic/jp/ja/catalog/pdf/ledlamp.pdf"
 KADEN_MONTH_SKIP = ("reizouko", "tv", "aircon")
 # 1回あたりの電気代・水道代のページ（回数で決まるジャンル＝genre.json の usage。洗濯機・食洗機・衣類乾燥除湿機）。
 # 載っている機種（価格のない機種も）が IKKAI_MIN 以上の区分ごとに、1回の電気代・水道代の最小・中央値・最大と、総額1位の1回の費用
@@ -1402,6 +1409,48 @@ def suihan_data(per_genre):
     return None
 
 
+def led_data(per_genre):
+    """白熱電球からLED電球に替えたときの電気代のページ用：LED_INC の区分ごとに、白熱電球の年間電気代（W×点灯時間×単価）と、
+    載っている機種（価格のない機種も）の年間電気代の中央値・最も少ない機種、その差（1年・1か月）。
+    価格のある機種があれば総額1位の本体価格と、差額で本体代を取り戻す月数・使用年数の目安で浮く額"""
+    for g, classes in per_genre:
+        if g.id != "bulb":
+            continue
+        rate = energy_of(g)["price"]
+        hours = ((g.get("catalog_csv") or {}).get("annual_kwh_from_watts") or {}).get("hours")
+        years = g["default_years"]
+        if not hours:
+            return None
+        rows = []
+        for c in classes:
+            if c["id"] not in LED_INC:
+                continue
+            ms = [m for m in c["ranked"] + c["unpriced"] if m.get("annual_kwh") and m.get("watt")]
+            if len(ms) < KEISAN_MIN:
+                continue
+            w, inc_name = LED_INC[c["id"]]
+            iy = w * hours / 1000 * rate
+            md = statistics.median(m["annual_kwh"] for m in ms) * rate
+            lo = min(ms, key=lambda m: m["annual_kwh"])
+            row = {"c": c, "n": len(ms), "w": w, "inc": inc_name, "iy": iy,
+                   "mw": statistics.median(m["watt"] for m in ms), "md": md,
+                   "lo": lo, "ly": lo["annual_kwh"] * rate, "save": iy - md, "best": None}
+            if c["ranked"]:
+                b = c["ranked"][0]
+                by = b["annual_kwh"] * rate
+                gain = iy - by
+                row["best"] = b
+                row["bb"] = {"price": b["latest"]["price"], "y": by, "gain": gain,
+                             "months": b["latest"]["price"] / gain * 12 if gain > 0 else None,
+                             "net": gain * years - b["latest"]["price"]}
+            rows.append(row)
+        if len(rows) < 2:
+            return None
+        return {"g": g, "rows": rows, "rate": rate, "hours": hours, "years": years,
+                "n": sum(r["n"] for r in rows), "src": LED_SRC}
+    return None
+
+
 def kaden_month_data(per_genre):
     """ほかの家電の1か月の費用のページ用：ジャンルごとに、載っている機種（価格のない機種も）が KEISAN_MIN 以上の区分の
     年間の費用の中央値・最も少ない機種の1か月（÷12）・1日（÷365）・1年。照明・電球は1時間（÷点灯時間）、
@@ -1964,6 +2013,7 @@ def build(genres_dir=None, out=None, only=None):
                 "tere": TERE if any(g.id == "tv" for g in genres) else None,
                 "suihan": SUIHAN if any(g.id == "rice" for g in genres) else None,
                 "kaden_month": KADEN_MONTH if genres else None,
+                "led": LED if any(g.id == "bulb" for g in genres) else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
@@ -2592,6 +2642,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[SUIHAN] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["suihan"] = None
+    # 白熱電球からLED電球に替えたときの電気代
+    ld_ = led_data(per_genre)
+    if ld_:
+        write(LED, "led.html", root="", le=ld_,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("LED電球に替えると", LED)])])
+        urls.append(LED)
+        lastmod[LED] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["led"] = None
     # ほかの家電の1か月の電気代
     km = kaden_month_data(per_genre)
     if km:
