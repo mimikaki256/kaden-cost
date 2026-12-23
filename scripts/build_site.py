@@ -228,6 +228,14 @@ REITOU_MIN = 5
 KAITASHI = "reitouko-kaitashi.html"
 KAITASHI_SLACK = 50
 SHIN = "shin-kishu.html"  # 新しく掲載された機種の総額の順位
+# 家電のCO2排出量のページ：電気のジャンルの区分ごとに、年間消費電力量（使用回数のジャンルは初期値の回数）× 全国平均係数。
+# 係数は環境省・経済産業省「電気事業者別排出係数（特定排出者の温室効果ガス排出量算定用）－R6年度実績－」（R8.1.9公表、R8.7.23一部追加・更新）の
+# 全国平均係数 0.000423 t-CO2/kWh（policies.env.go.jp/earth/ghg-santeikohyo/files/calc/r08_denki_coefficient_rev3.pdf で確認）。載っている機種が CO2_MIN 以上の区分だけ
+CO2 = "kaden-co2.html"
+CO2_KG = 0.423  # kg-CO2/kWh
+CO2_SRC = "環境省・経済産業省「電気事業者別排出係数」R6年度実績の全国平均係数（0.000423t-CO2/kWh、令和8年1月公表）"
+CO2_SRC_URL = "https://policies.env.go.jp/earth/ghg-santeikohyo/calc.html"
+CO2_MIN = 5
 # 電気料金単価の計算のページ（static/tanka.js）：明細の請求額・基本料金・使用量から単価を出し、ほかのページと同じキーに保存する。
 # 表は、ジャンルごとに価格のある機種が最も多い区分（上限のない区分は使わない）の総額1位の年間電気代（ガス代）を、初期値とこの単価で
 TANKA = "denki-tanka.html"
@@ -2310,6 +2318,40 @@ def kijun_data(per_genre):
             "n": sum(x["n_ok"] + x["n_ng"] for x in out), "min": KIJUN_MIN}
 
 
+def co2_data(per_genre):
+    """家電のCO2排出量のページ用：電気のジャンル（energy にガスのないもの）の区分ごとに、載っている機種（価格のない機種も）の
+    年間消費電力量の中央値×CO2_KG、総額1位とCO2が最も少ない価格のある機種の年間CO2（中央値との差）"""
+    out = []
+    for g, classes in per_genre:
+        if energy_of(g).get("gas"):
+            continue
+        rows = []
+        for c in classes:
+            ms = [m for m in c["ranked"] + c["unpriced"] if m.get("annual_kwh")]
+            if len(ms) < CO2_MIN:
+                continue
+            med = statistics.median(m["annual_kwh"] for m in ms) * CO2_KG
+            pr = [m for m in c["ranked"] if m.get("annual_kwh")]
+            top = pr[0] if pr else None
+            low = min(pr, key=lambda m: (m["annual_kwh"], m["total"])) if pr else None
+            rank = dict((m["slug"], i + 1) for i, m in enumerate(c["ranked"]))
+            name = c["label"] if "地用" in c["label"] else c["label"].split("（")[0]
+            rows.append({"c": c, "name": name, "n": len(ms), "y": med, "life": med * g["default_years"],
+                         "top": top, "top_y": top["annual_kwh"] * CO2_KG if top else None,
+                         "low": low, "low_y": low["annual_kwh"] * CO2_KG if low else None,
+                         "low_rank": rank[low["slug"]] if low else None})
+        if not rows:
+            continue
+        lead = max([r for r in rows if "以上" not in r["c"]["label"]] or rows, key=lambda r: r["n"])
+        out.append({"g": g, "rows": rows, "years": g["default_years"], "lead": lead, "usage": bool(g.get("usage")),
+                    "n": sum(r["n"] for r in rows)})
+    if len(out) < 2:
+        return None
+    first = next((x for x in out if x["g"].id == "reizouko"), out[0])
+    return {"genres": out, "first": first, "kg": CO2_KG, "src": CO2_SRC, "src_url": CO2_SRC_URL, "min": CO2_MIN,
+            "n": sum(x["n"] for x in out)}
+
+
 def shin_data(per_genre, today):
     """新しく出た機種のページ用：掲載日（listed_on）のあるジャンルの区分ごとに、ビルドの日から SHIN_DAYS 日以内に掲載された
     価格のある機種を総額の安い順に SHIN_N まで（区分の中の順位・1位との差）。価格のない新しい機種は数だけ。
@@ -3331,6 +3373,7 @@ def build(genres_dir=None, out=None, only=None):
                 "reitou": REITOU if any(g.id == "reizouko" for g in genres) else None,
                 "kaitashi": KAITASHI if {"reizouko", "freezer"} <= {g.id for g in genres} else None,
                 "kijun": KIJUN if any(g.id in KIJUN_YEAR for g in genres) else None,
+                "co2": CO2 if genres else None,
                 "shin": SHIN if genres else None,
                 "irekawari": IREKAWARI if genres else None,
                 "kurabe": KURABE if genres else None,
@@ -4305,6 +4348,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[KIJUN] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["kijun"] = None
+    # 家電のCO2排出量（電気のジャンルが2つ以上あるときだけ）
+    co = co2_data(per_genre)
+    if co:
+        write(CO2, "co2.html", root="", co=co,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("家電のCO2排出量", CO2)])])
+        urls.append(CO2)
+        lastmod[CO2] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["co2"] = None
     # 元が取れる年数の計算（選べる電気のジャンルが2つ以上あるときだけ）
     mt = moto_data(per_genre, DEFAULT_RATE)
     if mt:

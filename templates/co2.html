@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% set f = co.first %}{% set l = f.lead %}
+{% block title %}家電のCO2排出量は年何kg？ 冷蔵庫・エアコンなど大きさ別と総額1位の機種｜{{ site.site_name }}{% endblock %}
+{% block description %}{% for x in co.genres[:4] %}{{ x.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}など{{ co.n|yen }}機種の年間消費電力量から、電気1kWhあたり{{ co.kg }}kg（全国平均係数）でCO2排出量を計算。{{ f.g.name }}（{{ l.name }}）は中央値で年{{ l.y|round|int }}kg（{{ updated }}時点）。{% endblock %}
+{% block main %}
+{% macro kg(v) %}{% if v|abs < 10 %}{{ v|round(1) }}{% else %}{{ v|round|int|yen }}{% endif %}{% endmacro %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 家電のCO2排出量</p>
+<section class="lead">
+  <h1>家電のCO2排出量は、年何kg？</h1>
+  <p>{{ f.g.name }}（{{ l.name }}）は中央値で<strong>年{{ kg(l.y) }}kg</strong>、{{ f.years }}年で{{ l.life|round|int|yen }}kg。{% if l.top %}総額1位の{{ l.top.model }}は年{{ kg(l.top_y) }}kg（中央値より{{ '+' if l.top_y >= l.y else '−' }}{{ kg((l.top_y - l.y)|abs) }}kg）。{% endif %}</p>
+</section>
+
+{% for x in co.genres %}
+<section class="yosan saizu rzmonth benza co2page" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">{% if x.usage %}毎日1回・電気の分だけ・{% endif %}{{ x.years }}年使う場合</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>{{ x.g.class_name }}</th><th class="r">年間CO2（中央値）</th><th>総額1位の機種</th><th>CO2が最も少ない機種</th></tr></thead>
+    <tbody>
+    {% for r in x.rows %}
+    <tr id="{{ x.g.id }}-{{ r.c.id }}">
+      <td class="name">{% if r.c.ranked %}<a href="{{ x.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.name }}</b></a>{% else %}<b>{{ r.name }}</b>{% endif %} <span class="note">{{ r.n }}機種</span></td>
+      <td class="r" data-l="年間CO2（中央値）"><b>年{{ kg(r.y) }}kg</b><br><span class="note">{{ x.years }}年で{{ r.life|round|int|yen }}kg</span></td>
+      <td class="ebest" data-l="総額1位の機種">{% if r.top %}<a href="{{ x.g.id }}/models/{{ r.top.slug }}.html"><span class="mk">{{ r.top.maker }}</span> {{ r.top.model }}</a><br><span class="note">年{{ kg(r.top_y) }}kg・中央値より{{ '+' if r.top_y >= r.y else '−' }}{{ kg((r.top_y - r.y)|abs) if r.y >= 10 else (r.top_y - r.y)|abs|round(1) }}kg</span>{% else %}—{% endif %}</td>
+      <td class="ebest" data-l="CO2が最も少ない機種">{% if r.low %}<a href="{{ x.g.id }}/models/{{ r.low.slug }}.html"><span class="mk">{{ r.low.maker }}</span> {{ r.low.model }}</a><br><span class="note">年{{ kg(r.low_y) }}kg・{% if r.low_rank == 1 %}総額1位{% else %}総額{{ r.low_rank }}位{% endif %}</span>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">CO2排出量＝年間消費電力量（省エネ型製品情報サイトの登録データかメーカー公表値。価格のない機種も含む中央値、{{ co.min }}機種以上の区分だけ）×{{ co.kg }}kg-CO2/kWh。係数は<a href="{{ co.src_url }}" rel="noopener">{{ co.src }}</a>で、契約している電力会社の係数とは違います。機種は価格（Yahoo!ショッピング）のある機種から。{% if keisan %}電気代は<a href="{{ root }}{{ keisan }}">電気代の計算</a>へ。{% endif %}</p>
+{% endblock %}

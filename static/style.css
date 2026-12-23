@@ -1142,3 +1142,5 @@ p.ychips button[aria-pressed="true"] small { color: #fff; opacity: .85; }
   .szk .sz-dims label { display: flex; flex-direction: column; align-items: stretch; gap: 2px; font-size: 13px; }
   .szk .sz-sel .sz-dims input { width: 100%; min-width: 0; }
 }
+/* 家電のCO2排出量のページ（kaden-co2.html）：スマホでは中央値の欄も幅いっぱいに（総額1位・CO2が最も少ない機種は .rzmonth で幅いっぱい） */
+@media (max-width: 600px) { .co2page table.flip td.r { grid-column: 1 / -1; } }
