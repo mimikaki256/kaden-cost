@@ -46,7 +46,12 @@
   ],
   "spec_pages": [
     {"id": "ih", "name": "IH炊飯器", "filter": "heating", "value": "IH式"},
-    {"id": "maicon", "name": "マイコン式などの炊飯器", "filter": "heating", "value": "マイコン式など"}
+    {"id": "maicon", "name": "マイコン式などの炊飯器", "filter": "heating", "value": "マイコン式など"},
+    {"id": "ih-3go", "name": "3合炊き前後のIH炊飯器", "filter": "heating", "value": "IH式", "classes": ["go3"]},
+    {"id": "ih-55go", "name": "5.5合炊き前後のIH炊飯器", "filter": "heating", "value": "IH式", "classes": ["go55"]},
+    {"id": "ih-1sho", "name": "1升炊き前後のIH炊飯器", "filter": "heating", "value": "IH式", "classes": ["sho1"]},
+    {"id": "maicon-3go", "name": "3合炊き前後のマイコン式などの炊飯器", "filter": "heating", "value": "マイコン式など", "classes": ["go3"]},
+    {"id": "maicon-55go", "name": "5.5合炊き前後のマイコン式などの炊飯器", "filter": "heating", "value": "マイコン式など", "classes": ["go55"]}
   ],
   "filters": [
     { "key": "heating", "all": "加熱方式", "options": { "IH式": "IH式", "マイコン式など": "マイコン式など" }, "nickname": { "IH": "IH式", "ＩＨ": "IH式", "マイコン": "マイコン式など" } }

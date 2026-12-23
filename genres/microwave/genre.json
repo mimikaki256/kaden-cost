@@ -47,6 +47,9 @@
   "spec_pages": [
     {"id": "oven", "name": "オーブンレンジ", "filter": "oven_kwh", "value": "オーブンつき"},
     {"id": "range", "name": "単機能電子レンジ（レンジのみ）", "filter": "oven_kwh", "value": "レンジのみ"},
+    {"id": "oven-20l", "name": "20L以下のオーブンレンジ", "filter": "oven_kwh", "value": "オーブンつき", "classes": ["l20"]},
+    {"id": "oven-29l", "name": "21～29Lのオーブンレンジ", "filter": "oven_kwh", "value": "オーブンつき", "classes": ["l29"]},
+    {"id": "range-20l", "name": "20L以下の単機能電子レンジ", "filter": "oven_kwh", "value": "レンジのみ", "classes": ["l20"]},
     {"id": "16l", "name": "16Lの電子レンジ", "field": "capacity_l", "eq": 16},
     {"id": "17l", "name": "17Lの電子レンジ", "field": "capacity_l", "eq": 17},
     {"id": "18l", "name": "18Lの電子レンジ", "field": "capacity_l", "eq": 18},
