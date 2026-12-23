@@ -19,13 +19,13 @@
         return r.json();
       }).then(function (d) {
         rows = [];
-        gens = d.map(function (g) { return { id: g.id, name: g.name, n: norm(g.name), a: (ALIAS[g.id] || []).map(norm), c: g.c, cn: g.c.map(norm), cu: g.cu || [], u: g.u, b: g.b }; });
+        gens = d.map(function (g) { return { id: g.id, name: g.name, n: norm(g.name), a: (ALIAS[g.id] || []).map(norm), c: g.c, cn: g.c.map(norm), cu: g.cu || [], u: g.u, b: g.b, mk: g.mk.map(function (n, i) { return (g.ml && g.ml[i]) || n; }), mn: g.mk.map(function (n, i) { return norm(n + ((g.ml && g.ml[i]) || '')); }), mp: g.mp || [] }; });
         d.forEach(function (g) {
           g.m.forEach(function (x) {
             // x = [メーカーの番号, 型番, 区分の番号, 本体最安値, 年間の費用, 区分の中の総額の順位, slug, 色違いなどの型番]
             rows.push({ url: ROOT + g.id + '/models/' + (x[6] || slug(x[1])) + '.html', maker: g.mk[x[0]], model: x[1],
               genre: g.name + (x[2] < 0 ? '' : '・' + g.c[x[2]]), price: x[3], ac: x[4], rk: x[5], cw: g.cw,
-              n: norm(x[1]), v: (x[7] || []).map(norm), k: norm(g.mk[x[0]] + g.name) });
+              n: norm(x[1]), v: (x[7] || []).map(norm), k: norm(g.mk[x[0]] + ((g.ml && g.ml[x[0]]) || '') + g.name) });
           });
         });
       }).catch(function (e) { loading = null; throw e; });
@@ -87,12 +87,26 @@
   // 「冷蔵庫 300L」「エアコン 6畳」「テレビ 50型」のように家電の名前（と大きさ）を入れたら、そのランキングへのリンクを出す
   var UNIT = { L: /^(\d+(?:\.\d+)?)(?:L|リットル)$/, KW: /^(\d+(?:\.\d+)?)KW$/, V: /^(\d+)(?:V型|V|型|インチ)$/ };
   var ALIAS = { light: ['照明'], toilet: ['トイレ', 'ウォシュレット'], gasstove: ['ガスコンロ', 'コンロ'], dishwasher: ['食器洗い'], washer: ['洗濯乾燥機'], aircon: ['クーラー'] };
+  // 英字・別の呼び方で入れたメーカー名（登録のメーカー名の一部になる形へ）
+  var MKA = { PANASONIC: 'パナソニック', TOSHIBA: '東芝', HITACHI: '日立', MITSUBISHI: '三菱', SHARP: 'シャープ', DAIKIN: 'ダイキン',
+    IRIS: 'アイリス', HISENSE: 'ハイセンス', HAIER: 'ハイアール', SONY: 'ソニー', TIGER: 'タイガー', CORONA: 'コロナ',
+    RINNAI: 'リンナイ', NITORI: 'ニトリ', 'アクア': 'AQUA', '富士通': 'ゼネラル' };
   function guide(q) {
     var words = q.split(/[\s　]+/).map(norm).filter(Boolean), out = [];
     gens.forEach(function (g) {
       var gw = words.filter(function (w) { return w.length >= 2 && (g.n.indexOf(w) >= 0 || w.indexOf(g.n) >= 0 || g.a.indexOf(w) >= 0); });
       if (!gw.length) return;
-      var rest = words.filter(function (w) { return gw.indexOf(w) < 0; }).map(function (w) { return w.replace(g.n, ''); }).filter(Boolean)
+      // 「パナソニック 冷蔵庫」：メーカー別のページ（<ジャンル>/maker/）へ
+      var mw = [], mks = [];
+      words.forEach(function (w) {
+        if (w.length < 2 || gw.indexOf(w) >= 0) return;
+        g.mn.forEach(function (n, i) {
+          if (!g.mp[i] || (n.indexOf(w) < 0 && !(MKA[w] && n.indexOf(norm(MKA[w])) >= 0))) return;
+          if (mw.indexOf(w) < 0) mw.push(w);
+          if (!mks.some(function (x) { return x.u === g.mp[i]; })) mks.push({ u: g.mp[i], t: g.mk[i] });
+        });
+      });
+      var rest = words.filter(function (w) { return gw.indexOf(w) < 0 && mw.indexOf(w) < 0; }).map(function (w) { return w.replace(g.n, ''); }).filter(Boolean)
         .concat(gw.map(function (w) { return w.indexOf(g.n) === 0 ? w.slice(g.n.length) : ''; }).filter(Boolean)), hit = [];
       rest.forEach(function (w) {
         var re = g.u && UNIT[g.u], mt = re && w.match(re), v = mt && parseFloat(mt[1]);
@@ -106,6 +120,7 @@
         });
       });
       hit.slice(0, 3).forEach(function (i) { out.push({ t: g.c[i] + 'の' + g.name + 'のランキング', u: ROOT + g.id + '/class/' + g.cu[i] + '.html' }); });
+      mks.slice(0, 2).forEach(function (x) { out.push({ t: x.t + 'の' + g.name + 'のランキング', u: ROOT + g.id + '/maker/' + x.u + '.html' }); });
       out.push({ t: g.name + 'のランキング（' + g.c.length + '区分）', u: ROOT + g.id + '/' });
     });
     return out.slice(0, 4);

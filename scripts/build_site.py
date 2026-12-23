@@ -3416,6 +3416,9 @@ def build(genres_dir=None, out=None, only=None):
         # メーカー別のページ（価格のある機種が MAKER_MIN 以上のメーカーだけ）。機種ページのメーカー名からもリンクする
         makers = maker_groups(classes, maker_warn)
         mk_slugs = {x["slug"] for x in makers}
+        # 「型番で探す」で「パナソニック 冷蔵庫」と入れた人をメーカー別のページへ（search.js の guide。ページのないメーカーは空）
+        find[-1]["mp"] = [maker_slug(n) if maker_slug(n) in mk_slugs else "" for n in find[-1]["mk"]]
+        find[-1]["ml"] = [maker_label(n) if p_ and maker_label(n) != n else "" for n, p_ in zip(find[-1]["mk"], find[-1]["mp"])]  # 「象印」など、ページの見出しの名前
         mk_cls = {(x["slug"], c["id"]): len(xs) for x in makers for c, xs in x["classes"]}  # メーカー×区分の機種数
         for m in models:
             s_ = maker_slug(m["maker"])
