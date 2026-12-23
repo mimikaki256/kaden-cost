@@ -94,6 +94,9 @@ NINKI_G = "ninki.html"  # ジャンル別の人気のページ（<ジャンル>/
 SAIZU = "saizu-sougaku.html"
 # 数値の範囲（min）がない区分のジャンルで、大きさの順に並べる区分の id（照明の「小型」は〜8畳のうち暗いもの＝6畳用の下限未満）
 SAIZU_ORDER = {"washer": ("v7", "v9", "v10"), "light": ("small", "j8", "j10", "j12", "j14", "j16")}
+# 区分ごとの本体価格の相場（価格のある機種の本体最安値の 1/4・中央値・3/4）と、総額1位の本体が安いほうから何位かのページ
+SOUBA = "kakaku-souba.html"
+SOUBA_MIN = 5  # 価格のある機種がこれ未満の区分は載せない（四分位が意味を持たないため）
 # 使う年数（1〜NENBETSU_MAX 年）ごとの区分の総額1位のページ。年数で1位が入れ替わる区分だけを、年数の範囲ごとに並べる
 NENBETSU = "nensu-betsu.html"
 NENBETSU_MAX = 20
@@ -1008,6 +1011,32 @@ def saizu_data(per_genre):
             "median": statistics.median(steps)}
 
 
+def souba_data(per_genre, min_n=SOUBA_MIN):
+    """本体価格の相場のページ用：価格のある機種が min_n 以上の区分ごとに、本体最安値の第1四分位・中央値・第3四分位
+    （statistics.quantiles の inclusive）と、総額1位の機種の本体が安いほうから何位か（同じ価格は上の順位）。2区分以上あるときだけ"""
+    out, n, n_below = [], 0, 0
+    for g, classes in per_genre:
+        rows = []
+        for c in classes:
+            r = c["ranked"]
+            if len(r) < min_n:
+                continue
+            prices = sorted(m["latest"]["price"] for m in r)
+            q1, med, q3 = statistics.quantiles(prices, n=4, method="inclusive")
+            b = r[0]
+            bp = b["latest"]["price"]
+            rows.append({"c": c, "n": len(r), "lo": prices[0], "q1": q1, "med": med, "q3": q3, "hi": prices[-1],
+                         "best": b, "body_rank": 1 + sum(1 for x in prices if x < bp), "below": bp < med})
+            n += 1
+            n_below += bp < med
+        if rows:
+            out.append({"g": g, "rows": rows, "years": g["default_years"]})
+    if n < 2:
+        return None
+    return {"genres": out, "n": n, "n_below": n_below,
+            "n_cheapest": sum(1 for x in out for r in x["rows"] if r["body_rank"] == 1)}
+
+
 def nenbetsu_data(per_genre, max_years=NENBETSU_MAX):
     """使う年数別の総額1位のページ用：価格のある機種が GUIDE_MIN 以上の区分ごとに、使う年数 1〜max_years 年それぞれの
     総額（本体最安値＋年間の費用×年数）が最も安い機種を求め、同じ機種が続く年数をまとめる（同じ総額なら初期値の順位が上の機種）。
@@ -1458,6 +1487,7 @@ def build(genres_dir=None, out=None, only=None):
                 "ninki": NINKI if genres else None,
                 "hoshi": HOSHI if genres else None,
                 "saizu": SAIZU if genres else None,
+                "souba": SOUBA if genres else None,
                 "nenbetsu": NENBETSU if genres else None,
                 "keisan": KEISAN if genres else None,
                 "reibou": REIBOU if any(g.id == "aircon" for g in genres) else None,
@@ -1916,6 +1946,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[SAIZU] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["saizu"] = None
+    # 本体価格の相場（価格のある機種が SOUBA_MIN 以上の区分が2つ以上あるときだけ）
+    sb = souba_data(per_genre)
+    if sb:
+        write(SOUBA, "souba.html", root="", sb=sb, rate=DEFAULT_RATE, smin=SOUBA_MIN,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("本体価格の相場", SOUBA)])])
+        urls.append(SOUBA)
+        lastmod[SOUBA] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["souba"] = None
     # 使う年数別の総額1位（年数で1位が入れ替わる区分があるときだけ）
     nb = nenbetsu_data(per_genre)
     if nb:
