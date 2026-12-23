@@ -89,6 +89,8 @@
   ],
   "spec_pages": [
     {"id": "usugata", "name": "薄型（多缶式）のエコキュート", "filter": "tank_type", "value": "薄型（多缶式）"},
+    {"id": "usugata-370l", "name": "370Lの薄型（多缶式）エコキュート", "filter": "tank_type", "value": "薄型（多缶式）", "classes": ["g37"]},
+    {"id": "usugata-460l", "name": "430～470Lの薄型（多缶式）エコキュート", "filter": "tank_type", "value": "薄型（多缶式）", "classes": ["g46"]},
     {"id": "300l", "name": "300Lのエコキュート", "field": "tank_l", "eq": 300},
     {"id": "370l", "name": "370Lのエコキュート", "field": "tank_l", "eq": 370},
     {"id": "460l", "name": "460Lのエコキュート", "field": "tank_l", "eq": 460}

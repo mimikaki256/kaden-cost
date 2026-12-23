@@ -3242,8 +3242,32 @@ def spec_groups(g, classes):
             continue
         if len(groups) == 1 and len(groups[0][1]) == len(groups[0][0]["ranked"]):
             continue  # 区分ページと同じ機種の並びになる（32V型＝「32V型前後」など）ページは作らない
-        out.append({**sp, "hit": hit, "n": n, "classes": groups, "date": max(m["latest"]["date"] for _, xs in groups for m in xs)})
+        out.append({**sp, "hit": hit, "n": n, "classes": groups, "limited": bool(sp.get("classes")),
+                    "date": max(m["latest"]["date"] for _, xs in groups for m in xs)})
     return out
+
+
+_SPEC_KEYS = ("filter", "value", "field", "eq", "min", "max", "text", "suffix")
+
+
+def spec_superseded(h, cid, specs_p):
+    """区分を限らない仕様のページ h が、区分 cid では区分を限ったページ（「E26 60W形相当の電球色のLED電球」）と同じ機種になるとき True。
+    区分ページの「仕様で選ぶ」と機種ページの「同じ仕様で選ぶ」で、同じ機種を指すリンクを2本並べないため"""
+    if h.get("limited"):
+        return False
+    key = tuple(h.get(k) for k in _SPEC_KEYS)
+    return any(o.get("limited") and tuple(o.get(k) for k in _SPEC_KEYS) == key
+               and any(cc["id"] == cid for cc, _ in o["classes"]) for o in specs_p)
+
+
+def spec_related(h, specs_p):
+    """仕様のページ h の「ほかの仕様」に並べるページ。区分を限らないページは全部、区分を限ったページ（「E26 60W形相当の電球色」）は
+    h と同じ区分のものか、h が区分を限らないページなら同じ仕様のものだけ（全部並べるとスマホで表が下に押し出されるため）"""
+    ids = {cc["id"] for cc, _ in h["classes"]}
+    key = tuple(h.get(k) for k in _SPEC_KEYS)
+    return [x for x in specs_p if x is h or not x.get("limited")
+            or (h.get("limited") and ids & {cc["id"] for cc, _ in x["classes"]})
+            or (not h.get("limited") and tuple(x.get(k) for k in _SPEC_KEYS) == key)]
 
 
 def _mkey(model):
@@ -3543,7 +3567,7 @@ def build(genres_dir=None, out=None, only=None):
         sp_url = SPEC if specs_p else None
         # 機種ページのスペックの表から、当てはまる仕様で選ぶページと、入るいちばん狭い幅のページへ（「有機ELテレビ 電気代」などの入口への内部リンク）
         for m in models:
-            m["spec_links"] = [h for h in specs_p if h["hit"](m)]
+            m["spec_links"] = [h for h in specs_p if h["hit"](m) and not (m.get("cls") and spec_superseded(h, m["cls"]["id"], specs_p))]
             m["haba_link"] = min((h for h in habas if m.get("wd") and m["wd"][0] <= float(h["cm"]) * 10), key=lambda h: float(h["cm"]), default=None)
             m["oku_link"] = min((h for h in okus if m.get("wd") and m["wd"][1] <= float(h["cm"]) * 10), key=lambda h: float(h["cm"]), default=None)
             m["taka_link"] = min((h for h in takas if m.get("wd") and m["wd"][2] is not None and m["wd"][2] <= float(h["cm"]) * 10), key=lambda h: float(h["cm"]), default=None)
@@ -3714,7 +3738,7 @@ def build(genres_dir=None, out=None, only=None):
             lastmod[f"{gid}/{SPEC}"] = max(h["date"] for h in specs_p)
             for h in specs_p:
                 spath_ = f"{gid}/spec/{h['id']}.html"
-                write(spath_, "spec.html", **gctx, h=h, specs_p=specs_p, top_n=MAKER_TOP_N, root="../../", groot="../",
+                write(spath_, "spec.html", **gctx, h=h, specs_p=spec_related(h, specs_p), top_n=MAKER_TOP_N, root="../../", groot="../",
                       ld=[breadcrumb_ld(base, [top, gcrumb, spcrumb, (h["name"], spath_)])]
                       + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{c['label']}の{h['name']} 総額の安い順") for c, xs in h["classes"]])
                 urls.append(spath_)
@@ -3785,7 +3809,7 @@ def build(genres_dir=None, out=None, only=None):
             c_okus = [(h, len(xs)) for h in okus for cc, xs in h["classes"] if cc is c]
             c_takas = [(h, len(xs)) for h in takas for cc, xs in h["classes"] if cc is c]
             # 仕様で選ぶページのうち、この区分の機種が2つ以上あるもの
-            c_specs = [(h, len(xs)) for h in specs_p for cc, xs in h["classes"] if cc is c and len(xs) > 1]
+            c_specs = [(h, len(xs)) for h in specs_p for cc, xs in h["classes"] if cc is c and len(xs) > 1 and not spec_superseded(h, c["id"], specs_p)]
             # この区分の型番の違いのページ（総額の順位の高い組から CHIGAI_CLASS_N まで）
             c_chigai = [pr for pr in chigai if pr["c"] is c][:CHIGAI_CLASS_N]
             write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, c_series=c_series, c_habas=c_habas, c_okus=c_okus, c_takas=c_takas, c_specs=c_specs, c_chigai=c_chigai, ec_url=ec_url, nk_url=nk_url,
