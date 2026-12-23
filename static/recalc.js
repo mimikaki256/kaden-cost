@@ -144,6 +144,8 @@
       cm.querySelector('.mk').textContent = n.querySelector('.mk').textContent;
       cm.querySelector('b').textContent = n.querySelector('b').textContent;
       a.querySelector('.cv b').textContent = tot1(r);
+      a.querySelector('.cbp').textContent = r.cells[3].firstChild.textContent.replace('円', ''); // 値下がりの印（.pdn）は除く
+      a.querySelector('.cba').textContent = r.querySelector('.ac').firstChild.textContent.replace('円', '');
       if (ph) a.querySelector('.ci').innerHTML = ph.innerHTML;
       a.dataset.slug = r.dataset.slug + tot1(r);
     });
