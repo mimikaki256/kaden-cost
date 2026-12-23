@@ -72,6 +72,8 @@ main { max-width: 980px; margin: 0 auto; padding: 4px 20px 64px; }
 .crumb a.crumb-side { display: inline-block; margin-left: 1em; color: var(--brand); font-weight: 700; white-space: nowrap; }
 main > h1, .lead h1 { font-size: 26px; line-height: 1.45; margin: 8px 0 10px; letter-spacing: .02em; }
 h2 { font-size: 19px; line-height: 1.5; margin: 0 0 14px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+/* 見出しは文節で折り返し、行の長さをそろえる（「ランキン／グ」のように1〜2文字だけ次の行に落ちないように。対応していないブラウザでは今までどおり） */
+h1, h2, h3 { word-break: auto-phrase; text-wrap: balance; overflow-wrap: anywhere; }
 h2::before { content: ""; align-self: stretch; flex: none; width: 4px; border-radius: 2px; background: var(--brand); margin: 4px 0; }
 h2 .count { font-size: 12px; font-weight: 400; color: var(--muted); }
 h2 a { color: inherit; text-decoration: none; }
@@ -236,6 +238,7 @@ table.rv td .note { font-size: 11px; }
 .more-link { margin: 14px 0 0; font-size: 14px; text-align: right; }
 .more-link a { text-decoration: none; font-weight: 700; }
 .more-link a:hover { text-decoration: underline; }
+.more-link + .more-link { margin-top: 6px; }
 
 /* 機種ページ */
 /* 機種ページの上部の順位と、比較表の「この機種」の行 */
@@ -357,6 +360,15 @@ table.tops td.tot { color: var(--brand); font-weight: 700; white-space: nowrap; 
 /* 計算方法ページの根拠の表：長いURLで横にはみ出さないように */
 table.basis td:last-child { overflow-wrap: anywhere; }
 table.basis tr > th:first-child { min-width: 5.5em; }
+/* 計算方法ページの根拠の表：スマホでは「家電・初期値」を1行に、根拠をその下に横いっぱいで（細い列で縦に長くなっていたため） */
+@media (max-width: 600px) {
+  table.basis thead { display: none; }
+  table.basis tr { display: grid; grid-template-columns: 1fr auto; align-items: baseline; border-bottom: 1px solid var(--line); padding: 8px 0; }
+  table.basis tr > * { border: 0; padding: 0; }
+  table.basis tr > th:first-child { min-width: 0; text-align: left; }
+  table.basis td.tot { text-align: right; }
+  table.basis td:last-child { grid-column: 1 / -1; margin-top: 4px; font-size: 12.5px; color: var(--ink2); line-height: 1.6; }
+}
 /* 数字の列が並ぶ表（電気代ランキングの内訳）：見出しと数字を右にそろえ、数字の途中で折り返さない */
 .genre table.nums th, .genre table.nums td { width: auto; white-space: nowrap; text-align: right; padding: 8px 0 8px 14px; }
 .genre table.nums th:first-child { width: 34%; white-space: normal; text-align: left; padding-left: 0; }
@@ -576,6 +588,7 @@ header.site .bar .tofind svg { width: 16px; height: 16px; }
 .exbox .exn { margin: 8px 0 0; font-size: 14px; }
 .exbox .exn b { color: var(--brand); }
 section.guides { margin-top: 18px; }
+section.guides .features { margin-top: 0; }
 section.tools { margin-top: 20px; }
 section.tools h2 { font-size: 17px; margin: 0; }
 section.tools .features { margin-top: 10px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
@@ -622,6 +635,14 @@ main > section.hero { position: relative; padding: 0; margin-top: 18px; border-r
   .phead .gicon, .lead .phead .gicon { display: inline-grid; width: 46px; height: 46px; border-radius: 13px; }
   .phead .gicon svg { width: 30px; height: 30px; }
   .phead h1, .lead .phead h1 { font-size: 18px; }
+  /* 札はアイコンの横の狭い幅ではなく、見出しの下に横いっぱいで並べる（1つずつ縦に積まれていたため） */
+  .phead { flex-wrap: wrap; align-items: center; }
+  .phead > div { display: contents; }
+  .phead h1, .lead .phead h1 { flex: 1; min-width: 0; }
+  .phead .chips { flex-basis: 100%; margin-top: 0; }
+  /* 長いリンクが右寄せで折り返すと、2行目の数文字だけが右に残るので、スマホでは左寄せ */
+  .more-link, .more-link + .guide-link { text-align: left; }
+  .genres .genre .more-link { justify-content: flex-start; }
 }
 
 /* 機種ページ：本体・年間の費用・総額の3つの数字 */

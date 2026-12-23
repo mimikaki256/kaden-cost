@@ -48,7 +48,9 @@
 {% endif %}
 
 <section class="guides">
+  <h2>解説・計算ツール</h2>
   {{ features(["reversal", "kaikae", "uchi", "hitori", "scatter", "nensu", "cost_ranking", "heating"]) }}
+  {% if tools %}<p class="more-link"><a href="{{ tools }}">すべての解説・計算ツール ›</a></p>{% endif %}
 </section>
 
 {% if drops %}
