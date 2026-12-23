@@ -44,6 +44,19 @@
       list.appendChild(li);
     });
     box.hidden = !rows.length;
+    mark();
+  }
+
+  // 表（ランキング・人気・総額が近い機種など）で、前に機種ページを開いた機種のメーカー名の横に「見た」。
+  // 年数を変えて後から足される行にも効くよう、行の data-slug で選ぶ style を作る（いま開いている機種は除く）
+  function mark() {
+    var g = d.only || d.g, st = document.getElementById('seen-mark');
+    var sel = g ? read().filter(function (x) { return x.g === g && x.s !== d.s; }).map(function (x) {
+      return 'table.rank tr[data-slug="' + x.s + '"] td.name .mk::after';
+    }) : [];
+    if (!sel.length) { if (st) st.remove(); return; }
+    if (!st) { st = document.createElement('style'); st.id = 'seen-mark'; document.head.appendChild(st); }
+    st.textContent = sel.join(',') + '{content:"見た";display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--line);color:var(--ink2);font-size:10.5px;line-height:1.6;font-weight:400;vertical-align:1px}';
   }
 
   if (d.s) {
