@@ -1,5 +1,6 @@
 {% from "_rows.html" import legend, bar_row, photo, top_cards %}
 {% from "_rankrow.html" import rank_row with context %}
+{% set clip_n = 30 %}{# style.css の table.rank.clip の nth-child(n+61)（1機種2行）と同じ数にする #}
 {% for c in classes %}
 <section class="cls" id="{{ c.id }}">
   <h2>{{ c.label }}{% if c.fit %} {{ c.fit }}{% endif %}<span class="count">価格あり{{ c.ranked|length }}機種</span></h2>
@@ -21,7 +22,8 @@
   {% if c.ranked %}
   {% set bar_max = c.ranked[:top_n][-1].total %}
   <div class="tablewrap">
-  <table class="rank" data-cls="{{ c.id }}" data-top="{{ top_n }}"{% if more_url and not full and c.more %} data-more="{{ more_url }}"{% endif %}>
+  {% set clip = full and c.ranked|length > clip_n + 10 %}{# 区分ページで機種が多いときは、上から clip_n 機種だけ見せ、残りはボタンで開く（スマホで数百行続かないように。recalc.js が絞り込み・行へのジャンプで開く） #}
+  <table class="rank{% if clip %} clip{% endif %}" data-cls="{{ c.id }}" data-top="{{ top_n }}"{% if more_url and not full and c.more %} data-more="{{ more_url }}"{% endif %}>
     <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
     <tbody>
     {% for m in c.ranked[:top_n] %}
@@ -38,6 +40,7 @@
     {% endif %}
   </table>
   </div>
+  {% if clip %}<p class="morerows"><button type="button" class="mrbtn" aria-expanded="false">残り{{ (c.ranked|length - clip_n)|yen }}機種を表示<small>全{{ c.ranked|length|yen }}機種</small></button></p>{% endif %}
   <p class="muted fnone" hidden>{% if full %}条件に合う機種はありません。{% else %}上位{{ top_n }}機種に条件に合う機種はありません。{% endif %}</p>
   {% else %}
   <p class="muted">価格を取得できた機種がまだありません。</p>

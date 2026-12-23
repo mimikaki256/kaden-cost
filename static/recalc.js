@@ -172,6 +172,16 @@
   const fm = document.getElementById('filter');
   const mkEl = document.getElementById('f-mk'), maxEl = document.getElementById('f-max');
   const ranks = [...document.querySelectorAll('table.rank[data-cls]')];
+  // 機種の多い区分ページ：上から30機種だけ見せる表（table.rank.clip）。ボタンか、絞り込み・行へのジャンプで全部を開く
+  const mrOf = t => { const w = t.closest('.tablewrap'), p = w && w.nextElementSibling; return p && p.classList.contains('morerows') ? p : null; };
+  const unclip = (t, focus) => {
+    if (!t || !t.classList.contains('clip')) return;
+    t.classList.remove('clip');
+    const p = mrOf(t); if (p) p.remove();
+    const a = focus && t.tBodies[0].rows[60] && t.tBodies[0].rows[60].querySelector('td.name a');
+    if (a) a.focus({ preventScroll: true });
+  };
+  ranks.forEach(t => { const p = mrOf(t); if (p) p.querySelector('button').addEventListener('click', () => unclip(t, true)); });
   const spEls = [...document.querySelectorAll('#filter .f-sp')]; // 仕様（genre.json の filters）。行の data-f<番号> と比べる
   const mkOf = r => (r.querySelector('.mk') || {}).textContent || '';
   // 型番の絞り込み（区分ページだけ。保存しない）。search.js の norm と同じ（全角・半角、大文字・小文字、区切りの違いを無視）
@@ -189,6 +199,7 @@
     let n = 0, all = 0;
     const skip = !on && !fWas; // 絞り込みがなく、隠した行もない：行には触らない（区分ページは数百行あり、開いたときの処理を軽くする）
     fWas = on;
+    if (on) ranks.forEach(t => unclip(t)); // 隠した行で数え方がずれないよう、絞り込むときは全部を見せる
     ranks.forEach(t => {
       let shown = 0;
       if (skip) { shown = t.tBodies[0] ? t.tBodies[0].querySelectorAll('tr[data-slug]').length : 0; all += shown; }
@@ -400,6 +411,7 @@
     const r = m && ranks.map(t => t.tBodies[0] && t.tBodies[0].querySelector('tr[data-slug="' + m[1] + '"]')).find(Boolean);
     if (!r) return;
     if (r.hidden && fm) document.getElementById('f-clr').click();
+    unclip(r.closest('table'));
     r.classList.add('hit');
     r.scrollIntoView({ block: 'center' });
   }
