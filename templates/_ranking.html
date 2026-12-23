@@ -20,7 +20,7 @@
   </p>
   {% endif %}
   {% if c.ranked %}
-  {% set bar_max = c.ranked[:top_n][-1].total %}
+  {% set bar_max = c.ranked[:[top_n, clip_n]|min][-1].total %}{# 棒は clip_n 位までの最大を100%に（区分ページで高い機種に合わせると上位の棒が短くなりすぎるため。recalc.js の BAR_N と同じ） #}
   <div class="tablewrap">
   {% set clip = full and c.ranked|length > clip_n + 10 %}{# 区分ページで機種が多いときは、上から clip_n 機種だけ見せ、残りはボタンで開く（スマホで数百行続かないように。recalc.js が絞り込み・行へのジャンプで開く） #}
   <table class="rank{% if clip %} clip{% endif %}" data-cls="{{ c.id }}" data-top="{{ top_n }}"{% if more_url and not full and c.more %} data-more="{{ more_url }}"{% endif %}>

@@ -11,7 +11,7 @@
     <tr class="br">
       <td colspan="5">
         {% if dup_rank %}<span class="dup">★ 人気も安さも上位<b>{{ dup_word }}<i>{{ dup_rank }}</i>位</b></span>{% endif %}
-        <span class="cbar" aria-hidden="true"><i class="p" style="width:{{ "%.1f"|format(m.latest.price / bar_max * 100) }}%"></i><i class="e" style="width:{{ "%.1f"|format(m.annual_cost * years / bar_max * 100) }}%"></i></span>
+        {% set tot = m.latest.price + m.annual_cost * years %}{% set bm = [bar_max, tot]|max %}<span class="cbar{% if tot > bar_max * 1.0005 %} ov{% endif %}" aria-hidden="true"><i class="p" style="width:{{ "%.1f"|format(m.latest.price / bm * 100) }}%"></i><i class="e" style="width:{{ "%.1f"|format(m.annual_cost * years / bm * 100) }}%"></i></span>
         <span class="sub"><span class="run">{{ cost_word }}<span class="yrs">{{ years }}</span>年分 <span class="acy">{{ (m.annual_cost * years)|yen }}</span>円<span class="acm">（月{{ (m.annual_cost / 12)|yen }}円）</span></span><span class="shops">{% if m.latest and m.latest.url %}<a class="amzmini yh" href="{{ m.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank" aria-label="Yahoo!ショッピングで見る">Yahoo!</a> {% endif %}<a class="amzmini cm" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank" aria-label="Amazonで比べる">Amazon</a> <a class="amzmini cm" href="{{ m|rakuten }}" rel="sponsored nofollow noopener" referrerpolicy="no-referrer-when-downgrade" target="_blank" aria-label="楽天で比べる">楽天</a></span></span>
         {% if vs is not none %}<span class="vs">同じ{{ vs_word }}の総額1位<span class="vsd">{% if vs < 0.5 %}です{% else %}より ＋{{ vs|yen }}円{% endif %}</span></span>{% endif %}
       </td>

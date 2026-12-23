@@ -5,6 +5,7 @@
 // メーカー・本体価格の上限・仕様（光の色など）での絞り込みは、同じジャンルの中だけで保つ（sessionStorage）。順位は絞り込む前のまま
 (function () {
   const DUP_N = 5; // build_site.py の DUP_N と同じ値
+  const BAR_N = 30; // 総額の表の棒は安い順に BAR_N 位の総額を100%にする（_ranking.html の clip_n と同じ値）
   const FAR = 30; // 元を取るのにこの年数以上かかるときは、年数を出さない（model.html と同じ値）
   const flip = y => y >= FAR ? '逆転するのは' + FAR + '年以上先です。' : '約' + y.toFixed(1) + '年で逆転します。';
   // 丸めは build_site.py（Python の round：ちょうど .5 は偶数へ）と同じにして、初期値の表と1円ずれないようにする
@@ -50,13 +51,16 @@
       return { tot: d.price + ac * years, r, br, d, ac, run: ac * years };
     });
   }
-  function draw(rows) {
-    const max = Math.max(1, ...rows.map(x => x.tot).filter(isFinite));
+  // cap：棒の100%にする総額（総額の表は安い順に BAR_N 位の総額＝_ranking.html の bar_max と同じ）。それより高い機種は棒を100%にして端をぼかす（.ov）
+  function draw(rows, cap) {
+    const max = cap || Math.max(1, ...rows.map(x => x.tot).filter(isFinite));
     rows.filter(x => x.d).forEach(({ r, br, d, ac, tot, run }) => {
       r.querySelector('.ac').innerHTML = fmt(ac) + '円<small class="mo">月' + fmt(ac / 12) + '円</small>';
       r.querySelector('.tot').innerHTML = '<b>' + fmt(tot) + '円</b>';
-      br.querySelector('.cbar .p').style.width = d.price / max * 100 + '%';
-      br.querySelector('.cbar .e').style.width = run / max * 100 + '%';
+      const s = Math.max(max, tot), bar = br.querySelector('.cbar');
+      bar.classList.toggle('ov', tot > max * 1.0005);
+      bar.querySelector('.p').style.width = d.price / s * 100 + '%';
+      bar.querySelector('.e').style.width = run / s * 100 + '%';
       br.querySelector('.acy').textContent = fmt(run);
       br.querySelector('.acm').textContent = '（月' + fmt(ac / 12) + '円）';
     });
@@ -81,7 +85,8 @@
       const [main, more] = t.tBodies;
       const top = more ? Number(t.dataset.top) : Infinity;
       const rows = read(t, cost, years).sort((a, b) => a.tot - b.tot);
-      draw(rows.slice(0, top));
+      const fin = rows.filter(x => isFinite(x.tot));
+      draw(rows.slice(0, top), fin.length && fin[Math.min(fin.length, top, BAR_N) - 1].tot);
       rows.forEach(({ r, br }, i) => {
         const no = r.querySelector('.no span');
         no.dataset.r = no.textContent = i + 1;

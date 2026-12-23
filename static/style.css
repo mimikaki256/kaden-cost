@@ -222,6 +222,7 @@ table.rank tr.br td { padding-top: 0; white-space: normal; }
 table.rank tbody tr:hover + tr.br td, table.rank tbody tr:has(+ tr.br:hover) td { background: #f7faf9; }
 .cbar { display: flex; gap: 2px; height: 8px; }
 .cbar i { display: block; min-width: 2px; border-radius: 2px; }
+.cbar.ov .e { -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); } /* 棒の100%（clip_n 位の総額）より高い機種：端をぼかして、もっと長いことを示す */
 .br .sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; margin-top: 3px; }
 .br .run { font-size: 12px; color: var(--muted); }
 /* 人気の機種の表（並びは人気順） */
