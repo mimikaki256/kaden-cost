@@ -2133,7 +2133,28 @@ def genre_explain(g, base_ctx):
         en = energy_of(g)
         out.append((f"{base_ctx['tanka']}#{'gas' if en.get('gas') else 'denki'}",
                     f"自分の{en['price_label']}を明細から計算する｜請求額と使用量から1{en['unit']}あたりの単価"))
+    # 電気代がかかる家電ランキングのそのジャンルの節（#<ジャンル>）と、今の機種の電気代を型番で調べるページ（data/kata.json にあるジャンル）。
+    # どちらも解説の一覧とトップからしかたどれず、被リンクが少なかった（2026-12-24）
+    if base_ctx.get("cost_ranking") and g.id in _data_genres("cost_ranking.json"):
+        out.append((f"{base_ctx['cost_ranking']}#{g.id}", f"電気代がかかる家電ランキング｜{g['name']}はほかの家電と比べて何位？"))
+    if base_ctx.get("kata") and g.id in _data_genres("kata.json"):
+        out.append((base_ctx["kata"], f"今使っている{g['name']}の電気代を型番で調べる｜買い替えるといくら下がる？"))
     return out
+
+
+_DATA_GENRES = {}
+
+
+def _data_genres(name):
+    """data/<name> に節のあるジャンルの id（cost_ranking.json は categories の id、kata.json は genres のキー）"""
+    if name not in _DATA_GENRES:
+        p = ROOT / "data" / name
+        ids = set()
+        if p.exists():
+            d = json.loads(p.read_text(encoding="utf-8"))
+            ids = {c["id"] for c in d["categories"]} if "categories" in d else set(d.get("genres") or ())
+        _DATA_GENRES[name] = ids
+    return _DATA_GENRES[name]
 
 
 def reibou_data(per_genre):
@@ -4456,7 +4477,10 @@ def build(genres_dir=None, out=None, only=None):
             c_specs = [(h, len(xs)) for h in specs_p for cc, xs in h["classes"] if cc is c and len(xs) > 1 and not h.get("maker") and not spec_superseded(h, c["id"], specs_p)]
             # この区分の型番の違いのページ（総額の順位の高い組から CHIGAI_CLASS_N まで）
             c_chigai = [pr for pr in chigai if pr["c"] is c][:CHIGAI_CLASS_N]
-            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, c_series=c_series, c_habas=c_habas, c_okus=c_okus, c_takas=c_takas, c_specs=c_specs, c_chigai=c_chigai, ec_url=ec_url, nk_url=nk_url,
+            write(cpath, "class.html", **gctx, c=c, classes=[c],
+                  # 人数別の家電4点のページ（一人暮らし・二人暮らし・4人家族）のうち、この区分を使うもの
+                  c_sets=[(base_ctx[sp["key"]], sp["name"]) for sp in SET_PAGES if base_ctx.get(sp["key"]) and (g.id, c["id"]) in sp["pairs"]],
+                  c_makers=c_makers, c_series=c_series, c_habas=c_habas, c_okus=c_okus, c_takas=c_takas, c_specs=c_specs, c_chigai=c_chigai, ec_url=ec_url, nk_url=nk_url,
                   # 1ヶ月の電気代のページのこの区分の行（description の月額と、ページへのリンクに使う）
                   gk_url=gk_url, gk_row=next((r for r in gk_g["rows"] if r["c"] is c), None) if gk_g else None,
                   # 本体価格の相場のページのこの区分の行（中央値をリンクの文に添える）
