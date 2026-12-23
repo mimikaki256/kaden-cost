@@ -124,6 +124,10 @@ UGOKI_MIN = 5  # 比べられた機種がこれ未満の区分は載せない
 HABA = "sougaku-haba.html"
 HABA_MIN = 5
 HABA_NEAR = 0.1
+# 元が取れる年数の計算のページ（static/motodori.js）：2機種の本体価格と年間消費電力量から、本体の差額を電気代の差で取り戻す年数。
+# このサイトの機種（電気のジャンルで回数で決まらないもの。<ジャンル>/class/<区分>.json）からも選べる
+MOTO = "motodori-keisan.html"
+MOTO_YEARS = (1, 3, 5, 10, 15, 20)  # 総額の表に出す年数（家電の使用年数の初期値も足す）
 # 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
 TOOLS = "kaisetsu.html"
@@ -1256,6 +1260,50 @@ def _quantile(xs, p):
     return xs[lo] if lo + 1 >= len(xs) else xs[lo] + (xs[lo + 1] - xs[lo]) * (i - lo)
 
 
+def moto_years(y):
+    """元が取れる年数の計算のページの表の年数（motodori.js の years と同じ）"""
+    return sorted(set(MOTO_YEARS) | {y})
+
+
+def moto_data(per_genre, rate):
+    """元が取れる年数の計算のページ用：電気のジャンル（回数で決まるジャンルとガスを除く）の、価格のある機種が2以上の区分。
+    初めの例は最初のジャンルの目安の区分（価格のある機種が最も多い区分。上限のない区分はほかにあれば使わない）の
+    本体最安（A）と総額1位（B。同じ機種なら総額の上位 ECO_TOP 機種で電気代が最も安い機種）"""
+    out = []
+    for g, classes in per_genre:
+        if energy_of(g)["gas"] or g.get("usage"):
+            continue
+        cs = [c for c in classes if len(c["ranked"]) >= 2]
+        if not cs:
+            continue
+        capped = [i for i, c in enumerate(cs) if c.get("max", 0) < 9999 and "以上" not in c["label"]] or range(len(cs))
+        d = max(capped, key=lambda i: len(cs[i]["ranked"]))
+        out.append({"g": g, "cs": cs, "d": d})
+    if len(out) < 2:
+        return None
+    js = [{"id": x["g"].id, "n": x["g"]["name"], "y": x["g"]["default_years"], "d": x["d"],
+           "c": [{"id": c["id"], "l": c["label"] + (f"（{c['fit']}）" if c.get("fit") else ""), "n": len(c["ranked"])}
+                 for c in x["cs"]]} for x in out]
+    x = out[0]
+    c = x["cs"][x["d"]]
+    r = c["ranked"]
+    a = min(r, key=lambda m: (m["latest"]["price"], m["annual_kwh"]))
+    b = r[0] if r[0]["slug"] != a["slug"] else eco_row(c)["eco"]
+    if b["slug"] == a["slug"]:
+        b = r[1]
+    if b["latest"]["price"] < a["latest"]["price"]:
+        a, b = b, a
+    pa, pb, ka, kb = a["latest"]["price"], b["latest"]["price"], a["annual_kwh"], b["annual_kwh"]
+    dp, dc = pb - pa, (ka - kb) * rate
+    years = x["g"]["default_years"]
+    rows = [{"y": y, "ta": pa + ka * rate * y, "tb": pb + kb * rate * y} for y in moto_years(years)]
+    for t in rows:
+        t["d"] = round(t["tb"]) - round(t["ta"])  # 差は丸めた総額どうしで（motodori.js と同じ）
+    return {"rows": out, "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+            "x": x, "c": c, "a": a, "b": b, "dp": dp, "dc": dc, "pay": dp / dc if dp > 0 and dc > 0 else None,
+            "years": years, "trs": rows}
+
+
 def keisan_data(per_genre):
     """電気代の計算のページ用：回数で決まるジャンルとガスのジャンルを除き、載っている機種が KEISAN_MIN 以上の区分ごとに、
     年間消費電力量の5%きざみの分位点（21点）。初めに選んでおく区分は家じゅうの電気代と同じ（価格のある機種が最も多い区分）"""
@@ -1638,6 +1686,7 @@ def build(genres_dir=None, out=None, only=None):
                 "reibou": REIBOU if any(g.id == "aircon" for g in genres) else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
+                "moto": MOTO if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
                    for sp in SET_PAGES},
                 "tools": TOOLS,
@@ -2175,6 +2224,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[IKKAI] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["ikkai"] = None
+    # 元が取れる年数の計算（選べる電気のジャンルが2つ以上あるときだけ）
+    mt = moto_data(per_genre, DEFAULT_RATE)
+    if mt:
+        write(MOTO, "motodori.html", root="", mt=mt, rate=DEFAULT_RATE, far=ECO_FAR,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("元が取れる年数の計算", MOTO)])])
+        urls.append(MOTO)
+        lastmod[MOTO] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["moto"] = None
     # 本体価格の動き（比べられる区分が2つ以上あるときだけ）
     ug = ugoki_data(per_genre)
     if ug:

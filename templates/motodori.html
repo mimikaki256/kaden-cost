@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% set g0 = mt.x.g %}{% set a, b = mt.a, mt.b %}
+{% block title %}省エネ家電は何年で元が取れる？本体の差額と電気代の差から計算｜{{ site.site_name }}{% endblock %}
+{% block description %}2つの機種の本体価格と年間消費電力量（kWh/年）を入れると、本体の差額を電気代の差で何年で取り戻せるか、年数ごとの総額とあわせて計算します。{{ mt.rows|map(attribute='g')|map(attribute='name')|join('・') }}は、このサイトの機種から選べます。{% endblock %}
+{% macro res(dp, dc, pay) -%}
+{%- if dp > 0 and dc > 0 -%}
+Bは本体が{{ dp|yen }}円高く、電気代が年{{ dc|yen }}円安いので、{% if pay >= far %}差額を取り戻すには<strong>{{ far }}年以上</strong>かかります。{% else %}<strong>約{{ '%.1f'|format(pay) }}年</strong>で差額を取り戻せます。{% endif %}
+{%- elif dp <= 0 and dc >= 0 -%}
+Bは本体も電気代もAより高くないので、<strong>初めからBのほうが安上がり</strong>です。
+{%- else -%}
+Bは本体がAより安くなく、電気代も安くないので、<strong>差額は取り戻せません</strong>。
+{%- endif -%}
+{%- endmacro %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 元が取れる年数の計算</p>
+<section class="lead">
+  <h1>本体の差額は何年で取り戻せる？</h1>
+  <p>本体が高くても電気代が安い機種は、何年使えば元が取れるかを計算します。単価は<label class="dk-rate"><input type="number" id="mt-rate" value="{{ rate }}" min="1" max="100" step="0.1" inputmode="decimal" aria-label="電気料金単価"> 円/kWh</label>（ほかのページと共通）。</p>
+</section>
+
+<section class="moto" id="moto">
+  <div class="formula">
+    <p class="cap">このサイトの機種から選ぶ（数字は下で直せます）</p>
+    <form class="eq mt-pick" onsubmit="return false">
+      <select id="mt-g" aria-label="家電">{% for x in mt.rows %}<option value="{{ loop.index0 }}"{% if loop.first %} selected{% endif %}>{{ x.g.name }}</option>{% endfor %}</select>
+      <select id="mt-c" aria-label="大きさ">{% for c in mt.x.cs %}<option value="{{ loop.index0 }}"{% if loop.index0 == mt.x.d %} selected{% endif %}>{{ c.label }}{% if c.fit %}（{{ c.fit }}）{% endif %}（{{ c.ranked|length }}機種）</option>{% endfor %}</select>
+    </form>
+    {% for k, m in [("a", a), ("b", b)] %}
+    <form class="eq mt-ab" onsubmit="return false">
+      <b class="mt-k">{{ k|upper }}</b>
+      <select id="mt-m{{ k }}" aria-label="{{ k|upper }}の機種"><option value="{{ m.slug }}">{{ m.maker }} {{ m.model }}</option></select>
+      <label class="term">本体 <input type="number" id="mt-p{{ k }}" value="{{ m.latest.price }}" min="0" max="10000000" step="1" inputmode="numeric" aria-label="{{ k|upper }}の本体価格"> 円</label>
+      <label class="term"><input type="number" id="mt-k{{ k }}" value="{{ '%g'|format(m.annual_kwh) }}" min="0" max="100000" step="0.1" inputmode="decimal" aria-label="{{ k|upper }}の年間消費電力量"> kWh/年</label>
+    </form>
+    {% endfor %}
+  </div>
+
+  <p class="mt-res" id="mt-res">{{ res(mt.dp, mt.dc, mt.pay) }}</p>
+  <table class="rank mt-tab" id="mt-tab">
+    <thead><tr><th>使う年数</th><th class="r">Aの総額</th><th class="r">Bの総額</th><th class="r">差（B−A）</th></tr></thead>
+    <tbody>
+    {% for t in mt.trs %}
+    <tr{% if t.tb < t.ta %} class="on"{% endif %}><td>{{ t.y }}年{% if t.y == mt.years %}<span class="note">（目安）</span>{% endif %}</td><td class="r">{{ t.ta|yen }}円</td><td class="r">{{ t.tb|yen }}円</td><td class="r"><b>{{ '+' if t.d > 0 else ('−' if t.d < 0 else '±') }}{{ t.d|abs|yen }}円</b></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">総額＝本体価格＋年間消費電力量×単価×年数。色の付いた行はBのほうが安い年数、「目安」は<span id="mt-gn">{{ g0.name }}</span>の使用年数の初期値（<a href="{{ nensu or 'about.html' }}">使用年数と電気代</a>）。工事費・送料・修理代は含みません。</p>
+  <p class="note">選べる機種は、このサイトで本体最安値が取れている機種（{{ updated }}時点。年間消費電力量は省エネ型製品情報サイトの登録データ。照明・LED電球は消費電力×年2,000時間）。洗濯機・食洗機など回数で決まる家電は<a href="{{ ikkai or 'about.html' }}">1回の電気代・水道代</a>、区分ごとの例は<a href="{{ eco or 'about.html' }}">電気代が安い機種</a>へ。</p>
+  <noscript><p class="note">計算し直すには JavaScript を有効にしてください。</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.MOTO = {{ mt.js|safe }}; window.MOTO_FAR = {{ far }};</script>
+<script src="{{ root }}static/motodori.js?v={{ asset_v }}"></script>
+{% endblock %}

@@ -907,3 +907,14 @@ table.rank td small.pdn { display: block; margin-top: 2px; font-size: 11px; font
 @media (max-width: 600px) { .lead nav.related.glinks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 12px -12px 0; padding: 0 12px 2px; } .lead nav.related.glinks::-webkit-scrollbar { display: none; } .lead nav.related.glinks > * { flex: none; } }
 /* 機種ページの総額の線のグラフ：PC では図が広がって目盛りの文字が本文より大きくなっていた */
 @media (min-width: 601px) { .vsbox .chart .lbl { font-size: 13px; } }
+
+/* 元が取れる年数の計算（motodori-keisan.html） */
+.moto .formula select { font: inherit; font-size: 14px; height: 36px; padding: 2px 8px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); max-width: 100%; }
+.moto .mt-ab { border-top: 1px solid var(--line); }
+.moto .mt-ab .mt-k { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 14px; }
+.moto .mt-ab select { flex: 1 1 200px; min-width: 0; }
+.moto .mt-ab input#mt-pa, .moto .mt-ab input#mt-pb { width: 6.4em; }
+.moto .mt-res { margin: 14px 0 8px; font-size: 15px; }
+.moto table.mt-tab { max-width: 560px; }
+.moto table.mt-tab tr.on td { background: var(--brand-50); }
+.moto table.mt-tab td .note { font-size: 11px; }
