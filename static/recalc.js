@@ -595,7 +595,7 @@
       kEl.value = alt ? 'a' : '';
       kEl.addEventListener('change', () => { alt = kEl.value === 'a'; put(ss, kk, alt ? 'a' : null); apply(); });
     }
-    if (changed() || alt) apply(); else vsChart();
+    if (changed() || alt) apply(); else { vsChart(); costMap(); }
     mcmp();
     oldSwap(true);
     // 今使っている家電から買い替えたときの電気代の差（年間消費電力量、照明・電球は消費電力W×年の点灯時間）。値はジャンルごとに保存
@@ -681,6 +681,61 @@
         + '<p class="note">横は使った年数、縦はそれまでにかかったお金（本体＋' + cw + '）。' + (pb && pb <= X ? '線が交わる年より長く使うと、この機種のほうが安く済みます。' : X + '年までは線が交わらず、本体最安の機種のほうが安く済みます。') + '</p>';
       box.hidden = false;
     }
+    // 同じ区分の機種の本体価格（横）と年間の費用（縦）の散らばり。点線＝この機種と総額が同じ線で、左下の機種はこの機種より総額が安い
+    function costMap() {
+      const box = document.getElementById('cmap'), me = M.m[M.me];
+      if (!box || !me) return;
+      const T0 = t => t[0] + t[1] * v.years; // [本体, 年間の費用]
+      const pts = M.cls.map(t => [t[0], cost(t)]).filter(p => isFinite(p[1])), mp = [me[0], cost(me)];
+      if (pts.length < MED_MIN || !isFinite(mp[1])) { box.hidden = true; return; }
+      const myT = T0(mp), best = pts.reduce((a, p) => T0(p) < T0(a) ? p : a);
+      const q = (a, f) => a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * f))];
+      // 軸の上限は9割の機種が入る値（飛び抜けて高い機種で点が片寄らないように。この機種と総額1位は必ず入れる）
+      const px = pts.map(p => p[0]), py = pts.map(p => p[1]);
+      let x1 = Math.max(q(px, 0.9), mp[0], best[0]), x0 = Math.min(...px), y1 = Math.max(q(py, 0.9), mp[1], best[1]), y0 = Math.min(...py);
+      const xr = x1 - x0 || x1 || 1, yr = y1 - y0 || y1 || 1;
+      x0 = Math.max(0, x0 - xr * 0.06); x1 += xr * 0.06; y0 = Math.max(0, y0 - yr * 0.1); y1 += yr * 0.12;
+      const W = 400, H = 230, L = 62, R = 10, T = 8, B = 24; // 左は縦軸の金額の分を空ける（点や印の文字と重ならないように）
+      const X = p => L + (W - L - R) * (p - x0) / (x1 - x0), Y = c => T + (H - T - B) * (1 - (c - y0) / (y1 - y0));
+      const step = r => { const p = Math.pow(10, Math.floor(Math.log10(r || 1))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= r); };
+      const tx = (a, b, t, c, an) => '<text x="' + a.toFixed(1) + '" y="' + b.toFixed(1) + '" class="lbl' + (c ? ' ' + c : '') + '"' + (an ? ' text-anchor="' + an + '"' : '') + '>' + t + '</text>';
+      const man = n => n >= 10000 ? (Math.round(n / 1000) / 10).toLocaleString('ja-JP') + '万円' : fmt(n) + '円';
+      let s = '<defs><clipPath id="cmap-c"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/></clipPath></defs>', gl = '';
+      const sy = step((y1 - y0) / 4), sx = step((x1 - x0) / 4);
+      for (let c = Math.ceil(y0 / sy) * sy; c < y1; c += sy) { s += '<line x1="' + L + '" y1="' + Y(c).toFixed(1) + '" x2="' + (W - R) + '" y2="' + Y(c).toFixed(1) + '" class="grid"/>'; gl += tx(L - 4, Y(c) + 5, fmt(c) + '円', '', 'end'); }
+      for (let p = Math.ceil(x0 / sx) * sx; p < x1; p += sx) {
+        s += '<line x1="' + X(p).toFixed(1) + '" y1="' + T + '" x2="' + X(p).toFixed(1) + '" y2="' + (H - B) + '" class="grid"/>';
+        if (X(p) > L + 18 && X(p) < W - R - 22) gl += tx(X(p), H - 5, man(p), '', 'middle');
+      }
+      // この機種と総額が同じ線（本体＋年間の費用×年数＝この機種の総額）
+      s += '<line x1="' + X(x0).toFixed(1) + '" y1="' + Y((myT - x0) / v.years).toFixed(1) + '" x2="' + X(x1).toFixed(1) + '" y2="' + Y((myT - x1) / v.years).toFixed(1) + '" class="iso" clip-path="url(#cmap-c)"/>';
+      let lo = 0, out = 0, dots = '';
+      pts.forEach(p => {
+        const cheap = T0(p) < myT - 0.5;
+        if (cheap) lo++;
+        if (p[0] > x1 || p[1] > y1) { out++; return; }
+        dots += '<circle cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="3.5" class="pt' + (cheap ? ' lo' : '') + '"/>';
+      });
+      s += dots + gl;
+      // 総額1位とこの機種の印。文字は点の右に、入らなければ左に。2つが近いときは上下に分ける
+      const mk = [[mp, 'me', 'この機種']];
+      if (best !== mp && (best[0] !== mp[0] || best[1] !== mp[1]) && T0(best) < myT - 0.5) mk.unshift([best, 'b1', '総額1位']);
+      let prev = null;
+      mk.forEach(([p, c, t]) => {
+        const cx = X(p[0]), cy = Y(p[1]), w = t.length * 15 + 8, right = cx + 10 + w <= W - R;
+        let ty = cy + 5;
+        if (prev && Math.abs(prev - ty) < 18 && Math.abs(cx - X(mk[0][0][0])) < w + 20) ty = prev < ty ? Math.max(ty, prev + 18) : Math.min(ty, prev - 18);
+        ty = Math.min(Math.max(ty, T + 14), H - B - 4);
+        s += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (c === 'me' ? 6.5 : 5.5) + '" class="pt ' + c + '"/>' + tx(right ? cx + 10 : cx - 10, ty, t, c, right ? 'start' : 'end');
+        prev = ty;
+      });
+      const cw = box.dataset.cw || M.cw || '電気代';
+      box.innerHTML = '<p class="vsleg">横＝本体価格、縦＝年間の' + cw + '</p>'
+        + '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="同じ' + (box.dataset.cn || '区分') + 'の' + pts.length + '機種の本体価格と年間の' + cw + '。' + v.years + '年の総額がこの機種より安い機種は' + lo + '機種">' + s + '</svg>'
+        + '<p class="note">点線は' + v.years + '年の総額がこの機種と同じ線。' + (lo ? '点線より左下の<b>' + lo + '機種</b>は、この機種より総額が安く済みます。' : '点線より左下（総額が安い側）に機種はなく、この機種が総額1位です。')
+        + (out ? '本体か' + cw + 'が高い' + out + '機種は図の外です。' : '') + '</p>';
+      box.hidden = false;
+    }
     // 比べるリスト：ランキングの「比べる」と同じ localStorage の kc:cmp:<ジャンル> に、この機種を入れる・外す。並べるのは区分ページの画面の下の欄（#cmp で開く）
     function mcmp() {
       const box = document.getElementById('mcmp'), t = M.m[M.me];
@@ -753,6 +808,7 @@
           : dc > 0 && dp > 0 ? '本体の差額は<b>約' + (dp / dc).toFixed(1) + '年</b>で' + (M.cw || '電気代') + 'の差で取り戻せる計算です。' : (M.cw || '電気代') + 'の面でも有利になりません。');
       }
       vsChart();
+      costMap();
       oldSwap();
       // 区分が違う機種（table.sib）：総額と年間の費用を計算し直す。順位はほかの区分の中の順位で、ここでは計算できないので、初期値でないときは隠す
       document.querySelectorAll('table.sib tr[data-t]').forEach(r => {

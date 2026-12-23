@@ -1003,6 +1003,13 @@ table.rank td small.pdn.lo { color: var(--brand); }
 .vsbox .vsleg i { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--brand); margin-right: 6px; vertical-align: 4px; }
 .vsbox .vsleg i.b { border-top: 2px dashed var(--muted); }
 .vsbox .chart .lbl { font-size: 15px; }
+.mapbox .chart .iso { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.mapbox .chart .pt { fill: #fff; stroke: #b8b8b8; stroke-width: 1.5; }
+.mapbox .chart .pt.lo { fill: #cfe5d8; stroke: var(--brand); stroke-width: 1; }
+.mapbox .chart .pt.me { fill: var(--brand); stroke: #fff; stroke-width: 2; }
+.mapbox .chart .pt.b1 { fill: var(--gold); stroke: #fff; stroke-width: 2; }
+.mapbox .chart .lbl.me { fill: var(--brand); font-weight: 700; }
+.mapbox .chart .lbl.b1 { fill: var(--ink); font-weight: 700; }
 /* 機種ページ：今の家電から買い替えると（#mswap。form.mcalc を使い回す） */
 #mswap p.swr { margin: 6px 0 0; padding: 10px 12px; border-left: 4px solid var(--brand); background: #fff; font-size: 14px; line-height: 1.7; }
 #mswap p.swr:empty { display: none; }

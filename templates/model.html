@@ -122,6 +122,10 @@
 <div class="chartbox vsbox" id="vs-chart" data-bm="{{ m.vs.base.model }}" data-cw="{{ en.cost }}{% if m.annual_water_cost is not none %}＋水道代{% endif %}" hidden></div>
 {% endif %}
 {% endif %}
+{% if mjs and m.rank_of and m.rank_of >= 5 %}{# 同じ区分の機種の本体価格と年間の費用の散らばり（recalc.js の costMap が描く。入力した単価・年数でも描き直す） #}
+<h2 class="sub">同じ{{ g.class_name }}の{{ m.rank_of }}機種の中での位置</h2>
+<div class="chartbox vsbox mapbox" id="cmap" data-cn="{{ g.class_name }}" data-cw="{{ en.cost }}{% if m.annual_water_cost is not none %}＋水道代{% endif %}" hidden></div>
+{% endif %}
 </section>
 
 {% set aw = (g.catalog_csv or {}).annual_kwh_from_watts %}
