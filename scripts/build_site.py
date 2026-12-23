@@ -2491,10 +2491,17 @@ def build(genres_dir=None, out=None, only=None):
                       + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{c['label']}の{h['name']} 総額の安い順") for c, xs in h["classes"]])
                 urls.append(spath_)
                 lastmod[spath_] = h["date"]
+        ch_by_c = {}
+        for pr in chigai:
+            ch_by_c.setdefault(pr["c"]["id"], []).append(pr)
         for pr in chigai:
             cpath_ = f"{gid}/chigai/{pr['id']}.html"
             a_, b_ = pr["a"], pr["b"]
-            write(cpath_, "chigai.html", **gctx, pr=pr, a=a_, b=b_, c=pr["c"], root="../../", groot="../",
+            # 下部の「同じ区分のほかの型番の違い」：同じ機種を含む組を先に、あとは総額の順位の高い組から CHIGAI_MAKER_N+2 まで
+            same = {a_["slug"], b_["slug"]}
+            others = sorted((x for x in ch_by_c[pr["c"]["id"]] if x is not pr),
+                            key=lambda x: not ({x["a"]["slug"], x["b"]["slug"]} & same))[:CHIGAI_MAKER_N + 2]
+            write(cpath_, "chigai.html", **gctx, pr=pr, a=a_, b=b_, c=pr["c"], others=others, root="../../", groot="../",
                   ld=[breadcrumb_ld(base, [top, gcrumb, (a_["cls"]["label"], f"{gid}/class/{a_['cls']['id']}.html"),
                                            (f"{a_['model']}と{b_['model']}の違い", cpath_)])])
             urls.append(cpath_)
