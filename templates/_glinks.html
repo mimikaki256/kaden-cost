@@ -1,0 +1,2 @@
+{# ジャンル別のページ（1ヶ月の電気代・相場・人気・予算など）の下部に出す、同じジャンルのほかのページへの並び。glinks は build_site.py が自分のページを除いて渡す #}
+{% if glinks %}<nav class="related mkrs" aria-label="{{ g.name }}のくわしいページ"><span>{{ g.name }}をくわしく</span><a href="index.html"><b>総額ランキング</b></a>{% for u, t in glinks %}<a href="{{ u }}">{{ t }}</a>{% endfor %}</nav>{% endif %}

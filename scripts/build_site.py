@@ -1832,13 +1832,19 @@ def build(genres_dir=None, out=None, only=None):
         # 本体価格と電気代の図（SCATTER）へのリンク。図に出る区分（価格のある機種が SCATTER_MIN 以上）だけ、#ジャンル/区分 で開く
         sc_cls = {c["id"] for c in classes if len(c["ranked"]) >= SCATTER_MIN} if base_ctx.get("scatter") else set()
         sc_genre = f"{SCATTER}#{gid}" if sc_cls else None
+        # ジャンル別のページ（型落ち・星・サイズ・相場・予算・電気代が安い・人気・1ヶ月・年数）は、どのページがあるか分かってから書く
+        # （各ページの下部に、同じジャンルのほかのページへの「くわしく」の並びを出すため）
+        gpending = []
+
+        def gdefer(*a, **k):
+            gpending.append((a, k))
         # ジャンル別の型落ちと新しい機種（<ジャンル>/kataochi.html。「エアコン 型落ち」で来る人向け）
         ko_g = kataochi_genre(g, classes) if base_ctx.get("kataochi") else None
         ko_url = None
         if isinstance(ko_g, dict):
             ko_url = KATAOCHI
             kpath = f"{gid}/{KATAOCHI}"
-            write(kpath, "kataochi_genre.html", **gctx, x=ko_g, root="../", groot="",
+            gdefer(kpath, "kataochi_genre.html", **gctx, x=ko_g, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, ("型落ちと新しい機種", kpath)])])
             urls.append(kpath)
             lastmod[kpath] = max(s_["best"]["latest"]["date"] for r in ko_g["rows"] for s_ in r["grp"] if s_["best"])
@@ -1848,7 +1854,7 @@ def build(genres_dir=None, out=None, only=None):
         if isinstance(hs_g, dict):
             hs_url = HOSHI_G
             hpath = f"{gid}/{HOSHI_G}"
-            write(hpath, "hoshi_genre.html", **gctx, x=hs_g, root="../", groot="",
+            gdefer(hpath, "hoshi_genre.html", **gctx, x=hs_g, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, ("省エネの星と総額", hpath)])])
             urls.append(hpath)
             lastmod[hpath] = max(s_["best"]["latest"]["date"] for r in hs_g["rows"] for s_ in r["grp"] if s_["best"])
@@ -1858,7 +1864,7 @@ def build(genres_dir=None, out=None, only=None):
         if sz_g and sz_g["n_steps"]:
             sz_url = SAIZU_G
             zpath = f"{gid}/{SAIZU_G}"
-            write(zpath, "saizu_genre.html", **gctx, x=sz_g, root="../", groot="",
+            gdefer(zpath, "saizu_genre.html", **gctx, x=sz_g, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, ("サイズと総額", zpath)])])
             urls.append(zpath)
             lastmod[zpath] = max(r["best"]["latest"]["date"] for rows in sz_g["tables"] for r in rows)
@@ -1868,7 +1874,7 @@ def build(genres_dir=None, out=None, only=None):
         if sb_g:
             sb_url = SOUBA_G
             bpath = f"{gid}/{SOUBA_G}"
-            write(bpath, "souba_genre.html", **gctx, x=sb_g, smin=SOUBA_MIN, root="../", groot="",
+            gdefer(bpath, "souba_genre.html", **gctx, x=sb_g, smin=SOUBA_MIN, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の値段の相場", bpath)])])
             urls.append(bpath)
             lastmod[bpath] = max(m["latest"]["date"] for c in classes for m in c["ranked"])
@@ -1878,7 +1884,7 @@ def build(genres_dir=None, out=None, only=None):
         if ys_g:
             ys_url = YOSAN_G
             ypath = f"{gid}/{YOSAN_G}"
-            write(ypath, "yosan_genre.html", **gctx, x=ys_g, root="../", groot="",
+            gdefer(ypath, "yosan_genre.html", **gctx, x=ys_g, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, ("予算別の総額1位", ypath)])])
             urls.append(ypath)
             lastmod[ypath] = max(s_["m"]["latest"]["date"] for r in ys_g["rows"] for s_ in r["steps"])
@@ -1888,7 +1894,7 @@ def build(genres_dir=None, out=None, only=None):
         if ec_g:
             ec_url = ECO_G
             epath = f"{gid}/{ECO_G}"
-            write(epath, "eco_genre.html", **gctx, x=ec_g, root="../", groot="",
+            gdefer(epath, "eco_genre.html", **gctx, x=ec_g, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{ec_g['cw']}が安い{g['name']}", epath)])])
             urls.append(epath)
             lastmod[epath] = max(m["latest"]["date"] for r in ec_g["rows"] for m in [r["best"], r["eco"]] + [s_["m"] for s_ in r["low"]])
@@ -1898,7 +1904,7 @@ def build(genres_dir=None, out=None, only=None):
         if nk_g:
             nk_url = NINKI_G
             npath = f"{gid}/{NINKI_G}"
-            write(npath, "ninki_genre.html", **gctx, x=nk_g, pop_date=pop_date, ntop=NESAGARI_TOP, root="../", groot="",
+            gdefer(npath, "ninki_genre.html", **gctx, x=nk_g, pop_date=pop_date, ntop=NESAGARI_TOP, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の人気ランキング", npath)])])
             urls.append(npath)
             lastmod[npath] = max(m["latest"]["date"] for r in nk_g["rows"] for m in r["ms"])
@@ -1909,7 +1915,7 @@ def build(genres_dir=None, out=None, only=None):
             gk_url = GEKKAN
             gekkan_ids.add(gid)
             kpath_ = f"{gid}/{GEKKAN}"
-            write(kpath_, "gekkan_genre.html", **gctx, x=gk_g, root="../", groot="",
+            gdefer(kpath_, "gekkan_genre.html", **gctx, x=gk_g, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の{gk_g['cw']}は1ヶ月いくら", kpath_)])])
             urls.append(kpath_)
             if gk_g["date"]:
@@ -1921,10 +1927,19 @@ def build(genres_dir=None, out=None, only=None):
             jm_url = JUMYOU
             jumyou_ids.add(gid)
             jpath = f"{gid}/{JUMYOU}"
-            write(jpath, "jumyou_genre.html", **gctx, x=jm_g, root="../", groot="",
+            gdefer(jpath, "jumyou_genre.html", **gctx, x=jm_g, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}は何年使う", jpath)])])
             urls.append(jpath)
             lastmod[jpath] = jm_g["date"]
+        # 「くわしく」の並び（ジャンルのトップの見出しの下と同じ順。自分のページは出さない）
+        gl_all = [(gk_url, f"1ヶ月の{en['cost']}"), (sb_url, "値段の相場"), (nk_url, "人気ランキング"),
+                  (ys_url, "予算で選ぶ"), (ec_url, f"{en['cost']}が安い機種"), (jm_url, "何年使う？"),
+                  (ko_url, "型落ちと新型"), (hs_url, "省エネの星"), (sz_url, "サイズと総額"),
+                  (GUIDE if gd else None, "選び方"), ("maker/index.html" if makers else None, "メーカー比較")]
+        gl_all = [(u, t) for u, t in gl_all if u]
+        for a_, k_ in gpending:
+            me = a_[0].rsplit("/", 1)[-1]
+            write(*a_, glinks=[(u, t) for u, t in gl_all if u != me], **k_)
         # 年数・単価を変えたときだけ要る隠しの行は別のファイルにする（ジャンルのトップを軽くするため。recalc.js が読み込む）
         has_more = any(c["ranked"] and c["more"] for c in classes)
         if has_more:

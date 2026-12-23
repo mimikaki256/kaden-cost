@@ -33,4 +33,5 @@
 <p class="more-link"><a href="index.html">本体＋{{ x.years }}年の{{ x.cw }}の総額ランキング（{{ g.name }}） ›</a></p>
 {% if nensu %}<p class="more-link"><a href="{{ root }}{{ nensu }}">ほかの家電の使用年数の目安と{{ en.cost }} ›</a></p>{% endif %}
 {% if guide %}<p class="more-link"><a href="erabikata.html">{{ g.name }}の選び方 ›</a></p>{% endif %}
+{% include "_glinks.html" %}
 {% endblock %}

@@ -31,4 +31,5 @@
 {% if keisan and not en.gas %}<p class="more-link"><a href="{{ root }}{{ keisan }}">消費電力（W）や年間消費電力量から電気代を計算する ›</a></p>{% endif %}
 <p class="more-link"><a href="index.html">本体＋{{ years }}年の{{ x.cw }}の総額ランキング（{{ g.name }}） ›</a></p>
 {% if guide %}<p class="more-link"><a href="erabikata.html">{{ g.name }}の選び方 ›</a></p>{% endif %}
+{% include "_glinks.html" %}
 {% endblock %}
