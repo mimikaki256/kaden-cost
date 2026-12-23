@@ -853,3 +853,15 @@ table.rank td.name .nmp { display: none; }
 .dkcalc #dk-pos { margin: 12px 0 4px; }
 /* ランキング・人気の表の値下がりの印（_rows.html の pdn。本体の価格の下、スマホは機種名の下の「本体 ○円」の下） */
 table.rank td small.pdn { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--down); white-space: nowrap; }
+/* 機種ページの本体最安の機種との総額の線（recalc.js の vsChart） */
+.vsbox { margin-top: 8px; max-width: 460px; }
+.vsbox .chart .line.m { stroke: var(--brand); }
+.vsbox .chart .line.b { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 4; }
+.vsbox .chart .yl { stroke: var(--run); stroke-dasharray: 3 3; }
+.vsbox .chart text.yl { stroke: #fff; stroke-dasharray: none; fill: var(--run); }
+.vsbox .chart .dot.x { stroke: var(--run); fill: var(--run); }
+.vsbox .chart .lbl.xl { fill: var(--ink); font-weight: 700; }
+.vsbox .vsleg { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 4px; font-size: 13px; color: var(--muted); }
+.vsbox .vsleg i { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--brand); margin-right: 6px; vertical-align: 4px; }
+.vsbox .vsleg i.b { border-top: 2px dashed var(--muted); }
+.vsbox .chart .lbl { font-size: 15px; }

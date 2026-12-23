@@ -439,8 +439,39 @@
       fields.forEach(([n, e]) => { e.value = v[n]; });
       apply();
     });
-    if (changed()) apply();
+    if (changed()) apply(); else vsChart();
     mcmp();
+    // 本体最安の機種との総額の線（使った年数ごとの 本体＋それまでの費用）。線が交わる年が、本体の差額を取り戻す年
+    function vsChart() {
+      const box = document.getElementById('vs-chart'), me = M.m[M.me], base = M.base && M.m[M.base];
+      if (!box || !me || !base) return;
+      const cm = cost(me), cb = cost(base), dp = me[0] - base[0], dc = cb - cm;
+      const pb = dc > 0 && dp > 0 ? dp / dc : null;
+      const X = Math.max(1, Math.min(FAR, Math.max(v.years, pb && pb < FAR ? Math.ceil(pb * 1.25) : 0)));
+      const at = (t, y) => t[0] + cost(t) * y;
+      const W = 400, H = 190, L = 6, R = 14, T = 10, B = 24;
+      // 縦軸は0からでなく、本体価格の少し下から（線の差と交わる点を見やすく）
+      const top = Math.max(at(me, X), at(base, X)) * 1.04 || 1, lo0 = Math.min(me[0], base[0]) * 0.8;
+      const st = (() => { const r = (top - lo0) / 3 || 1, p = Math.pow(10, Math.floor(Math.log10(r))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= r); })();
+      const lo = Math.max(0, lo0);
+      const x = y => L + (W - L - R) * y / X, yy = p => T + (H - T - B) * (1 - (p - lo) / (top - lo));
+      const ln = (t, c) => '<line x1="' + x(0).toFixed(1) + '" y1="' + yy(t[0]).toFixed(1) + '" x2="' + x(X).toFixed(1) + '" y2="' + yy(at(t, X)).toFixed(1) + '" class="line ' + c + '"/>';
+      const tx = (px, py, s, c, a) => '<text x="' + px.toFixed(1) + '" y="' + py.toFixed(1) + '" class="lbl' + (c ? ' ' + c : '') + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + s + '</text>';
+      let s = '';
+      for (let p = Math.ceil(lo / st) * st || st; p < top; p += st) s += '<line x1="' + L + '" y1="' + yy(p).toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy(p).toFixed(1) + '" class="grid"/>' + tx(L, yy(p) - 4, fmt(p) + '円');
+      if (v.years < X) s += '<line x1="' + x(v.years).toFixed(1) + '" y1="' + T + '" x2="' + x(v.years).toFixed(1) + '" y2="' + (H - B) + '" class="yl"/>';
+      s += ln(base, 'b') + ln(me, 'm');
+      if (pb && pb <= X) {
+        const px = x(pb), py = yy(at(me, pb));
+        s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" class="dot x"/>' + tx(Math.max(L + 52, Math.min(px, W - R - 52)), py + 22, '約' + pb.toFixed(1) + '年で逆転', 'xl', 'middle');
+      }
+      s += tx(L, H - 5, '0年') + (v.years < X ? tx(x(v.years), H - 5, v.years + '年', 'yl', 'middle') : '') + tx(W - R, H - 5, X + '年', '', 'end');
+      const cw = box.dataset.cw || M.cw || '電気代';
+      box.innerHTML = '<p class="vsleg"><span><i class="m"></i>この機種</span><span><i class="b"></i>本体最安の' + box.dataset.bm + '</span></p>'
+        + '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="使った年数ごとの総額（本体＋' + cw + '）。' + (pb && pb <= X ? '約' + pb.toFixed(1) + '年でこの機種のほうが安くなります' : X + '年までこの機種のほうが高いままです') + '">' + s + '</svg>'
+        + '<p class="note">横は使った年数、縦はそれまでにかかったお金（本体＋' + cw + '）。' + (pb && pb <= X ? '線が交わる年より長く使うと、この機種のほうが安く済みます。' : X + '年までは線が交わらず、本体最安の機種のほうが安く済みます。') + '</p>';
+      box.hidden = false;
+    }
     // 比べるリスト：ランキングの「比べる」と同じ localStorage の kc:cmp:<ジャンル> に、この機種を入れる・外す。並べるのは区分ページの画面の下の欄（#cmp で開く）
     function mcmp() {
       const box = document.getElementById('mcmp'), t = M.m[M.me];
@@ -500,6 +531,7 @@
           + (dc > 0 && dp / dc >= FAR ? '本体の差額を' + (M.cw || '電気代') + 'の差で取り戻すには、' + FAR + '年以上かかる計算です。'
           : dc > 0 && dp > 0 ? '本体の差額は<b>約' + (dp / dc).toFixed(1) + '年</b>で' + (M.cw || '電気代') + 'の差で取り戻せる計算です。' : (M.cw || '電気代') + 'の面でも有利になりません。');
       }
+      vsChart();
       // 区分が違う機種（table.sib）：総額と年間の費用を計算し直す。順位はほかの区分の中の順位で、ここでは計算できないので、初期値でないときは隠す
       document.querySelectorAll('table.sib tr[data-t]').forEach(r => {
         const t = JSON.parse(r.dataset.t), b = r.querySelector('.no span[data-r]');
