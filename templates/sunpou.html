@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% set f = sz.first %}{% set g0 = f.x.g %}
-{% block title %}置き場所の寸法で選ぶ{{ sz.rows|map(attribute='g')|map(attribute='name')|join('・') }}｜幅・奥行・高さに入る機種を総額順に｜{{ site.site_name }}{% endblock %}
+{% block title %}置き場所の寸法で選ぶ冷蔵庫・洗濯機・エコキュートなど｜幅・奥行・高さに入る機種を総額順に｜{{ site.site_name }}{% endblock %}
 {% block description %}置き場所の幅・奥行・高さ（cm）を入れると、本体の寸法（メーカー公式）が収まる{{ sz.rows|map(attribute='g')|map(attribute='name')|join('・') }}を、本体最安値＋電気代の総額が安い順に並べます。毎日の最安値と国の省エネデータから計算。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 置き場所の寸法で探す</p>
@@ -21,6 +21,7 @@
     </div>
   </div>
   <p class="sz-cap"><b>{{ f.c.label }}の{{ g0.name }}</b>：大きさの分かる価格のある{{ f.k }}機種{% if f.k > sz.nmax %}（総額の安い{{ sz.nmax }}機種を表示）{% endif %}</p>
+  <p class="note sz-sn"{% if not f.x.g.get("sunpou_size") %} hidden{% endif %}>{{ f.x.g.get("sunpou_size") or "" }}</p>
   <div class="scroll">
   <table class="rank rv flip sz-t">
     <thead><tr><th>機種・本体の寸法（幅×奥行×高さ）</th><th class="r">本体最安値</th><th class="r">年間の{{ f.x.cw }}</th><th class="r">{{ g0.default_years }}年総額</th></tr></thead>

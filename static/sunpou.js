@@ -26,7 +26,7 @@
     g.cost = function (m) { return g.u != null ? m[9] * g.uu * g.rr + (m[10] || 0) * g.uu / 1000 * (g.ww || 0) : m[8] * g.rr; };
   });
   var gs = box.querySelector('.sz-g'), cs = box.querySelector('.sz-c'), ins = [box.querySelector('.sz-w'), box.querySelector('.sz-d'), box.querySelector('.sz-h')],
-      cap = box.querySelector('.sz-cap'), out = box.querySelector('.sz-out'), head = box.querySelectorAll('thead th');
+      cap = box.querySelector('.sz-cap'), sn = box.querySelector('.sz-sn'), out = box.querySelector('.sz-out'), head = box.querySelectorAll('thead th');
   function fillClasses(gi) {
     var g = D[gi];
     cs.textContent = '';
@@ -55,6 +55,8 @@
     var set = L.some(function (v) { return v != null; });
     cap.appendChild(document.createTextNode('：' + (set ? '収まる機種 ' + fit.length + '（大きさの分かる価格のある' + pool.length + '機種のうち）' : '大きさの分かる価格のある' + pool.length + '機種') +
       (fit.length > N ? '（総額の安い' + N + '機種を表示）' : '')));
+    // どの部分の寸法か（エコキュートの貯湯ユニットなど。genre.json の sunpou_size）
+    if (sn) { sn.textContent = g.sn || ''; sn.hidden = !g.sn; }
     head[2].textContent = '年間の' + g.cw;
     head[3].textContent = g.yy + '年総額';
     out.textContent = '';

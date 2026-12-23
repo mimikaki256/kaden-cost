@@ -247,7 +247,8 @@ IREKAWARI_DAYS = 14
 # 機種の値は <ジャンル>/class/<区分>.json（機種ページの「ほかの機種と比べる」と共通）。価格のある機種が2つ以上の区分だけ
 KURABE = "kishu-hikaku.html"
 # 置き場所の寸法で探すページ（static/sunpou.js）：genre.json の place_filter のジャンルで、幅・奥行・高さ（cm）を入れると、
-# メーカー公式の本体の寸法（models.csv の size）がその中に収まる価格のある機種を総額の安い順に並べる。大きさの分かる価格のある機種が SUNPOU_MIN 以上のジャンルだけ
+# メーカー公式の本体の寸法（models.csv の size）がその中に収まる価格のある機種を総額の安い順に並べる。大きさの分かる価格のある機種が SUNPOU_MIN 以上のジャンルだけ。
+# place_filter のないジャンルも genre.json に sunpou_size（どの部分の寸法かの説明。エコキュートの貯湯ユニットなど）があれば載せる
 SUNPOU = "sunpou-sagasu.html"
 SUNPOU_MIN = 5
 # 視聴距離からテレビのサイズを選ぶページ（static/tv_size.js）：見る距離（m）と画質を入れると、近づいて見られる距離（画面の高さ×倍率。
@@ -818,27 +819,33 @@ def scatter_data(per_genre):
             "first": {"x": x, "c": c, "best": c["ranked"][0], "cheap": cheap}}
 
 
+def sunpou_genre(g):
+    """置き場所の寸法で探すページに載せるジャンルか（place_filter か sunpou_size）"""
+    return bool(g.get("place_filter") or g.get("sunpou_size"))
+
+
 def sunpou_data(per_genre):
     """置き場所の寸法で探すページ用：ジャンルごとの、大きさの分かる価格のある機種
     [slug, メーカーの番号, 型番, 区分の番号, 幅mm, 奥行mm, 高さmm(不明は null), 本体価格, 年間の量, (1回の電力量, 1回の水量)]。
     初めの表は最初のジャンルの、大きさの分かる機種が最も多い区分（上限のない区分はほかにあれば使わない）の総額の安い順"""
     out = []
     for g, classes in per_genre:
-        if not g.get("place_filter"):
+        if not sunpou_genre(g):
             continue
         usage = g.get("usage")
-        cs = [c for c in classes if any(m.get("wd") for m in c["ranked"])]
-        ms = [(i, m) for i, c in enumerate(cs) for m in c["ranked"] if m.get("wd")]
+        wd = lambda m: m.get("wd") or size_mm(m.get("size"))
+        cs = [c for c in classes if any(wd(m) for m in c["ranked"])]
+        ms = [(i, m) for i, c in enumerate(cs) for m in c["ranked"] if wd(m)]
         if len(ms) < SUNPOU_MIN:
             continue
         en = energy_of(g)
         mks = sorted({m["maker"] for _, m in ms})
         num = lambda v: int(v) if isinstance(v, float) and v.is_integer() else v
-        rows = [[m["slug"], mks.index(m["maker"]), m["model"], i, *[num(v) if v is not None else None for v in m["wd"]],
+        rows = [[m["slug"], mks.index(m["maker"]), m["model"], i, *[num(v) if v is not None else None for v in wd(m)],
                  m["latest"]["price"], num(m["annual_kwh"])] + ([num(m["kwh_per_use"]), num(m["water_per_use"])] if usage else [])
                 for i, m in ms]
         rows.sort(key=lambda r: r[7])
-        sized = [[m for m in c["ranked"] if m.get("wd")] for c in cs]
+        sized = [[m for m in c["ranked"] if wd(m)] for c in cs]
         capped = [i for i, c in enumerate(cs) if c.get("max", 0) < 9999 and "以上" not in c["label"]] or range(len(cs))
         d = max(capped, key=lambda i: len(sized[i]))
         out.append({"g": g, "cs": cs, "d": d, "n": len(ms), "sized": sized, "en": en,
@@ -846,7 +853,8 @@ def sunpou_data(per_genre):
                     "js": {"id": g.id, "n": g["name"], "y": g["default_years"], "d": d, "rk": en["key"], "r": en["price"],
                            "ru": en["price_unit"], "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
                            **({"u": usage["default_uses"], "w": usage.get("default_water_yen_per_m3")} if usage else {}),
-                           "c": [c["label"] + (f"（{c['fit']}）" if c.get("fit") else "") for c in cs], "mk": mks, "m": rows}})
+                           "c": [c["label"] + (f"（{c['fit']}）" if c.get("fit") else "") for c in cs], "mk": mks, "m": rows,
+                           **({"sn": g["sunpou_size"]} if g.get("sunpou_size") else {})}})
     if not out:
         return None
     x = out[0]
@@ -1689,7 +1697,7 @@ def genre_explain(g, base_ctx):
     out = ([(base_ctx[k], t) for k, gid, t in GENRE_EXPLAIN if gid == g.id and base_ctx.get(k)]
            + [(f"{base_ctx[k]}#{a}", t) for k, gid, a, t in GENRE_CROSS if gid == g.id and base_ctx.get(k)])
     # 置き場所の寸法で探す（#<ジャンル> で sunpou.js がそのジャンルを選ぶ）と、明細から単価を出す計算（ガスは #gas の節）
-    if base_ctx.get("sunpou") and g.get("place_filter"):
+    if base_ctx.get("sunpou") and sunpou_genre(g):
         out.append((f"{base_ctx['sunpou']}#{g.id}", f"置き場所の寸法から{g['name']}を探す｜幅・奥行・高さ（cm）に入る機種を総額順に"))
     if base_ctx.get("tanka"):
         en = energy_of(g)
@@ -3562,7 +3570,7 @@ def build(genres_dir=None, out=None, only=None):
                 "shin": SHIN if genres else None,
                 "irekawari": IREKAWARI if genres else None,
                 "kurabe": KURABE if genres else None,
-                "sunpou": SUNPOU if any(g.get("place_filter") for g in genres) else None,
+                "sunpou": SUNPOU if any(sunpou_genre(g) for g in genres) else None,
                 "tv_size": TV_SIZE if any(g.id == "tv" for g in genres) else None,
                 "heya": HEYA if any(g.id == "aircon" for g in genres) else None,
                 "tanka": TANKA if genres else None,
