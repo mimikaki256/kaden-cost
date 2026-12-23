@@ -216,6 +216,10 @@ KIJUN_MIN = 3  # 満たす・満たさないの両方に、載っている機種
 REITOU = "reitoushitsu.html"
 REITOU_STEP = 20
 REITOU_MIN = 5
+# 冷蔵庫＋冷凍庫の2台と、大きい冷蔵庫1台のページ：冷蔵庫・冷凍庫の上限のある区分ごとの総額1位を組み合わせ、
+# 合わせた容量以上・KAITASHI_SLACK L 以内の価格のある冷蔵庫の総額1位と比べる。年数はどちらも冷蔵庫の使用年数
+KAITASHI = "reitouko-kaitashi.html"
+KAITASHI_SLACK = 50
 DORAMU_BANDS = (("7kg以下", 0, 7, "v7"), ("7.5〜9kg", 7.5, 9, "v9"), ("10kg以上", 10, 999, "v10"))
 KEISAN_MIN = 10  # 載っている機種がこれ以上の区分だけ選べるようにする
 # 本体価格の動きのページ：表示している最安値（店が替わったものも含む）を、UGOKI_DAYS 日前ごろ（UGOKI_DAYS〜2倍の日数前の最後の記録）と比べる。
@@ -1340,6 +1344,8 @@ GENRE_EXPLAIN = (
     ("teion", "aircon", "寒い日の暖房能力で選ぶ｜外気2℃の暖房能力別の電気代"),
     ("reizo_month", "reizouko", "冷蔵庫の電気代は1か月いくら？｜容量別の1か月・1日・1年"),
     ("reitou", "reizouko", "冷凍室が大きい冷蔵庫の電気代は高い？｜冷凍室の容量別"),
+    ("kaitashi", "reizouko", "冷凍庫を足す？大きい冷蔵庫にする？｜2台と1台の総額"),
+    ("kaitashi", "freezer", "冷凍庫を足す？大きい冷蔵庫にする？｜2台と1台の総額"),
     ("tere", "tv", "テレビの電気代は1時間いくら？｜画面サイズ別の1時間・1か月・1年"),
     ("renji", "microwave", "電子レンジの電気代は1回いくら？｜あたため1回・オーブン1回"),
     ("suihan", "rice", "炊飯器の電気代は1回いくら？｜炊飯1回・保温1時間"),
@@ -1930,6 +1936,56 @@ def ookisa_data(per_genre):
                     "low": low, "high": high if high and high["y"] > low["y"] else None,
                     "n_down": sum(1 for r in rows if r["d"] is not None and r["d"] < 0)})
     return out or None
+
+
+def kaitashi_data(per_genre):
+    """冷蔵庫＋冷凍庫の2台と大きい冷蔵庫1台のページ用：冷蔵庫の区分（上限のあるもの）で容量が中央値以上の機種の総額1位 A と、
+    冷凍庫の区分（上限のあるもの）の同じ選び方の B を組み合わせ、容量 A+B 以上・A+B+KAITASHI_SLACK 以下の価格のある冷蔵庫のうち総額の最も安い機種 C と比べる。
+    年数はどちらも冷蔵庫の使用年数（冷凍庫の総額も冷蔵庫の年数で計算し直す）"""
+    by = dict((g.id, (g, classes)) for g, classes in per_genre)
+    if "reizouko" not in by or "freezer" not in by:
+        return None
+    rg, rcs = by["reizouko"]
+    fg, fcs = by["freezer"]
+    f_r, f_f = rg["class_field"], fg["class_field"]
+    rate = energy_of(rg)["price"]
+    years = rg["default_years"]
+
+    def capped(cs):
+        return [c for c in cs if c["ranked"] and c.get("max", 0) < 9999 and "以上" not in c["label"].split("（")[0]
+                and "～" not in c["label"].split("（")[0][-1:]]
+
+    rank = {}
+    for c in rcs:
+        for i, m in enumerate(c["ranked"]):
+            rank[m["slug"]] = (c, i + 1)
+    fridges = [m for c in rcs for m in c["ranked"] if m.get(f_r)]
+    def typical(c, f):
+        # 区分の中で容量が中央値（価格のある機種）以上の機種の総額1位。区分の下のほうの小さすぎる機種を組み合わせに使わない
+        mid = statistics.median(m[f] for m in c["ranked"] if m.get(f))
+        return next(m for m in c["ranked"] if m.get(f) and m[f] >= mid)
+
+    rows = []
+    for rc in capped(rcs):
+        a = typical(rc, f_r)
+        for fc in capped(fcs):
+            b = typical(fc, f_f)
+            need = a[f_r] + b[f_f]
+            cand = [m for m in fridges if need <= m[f_r] <= need + KAITASHI_SLACK]
+            if not cand:
+                continue
+            cm = min(cand, key=lambda m: (m["total"], m["model"]))
+            ay, by_, cy = a["annual_kwh"] * rate, b["annual_kwh"] * rate, cm["annual_kwh"] * rate
+            two_p = a["latest"]["price"] + b["latest"]["price"]
+            two_t = two_p + (ay + by_) * years
+            rows.append({"rc": rc, "fc": fc, "a": a, "b": b, "c": cm, "c_rank": rank[cm["slug"]],
+                         "two_p": two_p, "two_y": ay + by_, "two_t": two_t, "need": need,
+                         "c_p": cm["latest"]["price"], "c_y": cy, "c_t": cm["total"], "d": two_t - cm["total"]})
+    if len(rows) < 2:
+        return None
+    return {"rows": rows, "rg": rg, "fg": fg, "rate": rate, "years": years, "fyears": fg["default_years"],
+            "slack": KAITASHI_SLACK, "n_one": sum(1 for r in rows if r["d"] > 0),
+            "top": max(rows, key=lambda r: r["d"])}
 
 
 def reitou_data(per_genre):
@@ -2896,6 +2952,7 @@ def build(genres_dir=None, out=None, only=None):
                 "ookisa": OOKISA if any(g.id in dict(OOKISA_GENRES) for g in genres) else None,
                 "teion": TEION if any(g.id == "aircon" for g in genres) else None,
                 "reitou": REITOU if any(g.id == "reizouko" for g in genres) else None,
+                "kaitashi": KAITASHI if {"reizouko", "freezer"} <= {g.id for g in genres} else None,
                 "kijun": KIJUN if any(g.id in KIJUN_YEAR for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
@@ -3775,6 +3832,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[REITOU] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["reitou"] = None
+    # 冷蔵庫＋冷凍庫の2台と、大きい冷蔵庫1台の総額
+    ka = kaitashi_data(per_genre)
+    if ka:
+        write(KAITASHI, "kaitashi.html", root="", ka=ka,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("冷凍庫の買い足しと大きい冷蔵庫", KAITASHI)])])
+        urls.append(KAITASHI)
+        lastmod[KAITASHI] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["kaitashi"] = None
     # 省エネ基準を満たす機種と満たさない機種（達成率100%以上・未満の区分ごとの電気代と総額1位）
     kj = kijun_data(per_genre)
     if kj:
