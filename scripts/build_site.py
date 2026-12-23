@@ -268,6 +268,12 @@ TV_SIZE_ROWS = 8  # 表に出すサイズの数（収まるサイズの大きい
 HEYA = "heya-eakon.html"
 HEYA_T = 8  # 初めに入れておく畳数
 HEYA_ROWS = 5  # 表に出す帯の数。static/heya.js の ROWS と同じ
+# 人数から冷蔵庫の容量を選ぶページ（static/ninzu.js）：人数を入れると、genre.json の reizouko の guide_table の lead に書いた
+# パナソニック公式の計算式（1人あたり○L×人数＋常備品○～○L＋予備○L）で容量の目安を出し、目安の範囲に入る機種を総額の安い順に並べる
+NINZU = "ninzu-reizouko.html"
+NINZU_N = 2  # 初めに入れておく人数
+NINZU_MAX = 6  # 選べる人数の上限（guide_table の目安一覧表が6人以上まで）
+NINZU_ROWS = 5  # 表に出す機種の数。static/ninzu.js の ROWS と同じ
 # 今の家電の電気代を型番で調べるページ（static/kata.js）：data/kata.json（scripts/make_kata.py が一括CSVの全掲載分から作る）の型番を
 # 欄に触れたときに読み込み、見つかった機種の年間消費電力量と大きさを買い替えの計算欄（static/swap.js）に入れる
 KATA = "kata-denkidai.html"
@@ -1015,6 +1021,56 @@ def heya_data(per_genre):
     return None
 
 
+def ninzu_formula(g):
+    """reizouko の guide_table の lead から (1人あたり L, 常備品の下限 L, 上限 L, 予備 L)。読めなければ None"""
+    m = re.search(r"(\d+)L×人数＋常備品(\d+)[～〜~](\d+)L＋予備(\d+)L", (g.get("guide_table") or {}).get("lead") or "")
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def ninzu_range(f, n):
+    """n 人の容量の目安 (下限 L, 上限 L)。static/ninzu.js の range と同じ"""
+    return f[0] * n + f[1] + f[3], f[0] * n + f[2] + f[3]
+
+
+def ninzu_data(per_genre):
+    """人数から冷蔵庫の容量を選ぶページ用：価格のある冷蔵庫のうち、1～NINZU_MAX 人のどれかの目安に入る容量の機種
+    [slug, メーカーの番号, 型番, 定格内容積 L, 本体価格, 年間消費電力量]"""
+    for g, classes in per_genre:
+        if g.id != "reizouko":
+            continue
+        f = ninzu_formula(g)
+        if not f:
+            return None
+        lo, hi = ninzu_range(f, 1)[0], ninzu_range(f, NINZU_MAX)[1]
+        ms = []
+        for c in classes:
+            for m in c["ranked"]:
+                try:
+                    v = float(m.get(g["class_field"]) or 0)
+                except ValueError:
+                    continue
+                if lo <= v <= hi:
+                    ms.append({"m": m, "v": v})
+        if not ms:
+            return None
+        mks = sorted({x["m"]["maker"] for x in ms})
+        en = energy_of(g)
+        num = lambda v: int(v) if isinstance(v, float) and v.is_integer() else v
+        rows = [[x["m"]["slug"], mks.index(x["m"]["maker"]), x["m"]["model"], num(x["v"]), x["m"]["latest"]["price"],
+                 num(float(x["m"]["annual_kwh"]))] for x in ms]
+        js = {"id": g.id, "y": g["default_years"], "rk": en["key"], "r": en["price"], "f": f, "max": NINZU_MAX,
+              "mk": mks, "m": rows}
+        r0 = ninzu_range(f, NINZU_N)
+        xs = sorted((x for x in ms if r0[0] <= x["v"] <= r0[1]), key=lambda x: x["m"]["total"])
+        gt = g.get("guide_table") or {}
+        return {"g": g, "n": len(ms), "f": f, "n0": NINZU_N, "max": NINZU_MAX, "r0": r0, "cnt": len(xs),
+                "first": [{"m": x["m"], "v": num(x["v"])} for x in xs[:NINZU_ROWS]],
+                "table": [(k, ninzu_range(f, k)) for k in range(1, NINZU_MAX + 1)],
+                "src": gt.get("source"), "unit": g.get("class_unit") or "L",
+                "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
+    return None
+
+
 def tv_size_data(per_genre):
     """視聴距離からテレビのサイズを選ぶページ用：価格のあるテレビ（解像度が4K側・ハイビジョン側のどちらかの機種）
     [slug, メーカーの番号, 型番, 画面サイズ V型, 0＝4K・1＝ハイビジョン, 本体価格, 年間消費電力量, 区分の番号]"""
@@ -1682,13 +1738,16 @@ def nenbetsu_data(per_genre, max_years=NENBETSU_MAX):
 # ジャンルだけの解説ページ（「エアコン 電気代 1時間」などで来る人向け）。ジャンルのトップ・区分ページ・選び方の「解説・データ」からリンクする
 # （base_ctx のキー, ジャンル, リンクの文字）。ページを作らなかったとき（キーが None）は出さない
 GENRE_EXPLAIN = (
+    ("heya", "aircon", "部屋の広さからエアコンを選ぶ｜畳数を入れると、足りる冷房能力ごとの総額1位"),
     ("eakon", "aircon", "エアコンの電気代は1時間いくら？｜冷房・暖房の1時間・1か月（畳数別）"),
     ("reibou", "aircon", "冷房と暖房はどっちが高い？｜畳数別の年間の電気代"),
     ("teion", "aircon", "寒い日の暖房能力で選ぶ｜外気2℃の暖房能力別の電気代"),
+    ("ninzu", "reizouko", "家族の人数から冷蔵庫の容量を選ぶ｜何人なら何L？その容量の総額の安い順"),
     ("reizo_month", "reizouko", "冷蔵庫の電気代は1か月いくら？｜容量別の1か月・1日・1年"),
     ("reitou", "reizouko", "冷凍室が大きい冷蔵庫の電気代は高い？｜冷凍室の容量別"),
     ("kaitashi", "reizouko", "冷凍庫を足す？大きい冷蔵庫にする？｜2台と1台の総額"),
     ("kaitashi", "freezer", "冷凍庫を足す？大きい冷蔵庫にする？｜2台と1台の総額"),
+    ("tv_size", "tv", "視聴距離からテレビのサイズを選ぶ｜4K・ハイビジョンで何V型まで？"),
     ("tere", "tv", "テレビの電気代は1時間いくら？｜画面サイズ別の1時間・1か月・1年"),
     ("renji", "microwave", "電子レンジの電気代は1回いくら？｜あたため1回・オーブン1回"),
     ("suihan", "rice", "炊飯器の電気代は1回いくら？｜炊飯1回・保温1時間"),
@@ -3649,6 +3708,7 @@ def build(genres_dir=None, out=None, only=None):
                 "sunpou": SUNPOU if any(sunpou_genre(g) for g in genres) else None,
                 "tv_size": TV_SIZE if any(g.id == "tv" for g in genres) else None,
                 "heya": HEYA if any(g.id == "aircon" for g in genres) else None,
+                "ninzu": NINZU if any(g.id == "reizouko" for g in genres) else None,
                 "tanka": TANKA if genres else None,
                 "kata": KATA if (ROOT / "data" / "kata.json").exists() else None,
                 "ugoki": UGOKI if genres else None,
@@ -4652,6 +4712,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[HEYA] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["heya"] = None
+    # 人数から冷蔵庫の容量（reizouko の guide_table の計算式が読めて、価格のある冷蔵庫があるときだけ）
+    nz = ninzu_data(per_genre)
+    if nz:
+        write(NINZU, "ninzu.html", root="", nz=nz,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("人数から冷蔵庫の容量", NINZU)])])
+        urls.append(NINZU)
+        lastmod[NINZU] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["ninzu"] = None
     # 電気料金単価の計算（電気のジャンルが2つ以上あるときだけ）
     tk = tanka_data(per_genre)
     if tk:

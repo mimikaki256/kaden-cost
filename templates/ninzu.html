@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% set g = nz.g %}{% set f = nz.f %}
+{% block title %}冷蔵庫の容量は何L？ 家族の人数から選ぶ｜人数別の総額の安い冷蔵庫｜{{ site.site_name }}{% endblock %}
+{% block description %}家族の人数を選ぶと、容量の目安（{% for k, r in nz.table[:4] %}{{ k }}人{{ r[0] }}～{{ r[1] }}L{% if not loop.last %}・{% endif %}{% endfor %}など）と、その容量の冷蔵庫を本体最安値＋{{ g.default_years }}年の電気代の総額の安い順に並べます（価格のある{{ nz.n }}機種、{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 人数から冷蔵庫の容量</p>
+<section class="lead">
+  <h1>家族の人数から冷蔵庫の容量を選ぶ</h1>
+  <p>容量の目安＝{{ f[0] }}L×人数＋常備品{{ f[1] }}～{{ f[2] }}L＋予備{{ f[3] }}L。{{ nz.n0 }}人なら<strong>{{ nz.r0[0] }}～{{ nz.r0[1] }}L</strong>。</p>
+</section>
+
+<section class="szk" id="ninzu">
+  <div class="sz-sel" hidden>
+    <label>家族の人数<select class="nz-n">{% for k, r in nz.table %}<option value="{{ k }}"{% if k == nz.n0 %} selected{% endif %}>{{ k }}人（{{ r[0] }}～{{ r[1] }}L）</option>{% endfor %}</select></label>
+  </div>
+  <p class="sz-cap"><b class="nz-ans">{{ nz.n0 }}人なら{{ nz.r0[0] }}～{{ nz.r0[1] }}L</b>：<span class="nz-sub">この容量の価格のある{{ nz.cnt }}機種から、総額の安い順に</span></p>
+  <div class="scroll">
+  <table class="rank rv flip sz-t">
+    <thead><tr><th>機種</th><th class="r">本体最安値</th><th class="r">年間の電気代</th><th class="r">{{ g.default_years }}年総額</th></tr></thead>
+    <tbody class="nz-out">
+    {% for r in nz.first %}{% set m = r.m %}
+    <tr>
+      <td class="name"><a href="{{ g.id }}/models/{{ m.slug }}.html"><span class="mk"><span class="sz-no">{{ loop.index }}</span> {{ m.maker }}</span> {{ m.model }}</a> <span class="note">{{ r.v }}L</span></td>
+      <td class="r" data-l="本体最安値">{{ m.latest.price|yen }}円</td>
+      <td class="r" data-l="年間の電気代">{{ m.annual_cost|yen }}円<br><span class="note">月 {{ (m.annual_cost / 12)|yen }}円</span></td>
+      <td class="r" data-l="{{ g.default_years }}年総額"><b>{{ m.total|yen }}円</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note" id="nz-saved" hidden>保存した単価・年数で計算しています（<a href="{{ g.id }}/index.html">冷蔵庫のページ</a>の計算式の欄で変えられます）。</p>
+  <p class="note">目安は{{ nz.src }}。自炊や買い物の回数で変わります。総額＝本体最安値＋年間の電気代×{{ g.default_years }}年（<a href="about.html">計算方法</a>）。{% if sunpou %}置き場所に入るかは<a href="{{ root }}{{ sunpou }}">置き場所の寸法で探す</a>、{% endif %}{% if reizo_month %}1か月の電気代は<a href="{{ root }}{{ reizo_month }}">冷蔵庫の1か月の電気代</a>で。{% endif %}</p>
+  <noscript><p class="note">人数を変えて計算するには JavaScript を有効にしてください。容量別の一覧は<a href="{{ g.id }}/index.html">冷蔵庫のページ</a>にあります。</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.NINZU = {{ nz.js|safe }};</script>
+<script src="{{ root }}static/ninzu.js?v={{ asset_v }}"></script>
+{% endblock %}
