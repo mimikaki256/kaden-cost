@@ -2725,7 +2725,7 @@ def haba_groups(g, classes, dim=DIM_W):
 
 def spec_groups(g, classes):
     """仕様で選ぶページ（<ジャンル>/spec/<id>.html。「有機ELテレビ 電気代」「IH炊飯器 電気代」で来る人向け）の中身。
-    genre.json の spec_pages（id・name・filter＝filters の key・value＝その選択肢の名前。または field＝models.csv の列・eq＝その値か min＝その値以上か text＝その文字。suffix＝variants に型番＋その末尾があるもの）ごとに、
+    genre.json の spec_pages（id・name・filter＝filters の key・value＝その選択肢の名前。または field＝models.csv の列・eq＝その値か min＝その値以上〔max＝その値以下も〕か text＝その文字。suffix＝variants に型番＋その末尾があるもの）ごとに、
     絞り込みと同じ判定（m["flt"]）か列の値がちょうど eq の機種を、
     区分ごとに総額の安い順（順位は区分の全機種の中での順位）。価格のある機種が MAKER_MIN 以上で、全機種ではない仕様だけ"""
     keys = [f["key"] for f in g.get("filters", [])]
@@ -2744,10 +2744,10 @@ def spec_groups(g, classes):
             def hit(m, f=sp["field"], t=sp["text"]):
                 return str(m.get(f) or "") == t
         elif "field" in sp and "min" in sp:
-            # 列の値が min 以上のページ（「冷凍室150L以上の冷蔵庫」。冷凍室が大きい冷蔵庫を探す人向け）
-            def hit(m, f=sp["field"], lo=float(sp["min"])):
+            # 列の値が min 以上（max があれば max 以下も）のページ（「冷凍室150L以上の冷蔵庫」「400L台の冷蔵庫」で来る人向け）
+            def hit(m, f=sp["field"], lo=float(sp["min"]), hi=float(sp.get("max", "inf"))):
                 try:
-                    return float(str(m.get(f))) >= lo
+                    return lo <= float(str(m.get(f))) <= hi
                 except ValueError:
                     return False
         elif "field" in sp:
