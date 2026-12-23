@@ -190,7 +190,8 @@
 </section>
 {% endif %}
 
-{% macro sibtable(rows, by_cls, cw) %}{# 区分が違う機種・型番が近い機種の表（table.sib）。金額は recalc.js が保存した単価・年数で計算し直す #}
+{% macro ym(d) %}{{ d[:4] }}年{{ d[5:7]|int }}月{% endmacro %}
+{% macro sibtable(rows, by_cls, cw, dated=false) %}{# 区分が違う機種・型番が近い機種の表（table.sib）。金額は recalc.js が保存した単価・年数で計算し直す #}
 <div class="tablewrap">
 <table class="rank near sib">
   <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">年間{{ cw }}</th></tr></thead>
@@ -198,7 +199,7 @@
   {% for x in rows %}{% set me = x is sameas m %}{% set lb = x.cls.label if by_cls else x.maker %}
   <tr data-slug="{{ x.slug }}"{% if me %} class="me"{% endif %}{% if x.latest %} data-t='{{ ([x.latest.price, x.annual_kwh] + ([x.kwh_per_use, x.water_per_use] if usage else ([none, none, x.get(g.kwh_alt.key)] if g.kwh_alt else [])))|tojson }}'{% endif %}>
     <td class="no">{% if x.rank %}<span data-r="{{ x.rank }}">{{ x.rank }}</span>{% endif %}{{ photo(x, g.id, x.slug ~ ".html") if x.latest else "" }}</td>
-    <td class="name">{% if me %}<span class="mk">{{ lb }}・この機種</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ lb }}</span><b>{{ x.model }}</b></a>{% endif %}</td>
+    <td class="name">{% if me %}<span class="mk">{{ lb }}・この機種</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ lb }}</span><b>{{ x.model }}</b></a>{% endif %}{% if dated and x.listed_on %}<span class="lsd">{{ ym(x.listed_on) }}掲載</span>{% endif %}</td>
     <td class="r hide-sp">{% if x.latest %}{{ x.latest.price|yen }}円{% else %}—{% endif %}</td>
     <td class="r tot">{% if x.total %}<b>{{ x.total|yen }}円</b>{% else %}—{% endif %}</td>
     <td class="r df" data-l="年間{{ cw }}">{{ x.annual_cost|yen }}円</td>
@@ -212,8 +213,9 @@
 {% if m.gens %}{# 同じ区分で型番が1文字だけ違う、価格のある機種（build_site.py の model_neighbors） #}
 <section id="gen">
 <h2>型番が近い機種</h2>
-<p class="note">同じ{{ g.class_name }}（{{ m.cls.label }}）で、型番が1文字だけ違う{{ m.maker }}の機種（年式・グレード・左右の違いのことが多い）。順位は<span class="yrs">{{ years }}</span>年総額の順位です。</p>
-{{ sibtable(m.gens, false, cw) }}
+{% set gns = namespace(ms=[]) %}{% for x in m.gens if x.listed_on %}{% set gns.ms = gns.ms + [x.listed_on[:7]] %}{% endfor %}{% set gdated = gns.ms|unique|list|length > 1 %}{# 掲載の月が違うときだけ、型番の下に「○年○月掲載」（年式の違いの手がかり） #}
+<p class="note">同じ{{ g.class_name }}（{{ m.cls.label }}）で、型番が1文字だけ違う{{ m.maker }}の機種（年式・グレード・左右の違いのことが多い）。順位は<span class="yrs">{{ years }}</span>年総額の順位です。{% if gdated %}「掲載」は省エネ型製品情報サイトに載った月です。{% endif %}</p>
+{{ sibtable(m.gens, false, cw, gdated) }}
 </section>
 {% endif %}
 
@@ -237,6 +239,7 @@
 <table class="spec">
   <tr><th>メーカー</th><td>{% if m.maker_page %}{{ m.maker }}（<a href="../{{ m.maker_page }}">{{ m.maker }}の{{ g.name }}一覧</a>{% if m.series %}・<a href="../series/{{ m.series.id }}.html">{{ m.series.name }}</a>{% endif %}{% if brand %}・<a href="{{ root }}maker/{{ brand.slug }}.html">ほかの家電</a>{% endif %}）{% else %}{{ m.maker }}{% endif %}</td></tr>
   <tr><th>型番</th><td>{{ m.model }}</td></tr>
+  {% if m.listed_on %}<tr><th>省エネデータの掲載日</th><td>{{ m.listed_on[:4] }}年{{ m.listed_on[5:7]|int }}月{{ m.listed_on[8:10]|int }}日<small class="lsn">省エネ型製品情報サイトに載った日（発売日とは限りません）</small></td></tr>{% endif %}
   {% for sp in g.specs %}{% if m[sp.key] is not none and m[sp.key] != "" %}
   <tr><th>{{ sp.label }}</th><td>{{ m[sp.key]|num }}{{ sp.unit }}{% if sp.key == g.class_field and m.cls and m.cls.short %}（{{ m.cls.short }}）{% endif %}</td></tr>
   {% endif %}{% endfor %}
