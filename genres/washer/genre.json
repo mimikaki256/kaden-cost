@@ -104,6 +104,18 @@
       "label": "乾燥方式",
       "unit": "",
       "type": "str"
+    },
+    {
+      "key": "size",
+      "label": "本体の大きさ（ホースを含む）",
+      "unit": "",
+      "type": "str"
+    },
+    {
+      "key": "pan",
+      "label": "置ける防水パン（奥行の内寸）",
+      "unit": "",
+      "type": "str"
     }
   ],
   "search": {
