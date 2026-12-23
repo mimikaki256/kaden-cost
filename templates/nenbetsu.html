@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}何年使うかで変わる家電の総額1位｜使う年数1〜{{ nb.max }}年の本体＋電気代くらべ｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ nb.genres|map(attribute='g')|map(attribute='name')|join('・') }}の大きさごとに、使う年数（1〜{{ nb.max }}年）で本体＋電気代の総額1位が入れ替わる区分と、その年数の範囲を一覧に（{{ updated }}時点の最安値）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 使う年数別の総額1位</p>
+<section class="lead">
+  <h1>何年使うかで、総額1位は変わる</h1>
+  <p>使う年数を1〜{{ nb.max }}年で変えると、価格が2機種以上ある{{ nb.n }}区分のうち<strong>{{ nb.n_change }}区分で総額1位が入れ替わります</strong>。短く使うなら本体の安い機種、長く使うなら電気代の安い機種が上に来ます（{{ updated }}時点）。</p>
+  <p class="ecojump">{% for x in nb.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}</a>{% endfor %}</p>
+</section>
+
+{% for x in nb.genres %}
+<section class="yosan nenbetsu" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">年＝年間の{{ x.cw }}・色の行が使用年数の目安 {{ x.years }}年の1位</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>使う年数</th><th>総額が最も安い機種</th><th class="r">総額</th></tr></thead>
+    {% for r in x.rows %}
+    <tbody>
+    <tr class="ycls"><td class="name" colspan="3"><a href="{{ x.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</b></a> <span class="note">価格のある{{ r.n }}機種</span></td></tr>
+    {% for s in r.segs %}
+    <tr{% if s.now %} class="ytop"{% endif %}>
+      <td data-l="使う年数"><b>{{ s.fr }}{% if s.to != s.fr %}〜{{ s.to }}{% endif %}年</b>{% if s.now %}<br><span class="note">目安の{{ x.years }}年はここ</span>{% endif %}</td>
+      <td data-l="機種"><a href="{{ x.g.id }}/models/{{ s.m.slug }}.html">{{ s.m.model }}</a><br><span class="note"><span>本体 {{ s.m.latest.price|yen }}円</span>・<span>年 {{ s.m.annual_cost|yen }}円</span></span></td>
+      <td class="r" data-l="総額">{{ s.tot|yen }}円<br><span class="note">{{ s.fr }}年使った場合</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">総額＝本体最安値（Yahoo!ショッピング、送料は含まない）＋年間の費用×年数。電気料金単価{{ rate }}円/kWh、水道代・ガス代も初期値（<a href="about.html">計算方法</a>）。{{ nb.max }}年まで1位が変わらない区分は載せていません。{% if nensu %}家電ごとの使用年数の根拠は<a href="{{ root }}{{ nensu }}">使用年数と電気代</a>。{% endif %}</p>
+{% endblock %}

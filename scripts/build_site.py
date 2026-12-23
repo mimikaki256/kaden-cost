@@ -91,6 +91,9 @@ NINKI_G = "ninki.html"  # ジャンル別の人気のページ（<ジャンル>/
 SAIZU = "saizu-sougaku.html"
 # 数値の範囲（min）がない区分のジャンルで、大きさの順に並べる区分の id（照明の「小型」は〜8畳のうち暗いもの＝6畳用の下限未満）
 SAIZU_ORDER = {"washer": ("v7", "v9", "v10"), "light": ("small", "j8", "j10", "j12", "j14", "j16")}
+# 使う年数（1〜NENBETSU_MAX 年）ごとの区分の総額1位のページ。年数で1位が入れ替わる区分だけを、年数の範囲ごとに並べる
+NENBETSU = "nensu-betsu.html"
+NENBETSU_MAX = 20
 # 電気代の計算のページ（消費電力 W×時間、年間消費電力量 kWh から。static/denkidai_calc.js）。
 # 年間消費電力量は、同じ区分の載っている機種（価格のない機種も）の中で少ないほうから何%かも出す
 KEISAN = "denkidai-keisan.html"
@@ -975,6 +978,42 @@ def saizu_data(per_genre):
             "median": statistics.median(steps)}
 
 
+def nenbetsu_data(per_genre, max_years=NENBETSU_MAX):
+    """使う年数別の総額1位のページ用：価格のある機種が GUIDE_MIN 以上の区分ごとに、使う年数 1〜max_years 年それぞれの
+    総額（本体最安値＋年間の費用×年数）が最も安い機種を求め、同じ機種が続く年数をまとめる（同じ総額なら初期値の順位が上の機種）。
+    1位が入れ替わる区分だけを載せる"""
+    out, n, n_change = [], 0, 0
+    for g, classes in per_genre:
+        rows = []
+        for c in classes:
+            r = c["ranked"]
+            if len(r) < GUIDE_MIN:
+                continue
+            n += 1
+            segs = []
+            for y in range(1, max_years + 1):
+                i, b = min(enumerate(r), key=lambda t: (t[1]["latest"]["price"] + t[1]["annual_cost"] * y, t[0]))
+                if segs and segs[-1]["m"] is b:
+                    segs[-1]["to"] = y
+                else:
+                    segs.append({"m": b, "fr": y, "to": y})
+            if len(segs) < 2:
+                continue
+            n_change += 1
+            years = g["default_years"]
+            for sg in segs:
+                sg["now"] = sg["fr"] <= years <= sg["to"]
+                sg["tot"] = sg["m"]["latest"]["price"] + sg["m"]["annual_cost"] * sg["fr"]
+            rows.append({"c": c, "n": len(r), "segs": segs})
+        if rows:
+            en, usage = energy_of(g), g.get("usage")
+            out.append({"g": g, "rows": rows, "years": g["default_years"],
+                        "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+    if not out:
+        return None
+    return {"genres": out, "n": n, "n_change": n_change, "max": max_years}
+
+
 def _quantile(xs, p):
     """並べ替え済みの xs の p（0〜1）の分位点（直線で補う。static/denkidai_calc.js がこの21点から何%かを出す）"""
     i = p * (len(xs) - 1)
@@ -1328,6 +1367,7 @@ def build(genres_dir=None, out=None, only=None):
                 "ninki": NINKI if genres else None,
                 "hoshi": HOSHI if genres else None,
                 "saizu": SAIZU if genres else None,
+                "nenbetsu": NENBETSU if genres else None,
                 "keisan": KEISAN if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
                    for sp in SET_PAGES},
@@ -1770,6 +1810,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[SAIZU] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["saizu"] = None
+    # 使う年数別の総額1位（年数で1位が入れ替わる区分があるときだけ）
+    nb = nenbetsu_data(per_genre)
+    if nb:
+        write(NENBETSU, "nenbetsu.html", root="", nb=nb, rate=DEFAULT_RATE,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("使う年数別の総額1位", NENBETSU)])])
+        urls.append(NENBETSU)
+        lastmod[NENBETSU] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["nenbetsu"] = None
     # 電気代の計算（W×時間はいつも出せるが、年間消費電力量の区分が2ジャンル以上あるときだけ作る）
     ks = keisan_data(per_genre)
     if ks:
