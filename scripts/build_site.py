@@ -2142,6 +2142,52 @@ def genre_explain(g, base_ctx):
     return out
 
 
+def genre_late_links(g, classes, base_ctx, early):
+    """家電をまたいだデータのページ（ジャンルのループのあとに書く）のうち、そのジャンルの節があるものへのリンク。
+    戻り値は (ジャンルのトップ・選び方用の [(URL, 文字)], 区分 id → 区分ページ用の [(URL, 文字)])。
+    early はジャンルのループの前に求めた各ページのデータ（節のないジャンル・区分にはリンクしない）。被リンクが1〜2だったため（2026-12-24）"""
+    name, gid = g["name"], g.id
+
+    def rows_of(key):
+        d = early.get(key)
+        if not d or not base_ctx.get(key):
+            return None
+        x = next((x for x in d["genres"] if x["g"].id == gid), None)
+        return {r["c"]["id"] for r in x["rows"]} if x else None
+
+    gl, cl = [], {}
+    sd = (early.get("shin") or {}).get("days", 0)
+    sdays = "この半年" if 180 <= sd <= 184 else f"最近{sd}日"
+    co, ug, ik, sn, hb = (rows_of(k) for k in ("co2", "ugoki", "irekawari", "shin", "haba"))
+    if ug is not None:
+        gl.append((f"{base_ctx['ugoki']}#{gid}", f"{name}の本体価格は下がっている？｜この{early['ugoki']['days']}日間に値下がり・値上がりした機種の数"))
+    if ik is not None:
+        gl.append((f"{base_ctx['irekawari']}#{gid}", f"{name}の総額1位はこの{early['irekawari']['days']}日で入れ替わった？｜大きさ別の1位の移り変わり"))
+    if sn is not None:
+        gl.append((f"{base_ctx['shin']}#{gid}", f"新しく出た{name}は電気代込みの総額で何位？｜{sdays}に掲載された機種"))
+    if hb is not None:
+        gl.append((f"{base_ctx['haba']}#{gid}", f"選び方で{name}の総額はいくら変わる？｜総額1位と中央値の差"))
+    if co is not None:
+        gl.append((f"{base_ctx['co2']}#{gid}", f"{name}のCO2排出量は年何kg？｜大きさ別の中央値と総額1位"))
+    ue = early.get("uchi")
+    if ue and base_ctx.get("uchi") and any(x["g"].id == gid for x in ue["rows"]):
+        gl.append((base_ctx["uchi"], f"家じゅうの家電の電気代を合計する｜{name}も含めて年いくら？"))
+    for c in classes:
+        cid, lab = c["id"], c["label"]
+        out = []
+        if ik is not None:
+            out.append((f"{base_ctx['irekawari']}#{gid}-{cid}", f"{lab}の{name}の総額1位はこの{early['irekawari']['days']}日で入れ替わった？") if cid in ik
+                       else gl[[u for u, _ in gl].index(f"{base_ctx['irekawari']}#{gid}")])
+        if sn is not None and cid in sn:
+            out.append((f"{base_ctx['shin']}#{gid}-{cid}", f"新しく出た{lab}の{name}は総額で何位？｜{sdays}に掲載された機種"))
+        if ug is not None:
+            out.append(gl[[u for u, _ in gl].index(f"{base_ctx['ugoki']}#{gid}")])
+        if co is not None and cid in co:
+            out.append((f"{base_ctx['co2']}#{gid}-{cid}", f"{lab}の{name}のCO2排出量は年何kg？｜中央値と総額1位"))
+        cl[cid] = out
+    return gl, cl
+
+
 _DATA_GENRES = {}
 
 
@@ -4146,8 +4192,13 @@ def build(genres_dir=None, out=None, only=None):
     # フッターの「価格は○○時点」：ビルドした日ではなく、いちばん新しい価格の日付（定期取得が失敗した日は前の日のまま）
     base_ctx["price_date"] = max((m["latest"]["date"] for _, ms, _, _ in prepared for m in ms if m.get("latest")),
                                  default=today.isoformat())
+    # 家電をまたいだデータのページのうち、ジャンル・区分の節へリンクするもの（ジャンルのループのあとに書くが、節の有無はここで求める）
+    pg0 = [(g, cs) for g, _, cs, _ in prepared]
+    early = {"co2": co2_data(pg0), "ugoki": ugoki_data(pg0), "irekawari": irekawari_data(pg0, today),
+             "shin": shin_data(pg0, today), "haba": haba_data(pg0), "uchi": home_energy_data(pg0, DEFAULT_RATE)}
     for g, models, classes, drops in prepared:
         per_genre.append((g, classes))
+        kl, kcl = genre_late_links(g, classes, base_ctx, early)
         find.append(find_data(g, models))
         usage = g.get("usage")
         en = energy_of(g)
@@ -4156,6 +4207,7 @@ def build(genres_dir=None, out=None, only=None):
                 # 大きさと電気代のページ（ookisa-denkidai.html#<ジャンル>）。冷蔵庫・冷凍庫のトップ・選び方・区分ページの「解説・データ」から
                 "oo_url": f"{OOKISA}#{g.id}" if g.id in dict(OOKISA_GENRES) else None,
                 "kx": genre_explain(g, base_ctx),
+                "kl": kl, "kcl": kcl,
                 "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
                 "usage": usage, "drop_days": DROP_DAYS, "drop_min_rate": DROP_MIN_RATE, "drop_min_yen": DROP_MIN_YEN}
         # ブラウザ側で単価・年数（使用回数・水道単価）を変えて再計算するためのデータ
@@ -4763,7 +4815,7 @@ def build(genres_dir=None, out=None, only=None):
         urls.append(sp["file"])
         lastmod[sp["file"]] = max(lastmod.values(), default=today.isoformat())
     # 家じゅうの電気代（電気のジャンルが2つ以上あるときだけ）
-    ue = home_energy_data(per_genre, DEFAULT_RATE)
+    ue = early["uchi"]
     if ue:
         write(UCHI, "uchi.html", root="", ue=ue, rate=DEFAULT_RATE,
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("家じゅうの電気代", UCHI)])])
@@ -4861,7 +4913,7 @@ def build(genres_dir=None, out=None, only=None):
     else:
         base_ctx["souba"] = None
     # 区分ごとの総額の差（価格のある機種が HABA_MIN 以上の区分が2つ以上あるときだけ）
-    hb = haba_data(per_genre)
+    hb = early["haba"]
     if hb:
         write(HABA, "haba.html", root="", hb=hb, rate=DEFAULT_RATE, hmin=HABA_MIN,
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("選び方で変わる総額", HABA)])])
@@ -5070,7 +5122,7 @@ def build(genres_dir=None, out=None, only=None):
         base_ctx["kaitashi"] = None
     # 省エネ基準を満たす機種と満たさない機種（達成率100%以上・未満の区分ごとの電気代と総額1位）
     # 新しく出た機種（直近 SHIN_DAYS 日に掲載）の総額の順位
-    sn = shin_data(per_genre, today)
+    sn = early["shin"]
     if sn:
         write(SHIN, "shin.html", root="", sn=sn,
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("新しく出た機種の総額", SHIN)])])
@@ -5079,7 +5131,7 @@ def build(genres_dir=None, out=None, only=None):
     else:
         base_ctx["shin"] = None
     # 総額1位の入れ替わり（直近 IREKAWARI_DAYS 日の各日の総額1位）
-    ik = irekawari_data(per_genre, today)
+    ik = early["irekawari"]
     if ik:
         write(IREKAWARI, "irekawari.html", root="", ik=ik,
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("総額1位の入れ替わり", IREKAWARI)])])
@@ -5195,7 +5247,7 @@ def build(genres_dir=None, out=None, only=None):
     else:
         base_ctx["kijun"] = None
     # 家電のCO2排出量（電気のジャンルが2つ以上あるときだけ）
-    co = co2_data(per_genre)
+    co = early["co2"]
     if co:
         write(CO2, "co2.html", root="", co=co,
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("家電のCO2排出量", CO2)])])
@@ -5213,7 +5265,7 @@ def build(genres_dir=None, out=None, only=None):
     else:
         base_ctx["moto"] = None
     # 本体価格の動き（比べられる区分が2つ以上あるときだけ）
-    ug = ugoki_data(per_genre)
+    ug = early["ugoki"]
     if ug:
         write(UGOKI, "ugoki.html", root="", ug=ug, urate=UGOKI_RATE, umin=UGOKI_MIN, ufresh=UGOKI_FRESH,
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("本体価格の動き", UGOKI)])])
