@@ -204,6 +204,11 @@ TEION_MIN = 3
 OOKISA = "ookisa-denkidai.html"
 OOKISA_GENRES = (("reizouko", 50), ("freezer", 50))
 OOKISA_MIN = 5
+# 冷凍室の大きさと電気代のページ：冷蔵庫の容量の区分ごとに、冷凍室の容量（一括CSVの fill_fields）を REITOU_STEP L ごとの幅に分け、
+# 載っている機種（価格のない機種も）が REITOU_MIN 以上の幅が2つ以上ある区分だけ
+REITOU = "reitoushitsu.html"
+REITOU_STEP = 20
+REITOU_MIN = 5
 DORAMU_BANDS = (("7kg以下", 0, 7, "v7"), ("7.5〜9kg", 7.5, 9, "v9"), ("10kg以上", 10, 999, "v10"))
 KEISAN_MIN = 10  # 載っている機種がこれ以上の区分だけ選べるようにする
 # 本体価格の動きのページ：表示している最安値（店が替わったものも含む）を、UGOKI_DAYS 日前ごろ（UGOKI_DAYS〜2倍の日数前の最後の記録）と比べる。
@@ -1878,6 +1883,7 @@ def ookisa_data(per_genre):
             best = min(priced, key=lambda m: m["total"]) if len(priced) >= GUIDE_MIN else None
             rows.append({"lo": lo, "hi": lo + step - 1, "n": len(ms), "kwh": kwh, "y": kwh * rate, "m": kwh * rate / 12,
                          "per100": kwh / cap * 100 * rate if cap else None, "mn": mn, "mn_y": mn["annual_kwh"] * rate,
+                         "mn_link": mn["slug"] in rank,
                          "n_direct": sum(1 for m in ms if m.get("cooling") == "直冷式"),
                          "price": statistics.median(m["latest"]["price"] for m in priced) if len(priced) >= GUIDE_MIN else None,
                          "best": best, "best_rank": rank[best["slug"]] if best else None})
@@ -1894,6 +1900,61 @@ def ookisa_data(per_genre):
                     "low": low, "high": high if high and high["y"] > low["y"] else None,
                     "n_down": sum(1 for r in rows if r["d"] is not None and r["d"] < 0)})
     return out or None
+
+
+def reitou_data(per_genre):
+    """冷凍室の大きさと電気代のページ用：冷蔵庫の区分ごとに、冷凍室の容量（freezer_l）を REITOU_STEP L ごとの幅に分け、
+    載っている機種（価格のない機種も）の年間電気代の中央値・冷凍室の容量の中央値・いちばん小さい幅との差、
+    価格のある機種が GUIDE_MIN 以上なら本体最安値の中央値と幅の中の総額1位（区分の順位も）。
+    区分ごとに、価格のある機種で冷凍室が最も大きい機種（同じなら総額の安い順）も"""
+    def fz(m):
+        try:
+            return float(m.get("freezer_l") or 0) or None
+        except (TypeError, ValueError):
+            return None
+
+    for g, classes in per_genre:
+        if g.id != "reizouko":
+            continue
+        rate = energy_of(g)["price"]
+        groups = []
+        for c in classes:
+            rank = dict((m["slug"], i + 1) for i, m in enumerate(c["ranked"]))
+            bins = {}
+            for m in c["ranked"] + c["unpriced"]:
+                v = fz(m)
+                if v is None or not m.get("annual_kwh"):
+                    continue
+                bins.setdefault(int(v // REITOU_STEP) * REITOU_STEP, []).append(m)
+            rows = []
+            for lo in sorted(bins):
+                ms = bins[lo]
+                if len(ms) < REITOU_MIN:
+                    continue
+                priced = [m for m in ms if m["slug"] in rank]
+                best = min(priced, key=lambda m: m["total"]) if len(priced) >= GUIDE_MIN else None
+                rows.append({"lo": lo, "hi": lo + REITOU_STEP - 1, "n": len(ms), "np": len(priced),
+                             "y": statistics.median(m["annual_kwh"] for m in ms) * rate,
+                             "fz": statistics.median(fz(m) for m in ms),
+                             "share": statistics.median(fz(m) / m[g["class_field"]] for m in ms if m.get(g["class_field"])),
+                             "price": statistics.median(m["latest"]["price"] for m in priced) if best else None,
+                             "best": best, "best_rank": rank[best["slug"]] if best else None})
+            if len(rows) < 2:
+                continue
+            for r in rows:
+                r["d"] = r["y"] - rows[0]["y"]
+            rows[0]["d"] = None
+            pr = [m for m in c["ranked"] if fz(m)]
+            big = max(pr, key=lambda m: (fz(m), -m["total"])) if pr else None
+            groups.append({"c": c, "rows": rows, "n": sum(r["n"] for r in rows),
+                           "big": big, "big_rank": rank[big["slug"]] if big else None, "big_fz": fz(big) if big else None,
+                           "dd": rows[-1]["y"] - rows[0]["y"]})
+        if not groups:
+            return None
+        return {"g": g, "groups": groups, "rate": rate, "step": REITOU_STEP, "min": REITOU_MIN, "years": g["default_years"],
+                "top": max(groups, key=lambda x: x["n"]),
+                "n": sum(x["n"] for x in groups), "n_cheaper": sum(1 for x in groups if x["dd"] < 0)}
+    return None
 
 
 def doramu_data(per_genre):
@@ -2736,6 +2797,7 @@ def build(genres_dir=None, out=None, only=None):
                 "apf": APF if any(g.id in {f[0] for f in APF_FIELDS} for g in genres) else None,
                 "ookisa": OOKISA if any(g.id in dict(OOKISA_GENRES) for g in genres) else None,
                 "teion": TEION if any(g.id == "aircon" for g in genres) else None,
+                "reitou": REITOU if any(g.id == "reizouko" for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
@@ -3604,6 +3666,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[OOKISA] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["ookisa"] = None
+    # 冷凍室の大きさと電気代（冷蔵庫の区分ごと、冷凍室の容量の幅別）
+    rt = reitou_data(per_genre)
+    if rt:
+        write(REITOU, "reitou.html", root="", rt=rt,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("冷凍室の大きさと電気代", REITOU)])])
+        urls.append(REITOU)
+        lastmod[REITOU] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["reitou"] = None
     # 元が取れる年数の計算（選べる電気のジャンルが2つ以上あるときだけ）
     mt = moto_data(per_genre, DEFAULT_RATE)
     if mt:
