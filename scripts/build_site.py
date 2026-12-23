@@ -250,6 +250,14 @@ KURABE = "kishu-hikaku.html"
 # メーカー公式の本体の寸法（models.csv の size）がその中に収まる価格のある機種を総額の安い順に並べる。大きさの分かる価格のある機種が SUNPOU_MIN 以上のジャンルだけ
 SUNPOU = "sunpou-sagasu.html"
 SUNPOU_MIN = 5
+# 視聴距離からテレビのサイズを選ぶページ（static/tv_size.js）：見る距離（m）と画質を入れると、近づいて見られる距離（画面の高さ×倍率。
+# 倍率は genre.json の tv の guide_table と同じパナソニック公式の説明）に収まる画面サイズを大きい順に、サイズごとの総額1位と並べる
+TV_SIZE = "terebi-size.html"
+TV_SIZE_K = (1.5, 3.0)  # 画面の高さの何倍まで近づけるか（4K、ハイビジョン・フルHD）。static/tv_size.js の K と同じ
+TV_SIZE_RES = (("4K", "8K"), ("2K", "2K未満"))  # 登録データの解像度の、4K・ハイビジョンの側
+TV_SIZE_H = 2.54 * 9 / (16 ** 2 + 9 ** 2) ** 0.5  # 16:9 の画面の、1V型あたりの高さ（cm）
+TV_SIZE_D = 1.5  # 初めに入れておく距離（m）
+TV_SIZE_ROWS = 8  # 表に出すサイズの数（収まるサイズの大きい順）
 # 今の家電の電気代を型番で調べるページ（static/kata.js）：data/kata.json（scripts/make_kata.py が一括CSVの全掲載分から作る）の型番を
 # 欄に触れたときに読み込み、見つかった機種の年間消費電力量と大きさを買い替えの計算欄（static/swap.js）に入れる
 KATA = "kata-denkidai.html"
@@ -841,6 +849,53 @@ def sunpou_data(per_genre):
              "k": len(x["sized"][x["d"]])}
     return {"rows": out, "first": first, "nmax": SUNPOU_N,
             "js": json.dumps([r["js"] for r in out], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
+
+
+def tv_size_rows(ms, d, k):
+    """視聴距離 d（m）・画質 k（0＝4K、1＝ハイビジョン）で近づいて見られる画面サイズを大きい順に TV_SIZE_ROWS まで、
+    サイズごとの総額1位（初期値の単価・年数）。ms は tv_size_data の機種の行。static/tv_size.js の draw と同じ計算"""
+    lim = d * 100 / (TV_SIZE_K[k] * TV_SIZE_H)
+    by = collections.defaultdict(list)
+    for m in ms:
+        if m["k"] == k and m["v"] <= lim + 1e-9:
+            by[m["v"]].append(m)
+    out = []
+    for v in sorted(by, reverse=True)[:TV_SIZE_ROWS]:
+        xs = sorted(by[v], key=lambda m: m["m"]["total"])
+        out.append({"v": v, "n": len(xs), "best": xs[0]["m"], "dist": v * TV_SIZE_H * TV_SIZE_K[k] / 100})
+    return {"lim": int(lim + 1e-9), "rows": out}
+
+
+def tv_size_data(per_genre):
+    """視聴距離からテレビのサイズを選ぶページ用：価格のあるテレビ（解像度が4K側・ハイビジョン側のどちらかの機種）
+    [slug, メーカーの番号, 型番, 画面サイズ V型, 0＝4K・1＝ハイビジョン, 本体価格, 年間消費電力量, 区分の番号]"""
+    for g, classes in per_genre:
+        if g.id != "tv":
+            continue
+        ms = []
+        for ci, c in enumerate(classes):
+            for m in c["ranked"]:
+                k = next((i for i, rs in enumerate(TV_SIZE_RES) if m.get("resolution") in rs), None)
+                v = m.get(g["class_field"])
+                if k is None or not v:
+                    continue
+                ms.append({"m": m, "k": k, "v": int(float(v)), "ci": ci})
+        if not any(x["k"] == 0 for x in ms):
+            return None
+        mks = sorted({x["m"]["maker"] for x in ms})
+        en = energy_of(g)
+        num = lambda v: int(v) if isinstance(v, float) and v.is_integer() else v
+        rows = [[x["m"]["slug"], mks.index(x["m"]["maker"]), x["m"]["model"], x["v"], x["k"], x["m"]["latest"]["price"],
+                 num(x["m"]["annual_kwh"]), x["ci"]] for x in ms]
+        js = {"id": g.id, "y": g["default_years"], "rk": en["key"], "r": en["price"], "c": [c["id"] for c in classes],
+              "h": TV_SIZE_H, "mk": mks, "m": rows}
+        gt = g.get("guide_table") or {}
+        return {"g": g, "n": len(ms), "n4": sum(1 for x in ms if x["k"] == 0), "d": TV_SIZE_D, "k": TV_SIZE_K, "h": TV_SIZE_H,
+                "first": tv_size_rows(ms, TV_SIZE_D, 0), "src": gt.get("source"),
+                "sizes": [(v, v * TV_SIZE_H) for v in (32, 43, 50, 55, 65, 75)],
+                "classes": {c["id"]: c for c in classes},
+                "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
+    return None
 
 
 def kata_data(per_genre, raw):
@@ -3378,6 +3433,7 @@ def build(genres_dir=None, out=None, only=None):
                 "irekawari": IREKAWARI if genres else None,
                 "kurabe": KURABE if genres else None,
                 "sunpou": SUNPOU if any(g.get("place_filter") for g in genres) else None,
+                "tv_size": TV_SIZE if any(g.id == "tv" for g in genres) else None,
                 "tanka": TANKA if genres else None,
                 "kata": KATA if (ROOT / "data" / "kata.json").exists() else None,
                 "ugoki": UGOKI if genres else None,
@@ -4331,6 +4387,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[SUNPOU] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["sunpou"] = None
+    # 視聴距離からテレビのサイズ（価格のある4Kのテレビがあるときだけ）
+    tz = tv_size_data(per_genre)
+    if tz:
+        write(TV_SIZE, "tv_size.html", root="", tz=tz,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("視聴距離からテレビのサイズ", TV_SIZE)])])
+        urls.append(TV_SIZE)
+        lastmod[TV_SIZE] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["tv_size"] = None
     # 電気料金単価の計算（電気のジャンルが2つ以上あるときだけ）
     tk = tanka_data(per_genre)
     if tk:

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% set f = tz.first %}{% set g = tz.g %}
+{% block title %}テレビのサイズは視聴距離で選ぶ｜何V型まで？ 距離を入れて計算・サイズ別の総額1位｜{{ site.site_name }}{% endblock %}
+{% block description %}見る距離（m）を入れると、4K・ハイビジョンで近づいて見られる画面サイズ（画面の高さの1.5倍・3倍）を計算し、サイズごとに本体最安値＋{{ g.default_years }}年の電気代の総額1位のテレビを並べます（価格のある{{ tz.n }}機種、{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 視聴距離からテレビのサイズ</p>
+<section class="lead">
+  <h1>テレビのサイズは視聴距離で選ぶ</h1>
+  <p>4Kは画面の高さの約{{ tz.k[0] }}倍、ハイビジョン・フルHDは約{{ tz.k[1]|int }}倍まで近づいて見られます。{{ tz.d }}m なら<strong>4Kで{{ f.lim }}V型まで</strong>。</p>
+</section>
+
+<section class="szk" id="tvsz">
+  <div class="sz-sel" hidden>
+    <div class="sz-dims">
+      <label><span>見る距離（m）</span><input class="tz-d" type="number" inputmode="decimal" min="0.3" max="10" step="0.1" value="{{ tz.d }}"></label>
+    </div>
+    <label>画質<select class="tz-k"><option value="0">4K（高さの{{ tz.k[0] }}倍）</option><option value="1">ハイビジョン・フルHD（{{ tz.k[1]|int }}倍）</option></select></label>
+  </div>
+  <p class="sz-cap"><b class="tz-ans">{{ tz.d }}m・4Kなら{{ f.lim }}V型まで</b>：<span class="tz-sub">収まる画面サイズの大きい順に、価格のある機種の総額1位</span></p>
+  <div class="scroll">
+  <table class="rank rv flip sz-t">
+    <thead><tr><th>画面サイズ・総額1位の機種</th><th class="r">本体最安値</th><th class="r">年間の電気代</th><th class="r">{{ g.default_years }}年総額</th></tr></thead>
+    <tbody class="tz-out">
+    {% for r in f.rows %}{% set m = r.best %}
+    <tr>
+      <td class="name"><a href="{{ g.id }}/models/{{ m.slug }}.html"><span class="mk"><span class="sz-no">{{ r.v }}V型</span> {{ m.maker }}</span> {{ m.model }}</a> <span class="note">{{ '%.1f'|format(r.dist) }}mまで近づける・{% if r.n > 1 %}{{ r.n }}機種中1位{% else %}この大きさは1機種{% endif %}</span></td>
+      <td class="r" data-l="本体最安値">{{ m.latest.price|yen }}円</td>
+      <td class="r" data-l="年間の電気代">{{ m.annual_cost|yen }}円<br><span class="note">月 {{ (m.annual_cost / 12)|yen }}円</span></td>
+      <td class="r" data-l="{{ g.default_years }}年総額"><b>{{ m.total|yen }}円</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note" id="tz-saved" hidden>保存した単価・年数で計算しています（<a href="{{ g.id }}/index.html">テレビのページ</a>の計算式の欄で変えられます）。</p>
+  <p class="note">近づける距離＝画面の高さ（16:9。1V型あたり約{{ '%.2f'|format(tz.h) }}cm、例 {% for v, h in tz.sizes %}{{ v }}V型 約{{ h|round|int }}cm{% if not loop.last %}・{% endif %}{% endfor %}）×倍率。{{ tz.src or '倍率はパナソニック公式の説明' }}。それより離れて見るのはどのサイズでもかまいません。総額＝本体最安値＋年間の電気代×{{ g.default_years }}年（<a href="about.html">計算方法</a>）。{% if tere %}1時間の電気代は<a href="{{ root }}{{ tere }}">テレビの1時間の電気代</a>で。{% endif %}</p>
+  <noscript><p class="note">距離を変えて計算するには JavaScript を有効にしてください。画面サイズ別の一覧は<a href="{{ g.id }}/index.html">テレビのページ</a>にあります。</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.TVSIZE = {{ tz.js|safe }};</script>
+<script src="{{ root }}static/tv_size.js?v={{ asset_v }}"></script>
+{% endblock %}
