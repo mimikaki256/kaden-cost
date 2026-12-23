@@ -39,10 +39,11 @@
   </table>
   </div>
   <p class="note">棒は年間{{ cw }}の安い機種から高い機種までの幅、縦の線は中央値です。{{ g.class_name }}の名前から、その{{ g.class_name }}のランキングへ進めます。</p>
-  {% if sc_url or gk_url or jm_url or nk_url or ec_url or sb_url or ys_url or ko_url or hs_url or sz_url or hb_url or sp_url or kk_url or oo_url %}<nav class="gdlist" aria-label="{{ g.name }}の解説・データ"><p class="glh">{{ g.name }}の解説・データ</p>
+  {% if sc_url or gk_url or jm_url or nk_url or ec_url or sb_url or ys_url or ko_url or hs_url or sz_url or hb_url or sp_url or kk_url or oo_url or kx %}<nav class="gdlist" aria-label="{{ g.name }}の解説・データ"><p class="glh">{{ g.name }}の解説・データ</p>
   {% if sc_url %}<p class="guide-link"><a href="{{ root }}{{ sc_url }}">{{ gd.top.c.label }}の本体価格と{{ en.cost }}の図｜{{ gd.top.n|yen }}機種を点で見る ›</a></p>{% endif %}
   {% if gk_url %}<p class="guide-link"><a href="{{ gk_url }}">{{ g.name }}の{{ cw }}は1ヶ月いくら？｜{{ g.class_name }}ごとの月額 ›</a></p>{% endif %}
   {% if jm_url %}<p class="guide-link"><a href="{{ jm_url }}">{{ g.name }}は何年使う？｜目安の{{ years }}年でかかる{{ cw }} ›</a></p>{% endif %}
+  {% for u, t in kx %}<p class="guide-link"><a href="{{ root }}{{ u }}">{{ t }} ›</a></p>{% endfor %}
   {% if oo_url %}<p class="guide-link"><a href="{{ root }}{{ oo_url }}">大きい{{ g.name }}ほど電気代は安い？｜容量50Lごとの電気代の中央値 ›</a></p>{% endif %}
   {% if nk_url %}<p class="guide-link"><a href="{{ nk_url }}">{{ g.name }}の人気ランキング｜人気の上位は総額で何位？ ›</a></p>{% endif %}
   {% if ec_url %}<p class="guide-link"><a href="{{ ec_url }}">{{ en.cost }}が安い{{ g.name }}｜{{ g.class_name }}ごとの安い順と元が取れる年数 ›</a></p>{% endif %}

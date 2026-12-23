@@ -1331,6 +1331,29 @@ def nenbetsu_data(per_genre, max_years=NENBETSU_MAX):
     return {"genres": out, "n": n, "n_change": n_change, "max": max_years}
 
 
+# ジャンルだけの解説ページ（「エアコン 電気代 1時間」などで来る人向け）。ジャンルのトップ・区分ページ・選び方の「解説・データ」からリンクする
+# （base_ctx のキー, ジャンル, リンクの文字）。ページを作らなかったとき（キーが None）は出さない
+GENRE_EXPLAIN = (
+    ("eakon", "aircon", "エアコンの電気代は1時間いくら？｜冷房・暖房の1時間・1か月（畳数別）"),
+    ("reibou", "aircon", "冷房と暖房はどっちが高い？｜畳数別の年間の電気代"),
+    ("teion", "aircon", "寒い日の暖房能力で選ぶ｜外気2℃の暖房能力別の電気代"),
+    ("reizo_month", "reizouko", "冷蔵庫の電気代は1か月いくら？｜容量別の1か月・1日・1年"),
+    ("reitou", "reizouko", "冷凍室が大きい冷蔵庫の電気代は高い？｜冷凍室の容量別"),
+    ("tere", "tv", "テレビの電気代は1時間いくら？｜画面サイズ別の1時間・1か月・1年"),
+    ("renji", "microwave", "電子レンジの電気代は1回いくら？｜あたため1回・オーブン1回"),
+    ("suihan", "rice", "炊飯器の電気代は1回いくら？｜炊飯1回・保温1時間"),
+    ("benza", "toilet", "温水洗浄便座の電気代は1か月いくら？｜貯湯式と瞬間式・節電機能"),
+    ("led", "bulb", "LED電球に替えると電気代はいくら下がる？｜白熱電球と比べる"),
+    ("gasu", "gasstove", "ガスコンロのガス代は1か月いくら？｜都市ガスとプロパン（LPガス）"),
+    ("doramu", "washer", "ドラム式と縦型、電気代・水道代はいくら違う？｜容量別"),
+)
+
+
+def genre_explain(g, base_ctx):
+    """ジャンルのトップ・区分ページ・選び方に出す、そのジャンルだけの解説ページへのリンク（URL, 文字）の並び"""
+    return [(base_ctx[k], t) for k, gid, t in GENRE_EXPLAIN if gid == g.id and base_ctx.get(k)]
+
+
 def reibou_data(per_genre):
     """エアコンの冷房と暖房のページ用：載っている機種（価格のない機種も）で冷房・暖房の内訳がある機種が KEISAN_MIN 以上の区分ごとに、
     冷房・暖房の期間消費電力量の中央値と、暖房÷冷房の中央値。価格のある機種が GUIDE_MIN 以上なら、総額1位と
@@ -2910,6 +2933,7 @@ def build(genres_dir=None, out=None, only=None):
         gctx = {"g": g, "en": en, "rate": en["price"], "years": g["default_years"], "guide": bool(gd), "gd": gd,
                 # 大きさと電気代のページ（ookisa-denkidai.html#<ジャンル>）。冷蔵庫・冷凍庫のトップ・選び方・区分ページの「解説・データ」から
                 "oo_url": f"{OOKISA}#{g.id}" if g.id in dict(OOKISA_GENRES) else None,
+                "kx": genre_explain(g, base_ctx),
                 "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
                 "usage": usage, "drop_days": DROP_DAYS, "drop_min_rate": DROP_MIN_RATE, "drop_min_yen": DROP_MIN_YEN}
         # ブラウザ側で単価・年数（使用回数・水道単価）を変えて再計算するためのデータ

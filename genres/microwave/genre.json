@@ -54,7 +54,8 @@
     {"id": "22l", "name": "22Lの電子レンジ", "field": "capacity_l", "eq": 22},
     {"id": "23l", "name": "23Lの電子レンジ", "field": "capacity_l", "eq": 23},
     {"id": "26l", "name": "26Lの電子レンジ", "field": "capacity_l", "eq": 26},
-    {"id": "30l", "name": "30Lの電子レンジ", "field": "capacity_l", "eq": 30}
+    {"id": "30l", "name": "30Lの電子レンジ", "field": "capacity_l", "eq": 30},
+    {"id": "inverter", "name": "インバーターの電子レンジ", "field": "inverter", "text": "あり", "note": "登録データ（省エネ型製品情報サイト）で、インバーターが「あり」の機種だけです。"}
   ],
   "filters": [
     {"key": "oven_kwh", "all": "オーブンの有無", "options": {"0": "レンジのみ"}, "other": "オーブンつき"},
