@@ -3010,6 +3010,8 @@ def prepare_genre(genre, today, models_path=None):
     model_neighbors(models)
     same_conditions(genre, classes)
     row_tags(genre, classes)
+    for m in models:
+        m["brief"] = model_brief(genre, m)
     drops = sorted([m for m in models if m["drop"] and m["cls"]], key=lambda m: -m["drop"]["rate"])
     return models, classes, drops
 
@@ -3153,6 +3155,36 @@ def row_tags(genre, classes):
         for m in priced:
             m["tags"] = list(dict.fromkeys(x for i, x in enumerate(m["flt"])
                                            if x and x not in skip[i] and cnt[(i, x)] <= n * TAG_MAX))[:TAG_N]
+
+
+def model_brief(genre, m):
+    """機種ページの見出しのすぐ下の1行（大きさ・絞り込みの仕様・本体の寸法）の部品のリスト。
+    スペックの表はページの下のほうにあり、最初の画面で「何L・何ドア・幅何cm」か分からなかったため"""
+    out = []
+    v = m.get(genre["class_field"])
+    sf = genre.get("size_field")
+    if isinstance(v, str):  # 文字の区分（洗濯機の「縦型 7kg以下」、便座の「瞬間式」など）は最初の語だけ
+        w = v.split()[0] if v.split() else ""
+        if w and w != "そのほか" and not (sf and re.search(r"\d", w)):
+            out.append(w)
+    elif m.get("cls") and m["cls"].get("short"):
+        out.append(m["cls"]["short"])
+    elif isinstance(v, (int, float)) and genre.get("class_unit"):
+        out.append(f"{v:g}{genre['class_unit']}")
+    if sf and isinstance(m.get(sf), (int, float)):
+        out.append(f"{m[sf]:g}{genre.get('size_unit', '')}")
+    skip = [set(f.get("tag_skip", [])) for f in genre.get("filters", [])]
+    for i, x in enumerate(m.get("flt") or []):
+        if x and x not in skip[i] and x not in out:
+            out.append(x)
+    d = size_mm(m.get("size"))
+    if d and d[2]:
+        t = "幅{:g}×奥行{:g}×高さ{:g}cm".format(*(round(x / 10, 1) for x in d))
+        q = re.search(r"（([^。）]+)", m["size"])
+        if q and len(q[1]) <= 8:
+            t += f"（{q[1]}）"
+        out.append(t)
+    return out
 
 
 def filter_label(f, m):

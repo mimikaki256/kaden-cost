@@ -6,6 +6,8 @@
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {% if m.cls %}<a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}</a> › {% endif %}{{ m.model }}</p>
 <h1>{{ m.maker }} {{ m.model }}</h1>
+{# 大きさ・仕様・寸法の1行（build_site.py の model_brief）。詳しくはページの下のスペックの表 #}
+{% if m.brief %}<p class="mbrief">{% for x in m.brief %}<span>{{ x }}</span>{% endfor %}<a href="#spec">スペック ↓</a></p>{% endif %}
 {% if m.rank %}
 <p class="rankline">
   <a class="rk" id="my-rk" data-r="{{ m.rank }}" href="{{ groot }}class/{{ m.cls.id }}.html#r-{{ m.slug }}" title="{{ m.cls.label }}のランキングでこの機種の行を見る">総額の安さ<b>{{ m.rank }}</b>位<i aria-hidden="true">›</i></a>
