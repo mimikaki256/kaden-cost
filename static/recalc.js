@@ -486,7 +486,14 @@
           + (dc > 0 && dp / dc >= FAR ? '本体の差額を' + (M.cw || '電気代') + 'の差で取り戻すには、' + FAR + '年以上かかる計算です。'
           : dc > 0 && dp > 0 ? '本体の差額は<b>約' + (dp / dc).toFixed(1) + '年</b>で' + (M.cw || '電気代') + 'の差で取り戻せる計算です。' : (M.cw || '電気代') + 'の面でも有利になりません。');
       }
-      const tb = document.querySelector('table.near tbody');
+      // 区分が違う機種（table.sib）：総額と年間の費用を計算し直す。順位はほかの区分の中の順位で、ここでは計算できないので、初期値でないときは隠す
+      document.querySelectorAll('table.sib tr[data-t]').forEach(r => {
+        const t = JSON.parse(r.dataset.t), b = r.querySelector('.no span[data-r]');
+        r.querySelector('.tot').innerHTML = '<b>' + fmt(tot(t)) + '円</b>';
+        r.querySelector('.df').textContent = fmt(cost(t)) + '円';
+        if (b) b.hidden = changed();
+      });
+      const tb = document.querySelector('table.near:not(.sib) tbody');
       if (tb) {
         // 先頭に足した総額1位（data-top）は、保存した年数・単価でこの機種より安くなければ出さない
         tb.querySelectorAll('tr[data-top]').forEach(r => { r.hidden = tot(M.m[r.dataset.slug]) >= myTot; });

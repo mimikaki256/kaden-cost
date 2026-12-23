@@ -957,8 +957,44 @@ def prepare_genre(genre, today, models_path=None):
         for m in unpriced:  # 価格が取れない機種のページに出す、同じ区分のいま買える機種（総額の安い順）
             m["alt"] = priced[:NEAR_N]
         classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})
+    size_siblings(genre, models)
     drops = sorted([m for m in models if m["drop"] and m["cls"]], key=lambda m: -m["drop"]["rate"])
     return models, classes, drops
+
+
+def size_siblings(genre, models):
+    """機種ページの「○○が違う機種」：同じメーカーで型番の数字だけが違い、区分（大きさ）が違う機種を、区分ごとに1機種ずつ
+    （価格のある機種だけ。候補が複数なら、型番の後ろ・前がより長く同じもの＝同じ年式のことが多い、次に総額の順位が上のもの）。
+    区分が大きさでないジャンル（便座の方式・ガステーブルのグリル）は genre.json の size_siblings: false で出さない"""
+    for m in models:
+        m["sibs"] = []
+    if genre.get("size_siblings") is False:
+        return
+    order = {c["id"]: i for i, c in enumerate(genre["classes"])}
+    groups = collections.defaultdict(list)
+    for m in models:
+        if m["cls"] and re.search(r"\d", m["model"]):
+            groups[(m["maker"], re.sub(r"\d+", "#", m["model"]))].append(m)
+
+    def same(a, b):  # 前から・後ろから同じ文字の数
+        n = 0
+        while n < min(len(a), len(b)) and a[n] == b[n]:
+            n += 1
+        return n
+    for xs in groups.values():
+        if len(xs) < 2:
+            continue
+        for m in xs:
+            best = {}
+            for x in xs:
+                if x is m or x["total"] is None or x["cls"]["id"] == m["cls"]["id"]:
+                    continue
+                k = (same(m["model"][::-1], x["model"][::-1]), same(m["model"], x["model"]), -x["rank"])
+                c = x["cls"]["id"]
+                if c not in best or k > best[c][0]:
+                    best[c] = (k, x)
+            if best:
+                m["sibs"] = sorted([x for _, x in best.values()] + [m], key=lambda x: order[x["cls"]["id"]])
 
 
 def filter_label(f, m):

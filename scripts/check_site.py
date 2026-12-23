@@ -102,6 +102,9 @@ def main():
         ids[r] = set(ID.findall(body))
         # 機種ページの順位の札の行き先 #r-<slug> は、行の id ではなく data-slug を recalc.js の jumpRow が探す
         ids[r] |= {"r-" + x for x in re.findall(r'<tr data-slug="([^"]+)"', body)}
+        # 機種ページの「並べて比べる」の行き先 #cmp は、ランキングのページで recalc.js が作る画面の下の欄（cmpDraw）
+        if 'data-slug="' in body:
+            ids[r].add("cmp")
         for k in check_page(body):
             bad(k, r)
         if r not in noindex and r != "404.html":
