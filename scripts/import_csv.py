@@ -314,7 +314,7 @@ def fill_specs(genre, path):
         reader = csv.DictReader(f)
         cols, rows = list(reader.fieldnames), list(reader)
     at = cols.index("checked_on")
-    cols[at:at] = [k for k in fill if k not in cols]
+    cols[at:at] = [k for k in list(fill) + (["nickname"] if cfg.get("fill_nickname") else []) if k not in cols]
     fmt = lambda v: "" if v is None else str(int(v)) if isinstance(v, float) and v.is_integer() else str(v)
     missing, split, changed = [], [], []
     for row in rows:
@@ -332,6 +332,8 @@ def fill_specs(genre, path):
             if row.get(k) and row[k] != v:
                 changed.append(f"{row['model']} {k} {row[k]}→{v}")
             row[k] = v
+        if cfg.get("fill_nickname") and hits:  # 愛称（シリーズ別のページの判定に使う）。登録どうしで違えば「／」でつなぐ
+            row["nickname"] = "／".join(dict.fromkeys(r["nickname"] for r in hits if r["nickname"]))
         if row.get("doors") == "1" and row.get("french") == "あり":  # ドア1枚の観音開きは登録の誤記（COMFEE の小型機）
             row["french"] = ""
     with open(genre.models_csv, "w", encoding="utf-8", newline="") as f:

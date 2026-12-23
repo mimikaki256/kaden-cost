@@ -169,6 +169,7 @@
       "annual_kwh": "省エネラベリング制度・年間消費電力量(kWh/年)",
       "doors": "機能・ドア数"
     },
+    "fill_nickname": true,
     "fill_fields": {
       "doors": "機能・ドア数",
       "fridge_l": "定格内容積(L)・冷蔵室",
@@ -180,5 +181,11 @@
       "inverter": "機能・インバータ-制御"
     },
     "value_map": { "fridge_l": { "0": "" }, "freezer_l": { "0": "" }, "veg_l": { "0": "" }, "ice": { "○": "あり", "-": "なし" }, "french": { "○": "あり", "-": "なし" }, "inverter": { "○": "あり", "-": "なし" } }
-  }
+  },
+  "series": [
+    {"id": "vegeta", "name": "ベジータ VEGETA", "maker": "東芝", "match": ["VEGETA", "ベジータ"]},
+    {"id": "plasmacluster", "name": "プラズマクラスター", "maker": "シャープ", "match": ["プラズマクラスター"]},
+    {"id": "hayauma", "name": "はやうま冷凍", "maker": "パナソニック", "match": ["はやうま冷凍"]},
+    {"id": "refage", "name": "REFAGE", "maker": "ヤマダホールディングス", "match": ["REFAGE"]}
+  ]
 }

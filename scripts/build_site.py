@@ -174,7 +174,7 @@ MAKER_SLUGS = {
 # ここにないメーカーは登録データの名前を全角・半角だけそろえて出す（「ＬＧ」→「LG」）
 MAKER_LABELS = {
     "zojirushi": "象印", "haier": "ハイアール", "daikin": "ダイキン", "tiger": "タイガー", "takizumi": "瀧住",
-    "ohm": "オーム電機", "maxzen": "maxzen",
+    "ohm": "オーム電機", "maxzen": "maxzen", "yamada": "ヤマダ",
 }
 
 
@@ -1825,6 +1825,7 @@ def build(genres_dir=None, out=None, only=None):
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape())
     env.filters["yen"] = yen
     env.filters["num"] = num
+    env.filters["mlabel"] = maker_label  # 機種ページの title・description のメーカー名（「ZOJIRUSHI」→「象印」、「ＬＧ」→「LG」）
     env.globals["dup_n"] = DUP_N
     env.globals["drop_days"] = DROP_DAYS  # 値下がりの印（_rows.html の pdn）
     # 表の小さい写真は146px（APIの image.medium と同じ大きさ）、機種ページは300px（exImage）
