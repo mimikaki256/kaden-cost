@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}ドラム式と縦型の洗濯機、電気代・水道代はいくら違う？（容量別）｜{{ site.site_name }}{% endblock %}
+{% block description %}ドラム式と縦型の洗濯機の1回・1年の電気代と水道代を、同じ容量（7kg以下・7.5〜9kg・10kg以上）ごとに{{ dm.n }}機種のメーカー公表値の中央値で比べます。乾燥まで使う1回の電気代、本体価格の中央値と差額を取り戻す年数、総額1位も（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › ドラム式と縦型の電気代・水道代</p>
+<section class="lead">
+  <h1>ドラム式と縦型、電気代・水道代はいくら違う？</h1>
+  {% set b = dm.lead %}{% set cp = b.cmp %}
+  <p>同じ容量の幅で、1回の電気代＋水道代の中央値を比べました。{{ b.label }}なら、ドラム式は縦型より<strong>1回約{{ '%.1f'|format(cp.dt|abs) }}円{{ '安い' if cp.dt > 0 else '高い' }}（年約{{ (cp.dy|abs)|yen }}円）</strong>{% if cp.dp is not none %}、本体は中央値で{{ (cp.dp|abs)|yen }}円{{ '高い' if cp.dp > 0 else '安い' }}{% if cp.years %}（取り戻すまで約{{ cp.years|round(1) }}年）{% endif %}{% endif %}。</p>
+</section>
+
+<section class="yosan saizu rzmonth benza doramu" id="washer">
+  <h2><a href="{{ dm.g.id }}/index.html">{{ dm.g.name }}</a><span class="count">中央値・電気{{ dm.rate }}円/kWh・水道{{ dm.wrate }}円/m³</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>容量・方式</th><th class="r">1回（洗濯のみ）</th><th class="r">1年（{{ dm.uses }}回）</th><th class="r">乾燥まで1回</th><th class="r">本体価格</th><th>総額1位</th></tr></thead>
+    {% for b in dm.bands %}
+    <tbody>
+    {% for r in b.rows %}
+    <tr>
+      <td class="name">{% if r.k == '縦型' and b.cls and b.cls.ranked %}<a href="{{ dm.g.id }}/class/{{ b.cls.id }}.html"><b>{{ b.label }}</b>・<b>縦型</b></a>{% else %}<b>{{ b.label }}</b>・<b>{{ r.k }}</b>{% endif %} <span class="note">{{ r.n }}機種</span></td>
+      <td class="r" data-l="1回（洗濯のみ）"><b>{{ '%.1f'|format(r.t) }}円</b><br><span class="note">電気 {{ '%.1f'|format(r.e) }}円</span><br><span class="note">水道 {{ '%.1f'|format(r.w) }}円（{{ r.wl|round|int }}L）</span></td>
+      <td class="r" data-l="1年（{{ dm.uses }}回）"><b>{{ r.y|yen }}円</b>{% if r.k == 'ドラム式' %}<br><span class="note">縦型より{{ (b.cmp.dy|abs)|yen }}円{{ '安い' if b.cmp.dy > 0 else '高い' }}</span>{% endif %}</td>
+      <td class="r" data-l="乾燥まで1回">{% if r.d %}<b>電気 {{ r.d|round|int }}円</b><br><span class="note">公表{{ r.nd }}機種</span>{% else %}—{% if r.nd %}<br><span class="note">公表{{ r.nd }}機種</span>{% endif %}{% endif %}</td>
+      <td class="r" data-l="本体価格">{% if r.price %}{{ r.price|yen }}円<br><span class="note">中央値・{{ r.np }}機種</span>{% if r.k == 'ドラム式' and b.cmp.years %}<br><span class="note">差額は約{{ b.cmp.years|round(1) }}年で取り戻す</span>{% endif %}{% else %}—{% if r.np %}<br><span class="note">価格のある機種{{ r.np }}</span>{% endif %}{% endif %}</td>
+      <td class="ebest" data-l="総額1位">{% if r.best %}<a href="{{ dm.g.id }}/models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.maker }}</span> {{ r.best.model }}</a><br><span class="note"><span>{{ r.best.capacity_kg }}kg</span>・<span>本体 {{ r.best.latest.price|yen }}円</span>・<span>{{ dm.years }}年総額 {{ r.best.total|yen }}円</span>・<span>{{ r.bc.label }}の{{ r.rank }}位</span></span>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+
+{% if dm.drys %}
+<section class="yosan saizu rzmonth benza doramu" id="kansou">
+  <h2>乾燥まで使うと1回いくら？<span class="count">洗濯乾燥1回の電気代</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>方式・乾燥方式</th><th class="r">1回</th><th class="r">幅</th><th class="r">毎回使うと1年</th></tr></thead>
+    <tbody>
+    {% for r in dm.drys %}
+    <tr>
+      <td class="name"><b>{{ r.k }}</b>・<b>{{ r.label }}</b> <span class="note">{{ r.n }}機種</span></td>
+      <td class="r" data-l="1回"><b>{{ r.d|round|int }}円</b><br><span class="note">{{ '%.2f'|format(r.kwh) }}kWh</span></td>
+      <td class="r" data-l="幅">{{ r.dmin|round|int }}〜{{ r.dmax|round|int }}円</td>
+      <td class="r" data-l="毎回使うと1年">{{ (r.d * dm.uses)|yen }}円</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+<p class="note">1回の消費電力量・水量は各メーカーの公式サイトの公表値（洗濯のみは定格洗濯時、乾燥までは洗濯乾燥時の公表がある機種だけ）の中央値で、価格のない機種も数えています。ドラム式も縦型の区分と同じ定格洗濯容量の幅で分けました。測定条件はメーカーごとに違うことがあります。総額＝本体最安値＋（電気代＋水道代）×{{ dm.years }}年（乾燥の電気代は含めない）。単価・回数を変えた計算は<a href="{{ dm.g.id }}/index.html">洗濯機のランキング</a>と<a href="{{ root }}about.html">計算方法・出典</a>で。{% if ikkai %}食洗機・除湿機も含めた1回の費用は<a href="{{ root }}{{ ikkai }}">1回の電気代・水道代</a>で。{% endif %}</p>
+{% endblock %}

@@ -160,6 +160,10 @@ KADEN_MONTH_SKIP = ("reizouko", "tv", "aircon")
 # 載っている機種（価格のない機種も）が IKKAI_MIN 以上の区分ごとに、1回の電気代・水道代の最小・中央値・最大と、総額1位の1回の費用
 IKKAI = "ikkai-denkidai.html"
 IKKAI_MIN = 3
+# ドラム式と縦型の洗濯機のページ：縦型の区分と同じ容量の幅（定格洗濯容量 kg。縦型の区分 id）で、ドラム式の機種も分けて比べる。
+# 方式ごとに HOUSHIKI_MIN 機種以上ある幅だけ。乾燥は genre.json の filters の dry_method の表示名（ヒートポンプ・ヒートポンプなし）で
+DORAMU = "doramu-tategata.html"
+DORAMU_BANDS = (("7kg以下", 0, 7, "v7"), ("7.5〜9kg", 7.5, 9, "v9"), ("10kg以上", 10, 999, "v10"))
 KEISAN_MIN = 10  # 載っている機種がこれ以上の区分だけ選べるようにする
 # 本体価格の動きのページ：表示している最安値（店が替わったものも含む）を、UGOKI_DAYS 日前ごろ（UGOKI_DAYS〜2倍の日数前の最後の記録）と比べる。
 # 最新の価格が全体で最も新しい日付から UGOKI_FRESH 日以内の機種だけ（期間をそろえるため）。UGOKI_RATE 以上の変化を「下がった・上がった」と数える
@@ -1602,6 +1606,85 @@ def houshiki_data(per_genre):
     return out
 
 
+def doramu_data(per_genre):
+    """ドラム式と縦型の洗濯機のページ用：DORAMU_BANDS の容量の幅ごとに、縦型・ドラム式それぞれの載っている機種（価格のない機種も）の
+    1回の電気代・水道代（初期値の単価）の中央値、年間（初期値の回数）、乾燥まで使う1回の電気代の中央値（公表のある機種）、
+    価格のある機種の本体最安値の中央値と総額1位（区分の順位も）。中央値どうしで、本体の差額を年間の費用の差で取り戻す年数。
+    乾燥方式（ヒートポンプ・ヒートポンプなし）ごとの洗濯乾燥1回の電気代も"""
+    for g, classes in per_genre:
+        if g.id != "washer":
+            continue
+        usage = g["usage"]
+        rate = energy_of(g)["price"]
+        wrate = usage.get("default_water_yen_per_m3", 0)
+        uses = usage["default_uses"]
+        years = g["default_years"]
+        fi = next((i for i, f in enumerate(g.get("filters") or []) if f["key"] == "dry_method"), None)
+
+        def kind(c):
+            return "ドラム式" if c["id"] == "drum" else "縦型"
+
+        def dry(m):
+            try:
+                return float(m.get("dry_kwh_per_use") or 0) or None
+            except ValueError:
+                return None
+
+        def one(m):
+            return m["kwh_per_use"] * rate, (m["water_per_use"] or 0) / 1000 * wrate
+
+        allm = [(kind(c), c, m, m in c["ranked"]) for c in classes for m in c["ranked"] + c["unpriced"]
+                if m.get("kwh_per_use")]
+        bands = []
+        for label, lo, hi, cid in DORAMU_BANDS:
+            rows = []
+            for k in ("縦型", "ドラム式"):
+                xs = [(c, m, pr) for kk, c, m, pr in allm if kk == k and lo <= float(m.get("capacity_kg") or 0) <= hi]
+                if len(xs) < HOUSHIKI_MIN:
+                    break
+                ms = [m for _, m, _ in xs]
+                ps = sorted((m for c, m, pr in xs if pr), key=lambda m: m["total"])
+                ds = [dry(m) * rate for m in ms if dry(m)]
+                t = statistics.median(sum(one(m)) for m in ms)
+                row = {"k": k, "n": len(ms), "e": statistics.median(one(m)[0] for m in ms),
+                       "w": statistics.median(one(m)[1] for m in ms),
+                       "wl": statistics.median(m["water_per_use"] for m in ms if m["water_per_use"] is not None),
+                       "t": t, "y": t * uses,
+                       "d": statistics.median(ds) if len(ds) >= HOUSHIKI_MIN else None, "nd": len(ds),
+                       "price": statistics.median(m["latest"]["price"] for m in ps) if len(ps) >= HOUSHIKI_MIN else None,
+                       "np": len(ps), "best": ps[0] if ps else None}
+                if ps:
+                    bc = next(c for c, m, _ in xs if m is ps[0])
+                    row["bc"], row["rank"] = bc, bc["ranked"].index(ps[0]) + 1
+                rows.append(row)
+            if len(rows) < 2:
+                continue
+            ta, dr = rows
+            cmp_ = {"dy": ta["y"] - dr["y"], "dt": ta["t"] - dr["t"], "dp": None, "years": None}
+            if ta["price"] and dr["price"]:
+                cmp_["dp"] = dr["price"] - ta["price"]
+                if cmp_["dp"] > 0 and cmp_["dy"] > 0:
+                    cmp_["years"] = cmp_["dp"] / cmp_["dy"]
+            cls = next((c for c in classes if c["id"] == cid), None)
+            bands.append({"label": label, "cls": cls, "rows": rows, "cmp": cmp_, "n": ta["n"] + dr["n"]})
+        if not bands:
+            return None
+        drys = []
+        if fi is not None:
+            flt = g["filters"][fi]
+            for k in ("ドラム式", "縦型"):
+                for lab in dict.fromkeys(flt["options"].values()):
+                    ms = [m for kk, c, m, _ in allm if kk == k and m["flt"][fi] == lab and dry(m)]
+                    if len(ms) < HOUSHIKI_MIN:
+                        continue
+                    v = sorted(dry(m) for m in ms)
+                    drys.append({"k": k, "label": lab, "n": len(ms), "d": statistics.median(v) * rate,
+                                 "dmin": v[0] * rate, "dmax": v[-1] * rate, "kwh": statistics.median(v)})
+        return {"g": g, "bands": bands, "lead": max(bands, key=lambda b: b["n"]), "drys": drys, "rate": rate,
+                "wrate": wrate, "uses": uses, "years": years, "n": sum(b["n"] for b in bands)}
+    return None
+
+
 def kaden_month_data(per_genre):
     """ほかの家電の1か月の費用のページ用：ジャンルごとに、載っている機種（価格のない機種も）が KEISAN_MIN 以上の区分の
     年間の費用の中央値・最も少ない機種の1か月（÷12）・1日（÷365）・1年。照明・電球は1時間（÷点灯時間）、
@@ -2239,6 +2322,7 @@ def build(genres_dir=None, out=None, only=None):
                 "led": LED if any(g.id == "bulb" for g in genres) else None,
                 "houshiki": HOUSHIKI if any(g.id in dict(HOUSHIKI_FIELDS) for g in genres) else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
+                "doramu": DORAMU if any(g.id == "washer" for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
@@ -3005,6 +3089,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[IKKAI] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["ikkai"] = None
+    # ドラム式と縦型の洗濯機の電気代・水道代
+    dm = doramu_data(per_genre)
+    if dm:
+        write(DORAMU, "doramu.html", root="", dm=dm,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("ドラム式と縦型の電気代・水道代", DORAMU)])])
+        urls.append(DORAMU)
+        lastmod[DORAMU] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["doramu"] = None
     # 元が取れる年数の計算（選べる電気のジャンルが2つ以上あるときだけ）
     mt = moto_data(per_genre, DEFAULT_RATE)
     if mt:
