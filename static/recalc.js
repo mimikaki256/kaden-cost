@@ -278,6 +278,7 @@
   const CMP_N = 3, ckey = 'kc:cmp:' + gid;
   let picks = [], cmsg = '';
   try { picks = (JSON.parse(get(ls, ckey)) || []).filter(x => x && x.s && x.d).slice(0, CMP_N); } catch (e) { picks = []; }
+  picks.forEach(x => { if (!x.c && byslug[x.s]) x.c = byslug[x.s].c; }); // 区分を持たない前の保存の値
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const head = i => { const t = document.querySelector('table.rank[data-cls] thead'); return t ? t.rows[0].cells[i].textContent : ''; };
   const cbar = document.createElement('div');
@@ -298,7 +299,33 @@
       + row(esc(head(4)), r => fmt(r.ac) + '円<small>月' + fmt(r.ac / 12) + '円</small>')
       + row(years + '年総額', r => '<b>' + fmt(r.tot) + '円</b>')
       + (rs.length > 1 ? row('総額の差', r => r.tot - min < 0.5 ? '<span class="cb-best">最安</span>' : '＋' + fmt(r.tot - min) + '円') : '')
+      + cmpSpecs()
       + (rs.some(r => r.y) ? row('店', r => r.y ? '<a class="cb-shop" aria-label="Yahoo!ショッピングで見る" href="' + esc(r.y) + '" rel="sponsored nofollow noopener" target="_blank">Yahoo!<span>で見る</span></a>' : '<span class="muted">−</span>') : '');
+  }
+  // 仕様の行：選んだ機種の区分の一覧 class/<区分>.json（機種ページの「ほかの機種と比べる」と同じ）を開いたときに読み、届いたら表を書き直す
+  // どの機種にも値がない項目は出さない。同じ値の行は薄く、違う行は太字（機種ページと同じ）
+  const specs = {};
+  function cmpSpecs() {
+    const cs = [...new Set(picks.map(x => x.c).filter(Boolean))];
+    if (!window.fetch || !cs.length) return '';
+    const todo = cs.filter(c => !(c in specs));
+    if (todo.length) {
+      todo.forEach(c => { specs[c] = null; });
+      Promise.all(todo.map(c => fetch(new URL('../class/' + encodeURIComponent(c) + '.json', picks.find(x => x.c === c).h))
+        .then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { specs[c] = j; })))
+        .then(() => { if (!cbody.hidden) cmpTable(); });
+    }
+    if (cs.some(c => !specs[c])) return '';
+    const labels = [], vals = picks.map(x => { // 仕様の見出し（区分ごとに値のない項目は省かれているので、見出しの名前で合わせる）→ 値
+      const j = specs[x.c] || {}, sp = j.sp || [], i = (j.m || []).findIndex(m => m[0] === x.s), sv = i >= 0 && j.sv ? j.sv[i] || [] : [], o = {};
+      sp.forEach((p, k) => { if (!labels.some(l => l[0] === p[0])) labels.push(p); if (sv[k] !== undefined && sv[k] !== '') o[p[0]] = sv[k] + p[1]; });
+      return o;
+    });
+    return labels.map(([l]) => {
+      const vs = vals.map(o => o[l] || '');
+      if (!vs.some(Boolean) || vs.every((v, i) => v === picks[i].z)) return ''; // 上の大きさの行と同じなら出さない
+      return '<tr class="sp' + (vs.every(v => v === vs[0]) ? ' eq' : '') + '"><th>' + esc(l) + '</th>' + vs.map(v => '<td>' + (v ? esc(v) : '<span class="muted">−</span>') + '</td>').join('') + '</tr>';
+    }).join('');
   }
   // 店へのリンク：いまのページの行にあればその URL（毎日の価格の出品）、なければ選んだときの URL
   const yhref = r => { const a = r && (r.querySelector('a.yh') || (r.nextElementSibling && r.nextElementSibling.querySelector('a.yh'))); return a ? a.href : ''; };
@@ -336,7 +363,7 @@
     if (picks.length >= CMP_N) { cmsg = CMP_N + '機種まで選べます。どれかを外してください'; cmpDraw(); return; }
     const a = r.querySelector('td.name a'), d = byslug[s], z = r.cells[2];
     if (!a || !d) return;
-    picks.push({ s, mk: a.querySelector('.mk').textContent, md: a.querySelector('b').textContent, h: a.href,
+    picks.push({ s, c: d.c, mk: a.querySelector('.mk').textContent, md: a.querySelector('b').textContent, h: a.href,
       z: z && z.firstChild ? z.firstChild.textContent : '', y: yhref(r), d: { price: d.price, kwh: d.kwh, kpu: d.kpu, wpu: d.wpu } });
     cmpSave();
   });
