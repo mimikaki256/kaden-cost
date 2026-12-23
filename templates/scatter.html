@@ -22,7 +22,7 @@
     {% if f.cheap.slug != f.best.slug %}<p>本体が最安：<a href="{{ f.x.g.id }}/models/{{ f.cheap.slug }}.html">{{ f.cheap.maker }} {{ f.cheap.model }}</a>　本体 {{ f.cheap.latest.price|yen }}円・{{ f.x.cw }} 年{{ f.cheap.annual_cost|yen }}円・総額 <b>{{ f.cheap.total|yen }}円</b>（総額1位より{{ (f.cheap.total - f.best.total)|yen }}円高い）</p>{% endif %}
   </div>
   <p class="note" id="sc-saved" hidden>保存した単価・年数・回数で計算しています（各家電のページの計算式の欄で変えられます）。</p>
-  <p class="note">点を押すと機種のページへ。総額＝本体最安値＋使用年数分の費用。単価・年数の初期値は家電ごと（<a href="about.html">計算方法</a>）。電力量は国の省エネデータかメーカー公式の値です。</p>
+  <p class="note">点を押すと機種のページへ。総額＝本体最安値＋使用年数分の費用。単価・年数の初期値は家電ごと（<a href="about.html">計算方法</a>）。電力量は国の省エネデータかメーカー公式の値です。{% if kurabe %}気になる機種は<a href="{{ root }}{{ kurabe }}">機種を選んで比べる</a>で並べられます。{% endif %}</p>
   <noscript><p class="note">図を出すには JavaScript を有効にしてください。区分ごとの機種は各家電のページで見られます。</p></noscript>
 </section>
 {% endblock %}

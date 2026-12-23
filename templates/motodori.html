@@ -45,7 +45,7 @@ Bは本体がAより安くなく、電気代も安くないので、<strong>差�
     </tbody>
   </table>
   <p class="note">総額＝本体価格＋年間消費電力量×単価×年数。色の付いた行はBのほうが安い年数、「目安」は<span id="mt-gn">{{ g0.name }}</span>の使用年数の初期値（<a href="{{ nensu or 'about.html' }}">使用年数と電気代</a>）。工事費・送料・修理代は含みません。</p>
-  <p class="note">選べる機種は、このサイトで本体最安値が取れている機種（{{ updated }}時点。年間消費電力量は省エネ型製品情報サイトの登録データ。照明・LED電球は消費電力×年2,000時間）。洗濯機・食洗機など回数で決まる家電は<a href="{{ ikkai or 'about.html' }}">1回の電気代・水道代</a>、区分ごとの例は<a href="{{ eco or 'about.html' }}">電気代が安い機種</a>へ。</p>
+  <p class="note">選べる機種は、このサイトで本体最安値が取れている機種（{{ updated }}時点。年間消費電力量は省エネ型製品情報サイトの登録データ。照明・LED電球は消費電力×年2,000時間）。洗濯機・食洗機など回数で決まる家電は<a href="{{ ikkai or 'about.html' }}">1回の電気代・水道代</a>、区分ごとの例は<a href="{{ eco or 'about.html' }}">電気代が安い機種</a>へ。{% if kurabe %}3機種の仕様もあわせて並べるなら<a href="{{ root }}{{ kurabe }}">機種を選んで比べる</a>。{% endif %}</p>
   <noscript><p class="note">計算し直すには JavaScript を有効にしてください。</p></noscript>
 </section>
 {% endblock %}

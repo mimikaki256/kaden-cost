@@ -233,6 +233,9 @@ TANKA = "denki-tanka.html"
 # 電気代などは初期値）。最後の日はランキングと同じ1位になる
 IREKAWARI = "ichii-irekawari.html"
 IREKAWARI_DAYS = 14
+# 機種を選んで比べるページ（static/kurabe.js）：同じ区分から3機種まで選び、本体・年間の費用・総額・順位と仕様を1つの表で並べる。
+# 機種の値は <ジャンル>/class/<区分>.json（機種ページの「ほかの機種と比べる」と共通）。価格のある機種が2つ以上の区分だけ
+KURABE = "kishu-hikaku.html"
 SHIN_DAYS = 183  # ビルドの日からこの日数以内に省エネ型製品情報サイトに掲載された機種を「新しい機種」とする
 SHIN_N = 5  # 区分ごとに載せる新しい機種の数（総額の安い順）
 DORAMU_BANDS = (("7kg以下", 0, 7, "v7"), ("7.5〜9kg", 7.5, 9, "v9"), ("10kg以上", 10, 999, "v10"))
@@ -780,6 +783,46 @@ def scatter_data(per_genre):
     cheap = min(c["ranked"], key=lambda m: (m["latest"]["price"], m["annual_cost"]))
     return {"rows": out, "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
             "first": {"x": x, "c": c, "best": c["ranked"][0], "cheap": cheap}}
+
+
+def kurabe_data(per_genre):
+    """機種を選んで比べるページ（static/kurabe.js）用：ジャンルごとの、価格のある機種が2つ以上の区分。
+    初めに選んでおく区分は本体価格と電気代の図と同じ（価格のある機種が最も多い区分。上限のない区分はほかにあれば使わない）。
+    最初の家電の初めの区分だけ、総額1位・本体が最安（1位と同じなら2位）・残りで総額が最も安い機種の表をページに書いておく"""
+    out = []
+    for g, classes in per_genre:
+        cs = [c for c in classes if len(c["ranked"]) >= 2]
+        if not cs:
+            continue
+        en, usage = energy_of(g), g.get("usage")
+        capped = [i for i, c in enumerate(cs) if c.get("max", 0) < 9999 and "以上" not in c["label"]] or range(len(cs))
+        d = max(capped, key=lambda i: len(cs[i]["ranked"]))
+        out.append({"g": g, "cs": cs, "d": d, "en": en,
+                    "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+    if not out:
+        return None
+    js = [{"id": x["g"].id, "n": x["g"]["name"], "y": x["g"]["default_years"], "d": x["d"],
+           "rk": x["en"]["key"], "r": x["en"]["price"], "ru": x["en"]["price_unit"], "cw": x["cw"],
+           **({"u": x["g"]["usage"]["default_uses"], "w": x["g"]["usage"].get("default_water_yen_per_m3")}
+              if x["g"].get("usage") else {}),
+           "c": [{"id": c["id"], "l": c["label"] + (f"（{c['fit']}）" if c.get("fit") else ""), "n": len(c["ranked"])}
+                 for c in x["cs"]]} for x in out]
+    x = out[0]
+    c = x["cs"][x["d"]]
+    r = c["ranked"]
+    cheap = min(r, key=lambda m: (m["latest"]["price"], m["annual_cost"]))
+    picks = [r[0], cheap if cheap is not r[0] else r[1]]
+    rest = [m for m in r if m not in picks]
+    if rest:
+        picks.append(rest[0])
+    rank = {m["slug"]: i + 1 for i, m in enumerate(r)}
+    lo = min(m["total"] for m in picks)
+    sp = spec_rows(x["g"]["specs"], picks)
+    specs = [{"l": s[0] + (f"（{s[1]}）" if s[1] else ""), "v": [v[i] for v in sp["sv"]],
+              "diff": len({v[i] for v in sp["sv"]}) > 1} for i, s in enumerate(sp["sp"])]
+    return {"rows": out, "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+            "first": {"x": x, "c": c, "n": len(r), "picks": [{"m": m, "rank": rank[m["slug"]], "diff": m["total"] - lo}
+                                                             for m in picks], "specs": specs}}
 
 
 def nensu_data(per_genre):
@@ -3173,6 +3216,7 @@ def build(genres_dir=None, out=None, only=None):
                 "kijun": KIJUN if any(g.id in KIJUN_YEAR for g in genres) else None,
                 "shin": SHIN if genres else None,
                 "irekawari": IREKAWARI if genres else None,
+                "kurabe": KURABE if genres else None,
                 "tanka": TANKA if genres else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
@@ -4089,6 +4133,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[IREKAWARI] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["irekawari"] = None
+    # 機種を選んで比べる（価格のある機種が2つ以上の区分があるときだけ）
+    kb = kurabe_data(per_genre)
+    if kb:
+        write(KURABE, "kurabe.html", root="", kb=kb,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("機種を選んで比べる", KURABE)])])
+        urls.append(KURABE)
+        lastmod[KURABE] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["kurabe"] = None
     # 電気料金単価の計算（電気のジャンルが2つ以上あるときだけ）
     tk = tanka_data(per_genre)
     if tk:

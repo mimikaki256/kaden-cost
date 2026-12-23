@@ -1093,3 +1093,22 @@ p.ychips button[aria-pressed="true"] small { color: #fff; opacity: .85; }
 @media (max-width: 600px) {
   .irekawari table.flip td.ikw { grid-column: 1 / -1; }
 }
+/* 機種を選んで比べるページ（static/kurabe.js）。部品は必ず .khk と組で書く */
+.khk .kh-sel { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.khk .kh-sel[hidden] { display: none; }
+.khk .kh-sel select { font: inherit; font-size: 14px; height: 36px; padding: 2px 8px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); max-width: 100%; }
+.khk .kh-sel .kh-ms { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
+.khk .kh-sel select.kh-m { flex: 1 1 100%; min-width: 0; }
+.khk .kh-cap { margin: 0 0 8px; }
+.khk .kh-wrap { overflow-x: auto; }
+.khk table.kh-t { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+.khk table.kh-t th, .khk table.kh-t td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; overflow-wrap: anywhere; }
+.khk table.kh-t thead th { text-align: center; vertical-align: bottom; font-weight: 600; }
+.khk table.kh-t th[scope="row"], .khk table.kh-t thead th:first-child { text-align: left; width: 30%; color: var(--ink2); font-weight: 500; }
+.khk table.kh-t small { color: var(--muted); font-size: 12px; }
+.khk table.kh-t tr.kh-tot td { background: var(--brand-50); }
+.khk table.kh-t tr.kh-sp td { font-size: 13px; text-align: center; }
+@media (min-width: 700px) { .khk .kh-sel select.kh-m { flex: 1 1 0; } .khk table.kh-t th[scope="row"], .khk table.kh-t thead th:first-child { width: 22%; } }
+@media (max-width: 600px) { .khk table.kh-t { font-size: 13px; } .khk table.kh-t th, .khk table.kh-t td { padding: 6px 3px; } }
+.khk table.kh-t thead a { white-space: normal; word-break: break-all; display: inline-block; max-width: 100%; }
+@media (max-width: 600px) { .khk table.kh-t th[scope="row"], .khk table.kh-t thead th:first-child { width: 26%; } }

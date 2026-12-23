@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% set f = kb.first %}{% set g0 = f.x.g %}
+{% block title %}家電を3機種まで選んで比較 本体価格・電気代・総額と仕様の比較表｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ kb.rows|map(attribute='g')|map(attribute='name')|join('・') }}を、同じ大きさの中から3機種まで選んで、本体最安値・年間の電気代・使用年数分の総額・順位と仕様を1つの表で比べます。毎日の最安値と国の省エネデータから計算。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 機種を選んで比べる</p>
+<section class="lead">
+  <h1>家電を3機種まで選んで比べる</h1>
+  <p>同じ大きさの機種から選ぶと、本体・電気代・総額と仕様を並べます。違う値は太字です（{{ updated }}時点）。</p>
+</section>
+
+<section class="khk" id="khk">
+  <div class="kh-sel" hidden>
+    <select class="kh-g" aria-label="家電">{% for x in kb.rows %}<option value="{{ loop.index0 }}">{{ x.g.name }}</option>{% endfor %}</select>
+    <select class="kh-c" aria-label="大きさ"></select>
+    <div class="kh-ms">{% for i in range(3) %}<select class="kh-m" aria-label="比べる機種{{ i + 1 }}"></select>{% endfor %}</div>
+  </div>
+  <div class="kh-out">
+    <p class="kh-cap"><b>{{ f.c.label }}の{{ g0.name }}</b>（価格のある{{ f.n }}機種、{{ g0.default_years }}年で計算）</p>
+    <div class="kh-wrap"><table class="kh-t">
+      <thead><tr><th scope="col">機種</th>{% for p in f.picks %}<th scope="col"><a href="{{ g0.id }}/models/{{ p.m.slug }}.html"><small>{{ p.m.maker }}</small><br>{{ p.m.model }}</a></th>{% endfor %}</tr></thead>
+      <tbody>
+        <tr><th scope="row">総額の順位</th>{% for p in f.picks %}<td>{{ p.rank }}位</td>{% endfor %}</tr>
+        <tr><th scope="row">本体最安値</th>{% for p in f.picks %}<td>{{ p.m.latest.price|yen }}円</td>{% endfor %}</tr>
+        <tr><th scope="row">年間の{{ f.x.cw }}</th>{% for p in f.picks %}<td>{{ p.m.annual_cost|yen }}円<br><small>月{{ (p.m.annual_cost / 12)|yen }}円</small></td>{% endfor %}</tr>
+        <tr class="kh-tot"><th scope="row">{{ g0.default_years }}年の総額</th>{% for p in f.picks %}<td><b>{{ p.m.total|yen }}円</b>{% if p.diff %}<br><small>+{{ p.diff|yen }}円</small>{% endif %}</td>{% endfor %}</tr>
+        {% for s in f.specs %}<tr class="kh-sp"><th scope="row">{{ s.l }}</th>{% for v in s.v %}<td>{% if s.diff %}<b>{{ v if v != '' else '—' }}</b>{% else %}{{ v if v != '' else '—' }}{% endif %}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+  <p class="note" id="kh-saved" hidden>保存した単価・年数・回数で計算しています（各家電のページの計算式の欄で変えられます）。</p>
+  <p class="note">総額＝本体最安値＋年間の電気代（ガステーブルはガス代、洗濯機・食洗機は水道代も）×使用年数。「+」は選んだ中で総額が最も安い機種との差、順位は同じ大きさの価格のある機種の中での総額の順位。単価・年数の初期値は家電ごと（<a href="about.html">計算方法</a>）。電力量・仕様は国の省エネデータかメーカー公式の値です。{% if scatter %}大きさの中の全機種は<a href="{{ root }}{{ scatter }}">本体価格と電気代の図</a>、{% endif %}{% if moto %}好きな値どうしは<a href="{{ root }}{{ moto }}">元が取れる年数の計算</a>で。{% endif %}</p>
+  <noscript><p class="note">機種を選ぶには JavaScript を有効にしてください。区分ごとの機種は各家電のページで見られます。</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.KURABE = {{ kb.js|safe }};</script>
+<script src="{{ root }}static/kurabe.js?v={{ asset_v }}"></script>
+{% endblock %}
