@@ -1017,3 +1017,12 @@ assert lists_sibling(_n66, ["JRI-H180K"])
 assert not lists_sibling("タイガー魔法瓶 圧力IH炊飯器 5.5合炊き JRI-H100K JRI-H100TP 炊飯機", ["JRI-H100K"])
 assert not lists_sibling("タイガー魔法瓶 圧力IH炊飯器 5.5合炊き JRI-H100K JRI-H100TP 炊飯機", ["JRI-H100TP"])
 print("OK66")
+
+# 「在庫なし時後継品での出荷対応」の出品は、届くのが後継機のことがあるので使わない。「（旧型番）の後継品」は商品の説明なので使う（2026-12-23。便座 CW-KA21）
+from fetch_prices import is_restricted as _ir67
+for _n, _want in [("CW-KA21-BW1 INAX 温水洗浄便座 便座交換・温水便座（納期については下記 納期・配送をご確認ください）（在庫なし時後継品での出荷対応）", True),
+                  ("コロナ エコキュート CHP-37AY5 ※在庫がない場合は後継品にて対応", True),
+                  ("シャープ AC-22TFE エアコン 6畳 ルームエアコン FEシリーズ 単相100V (AC-22SFEの後継品)", False),
+                  ("【凍結洗浄】2025年モデル【白くまくんMJ】6畳用 RAS-MJ2225S(W) 後継品番:RAS-MJ2226S(W)", False)]:
+    assert _ir67(unicodedata.normalize("NFKC", _n)) is _want, _n
+print("OK67")
