@@ -1964,6 +1964,8 @@ def build(genres_dir=None, out=None, only=None):
                   gk_url=gk_url, gk_row=next((r for r in gk_g["rows"] if r["c"] is c), None) if gk_g else None,
                   # 本体価格の相場のページのこの区分の行（中央値をリンクの文に添える）
                   sb_url=sb_url, sb_row=next((r for r in sb_g["rows"] if r["c"] is c), None) if sb_g else None,
+                  # 使用年数の目安のページのこの区分の行（目安の年数分の費用をリンクの文に添える）
+                  jm_url=jm_url, jm_row=next((r for r in jm_g["rows"] if r["c"] is c), None) if jm_g else None,
                   sc_url=f"{SCATTER}#{gid}/{c['id']}" if c["id"] in sc_cls else None,
                   js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
                   pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]),
@@ -1995,7 +1997,10 @@ def build(genres_dir=None, out=None, only=None):
                    "hs": {r["c"]["id"] for r in hs_g["rows"]} if hs_url else set(),
                    "sb": {r["c"]["id"] for r in sb_g["rows"]} if sb_url else set(),
                    "sz": {r["c"]["id"] for rows in sz_g["tables"] for r in rows} if sz_url else set(),
+                   "gk": {r["c"]["id"] for r in gk_g["rows"]} if gk_url else set(),
+                   "jm": {r["c"]["id"] for r in jm_g["rows"]} if jm_url else set(),
                    "ec_url": ec_url, "ys_url": ys_url, "ko_url": ko_url, "hs_url": hs_url, "sb_url": sb_url, "sz_url": sz_url,
+                   "gk_url": gk_url, "jm_url": jm_url, "cost": en["cost"],
                    "ec_cw": ec_g["cw"] if ec_g else None}
         # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
         def cost_key(x):

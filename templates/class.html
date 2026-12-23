@@ -17,11 +17,12 @@
 {% include "_controls.html" %}
 {% include "_ranking.html" %}
 {% include "_seen.html" %}
-{% if sc_url or (ec_url and c.ranked|length >= 2) or (gk_url and gk_row) or (sb_url and sb_row) %}<nav class="gdlist card" aria-label="{{ c.label }}の{{ g.name }}の解説・データ"><p class="glh">{{ c.label }}の{{ g.name }}の解説・データ</p>
+{% if sc_url or (ec_url and c.ranked|length >= 2) or (gk_url and gk_row) or (sb_url and sb_row) or (jm_url and jm_row) %}<nav class="gdlist card" aria-label="{{ c.label }}の{{ g.name }}の解説・データ"><p class="glh">{{ c.label }}の{{ g.name }}の解説・データ</p>
 {% if sc_url %}<p class="guide-link"><a href="{{ root }}{{ sc_url }}">{{ c.label }}の本体価格と{{ en.cost }}の図｜{{ c.ranked|length|yen }}機種を点で見る ›</a></p>{% endif %}
 {% if ec_url and c.ranked|length >= 2 %}<p class="guide-link"><a href="{{ groot }}{{ ec_url }}#{{ c.id }}">{{ en.cost }}が安い{{ c.label }}の{{ g.name }}｜安い順と元が取れる年数 ›</a></p>{% endif %}
 {% if gk_url and gk_row %}<p class="guide-link"><a href="{{ groot }}{{ gk_url }}#{{ c.id }}">{{ c.label }}の{{ g.name }}の{{ en.cost }}は1ヶ月いくら？｜月額の幅と中央値 ›</a></p>{% endif %}
 {% if sb_url and sb_row %}<p class="guide-link"><a href="{{ groot }}{{ sb_url }}#{{ c.id }}">{{ c.label }}の{{ g.name }}の値段の相場｜本体価格の中央値 {{ sb_row.med|round|int|yen }}円 ›</a></p>{% endif %}
+{% if jm_url and jm_row %}<p class="guide-link"><a href="{{ groot }}{{ jm_url }}#{{ c.id }}">{{ c.label }}の{{ g.name }}は何年使う？｜目安{{ g.default_years }}年の{{ cw }}の中央値 {{ jm_row.life|round|int|yen }}円 ›</a></p>{% endif %}
 </nav>{% endif %}
 {% if c_makers %}
 <nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span><a href="../maker/index.html"><b>メーカー比較</b></a>{% for x, n in c_makers %}<a href="../maker/{{ x.slug }}.html#{{ c.id }}">{{ x.name }}<small>{{ n }}</small></a>{% endfor %}</nav>
