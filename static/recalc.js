@@ -368,6 +368,7 @@
     cmpSave();
   });
   copen.addEventListener('click', () => { cbody.hidden = !cbody.hidden; cmpDraw(); });
+  if (location.hash === '#cmp' && picks.length > 1) cbody.hidden = false; // 機種ページの「並べて比べる」から来たときは開いておく
   cbar.querySelector('.cb-x').addEventListener('click', () => { picks = []; cbody.hidden = true; cmpSave(); });
   cmpDraw();
   // ページを開いたとき：保存した値があれば入れて計算し直す
@@ -425,6 +426,36 @@
       apply();
     });
     if (changed()) apply();
+    mcmp();
+    // 比べるリスト：ランキングの「比べる」と同じ localStorage の kc:cmp:<ジャンル> に、この機種を入れる・外す。並べるのは区分ページの画面の下の欄（#cmp で開く）
+    function mcmp() {
+      const box = document.getElementById('mcmp'), t = M.m[M.me];
+      if (!box || !t) return;
+      const k = 'kc:cmp:' + M.g, N = 3, b = box.querySelector('button'), n = box.querySelector('.mc-n'), go = box.querySelector('a');
+      const load = () => { try { return (JSON.parse(get(ls, k)) || []).filter(x => x && x.s && x.d).slice(0, N); } catch (e) { return []; } };
+      const draw = msg => {
+        const ps = load(), on = ps.some(x => x.s === M.me);
+        b.setAttribute('aria-pressed', String(on));
+        b.textContent = on ? '✓ 比べるリストに入っています' : '＋ 比べるリストに入れる';
+        n.textContent = msg || (ps.length ? ps.length + '/' + N + '機種' : 'ランキングで' + N + '機種まで並べて比べられます');
+        go.hidden = !ps.length;
+        go.textContent = ps.length > 1 ? '並べて比べる ›' : 'ランキングでもう1機種選ぶ ›';
+      };
+      b.addEventListener('click', () => {
+        const ps = load(), i = ps.findIndex(x => x.s === M.me);
+        if (i >= 0) ps.splice(i, 1);
+        else if (ps.length >= N) { draw(N + '機種まで。並べる欄で外してから入れてください'); return; }
+        else {
+          const y = document.querySelector('.ctas a.buy:not(.amz)');
+          ps.push({ s: M.me, c: M.c, mk: box.dataset.mk, md: box.dataset.md, h: location.href.split('#')[0], z: box.dataset.z, y: y ? y.href : '',
+            d: { price: t[0], kwh: t[1], kpu: t[2], wpu: t[3] } });
+        }
+        put(ls, k, ps.length ? JSON.stringify(ps) : null);
+        draw();
+      });
+      box.hidden = false;
+      draw();
+    }
     function apply() {
       if (saved) saved.hidden = !changed();
       refresh();

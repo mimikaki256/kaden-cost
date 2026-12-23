@@ -1200,7 +1200,7 @@ def build(genres_dir=None, out=None, only=None):
             if not m["rank"]:
                 return None
             xs = list(m["near"]) + ([m["vs"]["base"]] if m["vs"] else [])
-            return json.dumps({**mdef, "me": m["slug"], "base": m["vs"]["base"]["slug"] if m["vs"] else None,
+            return json.dumps({**mdef, "me": m["slug"], "c": m["cls"]["id"], "base": m["vs"]["base"]["slug"] if m["vs"] else None,
                                "m": {x["slug"]: cost_key(x) for x in xs + [m]}, "cls": cls_keys[m["cls"]["id"]],
                                **({"dry": m[usage["dry_field"]]} if usage and usage.get("dry_field") and m.get(usage["dry_field"]) else {})},
                               separators=(",", ":"))

@@ -836,3 +836,9 @@ table.rank td.name .nmp { display: none; }
   .ninki table.nk td.name { width: 100%; max-width: 0; }
   .ninki table.nk td.name .mk { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+/* 機種ページの「比べるリストに入れる」（ランキングの「比べる」と同じリスト） */
+.pricebox p.mcmp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 12px 0 0; font-size: 13px; color: var(--ink2); }
+.pricebox p.mcmp button { font: inherit; font-size: 13px; padding: 5px 12px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; color: var(--ink2); cursor: pointer; }
+.pricebox p.mcmp button:hover { border-color: var(--brand); color: var(--brand); }
+.pricebox p.mcmp button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.pricebox p.mcmp a { font-weight: 700; }
