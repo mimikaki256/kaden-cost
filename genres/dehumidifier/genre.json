@@ -81,6 +81,18 @@
       "label": "1回の消費電力量（標準モード・参考）",
       "unit": "kWh",
       "type": "float"
+    },
+    {
+      "key": "tank_l",
+      "label": "排水タンク容量",
+      "unit": "L",
+      "type": "float"
+    },
+    {
+      "key": "size",
+      "label": "本体の大きさ",
+      "unit": "",
+      "type": "str"
     }
   ],
   "search": {
