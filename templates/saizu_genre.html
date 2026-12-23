@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{% set t = g.name ~ 'はひとつ大きいサイズにすると総額いくら増える？ ' ~ g.class_name ~ 'ごとの総額1位｜' ~ site.site_name %}{% if t|length > 60 %}{% set t = g.name ~ 'のサイズと総額｜' ~ g.class_name ~ 'ごとの総額1位くらべ｜' ~ site.site_name %}{% endif %}{{ t }}{% endblock %}
+{% block description %}{{ g.name }}の{{ g.class_name }}ごとに、本体＋{{ x.years }}年の{{ x.cw }}の総額が最も安い機種と、ひとつ小さいほうの1位との総額・年間の{{ x.cw }}の差を比較。ひとつ大きくしたときの総額の差は中央値で{{ '+' if x.median >= 0 else '−' }}{{ x.median|abs|yen }}円、{{ x.n_steps }}か所のうち{{ x.n_down }}か所は大きいほうが安い（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › サイズと総額</p>
+<section class="lead">
+  <h1>{{ icon(g.id) }}{{ g.name }}はひとつ大きいサイズにすると、総額はいくら増える？</h1>
+  <p>{{ g.class_name }}ごとの総額1位どうしを比べると、ひとつ大きくしたときの総額の差は中央値で<strong>{{ '+' if x.median >= 0 else '−' }}{{ x.median|abs|yen }}円</strong>。{{ x.n_steps }}か所のうち<strong>{{ x.n_down }}か所</strong>は大きいほうが安く、色を付けました（{{ updated }}時点）。</p>
+</section>
+
+<section class="yosan saizu">
+  <h2>{{ g.class_name }}ごとの総額1位<span class="count">年＝年間の{{ x.cw }}・総額は使用年数の目安 {{ x.years }}年</span></h2>
+  {% for rows in x.tables %}
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>{{ g.class_name }}</th><th>総額1位の機種</th><th class="r">総額</th><th class="r">ひとつ小さいほうの1位との差</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr id="{{ r.c.id }}"{% if r.d_total is not none and r.d_total < 0 %} class="ytop"{% endif %}>
+      <td class="name"><a href="class/{{ r.c.id }}.html"><b>{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</b></a> <span class="note">価格のある{{ r.n }}機種</span></td>
+      <td data-l="総額1位の機種"><a href="models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.best.latest.price|yen }}円</span>・<span>年 {{ r.best.annual_cost|yen }}円</span></span></td>
+      <td class="r" data-l="総額"><b>{{ r.best.total|yen }}円</b></td>
+      <td class="r" data-l="小さいほうとの差">{% if r.d_total is none %}—{% else %}<b>{{ '+' if r.d_total >= 0 else '−' }}{{ r.d_total|abs|yen }}円</b><br><span class="note">年 {{ '+' if r.d_cost >= 0 else '−' }}{{ r.d_cost|abs|yen }}円</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endfor %}
+</section>
+<p class="note">「ひとつ小さい{{ g.class_name }}」は、すぐ下の{{ g.class_name }}（価格のある機種が2つ以上のとき）。本体価格は Yahoo!ショッピングの最安値（送料は含まない）、{{ en.price_label }}{{ rate }}{{ en.price_unit }}、使用年数も初期値（<a href="{{ root }}about.html">計算方法</a>）。単価や年数を変えた順位は<a href="{{ groot }}index.html">{{ g.name }}のランキング</a>で。{% if saizu %}ほかの家電は<a href="{{ root }}{{ saizu }}">家電ごとのサイズと総額</a>。{% endif %}</p>
+{% endblock %}

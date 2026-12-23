@@ -92,6 +92,7 @@ GEKKAN_MIN = 5  # 1ヶ月の電気代のページに載せる区分の最少の�
 NINKI_G = "ninki.html"  # ジャンル別の人気のページ（<ジャンル>/ninki.html。区分ごとに人気の上位 POPULAR_N 機種）
 # 大きさの順に並ぶ区分ごとの総額1位と、ひとつ小さい区分の1位との総額の差（大きめを買うといくら増えるか）のページ
 SAIZU = "saizu-sougaku.html"
+SAIZU_G = "saizu.html"  # ジャンル別のサイズと総額（<ジャンル>/saizu.html。「冷蔵庫 サイズ 電気代」で来る人向け）
 # 数値の範囲（min）がない区分のジャンルで、大きさの順に並べる区分の id（照明の「小型」は〜8畳のうち暗いもの＝6畳用の下限未満）
 SAIZU_ORDER = {"washer": ("v7", "v9", "v10"), "light": ("small", "j8", "j10", "j12", "j14", "j16")}
 # 区分ごとの本体価格の相場（価格のある機種の本体最安値の 1/4・中央値・3/4）と、総額1位の本体が安いほうから何位かのページ
@@ -968,43 +969,51 @@ def hoshi_data(per_genre):
             "names": [n for _, n in HOSHI_GROUPS], "missing": missing}
 
 
-def saizu_data(per_genre):
-    """サイズと総額のページ用：大きさの順に並ぶ区分（min のある区分を where ごとに min の順、または SAIZU_ORDER）の
+def saizu_genre(g, classes):
+    """サイズと総額のページ用（1ジャンル分）：大きさの順に並ぶ区分（min のある区分を where ごとに min の順、または SAIZU_ORDER）の
     総額1位（価格のある機種が GUIDE_MIN 以上の区分だけ）と、すぐ小さい区分の1位との総額・年間の費用の差。
-    「すぐ小さい区分」が表にない（価格のある機種が少ない）ときは差を出さない。2区分以上が並ぶ組が2つ以上あるときだけ"""
-    out, steps = [], []
-    for g, classes in per_genre:
-        if g.id in SAIZU_ORDER:
-            by_id = {c["id"]: c for c in classes}
-            chains = [[by_id[i] for i in SAIZU_ORDER[g.id] if i in by_id]]
-        else:
-            groups = {}
-            for c in classes:
-                if isinstance(c.get("min"), (int, float)) and "value" not in c:
-                    groups.setdefault(json.dumps(c.get("where"), sort_keys=True, ensure_ascii=False), []).append(c)
-            chains = [sorted(v, key=lambda c: c["min"]) for v in groups.values()]
-        tables = []
-        for chain in chains:
-            rows, prev = [], None
-            for c in chain:
-                r = c["ranked"]
-                if len(r) < GUIDE_MIN:
-                    prev = None
-                    continue
-                b = r[0]
-                row = {"c": c, "n": len(r), "best": b, "d_total": None, "d_cost": None}
-                if prev:
-                    row["d_total"] = b["total"] - prev["total"]
-                    row["d_cost"] = b["annual_cost"] - prev["annual_cost"]
-                    steps.append(row["d_total"])
-                rows.append(row)
-                prev = b
-            if len(rows) >= 2:
-                tables.append(rows)
-        if tables:
-            en, usage = energy_of(g), g.get("usage")
-            out.append({"g": g, "tables": tables, "years": g["default_years"],
-                        "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+    「すぐ小さい区分」が表にない（価格のある機種が少ない）ときは差を出さない。2区分以上が並ぶ組がなければ None"""
+    if g.id in SAIZU_ORDER:
+        by_id = {c["id"]: c for c in classes}
+        chains = [[by_id[i] for i in SAIZU_ORDER[g.id] if i in by_id]]
+    else:
+        groups = {}
+        for c in classes:
+            if isinstance(c.get("min"), (int, float)) and "value" not in c:
+                groups.setdefault(json.dumps(c.get("where"), sort_keys=True, ensure_ascii=False), []).append(c)
+        chains = [sorted(v, key=lambda c: c["min"]) for v in groups.values()]
+    tables, steps = [], []
+    for chain in chains:
+        rows, prev, st = [], None, []
+        for c in chain:
+            r = c["ranked"]
+            if len(r) < GUIDE_MIN:
+                prev = None
+                continue
+            b = r[0]
+            row = {"c": c, "n": len(r), "best": b, "d_total": None, "d_cost": None}
+            if prev:
+                row["d_total"] = b["total"] - prev["total"]
+                row["d_cost"] = b["annual_cost"] - prev["annual_cost"]
+                st.append(row["d_total"])
+            rows.append(row)
+            prev = b
+        if len(rows) >= 2:
+            tables.append(rows)
+            steps += st
+    if not tables:
+        return None
+    en, usage = energy_of(g), g.get("usage")
+    return {"g": g, "tables": tables, "years": g["default_years"], "steps": steps,
+            "n_steps": len(steps), "n_down": sum(1 for d in steps if d < 0),
+            "median": statistics.median(steps) if steps else None,
+            "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")}
+
+
+def saizu_data(per_genre):
+    """サイズと総額のページ（全ジャンル）用：saizu_genre をジャンルごとにまとめる。2区分以上が並ぶ組が2つ以上あるときだけ"""
+    out = [x for x in (saizu_genre(g, classes) for g, classes in per_genre) if x]
+    steps = [d for x in out for d in x["steps"]]
     if sum(len(x["tables"]) for x in out) < 2 or not steps:
         return None
     return {"genres": out, "n_steps": len(steps), "n_down": sum(1 for d in steps if d < 0),
@@ -1588,6 +1597,16 @@ def build(genres_dir=None, out=None, only=None):
                   ld=[breadcrumb_ld(base, [top, gcrumb, ("省エネの星と総額", hpath)])])
             urls.append(hpath)
             lastmod[hpath] = max(s_["best"]["latest"]["date"] for r in hs_g["rows"] for s_ in r["grp"] if s_["best"])
+        # ジャンル別のサイズと総額（<ジャンル>/saizu.html。「冷蔵庫 大きいサイズ 電気代」で来る人向け）
+        sz_g = saizu_genre(g, classes) if base_ctx.get("saizu") else None
+        sz_url = None
+        if sz_g and sz_g["n_steps"]:
+            sz_url = SAIZU_G
+            zpath = f"{gid}/{SAIZU_G}"
+            write(zpath, "saizu_genre.html", **gctx, x=sz_g, root="../", groot="",
+                  ld=[breadcrumb_ld(base, [top, gcrumb, ("サイズと総額", zpath)])])
+            urls.append(zpath)
+            lastmod[zpath] = max(r["best"]["latest"]["date"] for rows in sz_g["tables"] for r in rows)
         # ジャンル別の予算のページ（<ジャンル>/yosan.html。「冷蔵庫 5万円以下」で来る人向け）
         ys_g = yosan_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("yosan") else None
         ys_url = None
@@ -1638,7 +1657,7 @@ def build(genres_dir=None, out=None, only=None):
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
-              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url,
+              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -1648,7 +1667,7 @@ def build(genres_dir=None, out=None, only=None):
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
             # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
-            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, hs_url=hs_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url,
+            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):
@@ -1942,7 +1961,7 @@ def build(genres_dir=None, out=None, only=None):
     # サイズと総額（大きさの順に並ぶ区分の組が2つ以上あるときだけ）
     sz = saizu_data(per_genre)
     if sz:
-        write(SAIZU, "saizu.html", root="", sz=sz, rate=DEFAULT_RATE,
+        write(SAIZU, "saizu.html", root="", sz=sz, rate=DEFAULT_RATE, saizu_g=SAIZU_G,
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("サイズと総額", SAIZU)])])
         urls.append(SAIZU)
         lastmod[SAIZU] = max(lastmod.values(), default=today.isoformat())

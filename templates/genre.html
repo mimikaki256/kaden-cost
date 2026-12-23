@@ -51,6 +51,7 @@
 {% if ys_url %}<p class="guide-link"><a href="{{ ys_url }}">{{ g.name }}を予算で選ぶ｜○円以下で総額が最も安い機種 ›</a></p>{% endif %}
 {% if ko_url %}<p class="guide-link"><a href="{{ ko_url }}">{{ g.name }}は型落ちと新型どっちが安い？｜掲載年別に総額で比べる ›</a></p>{% endif %}
 {% if hs_url %}<p class="guide-link"><a href="{{ hs_url }}">{{ g.name }}は省エネの星が多いほど安い？｜星の数別に総額で比べる ›</a></p>{% endif %}
+{% if sz_url %}<p class="guide-link"><a href="{{ sz_url }}">{{ g.name }}はひとつ大きいサイズにすると総額いくら増える？｜{{ g.class_name }}ごとの総額1位 ›</a></p>{% endif %}
 {% if makers %}
 <nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span><a href="maker/index.html"><b>メーカー比較</b></a>{% for x in makers %}<a href="maker/{{ x.slug }}.html">{{ x.name }}<small>{{ x.n }}</small></a>{% endfor %}</nav>
 {% endif %}
