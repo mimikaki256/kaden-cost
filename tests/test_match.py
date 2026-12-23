@@ -139,6 +139,10 @@ for slug in ("recent",):
     assert 1 <= sum(due_today({"slug": slug}, _G, d, thin=3) for d in three) <= 2
 for slug in ("old", "never"):
     assert sum(due_today({"slug": slug}, _G, d, thin=True) for d in days) == 2, slug
+# 順番の日の取得が抜けて価格が古くなった機種は、間引きの日でも毎日調べる（2日おきなら6日以上前の価格）
+late = ["2026-12-20", "2026-12-21", "2026-12-22"]
+assert sum(due_today({"slug": "recent"}, _G, d, thin=3) for d in late) == 3
+assert sum(due_today({"slug": "recent"}, _G, d, thin=True) for d in ["2026-12-19", "2026-12-20"]) == 2
 print("OK10")
 
 # 一括CSVの取り込み：色コードはまとめ、エアコンの販路記号（AAS/ARS）はまとめない

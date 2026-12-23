@@ -38,6 +38,7 @@ ROTATE_DAYS = 7  # それ以外（販売終了など）は、この日数に1回
 MAX_CHECKS = 3300  # 1回に調べる機種の目安（12-20 は1機種約4.7秒）。超えそうなら、最近価格が取れた機種を1日おき・2日おきにする（下の due_today の thin）
 # 2026-12-18 は3,738機種で223分（429の待ちを含む）。当番が一巡すると約5,000〜6,400機種になり MAX_MINUTES を超える見込みのため
 # 2026-12-19 は1機種約4.2秒（3,146機種で221分）。3,800機種で約266分。1日おきにしても超える日は、抜けた日の当番を次の回へ回す（main）
+THIN_LATE = 3  # 間引き（thin）の日でも、最後の価格から「間引きの日数＋この日数」以上たった機種は調べる
 CATCH_UP_DAYS = 2  # 定期取得が抜けた日の当番の機種を、次の回で一緒に調べるときの上限（当番の日数。多いと MAX_MINUTES に収まらない）
 WAITS_429 = [60, 60, 120, 240, 240]  # 429 のときの待ち秒数（10〜40秒では解けず、約1分で解けることが多い）
 
@@ -477,10 +478,15 @@ def due_today(m, genre, today, rotation=None, thin=False):
     """
     if any(rotation_day(m, d) for d in rotation or [today]):
         return True
-    if not has_recent(load_history(m["slug"], genre.prices_dir), today):
+    history = load_history(m["slug"], genre.prices_dir)
+    if not has_recent(history, today):
         return False
     n = thin_days(thin)
-    return n == 1 or zlib.crc32(m["slug"].encode()) % n == dt.date.fromisoformat(today).toordinal() % n
+    day = dt.date.fromisoformat(today)
+    if n == 1 or zlib.crc32(m["slug"].encode()) % n == day.toordinal() % n:
+        return True
+    # 順番の日の取得が失敗・保存できなかった機種は、次の順番を待たずに調べる（7日を過ぎるとランキングから外れるため。2026-12-23）
+    return (day - dt.date.fromisoformat(history[-1]["date"])).days >= n + THIN_LATE
 
 
 def thin_days(thin):
