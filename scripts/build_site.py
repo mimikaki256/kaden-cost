@@ -2733,8 +2733,10 @@ def series_groups(g, classes):
     out = []
     for s in g.get("series", []):
         mk, words = maker_key(s["maker"]), [maker_key(w) for w in s["match"]]
-        def hit(m, mk=mk, words=words):  # 既定値で、このシリーズの mk・words を固定する（あとで機種ページの判定にも使う）
-            return maker_key(m["maker"]) == mk and any(w in maker_key(m.get("nickname") or "") for w in words)
+        # prefix: 愛称が match のどれかで始まる機種だけ（「Xシリーズ」が「CXシリーズ」「AXシリーズ」に当たらないように）
+        def hit(m, mk=mk, words=words, pre=bool(s.get("prefix"))):  # 既定値で、このシリーズの mk・words を固定する（あとで機種ページの判定にも使う）
+            nk = maker_key(m.get("nickname") or "")
+            return maker_key(m["maker"]) == mk and any(nk.startswith(w) if pre else w in nk for w in words)
         groups = [(c, [m for m in c["ranked"] if hit(m)]) for c in classes]
         n = sum(len(xs) for _, xs in groups)
         if n < MAKER_MIN:

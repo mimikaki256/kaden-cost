@@ -193,6 +193,15 @@
     "source": "三菱電機公式「エコキュートの選び方」の目安（給水9℃・浴槽湯はり180L・シャワー80L/人・洗面と台所35L/人の同社の想定。2026-12-21 確認）"
   },
   "series": [
-    {"id": "niagara", "name": "ナイアガラ出湯", "maker": "日立", "match": ["ナイアガラ出湯"]}
+    {"id": "niagara", "name": "ナイアガラ出湯", "maker": "日立", "match": ["ナイアガラ出湯"]},
+    {"id": "ohisama", "name": "おひさまエコキュート", "maker": "ダイキン工業", "match": ["おひさまエコキュート"]},
+    {"id": "daikin-a", "name": "ダイキン Aシリーズ", "maker": "ダイキン工業", "match": ["Aシリーズ"], "prefix": true},
+    {"id": "daikin-n", "name": "ダイキン Nシリーズ", "maker": "ダイキン工業", "match": ["Nシリーズ"], "prefix": true},
+    {"id": "daikin-x", "name": "ダイキン Xシリーズ", "maker": "ダイキン工業", "match": ["Xシリーズ"], "prefix": true},
+    {"id": "panasonic-j", "name": "パナソニック Jシリーズ", "maker": "パナソニック", "match": ["Jシリーズ"], "prefix": true},
+    {"id": "panasonic-n", "name": "パナソニック Nシリーズ", "maker": "パナソニック", "match": ["Nシリーズ"], "prefix": true},
+    {"id": "panasonic-f", "name": "パナソニック Fシリーズ", "maker": "パナソニック", "match": ["Fシリーズ"], "prefix": true},
+    {"id": "panasonic-s", "name": "パナソニック Sシリーズ", "maker": "パナソニック", "match": ["Sシリーズ"], "prefix": true},
+    {"id": "panasonic-c", "name": "パナソニック Cシリーズ", "maker": "パナソニック", "match": ["Cシリーズ"], "prefix": true}
   ]
 }

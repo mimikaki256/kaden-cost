@@ -261,6 +261,17 @@
     {"id": "urusara", "name": "うるさらX", "maker": "ダイキン工業", "match": ["うるさらX"]},
     {"id": "beaver", "name": "ビーバーエアコン", "maker": "三菱重工", "match": ["ビーバー"]},
     {"id": "plasmacluster", "name": "プラズマクラスター", "maker": "シャープ", "match": ["プラズマクラスター"]},
-    {"id": "huu", "name": "huu", "maker": "Haier", "match": ["huu"]}
+    {"id": "huu", "name": "huu", "maker": "Haier", "match": ["huu"]},
+    {"id": "sugodan", "name": "スゴ暖", "maker": "ダイキン工業", "match": ["スゴ暖"]},
+    {"id": "risora", "name": "ダイキン risora", "maker": "ダイキン工業", "match": ["risora", "SXシリーズ"], "prefix": true, "note": "登録データの愛称が「risora(SXシリーズ)」か「SXシリーズ」の機種です。"},
+    {"id": "daikin-cx", "name": "ダイキン CXシリーズ", "maker": "ダイキン工業", "match": ["CXシリーズ"], "prefix": true},
+    {"id": "daikin-e", "name": "ダイキン Eシリーズ", "maker": "ダイキン工業", "match": ["Eシリーズ"], "prefix": true},
+    {"id": "daikin-a", "name": "ダイキン Aシリーズ", "maker": "ダイキン工業", "match": ["Aシリーズ"], "prefix": true},
+    {"id": "daikin-ax", "name": "ダイキン AXシリーズ", "maker": "ダイキン工業", "match": ["AXシリーズ"], "prefix": true},
+    {"id": "daikin-ap", "name": "ダイキン APシリーズ", "maker": "ダイキン工業", "match": ["APシリーズ"], "prefix": true},
+    {"id": "daikin-c", "name": "ダイキン Cシリーズ", "maker": "ダイキン工業", "match": ["Cシリーズ"], "prefix": true},
+    {"id": "daikin-f", "name": "ダイキン Fシリーズ", "maker": "ダイキン工業", "match": ["Fシリーズ"], "prefix": true},
+    {"id": "daikin-gx", "name": "ダイキン GXシリーズ", "maker": "ダイキン工業", "match": ["GXシリーズ"], "prefix": true},
+    {"id": "riair", "name": "RIAIR", "maker": "ヤマダホールディングス", "match": ["RIAIR"]}
   ]
 }

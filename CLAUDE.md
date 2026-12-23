@@ -49,7 +49,7 @@
 
 - `site.json`：サイト全体の設定（サイト名・キャッチコピー・`base_url`）
 - `genres/<ジャンル>/genre.json`：ジャンルの設定（表示文言、`class_field` と `classes`、`specs`、検索設定 `search`、一括CSVの取り込み設定 `catalog_csv`）。新ジャンルは genre.json を書いて `python scripts/import_csv.py --genre <id> --download` で models.csv を作るだけ（README「ジャンルを追加する」）
-  - `series`：シリーズ別のページ（`<ジャンル>/series/<id>.html`。id・name・maker・match）。登録データの愛称（nickname）に match のどれかを含む同じメーカーの機種だけを載せる（愛称の列がないジャンルでは作らない。2026-12-23）
+  - `series`：シリーズ別のページ（`<ジャンル>/series/<id>.html`。id・name・maker・match）。登録データの愛称（nickname）に match のどれかを含む同じメーカーの機種だけを載せる（愛称の列がないジャンルでは作らない。2026-12-23）。`prefix: true` は愛称が match で始まる機種だけ（「Xシリーズ」が「CXシリーズ」に当たらないように。ダイキンの CX・E などの記号のシリーズ。name をメーカー名で始めると title の括弧はジャンル名だけ。2026-12-24）
   - `related`：関係の深いジャンルの id（ジャンルのトップの下部にリンク。冷蔵庫⇔冷凍庫など。ジャンルを足したら相手側にも書く）
   - `place_filter`：ランキングの絞り込みに「置き場所 幅×奥行 cm」を出す（models.csv の `size`「幅…×奥行…」を読む。大きさの分かる機種が5つ以上のページだけ、登録のない機種は隠す。冷蔵庫・洗濯機・食洗機。2026-12-23）
 - `genres/<ジャンル>/models.csv`：機種リスト／`genres/<ジャンル>/prices/*.json`：価格履歴（Actionsが毎日コミット）／`genres/reizouko/catalog/*.txt`：冷蔵庫カタログの書き起こし
