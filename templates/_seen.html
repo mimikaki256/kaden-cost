@@ -1,5 +1,5 @@
 {# 最近見た機種（static/seen.js がブラウザの中だけで記録・表示する。JS がなければ出さない）。機種ページでは data-s があり、その機種を記録する。ジャンルのページでは同じジャンルの機種だけを出す #}
-<section class="seen" id="seen" data-root="{{ root }}"{% if m is defined and mpage %} data-g="{{ g.id }}" data-s="{{ m.slug }}" data-mk="{{ m.maker }}" data-m="{{ m.model }}" data-c="{{ g.name }}{% if m.cls %}・{{ m.cls.label }}{% endif %}"{% elif g is defined %} data-only="{{ g.id }}"{% endif %} hidden>
+<section class="seen" id="seen" data-root="{{ root }}"{% if m is defined and mpage %} data-g="{{ g.id }}" data-s="{{ m.slug }}" data-mk="{{ m.maker }}" data-m="{{ m.model }}" data-c="{{ g.name }}{% if m.cls %}・{{ m.cls.label }}{% endif %}"{% if m.latest %} data-p="{{ m.latest.price|round|int }}" data-pd="{{ m.latest.date }}"{% endif %}{% elif g is defined %} data-only="{{ g.id }}"{% endif %} hidden>
 <h2>最近見た{% if not mpage and g is defined %}{{ g.name }}{% else %}機種{% endif %}<button type="button" id="seen-x">履歴を消す</button></h2>
 <ul id="seen-list"></ul>
 </section>

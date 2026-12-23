@@ -985,6 +985,12 @@ table.rank td small.pdn.lo { color: var(--brand); }
 #mswap p.swr:empty { display: none; }
 /* 機種ページの3つの数字：最新の価格が直近30日の最安のときの印と、価格のない機種の最後に取れた価格（model.html） */
 .keys .k .lo30 { display: inline-block; align-self: flex-start; margin: 2px 0 1px; padding: 1px 7px; border-radius: 9px; font-size: 11px; font-weight: 700; color: #fff; background: var(--down); }
+/* 機種ページ：前に見たときの本体最安値との差（static/seen.js の note。localStorage の kc:seen） */
+.keys .k .kseen { display: block; margin: 3px 0 1px; font-size: 12.5px; line-height: 1.45; color: var(--ink2); }
+.keys .k .kseen small { display: block; font-size: 11px; color: var(--muted); }
+.keys .k .kseen b, .keys .k .kseen small i { white-space: nowrap; font-weight: 700; }
+.keys .k .kseen small i { font-style: normal; font-weight: 400; }
+.keys .k .kseen.dn b { color: var(--down); }
 .keys .ks .lastp b { color: var(--ink); font-weight: 700; }
 .keys .ks .lastp i, .keys .ks i.kd { font-style: normal; white-space: nowrap; }  /* 日付を途中で割らない */
 @media (max-width: 600px) { .lead nav.related.glinks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 12px -12px 0; padding: 0 12px 2px; } .lead nav.related.glinks::-webkit-scrollbar { display: none; } .lead nav.related.glinks > * { flex: none; } }
