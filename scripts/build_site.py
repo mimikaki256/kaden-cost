@@ -238,6 +238,11 @@ IREKAWARI_DAYS = 14
 # 機種を選んで比べるページ（static/kurabe.js）：同じ区分から3機種まで選び、本体・年間の費用・総額・順位と仕様を1つの表で並べる。
 # 機種の値は <ジャンル>/class/<区分>.json（機種ページの「ほかの機種と比べる」と共通）。価格のある機種が2つ以上の区分だけ
 KURABE = "kishu-hikaku.html"
+# 置き場所の寸法で探すページ（static/sunpou.js）：genre.json の place_filter のジャンルで、幅・奥行・高さ（cm）を入れると、
+# メーカー公式の本体の寸法（models.csv の size）がその中に収まる価格のある機種を総額の安い順に並べる。大きさの分かる価格のある機種が SUNPOU_MIN 以上のジャンルだけ
+SUNPOU = "sunpou-sagasu.html"
+SUNPOU_MIN = 5
+SUNPOU_N = 20  # 表に出す機種の数（JS と同じ値）
 SHIN_DAYS = 183  # ビルドの日からこの日数以内に省エネ型製品情報サイトに掲載された機種を「新しい機種」とする
 SHIN_N = 5  # 区分ごとに載せる新しい機種の数（総額の安い順）
 DORAMU_BANDS = (("7kg以下", 0, 7, "v7"), ("7.5〜9kg", 7.5, 9, "v9"), ("10kg以上", 10, 999, "v10"))
@@ -785,6 +790,44 @@ def scatter_data(per_genre):
     cheap = min(c["ranked"], key=lambda m: (m["latest"]["price"], m["annual_cost"]))
     return {"rows": out, "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
             "first": {"x": x, "c": c, "best": c["ranked"][0], "cheap": cheap}}
+
+
+def sunpou_data(per_genre):
+    """置き場所の寸法で探すページ用：ジャンルごとの、大きさの分かる価格のある機種
+    [slug, メーカーの番号, 型番, 区分の番号, 幅mm, 奥行mm, 高さmm(不明は null), 本体価格, 年間の量, (1回の電力量, 1回の水量)]。
+    初めの表は最初のジャンルの、大きさの分かる機種が最も多い区分（上限のない区分はほかにあれば使わない）の総額の安い順"""
+    out = []
+    for g, classes in per_genre:
+        if not g.get("place_filter"):
+            continue
+        usage = g.get("usage")
+        cs = [c for c in classes if any(m.get("wd") for m in c["ranked"])]
+        ms = [(i, m) for i, c in enumerate(cs) for m in c["ranked"] if m.get("wd")]
+        if len(ms) < SUNPOU_MIN:
+            continue
+        en = energy_of(g)
+        mks = sorted({m["maker"] for _, m in ms})
+        num = lambda v: int(v) if isinstance(v, float) and v.is_integer() else v
+        rows = [[m["slug"], mks.index(m["maker"]), m["model"], i, *[num(v) if v is not None else None for v in m["wd"]],
+                 m["latest"]["price"], num(m["annual_kwh"])] + ([num(m["kwh_per_use"]), num(m["water_per_use"])] if usage else [])
+                for i, m in ms]
+        rows.sort(key=lambda r: r[7])
+        sized = [[m for m in c["ranked"] if m.get("wd")] for c in cs]
+        capped = [i for i, c in enumerate(cs) if c.get("max", 0) < 9999 and "以上" not in c["label"]] or range(len(cs))
+        d = max(capped, key=lambda i: len(sized[i]))
+        out.append({"g": g, "cs": cs, "d": d, "n": len(ms), "sized": sized, "en": en,
+                    "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
+                    "js": {"id": g.id, "n": g["name"], "y": g["default_years"], "d": d, "rk": en["key"], "r": en["price"],
+                           "ru": en["price_unit"], "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
+                           **({"u": usage["default_uses"], "w": usage.get("default_water_yen_per_m3")} if usage else {}),
+                           "c": [c["label"] + (f"（{c['fit']}）" if c.get("fit") else "") for c in cs], "mk": mks, "m": rows}})
+    if not out:
+        return None
+    x = out[0]
+    first = {"x": x, "c": x["cs"][x["d"]], "ms": sorted(x["sized"][x["d"]], key=lambda m: m["total"])[:SUNPOU_N],
+             "k": len(x["sized"][x["d"]])}
+    return {"rows": out, "first": first, "nmax": SUNPOU_N,
+            "js": json.dumps([r["js"] for r in out], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
 
 
 def kurabe_data(per_genre):
@@ -3244,6 +3287,7 @@ def build(genres_dir=None, out=None, only=None):
                 "shin": SHIN if genres else None,
                 "irekawari": IREKAWARI if genres else None,
                 "kurabe": KURABE if genres else None,
+                "sunpou": SUNPOU if any(g.get("place_filter") for g in genres) else None,
                 "tanka": TANKA if genres else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
@@ -4169,6 +4213,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[KURABE] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["kurabe"] = None
+    # 置き場所の寸法で探す（place_filter のジャンルに大きさの分かる価格のある機種があるときだけ）
+    sz = sunpou_data(per_genre)
+    if sz:
+        write(SUNPOU, "sunpou.html", root="", sz=sz,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("置き場所の寸法で探す", SUNPOU)])])
+        urls.append(SUNPOU)
+        lastmod[SUNPOU] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["sunpou"] = None
     # 電気料金単価の計算（電気のジャンルが2つ以上あるときだけ）
     tk = tanka_data(per_genre)
     if tk:

@@ -1114,3 +1114,20 @@ p.ychips button[aria-pressed="true"] small { color: #fff; opacity: .85; }
 @media (max-width: 600px) { .khk table.kh-t { font-size: 13px; } .khk table.kh-t th, .khk table.kh-t td { padding: 6px 3px; } }
 .khk table.kh-t thead a { white-space: normal; word-break: break-all; display: inline-block; max-width: 100%; }
 @media (max-width: 600px) { .khk table.kh-t th[scope="row"], .khk table.kh-t thead th:first-child { width: 26%; } }
+/* 置き場所の寸法で探すページ（static/sunpou.js）。部品は必ず .szk と組で書く */
+.szk .sz-sel { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 12px; align-items: center; }
+.szk .sz-sel[hidden] { display: none; }
+.szk .sz-sel label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink2); }
+.szk .sz-sel select, .szk .sz-sel input { font: inherit; font-size: 14px; height: 36px; padding: 2px 8px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); max-width: 100%; }
+.szk .sz-sel input { width: 6.5em; }
+.szk .sz-dims { display: flex; flex-wrap: wrap; gap: 8px 12px; flex: 1 1 100%; }
+.szk .sz-cap { margin: 0 0 8px; }
+.szk table.sz-t td.name .sz-no { display: inline-block; min-width: 1.8em; color: var(--ink2); font-weight: 600; }
+.szk .sz-dims label span { white-space: nowrap; }
+@media (max-width: 600px) {
+  .szk .sz-sel label { flex: 1 1 100%; justify-content: space-between; min-width: 0; }
+  .szk .sz-sel select { flex: 1 1 0; width: 0; min-width: 0; }
+  .szk .sz-dims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .szk .sz-dims label { display: flex; flex-direction: column; align-items: stretch; gap: 2px; font-size: 13px; }
+  .szk .sz-sel .sz-dims input { width: 100%; min-width: 0; }
+}

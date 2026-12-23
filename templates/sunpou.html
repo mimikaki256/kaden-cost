@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set f = sz.first %}{% set g0 = f.x.g %}
+{% block title %}置き場所の寸法で選ぶ{{ sz.rows|map(attribute='g')|map(attribute='name')|join('・') }}｜幅・奥行・高さに入る機種を総額順に｜{{ site.site_name }}{% endblock %}
+{% block description %}置き場所の幅・奥行・高さ（cm）を入れると、本体の寸法（メーカー公式）が収まる{{ sz.rows|map(attribute='g')|map(attribute='name')|join('・') }}を、本体最安値＋電気代の総額が安い順に並べます。毎日の最安値と国の省エネデータから計算。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 置き場所の寸法で探す</p>
+<section class="lead">
+  <h1>置き場所の寸法で探す</h1>
+  <p>幅・奥行・高さ（cm）を入れると、本体がその中に収まる機種を総額の安い順に並べます（{{ updated }}時点）。</p>
+</section>
+
+<section class="szk" id="szk">
+  <div class="sz-sel" hidden>
+    <label>家電<select class="sz-g">{% for x in sz.rows %}<option value="{{ loop.index0 }}">{{ x.g.name }}（{{ x.n }}機種）</option>{% endfor %}</select></label>
+    <label>大きさ<select class="sz-c"></select></label>
+    <div class="sz-dims">
+      <label><span>幅（cm）</span><input class="sz-w" type="number" inputmode="decimal" min="1" max="300" step="0.1" placeholder="指定なし"></label>
+      <label><span>奥行（cm）</span><input class="sz-d" type="number" inputmode="decimal" min="1" max="300" step="0.1" placeholder="指定なし"></label>
+      <label><span>高さ（cm）</span><input class="sz-h" type="number" inputmode="decimal" min="1" max="300" step="0.1" placeholder="指定なし"></label>
+    </div>
+  </div>
+  <p class="sz-cap"><b>{{ f.c.label }}の{{ g0.name }}</b>：大きさの分かる価格のある{{ f.k }}機種{% if f.k > sz.nmax %}（総額の安い{{ sz.nmax }}機種を表示）{% endif %}</p>
+  <div class="scroll">
+  <table class="rank rv flip sz-t">
+    <thead><tr><th>機種・本体の寸法（幅×奥行×高さ）</th><th class="r">本体最安値</th><th class="r">年間の{{ f.x.cw }}</th><th class="r">{{ g0.default_years }}年総額</th></tr></thead>
+    <tbody class="sz-out">
+    {% for m in f.ms %}
+    <tr>
+      <td class="name"><a href="{{ g0.id }}/models/{{ m.slug }}.html"><span class="mk"><span class="sz-no">{{ loop.index }}</span>{{ m.maker }}</span> {{ m.model }}</a> <span class="note">{{ (m.wd[0] / 10)|round(1)|string|replace('.0', '') }}×{{ (m.wd[1] / 10)|round(1)|string|replace('.0', '') }}×{% if m.wd[2] %}{{ (m.wd[2] / 10)|round(1)|string|replace('.0', '') }}{% else %}?{% endif %}cm</span></td>
+      <td class="r" data-l="本体最安値">{{ m.latest.price|yen }}円</td>
+      <td class="r" data-l="年間の{{ f.x.cw }}">{{ m.annual_cost|yen }}円<br><span class="note">月 {{ (m.annual_cost / 12)|yen }}円</span></td>
+      <td class="r" data-l="{{ g0.default_years }}年総額"><b>{{ m.total|yen }}円</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note" id="sz-saved" hidden>保存した単価・年数・回数で計算しています（各家電のページの計算式の欄で変えられます）。</p>
+  <p class="note">寸法はメーカー公式の本体の外形（取っ手・脚などの扱いはメーカーの表記どおり）で、放熱や扉の開閉のすき間、搬入経路は含みません。寸法の分からない機種は載せていません。総額＝本体最安値＋年間の電気代（ガステーブルはガス代、洗濯機・食洗機は水道代も）×使用年数（<a href="about.html">計算方法</a>）。{% if kurabe %}選んだ機種どうしは<a href="{{ root }}{{ kurabe }}">機種を選んで比べる</a>で。{% endif %}</p>
+  <noscript><p class="note">寸法を入れて探すには JavaScript を有効にしてください。幅・奥行・高さ別の一覧は各家電のページにあります。</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.SUNPOU = {{ sz.js|safe }};</script>
+<script src="{{ root }}static/sunpou.js?v={{ asset_v }}"></script>
+{% endblock %}
