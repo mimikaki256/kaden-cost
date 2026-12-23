@@ -68,7 +68,11 @@
   "spec_pages": [
     {"id": "100v", "name": "100Vのエアコン", "filter": "voltage", "value": "100V"},
     {"id": "200v", "name": "200Vのエアコン", "filter": "voltage", "value": "200V"},
-    {"id": "kanreichi", "name": "寒冷地エアコン", "filter": "cold_region", "value": "寒冷地仕様"}
+    {"id": "kanreichi", "name": "寒冷地エアコン", "filter": "cold_region", "value": "寒冷地仕様"},
+    {"id": "20jou", "name": "おもに20畳用のエアコン（6.3kW）", "field": "cool_kw", "eq": 6.3},
+    {"id": "23jou", "name": "おもに23畳用のエアコン（7.1kW）", "field": "cool_kw", "eq": 7.1},
+    {"id": "26jou", "name": "おもに26畳用のエアコン（8.0kW）", "field": "cool_kw", "eq": 8.0},
+    {"id": "9kw", "name": "冷房能力9.0kWのエアコン", "field": "cool_kw", "eq": 9.0}
   ],
   "filters": [
     {"key": "voltage", "all": "100V・200V", "options": {"100": "100V", "200": "200V"}},
