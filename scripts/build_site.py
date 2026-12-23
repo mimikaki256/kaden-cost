@@ -3650,12 +3650,22 @@ def build(genres_dir=None, out=None, only=None):
         find[-1]["mp"] = [maker_slug(n) if maker_slug(n) in mk_slugs else "" for n in find[-1]["mk"]]
         find[-1]["ml"] = [maker_label(n) if p_ and maker_label(n) != n else "" for n, p_ in zip(find[-1]["mk"], find[-1]["mp"])]  # 「象印」など、ページの見出しの名前
         mk_cls = {(x["slug"], c["id"]): len(xs) for x in makers for c, xs in x["classes"]}  # メーカー×区分の機種数
+        # メーカー×区分のページ（<ジャンル>/maker/<メーカー>-<区分>.html。「ダイキン 6畳 エアコン」で来る人向け）。
+        # genre.json の maker_class_min 以上の価格のある機種があり、区分の全機種ではない組だけ（ないジャンルは作らない）
+        mc_min = g.get("maker_class_min")
+        for x in makers:
+            x["mc"] = {c["id"]: f"{x['slug']}-{c['id']}.html" for c, xs in x["classes"]
+                       if mc_min and mc_min <= len(xs) < len(c["ranked"])}
+        mc_of = {x["slug"]: x["mc"] for x in makers}
         for m in models:
             s_ = maker_slug(m["maker"])
             m["maker_page"] = f"maker/{s_}.html" if s_ in mk_slugs else None
-            # 機種ページから「このメーカーの同じ区分の機種」へ（メーカー別のページの区分の見出し #区分）
+            # 機種ページから「このメーカーの同じ区分の機種」へ（メーカー×区分のページ、なければメーカー別のページの区分の見出し #区分）
             n_ = mk_cls.get((s_, m["cls"]["id"])) if m["cls"] else None
             m["maker_cls_n"] = n_ if n_ and n_ > 1 else None
+            if m["maker_cls_n"]:
+                f_ = mc_of.get(s_, {}).get(m["cls"]["id"])
+                m["maker_cls_href"] = f"maker/{f_}" if f_ else f"{m['maker_page']}#{m['cls']['id']}"
         # シリーズ別のページ（genre.json の series）。機種ページ・メーカー別のページ・ジャンルのトップからリンクする
         series = series_groups(g, classes)
         for m in models:
@@ -3958,6 +3968,28 @@ def build(genres_dir=None, out=None, only=None):
             lastmod[vpath] = p["date"]
         if vs:
             print(f"  メーカーどうしの比較のページ {len(vs)}")
+        # メーカー×区分のページ（<ジャンル>/maker/<メーカー>-<区分>.html。genre.json の maker_class_min）
+        n_mc = 0
+        for x in makers:
+            for c, xs in x["classes"]:
+                fn = x["mc"].get(c["id"])
+                if not fn:
+                    continue
+                mcpath = f"{gid}/maker/{fn}"
+                # 同じ区分のほかのメーカー（ページがあればそこへ、なければメーカー別のページの #区分）と、同じメーカーのほかの区分
+                o_mk = sorted(((o, len(oxs), o["mc"].get(c["id"]) or f"{o['slug']}.html#{c['id']}")
+                               for o in makers if o is not x for cc, oxs in o["classes"] if cc is c), key=lambda t: -t[1])
+                o_cls = [(cc, len(cxs), x["mc"].get(cc["id"]) or f"{x['slug']}.html#{cc['id']}") for cc, cxs in x["classes"]]
+                mcname = f"{x['name']}の{c['label']}の{g['name']}"
+                write(mcpath, "maker_class.html", **gctx, mk=x, c=c, xs=xs, o_mk=o_mk, o_cls=o_cls, root="../../", groot="../",
+                      ld=[breadcrumb_ld(base, [top, gcrumb, mkcrumb, (f"{x['name']}の{g['name']}", f"{gid}/maker/{x['slug']}.html"),
+                                               (mcname, mcpath)]),
+                          itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{mcname} 総額の安い順")])
+                urls.append(mcpath)
+                lastmod[mcpath] = max(m["latest"]["date"] for m in xs)
+                n_mc += 1
+        if n_mc:
+            print(f"  メーカー×{g['class_name']}のページ {n_mc}")
         for r in mk_rows:
             mk = r["mk"]
             mkpath = f"{gid}/maker/{mk['slug']}.html"

@@ -28,7 +28,7 @@
     </tbody>
   </table>
   </div>
-  <p class="more-link"><a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}の全メーカー{{ c.ranked|length }}機種のランキング →</a>{% if xs|length > top_n %}<br><small class="muted">{{ mk.name }}のほか{{ xs|length - top_n }}機種も載っています</small>{% endif %}</p>
+  <p class="more-link">{% if mk.mc and mk.mc.get(c.id) %}<a href="{{ mk.mc[c.id] }}">{{ mk.name }}の{{ c.label }}の{{ g.name }}（{{ xs|length }}機種）だけを見る →</a><br>{% endif %}<a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}の全メーカー{{ c.ranked|length }}機種のランキング →</a>{% if xs|length > top_n %}<br><small class="muted">{{ mk.name }}のほか{{ xs|length - top_n }}機種も載っています</small>{% endif %}</p>
   {% set chs = (mk.chigai or {}).get(c.id, [])[:chigai_n] %}{% if chs %}<nav class="related mkrs chgl" aria-label="{{ c.label }}の型番の違い"><span>型番の違い</span>{% for pr in chs %}<a href="{{ groot }}chigai/{{ pr.id }}.html">{{ pr.a.model }}と{{ pr.b.model }}</a>{% endfor %}</nav>{% endif %}
 </section>
 {% endfor %}
