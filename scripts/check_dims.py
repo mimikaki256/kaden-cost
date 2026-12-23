@@ -27,11 +27,13 @@ RANGES = {
     "aircon": ((600, 1100), (180, 420), (240, 380)),
     "dehumidifier": ((150, 450), (120, 350), (300, 750)),
     "dishwasher": ((250, 650), (250, 550), (300, 700)),
+    "ecocute": ((400, 1300), (300, 850), (1200, 2300)),  # 貯湯ユニット
     "gasstove": ((500, 700), (300, 500), (60, 250)),
     "microwave": ((380, 560), (280, 500), (230, 420)),
     "washer": ((450, 750), (450, 800), (800, 1200)),
 }
 OUTDOOR = ((600, 1000), (220, 420), (420, 1400))  # エアコンの室外機
+HEATPUMP = ((600, 1000), (250, 420), (500, 900))  # エコキュートのヒートポンプユニット
 SAME_SIZE_OK = {"washer", "aircon", "dehumidifier"}
 # 公式の仕様表で確かめて、範囲の外でも正しかった機種（2026-12-24）。同じ外形の色違い・販路違いも
 CHECKED = {"F-YEX90D", "F-YHVX90", "F-YZVX60", "F-YZX60B", "CD-S6326", "CD-S6325", "NP-TML1", "NP-TMLK1",
@@ -71,6 +73,10 @@ def main():
                     m = re.search(r"室外機は(幅.*)", s)
                     od = size_mm(m[1]) if m else None
                     msg += ["室外機の寸法が読めない"] if not od else ["室外機" + x for x in out_of(od, OUTDOOR)]
+                if gid == "ecocute":
+                    m = re.search(r"ヒートポンプユニットは(幅.*)", s)
+                    od = size_mm(m[1]) if m else None
+                    msg += ["ヒートポンプの寸法が読めない"] if not od else ["ヒートポンプ" + x for x in out_of(od, HEATPUMP)]
                 if gid in ("reizouko", "freezer") and h:
                     try:
                         cap = float(r.get("capacity_l") or r.get(cf) or 0)

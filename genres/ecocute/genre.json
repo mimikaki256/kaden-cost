@@ -128,6 +128,12 @@
       "type": "str"
     },
     {
+      "key": "size",
+      "label": "貯湯ユニット・ヒートポンプユニットの大きさ",
+      "unit": "",
+      "type": "str"
+    },
+    {
       "key": "note",
       "label": "備考（登録データ）",
       "unit": "",
@@ -153,6 +159,7 @@
     "outlier_min_count": 3
   },
   "catalog_csv": {
+    "corrections": {"HE-J37NZMS": {"tank_l": 370}, "HE-J46NSS": {"tank_l": 460}},
     "fill_fields": { "achieve": "省エネラベリング制度・省エネ基準達成率(%)" },
     "number": 35,
     "listed_since": "2025-01-01",
