@@ -29,6 +29,7 @@
   "index_top_n": 10,
   "class_name": "食器点数",
   "class_field": "dishes",
+  "place_filter": true,
   "class_unit": "点",
   "class_column_label": "食器点数",
   "classes": [

@@ -31,6 +31,7 @@
   "index_top_n": 10,
   "class_name": "種類・洗濯容量",
   "class_field": "type_size",
+  "place_filter": true,
   "class_unit": "",
   "class_column_label": "種類・容量",
   "classes": [

@@ -982,3 +982,10 @@ p.morerows button.mrbtn:hover { background: var(--brand-50); }
 .formula .km select:focus { outline: 0; box-shadow: 0 0 0 3px var(--brand-100); }
 form.mcalc .km select { font: inherit; font-size: 14px; font-weight: 700; padding: 3px 24px 3px 8px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); }
 form.mcalc .km select:focus { outline: 0; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-100); }
+/* ランキングの絞り込み「置き場所 幅×奥行 cm」（genre.json の place_filter） */
+.filter .fpl { display: inline-flex; align-items: center; white-space: nowrap; }
+.filter .fpl input { width: 4.2em; }
+@media (max-width: 600px) {
+  .filter .fpl { grid-column: 1 / -1; display: flex; gap: 4px; }
+  .filter .fpl label { flex: 1; }
+}

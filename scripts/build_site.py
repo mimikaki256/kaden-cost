@@ -42,6 +42,7 @@ DUP_N = 5  # 人気の機種のうち、総額の安い順でもこの順位以�
 HOME_DROPS = 6  # トップページの「値下がりした機種」の数
 HOME_DROPS_PER_GENRE = 2  # そのうち1ジャンルから載せる数の上限
 NEAR_N = 5  # 機種ページ：総額の順位が近い機種の表に、この機種も含めて何機種を出すか
+PLACE_MIN = 5  # ランキングの「置き場所の幅・奥行」の絞り込みは、大きさの分かる機種がこの数以上のページだけに出す
 COST_RANKING = "denkidai-ranking.html"  # 電気代がかかる家電ランキングのページ
 HEATING = "danbou-nenryouhi.html"  # 暖房の燃料代くらべのページ
 REVERSAL = "gyakuten.html"  # 本体が安いのにトータルで高くつく理由（解説）のページ
@@ -1580,6 +1581,7 @@ def prepare_genre(genre, today, models_path=None):
         m["high30"] = max(recent) if recent else None
         m["cls"] = class_of(genre, m)
         m["flt"] = [filter_label(f, m) for f in genre.get("filters", [])]
+        m["wd"] = size_mm(m.get("size")) if genre.get("place_filter") else None
         m["vs"] = None
         m["near"] = []
         m["alt"] = []
@@ -1690,6 +1692,17 @@ def filter_label(f, m):
     hit = f["options"].get(v) or (f.get("other", "") if v else "")
     # 欄が空でも、登録データの愛称に書かれていれば当たりとする（照明の「調色」など）
     return hit or next((x for w, x in f.get("nickname", {}).items() if w in (m.get("nickname") or "")), "")
+
+
+def size_mm(s):
+    """「幅600×奥行450×高さ913mm（…）」から (幅, 奥行) の mm。読めなければ None（ランキングの「置き場所」の絞り込み用）"""
+    x = re.match(r"幅([\d,.]+)(?:（[^）]*）)?×奥行([\d,.]+)", s or "")
+    return (float(x[1].replace(",", "")), float(x[2].replace(",", ""))) if x else None
+
+
+def page_place(genre, models):
+    """そのページで「置き場所の幅・奥行」の絞り込みを出すか（genre.json の place_filter、大きさの分かる機種が5つ以上）"""
+    return bool(genre.get("place_filter")) and sum(1 for m in models if m.get("wd")) >= PLACE_MIN
 
 
 def page_filters(genre, models):
@@ -2101,6 +2114,7 @@ def build(genres_dir=None, out=None, only=None):
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
+              place=page_place(g, [m for c in classes for m in c["ranked"][:top_n]]),
               related=related, makers=makers, series=series, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
@@ -2138,7 +2152,7 @@ def build(genres_dir=None, out=None, only=None):
                   jm_url=jm_url, jm_row=next((r for r in jm_g["rows"] if r["c"] is c), None) if jm_g else None,
                   sc_url=f"{SCATTER}#{gid}/{c['id']}" if c["id"] in sc_cls else None,
                   js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
-                  pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]),
+                  pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]), place=page_place(g, c["ranked"]),
                   root="../../", groot="../", top_n=10**6, full=True, ld=ld)
         # メーカー比較（<ジャンル>/maker/index.html）：メーカー別のページの一覧。総額の上位10位に入る機種の数と、いちばん上位の機種
         mkcrumb = (f"{g['name']}のメーカー比較", f"{gid}/maker/index.html")

@@ -23,6 +23,7 @@
 </div>
 <form class="filter" id="filter" data-top="{{ '' if full else top_n }}" onsubmit="return false">
   <span class="cap">絞り込み</span>
+  {% if place %}<span class="fpl"><label>置き場所 幅<input type="number" id="f-w" inputmode="decimal" min="0" step="0.5" placeholder="－" aria-label="置き場所の幅（cm）"></label><label>×奥行<input type="number" id="f-d" inputmode="decimal" min="0" step="0.5" placeholder="－" aria-label="置き場所の奥行（cm）">cm</label></span>{% endif %}
   <select id="f-mk" aria-label="メーカー"><option value="">全メーカー</option></select>
   {% if full %}<label>型番<input type="search" id="f-q" class="fq" autocomplete="off" spellcheck="false" placeholder="一部でも" aria-label="型番で絞り込む"></label>{% endif %}
   <label>本体<input type="number" id="f-max" inputmode="numeric" min="0" step="1000" placeholder="上限なし" aria-label="本体価格の上限">円以下</label>

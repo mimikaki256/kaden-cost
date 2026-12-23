@@ -19,6 +19,7 @@
   "index_top_n": 10,
   "class_name": "容量帯",
   "class_field": "capacity_l",
+  "place_filter": true,
   "class_unit": "L",
   "class_column_label": "容量",
   "classes": [
