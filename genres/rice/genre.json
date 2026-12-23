@@ -73,6 +73,7 @@
     },
     { "key": "heating", "label": "加熱方式", "unit": "", "type": "str" },
     { "key": "pressure", "label": "圧力（IH式）", "unit": "", "type": "str" },
+    { "key": "size", "label": "本体の大きさ", "unit": "", "type": "str" },
     {
       "key": "annual_kwh",
       "label": "年間消費電力量",
