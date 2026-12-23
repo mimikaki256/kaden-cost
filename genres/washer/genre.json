@@ -71,6 +71,11 @@
   ],
   "spec_pages": [
     {"id": "kansou", "name": "乾燥機能つき洗濯機", "filter": "dry_kwh_per_use", "value": "乾燥つき"},
+    {"id": "kansou-panasonic", "name": "パナソニックの洗濯乾燥機（乾燥機能つき）", "filter": "dry_kwh_per_use", "value": "乾燥つき", "maker": "パナソニック"},
+    {"id": "kansou-toshiba", "name": "東芝の洗濯乾燥機（乾燥機能つき）", "filter": "dry_kwh_per_use", "value": "乾燥つき", "maker": "東芝"},
+    {"id": "kansou-sharp", "name": "シャープの洗濯乾燥機（乾燥機能つき）", "filter": "dry_kwh_per_use", "value": "乾燥つき", "maker": "シャープ"},
+    {"id": "kansou-aqua", "name": "AQUAの洗濯乾燥機（乾燥機能つき）", "filter": "dry_kwh_per_use", "value": "乾燥つき", "maker": "AQUA"},
+    {"id": "kansou-haier", "name": "ハイアールの洗濯乾燥機（乾燥機能つき）", "filter": "dry_kwh_per_use", "value": "乾燥つき", "maker": "ハイアール"},
     {"id": "heatpump", "name": "ヒートポンプ乾燥の洗濯機", "filter": "dry_method", "value": "ヒートポンプ"},
     {"id": "tategata-kansou", "name": "縦型の洗濯乾燥機", "filter": "dry_kwh_per_use", "value": "乾燥つき", "classes": ["v7", "v9", "v10"]},
     {"id": "5kg", "name": "5kgの洗濯機", "field": "capacity_kg", "eq": 5},

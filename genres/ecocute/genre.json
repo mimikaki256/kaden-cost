@@ -91,6 +91,9 @@
   ],
   "spec_pages": [
     {"id": "usugata", "name": "薄型（多缶式）のエコキュート", "filter": "tank_type", "value": "薄型（多缶式）"},
+    {"id": "usugata-daikin", "name": "ダイキンの薄型（多缶式）のエコキュート", "filter": "tank_type", "value": "薄型（多缶式）", "maker": "ダイキン工業"},
+    {"id": "usugata-panasonic", "name": "パナソニックの薄型（多缶式）のエコキュート", "filter": "tank_type", "value": "薄型（多缶式）", "maker": "パナソニック"},
+    {"id": "usugata-mitsubishi", "name": "三菱電機の薄型（多缶式）のエコキュート", "filter": "tank_type", "value": "薄型（多缶式）", "maker": "三菱電機"},
     {"id": "usugata-370l", "name": "370Lの薄型（多缶式）エコキュート", "filter": "tank_type", "value": "薄型（多缶式）", "classes": ["g37"]},
     {"id": "usugata-460l", "name": "430～470Lの薄型（多缶式）エコキュート", "filter": "tank_type", "value": "薄型（多缶式）", "classes": ["g46"]},
     {"id": "300l", "name": "300Lのエコキュート", "field": "tank_l", "eq": 300},

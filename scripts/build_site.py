@@ -3657,6 +3657,7 @@ def spec_groups(g, classes):
     絞り込みと同じ判定（m["flt"]）か列の値がちょうど eq の機種を、
     区分ごとに総額の安い順（順位は区分の全機種の中での順位）。価格のある機種が MAKER_MIN 以上で、全機種ではない仕様だけ"""
     keys = [f["key"] for f in g.get("filters", [])]
+    ser_sets = [{m["slug"] for _, xs in x["classes"] for m in xs} for x in series_groups(g, classes)]
     total = sum(len(c["ranked"]) for c in classes)
     out = []
     for sp in g.get("spec_pages", []):
@@ -3713,6 +3714,8 @@ def spec_groups(g, classes):
             continue  # 区分ページと同じ機種の並びになる（32V型＝「32V型前後」など）ページは作らない
         if sp.get("maker") and n >= sum(1 for c in classes for m in c["ranked"] if maker_key(m["maker"]) == maker_key(sp["maker"])):
             continue  # メーカー別のページと同じ機種の並びになるページは作らない
+        if sp.get("maker") and {m["slug"] for _, xs in groups for m in xs} in ser_sets:
+            continue  # シリーズ別のページと同じ機種の並びになるページ（日立のオーブンレンジ＝ヘルシーシェフなど）は作らない
         out.append({**sp, "hit": hit, "n": n, "classes": groups, "limited": bool(sp.get("classes")),
                     "mslug": maker_slug(sp["maker"]) if sp.get("maker") else None, "mname": maker_label(sp["maker"]) if sp.get("maker") else None,
                     "date": max(m["latest"]["date"] for _, xs in groups for m in xs)})
