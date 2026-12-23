@@ -156,5 +156,8 @@
     },
     "fill_fields": { "inverter": "付加機能・インバータ-制御" },
     "value_map": { "inverter": { "○": "あり", "-": "なし" } }
-  }
+  },
+  "series": [
+    {"id": "coolcabinet", "name": "COOL CABINET", "maker": "ＡＱＵＡ", "match": ["COOL CABINET"]}
+  ]
 }
