@@ -990,6 +990,8 @@ def prepare_genre(genre, today, models_path=None):
             start = max(0, min(i - NEAR_N // 2, len(priced) - NEAR_N))
             # 上位から離れた機種では、総額1位も先頭に足す（あいだは「⋮」の行。model.html・recalc.js）
             m["near"] = ([priced[0]] if start > 0 else []) + priced[start: start + NEAR_N]
+        for m in priced:  # 電気代（ガス代）の少なさの順位。年間の使用量の順なので、単価・年数・回数を変えても変わらない（同じ量は同じ順位）
+            m["kwh_rank"] = 1 + sum(1 for x in priced if x["annual_kwh"] < m["annual_kwh"])
         for m in unpriced:  # 価格が取れない機種のページに出す、同じ区分のいま買える機種（総額の安い順）
             m["alt"] = priced[:NEAR_N]
         classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})
