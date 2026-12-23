@@ -7,7 +7,7 @@
 {% block title %}{% set hd %}{{ h.name }}の{{ en.cost }}比較{% endset %}{% set t %}{{ hd }}｜{% if h.classes|length > 1 %}{{ g.class_name }}別の{% endif %}本体＋{{ years }}年の総額が安い順｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ hd }}｜{{ years }}年総額が安い順｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
 {% block description %}{% set b = h.classes|map(attribute=1)|map("first")|sort(attribute="rank")|first %}{{ h.name }}{{ h.n|yen }}機種を、本体最安値＋{{ years }}年分の{{ en.cost }}の総額で{% if h.classes|length > 1 %}{{ g.class_name }}ごとに{% endif %}比較。{{ b.cls.label }}の1位は{{ b.maker }} {{ b.model }}で{{ years }}年総額{{ b.total|yen }}円（本体{{ b.latest.price|yen }}円）。価格は毎日自動更新。{% endblock %}
 {% block main %}
-<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="{{ groot }}shiyou.html">仕様で選ぶ</a> › {{ h.name }}</p>
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="{{ groot }}shiyou.html">仕様で選ぶ</a> › {{ h.name }}{% if h.maker_page %}<a class="crumb-side" href="{{ groot }}{{ h.maker_page }}">{{ h.mname }}の{{ g.name }}をすべて ›</a>{% endif %}</p>
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ h.name }} {{ en.cost }}比較ランキング</h1>
 <ul class="chips"><li>価格のある<b>{{ h.n|yen }}</b>機種</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
 <p class="muted">{% if h.classes|length > 1 %}{{ g.class_name }}ごとに、{% endif %}本体最安値＋{{ years }}年分の{{ cw }}の総額が安い順。仕様は{% if g.get("source_is_maker") %}メーカー公式の仕様表{% else %}省エネ型製品情報サイトの登録データ{% endif %}によります。順位は同じ{{ g.class_name }}の全機種の中での順位（単価{{ rate }}{{ en.price_unit }}で計算）。</p>

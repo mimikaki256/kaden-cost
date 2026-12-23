@@ -82,6 +82,11 @@
   },
   "spec_pages": [
     {"id": "yuki-el", "name": "有機ELテレビ", "filter": "oled", "value": "有機EL"},
+    {"id": "yuki-el-sharp", "name": "シャープの有機ELテレビ", "filter": "oled", "value": "有機EL", "maker": "シャープ"},
+    {"id": "yuki-el-toshiba", "name": "東芝の有機ELテレビ", "filter": "oled", "value": "有機EL", "maker": "東芝"},
+    {"id": "yuki-el-panasonic", "name": "パナソニックの有機ELテレビ", "filter": "oled", "value": "有機EL", "maker": "パナソニック"},
+    {"id": "yuki-el-lg", "name": "LGの有機ELテレビ", "filter": "oled", "value": "有機EL", "maker": "ＬＧ"},
+    {"id": "yuki-el-sony", "name": "ソニーの有機ELテレビ", "filter": "oled", "value": "有機EL", "maker": "ソニー"},
     {"id": "yuki-el-48", "name": "48～52V型の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v50"]},
     {"id": "yuki-el-55", "name": "55V型前後の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v55"]},
     {"id": "yuki-el-65", "name": "65V型前後の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v65"]},
