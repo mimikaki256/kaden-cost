@@ -17,12 +17,13 @@
 {% include "_controls.html" %}
 {% include "_ranking.html" %}
 {% include "_seen.html" %}
-{% if sc_url or (ec_url and c.ranked|length >= 2) or (gk_url and gk_row) or (sb_url and sb_row) or (jm_url and jm_row) or (kk_url and kk_row) %}<nav class="gdlist card" aria-label="{{ c.label }}の{{ g.name }}の解説・データ"><p class="glh">{{ c.label }}の{{ g.name }}の解説・データ</p>
+{% if sc_url or (ec_url and c.ranked|length >= 2) or (gk_url and gk_row) or (sb_url and sb_row) or (jm_url and jm_row) or (kk_url and kk_row) or oo_url %}<nav class="gdlist card" aria-label="{{ c.label }}の{{ g.name }}の解説・データ"><p class="glh">{{ c.label }}の{{ g.name }}の解説・データ</p>
 {% if sc_url %}<p class="guide-link"><a href="{{ root }}{{ sc_url }}">{{ c.label }}の本体価格と{{ en.cost }}の図｜{{ c.ranked|length|yen }}機種を点で見る ›</a></p>{% endif %}
 {% if ec_url and c.ranked|length >= 2 %}<p class="guide-link"><a href="{{ groot }}{{ ec_url }}#{{ c.id }}">{{ en.cost }}が安い{{ c.label }}の{{ g.name }}｜安い順と元が取れる年数 ›</a></p>{% endif %}
 {% if gk_url and gk_row %}<p class="guide-link"><a href="{{ groot }}{{ gk_url }}#{{ c.id }}">{{ c.label }}の{{ g.name }}の{{ en.cost }}は1ヶ月いくら？｜月額の幅と中央値 ›</a></p>{% endif %}
 {% if sb_url and sb_row %}<p class="guide-link"><a href="{{ groot }}{{ sb_url }}#{{ c.id }}">{{ c.label }}の{{ g.name }}の値段の相場｜本体価格の中央値 {{ sb_row.med|round|int|yen }}円 ›</a></p>{% endif %}
 {% if jm_url and jm_row %}<p class="guide-link"><a href="{{ groot }}{{ jm_url }}#{{ c.id }}">{{ c.label }}の{{ g.name }}は何年使う？｜目安{{ g.default_years }}年の{{ cw }}の中央値 {{ jm_row.life|round|int|yen }}円 ›</a></p>{% endif %}
+{% if oo_url %}<p class="guide-link"><a href="{{ root }}{{ oo_url }}">大きい{{ g.name }}ほど電気代は安い？｜容量50Lごとの電気代の中央値 ›</a></p>{% endif %}
 {% if kk_url and kk_row %}<p class="guide-link"><a href="{{ groot }}{{ kk_url }}">{{ c.label }}の{{ g.name }}を買い替えると？｜{% if kk_row.diff|round >= 1 %}数年前の機種より{{ en.cost }}が年{{ kk_row.diff|yen }}円安い（中央値）{% elif kk_row.kind == "up" %}数年前の機種と年間の{{ en.cost }}を比べる{% else %}{{ en.cost }}は数年前の機種とほぼ同じ（中央値）{% endif %} ›</a></p>{% endif %}
 </nav>{% endif %}
 {% if c_makers %}

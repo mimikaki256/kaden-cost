@@ -2521,14 +2521,21 @@ def haba_groups(g, classes, dim=DIM_W):
 
 def spec_groups(g, classes):
     """仕様で選ぶページ（<ジャンル>/spec/<id>.html。「有機ELテレビ 電気代」「IH炊飯器 電気代」で来る人向け）の中身。
-    genre.json の spec_pages（id・name・filter＝filters の key・value＝その選択肢の名前。または field＝models.csv の列・eq＝その値）ごとに、
+    genre.json の spec_pages（id・name・filter＝filters の key・value＝その選択肢の名前。または field＝models.csv の列・eq＝その値か min＝その値以上）ごとに、
     絞り込みと同じ判定（m["flt"]）か列の値がちょうど eq の機種を、
     区分ごとに総額の安い順（順位は区分の全機種の中での順位）。価格のある機種が MAKER_MIN 以上で、全機種ではない仕様だけ"""
     keys = [f["key"] for f in g.get("filters", [])]
     total = sum(len(c["ranked"]) for c in classes)
     out = []
     for sp in g.get("spec_pages", []):
-        if "field" in sp:
+        if "field" in sp and "min" in sp:
+            # 列の値が min 以上のページ（「冷凍室150L以上の冷蔵庫」。冷凍室が大きい冷蔵庫を探す人向け）
+            def hit(m, f=sp["field"], lo=float(sp["min"])):
+                try:
+                    return float(str(m.get(f))) >= lo
+                except ValueError:
+                    return False
+        elif "field" in sp:
             # 大きさちょうどのページ（field＝models.csv の列、eq＝その値。「43型 テレビ 電気代」「洗濯機 8kg」で来る人向け）
             def hit(m, f=sp["field"], eq=float(sp["eq"])):
                 try:
@@ -2769,6 +2776,8 @@ def build(genres_dir=None, out=None, only=None):
         en = energy_of(g)
         gd = guide_data(classes)
         gctx = {"g": g, "en": en, "rate": en["price"], "years": g["default_years"], "guide": bool(gd), "gd": gd,
+                # 大きさと電気代のページ（ookisa-denkidai.html#<ジャンル>）。冷蔵庫・冷凍庫のトップ・選び方・区分ページの「解説・データ」から
+                "oo_url": f"{OOKISA}#{g.id}" if g.id in dict(OOKISA_GENRES) else None,
                 "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
                 "usage": usage, "drop_days": DROP_DAYS, "drop_min_rate": DROP_MIN_RATE, "drop_min_yen": DROP_MIN_YEN}
         # ブラウザ側で単価・年数（使用回数・水道単価）を変えて再計算するためのデータ

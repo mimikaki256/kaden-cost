@@ -67,7 +67,10 @@
     {"id": "6door", "name": "6ドア冷蔵庫", "filter": "doors", "value": "6ドア"},
     {"id": "jidou-seihyou", "name": "自動製氷つき冷蔵庫", "filter": "ice", "value": "自動製氷つき"},
     {"id": "kannon", "name": "観音開きの冷蔵庫", "filter": "french", "value": "観音開き"},
-    {"id": "chokurei", "name": "直冷式の冷蔵庫", "filter": "cooling", "value": "直冷式"}
+    {"id": "chokurei", "name": "直冷式の冷蔵庫", "filter": "cooling", "value": "直冷式"},
+    {"id": "reitou-100l", "name": "冷凍室100L以上の冷蔵庫", "field": "freezer_l", "min": 100},
+    {"id": "reitou-150l", "name": "冷凍室150L以上の冷蔵庫", "field": "freezer_l", "min": 150},
+    {"id": "yasai-100l", "name": "野菜室100L以上の冷蔵庫", "field": "veg_l", "min": 100}
   ],
   "filters": [
     { "key": "ice", "all": "自動製氷の有無", "options": { "あり": "自動製氷つき", "なし": "自動製氷なし" } },

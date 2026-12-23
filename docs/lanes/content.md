@@ -77,6 +77,8 @@
   - 済（2026-12-23 06:20 auto-content）予算別の総額1位（`yosan-betsu.html`）
   - 案：区分ページの「本体○円以下」の絞り込みの近くから `yosan-betsu.html#<ジャンル>` へのリンクは使いやすさの担当で
 
+- （2026-12-24 流入の担当から）`check_site.py --genre reizouko` で、`ookisa-denkidai.html` の「電気代が最も少ない機種」から価格のない（noindex の）機種ページへのリンクが11本（rcd45bl1jp・jr-f15ks など）。価格のある機種にするか、価格のない機種はリンクしない
+
 ## 記録
 
 - 2026-12-23 23:50 auto-content：`danbou-nouryoku.html`（templates/teion.html、build_site.py の `teion_data`・`TEION_MIN`）を追加。エアコンの区分ごと（6.3kW以上を除く）に、登録データの低温暖房能力（外気2℃）を1kWごとの幅に分け、年間の電気代・うち暖房の中央値、寒冷地仕様の数、本体の中央値、幅の中の総額1位（区分の順位と1位との差）。2.8kWは外気2℃で5.0〜5.9kW出る機種でも総額は区分の6位（1位より8,700円高い）。解説・計算ツールの一覧・サイトマップ・冷房と暖房の電気代の注記からリンク。幅375（iframe）・1000px で新ページ・一覧を確認、check_site（gasstove）で問題なし
