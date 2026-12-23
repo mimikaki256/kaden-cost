@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% set g = ne.g %}{% set r0 = ne.r0 %}
+{% block title %}エコキュートは何L？ 家族の人数から選ぶ｜人数別の総額の安いエコキュート｜{{ site.site_name }}{% endblock %}
+{% block description %}家族の人数を選ぶと、タンク容量の目安（{% for k, r in ne.table if k in (2, 4, 5) %}{{ k }}人{{ r[4] }}{% if not loop.last %}・{% endif %}{% endfor %}など）と、その容量以上のエコキュートを本体最安値＋{{ g.default_years }}年の電気代の総額の安い順に並べます（価格のある{{ ne.n }}機種、{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 人数からエコキュートの容量</p>
+<section class="lead">
+  <h1>家族の人数からエコキュートのタンク容量を選ぶ</h1>
+  <p>冬の1日のお湯の量から選ぶ目安。{{ ne.n0 }}人なら<strong>{{ r0[4] }}</strong>（1日{{ r0[2] }}）。</p>
+</section>
+
+<section class="szk" id="ninzu-e">
+  <div class="sz-sel" hidden>
+    <label>家族の人数<select class="ne-n">{% for k, r in ne.table %}<option value="{{ k }}"{% if k == ne.n0 %} selected{% endif %}>{{ k }}人（{{ r[4] }}）</option>{% endfor %}</select></label>
+    <label>地域<select class="ne-c"><option value="0">一般地用</option><option value="1">寒冷地用</option></select></label>
+    <label>形<select class="ne-t"><option value="">すべて</option><option value="1">薄型（多缶式）</option></select></label>
+  </div>
+  <p class="sz-cap"><b class="ne-ans">{{ ne.n0 }}人なら{{ r0[3] }}L以上</b>：<span class="ne-sub">この容量以上の一般地用の価格のある{{ ne.cnt }}機種から、総額の安い順に</span></p>
+  <div class="scroll">
+  <table class="rank rv flip sz-t">
+    <thead><tr><th>機種</th><th class="r">本体最安値</th><th class="r">年間の電気代</th><th class="r">{{ g.default_years }}年総額</th></tr></thead>
+    <tbody class="ne-out">
+    {% for r in ne.first %}{% set m = r.m %}
+    <tr>
+      <td class="name"><a href="{{ g.id }}/models/{{ m.slug }}.html"><span class="mk"><span class="sz-no">{{ loop.index }}</span> {{ m.maker }}</span> {{ m.model }}</a> <span class="note">{{ r.v }}L{% if r.t %}・薄型{% endif %}</span></td>
+      <td class="r" data-l="本体最安値">{{ m.latest.price|yen }}円</td>
+      <td class="r" data-l="年間の電気代">{{ m.annual_cost|yen }}円<br><span class="note">月 {{ (m.annual_cost / 12)|yen }}円</span></td>
+      <td class="r" data-l="{{ g.default_years }}年総額"><b>{{ m.total|yen }}円</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note" id="ne-saved" hidden>保存した単価・年数で計算しています（<a href="{{ g.id }}/index.html">エコキュートのページ</a>の計算式の欄で変えられます）。</p>
+  <p class="note">目安は{{ ne.src }}。180Lの機種は登録の容量が177Lのため、目安の97%以上を含めます。総額＝本体最安値＋年間消費電力量×電気料金単価×{{ g.default_years }}年。工事費は含みません（<a href="{{ g.id }}/erabikata.html">エコキュートの選び方</a>・<a href="about.html">計算方法</a>）。</p>
+  <noscript><p class="note">人数を変えて計算するには JavaScript を有効にしてください。容量別の一覧は<a href="{{ g.id }}/index.html">エコキュートのページ</a>にあります。</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.NINZU_E = {{ ne.js|safe }};</script>
+<script src="{{ root }}static/ninzu_eco.js?v={{ asset_v }}"></script>
+{% endblock %}
