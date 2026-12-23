@@ -76,6 +76,12 @@
       "label": "給水方法",
       "unit": "",
       "type": "str"
+    },
+    {
+      "key": "size",
+      "label": "本体の大きさ",
+      "unit": "",
+      "type": "str"
     }
   ],
   "filters": [
