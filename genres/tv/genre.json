@@ -107,7 +107,7 @@
   "filters": [
     {"key": "oled", "all": "液晶・有機EL", "options": {"": "液晶", "有機EL": "有機EL"}},
     {"key": "resolution", "all": "全解像度", "options": {"2K未満": "2K未満", "2K": "2K", "4K": "4K", "8K": "8K"}},
-    {"key": "speed", "all": "全表示速度", "options": {"倍速": "倍速", "ノーマル": "ノーマル"}}
+    {"key": "speed", "all": "全表示速度", "options": {"倍速": "倍速", "ノーマル": "ノーマル"}, "tag_skip": ["ノーマル"]}
   ],
   "specs": [
     {

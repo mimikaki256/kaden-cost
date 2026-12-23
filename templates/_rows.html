@@ -23,6 +23,8 @@
 {% macro pdn(m) %}{% if m.drop %}<small class="pdn" title="同じ出品の直前{{ drop_days }}日の最高値 {{ m.drop.prev|yen }}円から">▼{{ m.drop.drop|yen }}円 値下がり</small>{% elif m.latest and m.low30 and m.high30 > m.low30 and m.latest.price == m.low30 %}<small class="pdn lo" title="直近30日の本体最安値 {{ m.low30|yen }}〜{{ m.high30|yen }}円のうち最も安い">30日で最安</small>{% endif %}{% endmacro %}
 
 {# 表の大きさの列。区分に short（LED電球の「60W形」など）があれば先に出し、数値は小さく添える #}
+{# ランキングの機種名の下の仕様の札（build_site.py の row_tags。区分の中で少数派の絞り込みの値だけ） #}
+{% macro tags(x) %}{% if x.tags %}<small class="spt">{{ x.tags|join("・") }}</small>{% endif %}{% endmacro %}
 {# スマホの機種名の下の行（.nmp）の先頭に付ける大きさ。PC は size_cell の列 #}
 {% macro sz_sp(x, g) %}{% if g.class_unit and x[g.class_field] is number %}<span class="nsz">{{ x[g.class_field]|num }}{{ g.class_unit }}</span>・{% endif %}{% endmacro %}
 {% macro size_cell(x, g) %}{% if x.cls and x.cls.short %}{{ x.cls.short }}<small class="sz">{{ x[g.class_field]|num }}{{ g.class_unit }}</small>{% else %}{{ x[g.class_field]|num }}{{ g.class_unit }}{% endif %}{% endmacro %}

@@ -78,6 +78,8 @@ YOSAN_G = "yosan.html"  # ジャンル別の予算のページ（<ジャンル>/
 KATAOCHI = "kataochi.html"
 KAIKAE_G = KAIKAE  # ジャンル別の買い替えの電気代（<ジャンル>/kaikae.html。「冷蔵庫 買い替え 電気代」で来る人向け。data/kaikae.json に区分のあるジャンルだけ）
 MED_MIN = 5  # 機種ページの「同じ○○の中央値より年○円安い」：区分の価格のある機種がこの数以上のときだけ出す（recalc.js も M.cls の数で同じ判定）
+TAG_MAX = 0.34  # ランキングの行の「仕様の札」（観音開き・有機EL・電球色など）：区分の価格のある機種のこの割合以下に当たる値だけ出す（多数派の値は出さない）
+TAG_N = 3  # 1機種に出す仕様の札の数の上限（genre.json の filters の順）
 SAME_MAX = 0.8  # 機種ページの「同じ条件で総額が安い機種」：区分の価格のある機種のこの割合より多くに当たる条件は使わない
 GEN_N = 4  # 機種ページの「型番が近い機種」の数（この機種を除く）
 # 省エネの星（省エネ型製品情報サイトの多段階評価点。models.csv の stars）で機種を分け、区分ごとに総額をくらべるページ。
@@ -2709,6 +2711,7 @@ def prepare_genre(genre, today, models_path=None):
     size_siblings(genre, models)
     model_neighbors(models)
     same_conditions(genre, classes)
+    row_tags(genre, classes)
     drops = sorted([m for m in models if m["drop"] and m["cls"]], key=lambda m: -m["drop"]["rate"])
     return models, classes, drops
 
@@ -2834,6 +2837,24 @@ def same_conditions(genre, classes):
             if all(x in m["near"] for x in rows):
                 continue
             m["same"] = {"conds": [m["flt"][i] for i in conds], "rows": rows, "n": len(hit), "rank": hit.index(m) + 1}
+
+
+def row_tags(genre, classes):
+    """ランキングの行（機種名の下）に出す仕様の札 m["tags"]：絞り込み（genre.json の filters）の値のうち、
+    同じ区分の価格のある機種の TAG_MAX 以下にしか当たらない値（2.2kW のエアコンの「200V」、テレビの「有機EL」など）。
+    多数派の値（冷蔵庫の「間冷式」など）は出さないので、表を見ただけで仕様の違う機種が分かる"""
+    for c in classes:
+        priced = c["ranked"]
+        for m in priced + c["unpriced"]:
+            m["tags"] = []
+        n = len(priced)
+        if n < 3:
+            continue
+        cnt = collections.Counter((i, x) for m in priced for i, x in enumerate(m["flt"]) if x)
+        skip = [set(f.get("tag_skip", [])) for f in genre.get("filters", [])]  # 札だけでは意味が分からない値（テレビの表示速度「ノーマル」）
+        for m in priced:
+            m["tags"] = list(dict.fromkeys(x for i, x in enumerate(m["flt"])
+                                           if x and x not in skip[i] and cnt[(i, x)] <= n * TAG_MAX))[:TAG_N]
 
 
 def filter_label(f, m):
