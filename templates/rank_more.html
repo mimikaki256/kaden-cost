@@ -5,6 +5,6 @@
 {% set cost_word = en.cost ~ "＋水道代" if usage and usage.water_field else en.cost %}
 {% for c in classes %}{% if c.ranked and c.more %}{% set bar_max = c.ranked[:top_n][-1].total %}
 <table data-cls="{{ c.id }}"><tbody>
-{% for m in c.more %}{{ rank_row(m, top_n + loop.index, bar_max, cost_word) }}{% endfor %}
+{% for m in c.more %}{{ rank_row(m, top_n + loop.index, bar_max, cost_word, best=c.ranked[0].total) }}{% endfor %}
 </tbody></table>
 {% endif %}{% endfor %}

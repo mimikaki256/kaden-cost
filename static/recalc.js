@@ -56,7 +56,7 @@
     const max = cap || Math.max(1, ...rows.map(x => x.tot).filter(isFinite));
     rows.filter(x => x.d).forEach(({ r, br, d, ac, tot, run }) => {
       r.querySelector('.ac').innerHTML = fmt(ac) + '円<small class="mo">月' + fmt(ac / 12) + '円</small>';
-      r.querySelector('.tot').innerHTML = '<b>' + fmt(tot) + '円</b>';
+      r.querySelector('.tot b').textContent = fmt(tot) + '円'; // 下の「1位より＋○円」（.t1d）は残す
       const s = Math.max(max, tot), bar = br.querySelector('.cbar');
       bar.classList.toggle('ov', tot > max * 1.0005);
       bar.querySelector('.p').style.width = d.price / s * 100 + '%';
@@ -87,8 +87,11 @@
       const rows = read(t, cost, years).sort((a, b) => a.tot - b.tot);
       const fin = rows.filter(x => isFinite(x.tot));
       draw(rows.slice(0, top), fin.length && fin[Math.min(fin.length, top, BAR_N) - 1].tot);
-      rows.forEach(({ r, br }, i) => {
+      const b1 = fin.length ? fin[0].tot : NaN;
+      rows.forEach(({ r, br, tot }, i) => {
         const no = r.querySelector('.no span');
+        const gap = r.querySelector('.tot .t1d'); // 総額1位との差（区分の1位は空）
+        if (gap) gap.textContent = isFinite(tot) && tot - b1 >= 0.5 ? '1位より＋' + fmt(tot - b1) + '円' : '';
         no.dataset.r = no.textContent = i + 1;
         pos[r.dataset.slug] = i + 1;
         r.classList.toggle('both', !!r.dataset.poprank && i < DUP_N); // 人気も総額も上位

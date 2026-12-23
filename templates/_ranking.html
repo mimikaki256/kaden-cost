@@ -27,14 +27,14 @@
     <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
     <tbody>
     {% for m in c.ranked[:top_n] %}
-    {{- rank_row(m, loop.index, bar_max, cost_word, loop.first and c is sameas classes[0] and not c.popular) }}
+    {{- rank_row(m, loop.index, bar_max, cost_word, loop.first and c is sameas classes[0] and not c.popular, best=c.ranked[0].total) }}
     {% endfor %}
     </tbody>
     {% if not full and c.more %}{# 年数や単価を変えると上位に入りうる機種。recalc.js が上の tbody と入れ替える。
        more_url があれば、ページを軽くするため別のファイル（rank_more.html で作る）に置き、値を変えたときに読み込む #}
     <tbody hidden>
     {% if not more_url %}{% for m in c.more %}
-    {{- rank_row(m, top_n + loop.index, bar_max, cost_word) }}
+    {{- rank_row(m, top_n + loop.index, bar_max, cost_word, best=c.ranked[0].total) }}
     {% endfor %}{% endif %}
     </tbody>
     {% endif %}

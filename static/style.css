@@ -517,6 +517,9 @@ table.guide .rng b { position: absolute; top: -2px; width: 2px; height: 10px; ma
 
 /* 月額（年間の費用に小さく添える） */
 table.rank td.ac small.mo { display: block; font-size: 11px; color: var(--muted); }
+/* 総額の下の「1位より＋○円」（_rankrow.html の best。区分の1位は空） */
+table.rank td.tot small.t1d { display: block; font-size: 11px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+table.rank td.tot small.t1d:empty { display: none; }
 .br .acm { margin-left: 2px; }
 .pricebox .runbig { margin: 10px 0 0; font-size: 13px; color: var(--ink2); }
 .pricebox .runbig b { font-size: 22px; color: var(--run-d, #9a5f0b); margin: 0 4px; }
