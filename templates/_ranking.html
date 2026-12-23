@@ -5,6 +5,7 @@
 <section class="cls" id="{{ c.id }}">
   <h2>{{ c.label }}{% if c.fit %} {{ c.fit }}{% endif %}<span class="count">価格あり{{ c.ranked|length }}機種</span></h2>
   {% set cost_word = en.cost ~ "＋水道代" if usage and usage.water_field else en.cost %}
+  {% set szv = c.ranked and g.class_unit and (c.ranked|map(attribute=g.class_field)|unique|list|length > 1) %}{# 区分の中で大きさが違うときだけ、スマホの行に大きさを出す（PC は列。エアコン2.2kW のように全機種同じなら出さない）。rank_more.html も同じ #}
   {% if c.ranked|length >= 2 %}{{ top_cards(c, g, groot, years, c is sameas classes[0]) }}{% endif %}
   {% if c.ranked %}{{ legend(cost_word, years, c.popular) }}{% endif %}
   {% if c.popular %}
@@ -27,14 +28,14 @@
     <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
     <tbody>
     {% for m in c.ranked[:top_n] %}
-    {{- rank_row(m, loop.index, bar_max, cost_word, loop.first and c is sameas classes[0] and not c.popular, best=c.ranked[0].total) }}
+    {{- rank_row(m, loop.index, bar_max, cost_word, loop.first and c is sameas classes[0] and not c.popular, best=c.ranked[0].total, sz=szv) }}
     {% endfor %}
     </tbody>
     {% if not full and c.more %}{# 年数や単価を変えると上位に入りうる機種。recalc.js が上の tbody と入れ替える。
        more_url があれば、ページを軽くするため別のファイル（rank_more.html で作る）に置き、値を変えたときに読み込む #}
     <tbody hidden>
     {% if not more_url %}{% for m in c.more %}
-    {{- rank_row(m, top_n + loop.index, bar_max, cost_word, best=c.ranked[0].total) }}
+    {{- rank_row(m, top_n + loop.index, bar_max, cost_word, best=c.ranked[0].total, sz=szv) }}
     {% endfor %}{% endif %}
     </tbody>
     {% endif %}

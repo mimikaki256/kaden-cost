@@ -919,6 +919,7 @@ body.has-cmp { padding-bottom: 64px; }
 table.rank td.name .nmp { display: none; }
 @media (max-width: 600px) {
   table.rank td.name .nmp { display: block; margin-top: 3px; font-size: 11.5px; color: var(--ink2); white-space: nowrap; }
+  table.rank td.name .nmp .nsz { color: var(--ink); font-weight: 600; }
 }
 /* 値下がりした家電のページ（nesagari.html）：総額の順位は価格の下の行、区分の上位の機種は行に色 */
 .nesagari table.drops td small.nrk { display: block; font-size: 11.5px; font-weight: 400; color: var(--ink2); white-space: nowrap; }
