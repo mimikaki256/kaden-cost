@@ -681,6 +681,11 @@ main > section.hero { position: relative; padding: 0; margin-top: 18px; border-r
 .keys .kv.none { font-size: 15px; color: var(--muted); }
 .keys .ks { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
 .keys .run .kv { color: var(--run-d, #9a5f0b); }
+.keys .ks .vmed { display: block; margin: 1px 0; }  /* 区分の中央値との差（model.html。安いほうは緑） */
+.keys .ks .vmed[hidden] { display: none; }
+.keys .ks .vmed b { font-weight: 700; white-space: nowrap; }
+.keys .ks .vmed.lo b { color: var(--brand); }
+.keys .ks .vmed.hi b { color: var(--run-d, #9a5f0b); }
 .keys .tot { background: var(--brand-50); border: 1px solid var(--brand-100); }
 .keys .tot .kv { color: var(--brand); font-size: 30px; }
 .kbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--line); margin: 4px 0 2px; }

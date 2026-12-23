@@ -77,6 +77,7 @@ YOSAN_G = "yosan.html"  # ジャンル別の予算のページ（<ジャンル>/
 # models.csv に listed_on（本サイト掲載日）があるジャンルだけ（冷蔵庫・洗濯機・食洗機・除湿機は列がないので出ない）
 KATAOCHI = "kataochi.html"
 KAIKAE_G = KAIKAE  # ジャンル別の買い替えの電気代（<ジャンル>/kaikae.html。「冷蔵庫 買い替え 電気代」で来る人向け。data/kaikae.json に区分のあるジャンルだけ）
+MED_MIN = 5  # 機種ページの「同じ○○の中央値より年○円安い」：区分の価格のある機種がこの数以上のときだけ出す（recalc.js も M.cls の数で同じ判定）
 SAME_MAX = 0.8  # 機種ページの「同じ条件で総額が安い機種」：区分の価格のある機種のこの割合より多くに当たる条件は使わない
 GEN_N = 4  # 機種ページの「型番が近い機種」の数（この機種を除く）
 # 省エネの星（省エネ型製品情報サイトの多段階評価点。models.csv の stars）で機種を分け、区分ごとに総額をくらべるページ。
@@ -2356,6 +2357,7 @@ def prepare_genre(genre, today, models_path=None):
         m["near"] = []
         m["alt"] = []
         m["alt_rng"] = None
+        m["cmed"] = None
         m["rank"] = None
         m["drop"] = price_drop(hist, m["latest"])
         # 価格が古くなった機種：最後に取れた価格（機種ページに「最後に取れた価格」として出す）
@@ -2367,6 +2369,10 @@ def prepare_genre(genre, today, models_path=None):
         priced = sorted([m for m in items if m["total"] is not None], key=lambda m: m["total"])
         unpriced = [m for m in items if m["total"] is None]
         insight = None
+        # 年間の費用（初期値）の区分の中央値。機種ページの3つの数字に「中央値より年○円安い・高い」を出す
+        cmed = statistics.median(m["annual_cost"] for m in priced) if len(priced) >= MED_MIN else None
+        for m in items:
+            m["cmed"] = cmed
         if priced:
             base = min(priced, key=lambda m: m["latest"]["price"])  # 本体最安モデル
             if len(priced) >= 2:

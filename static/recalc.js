@@ -5,6 +5,7 @@
 // メーカー・本体価格の上限・仕様（光の色など）での絞り込みは、同じジャンルの中だけで保つ（sessionStorage）。順位は絞り込む前のまま
 (function () {
   const DUP_N = 5; // build_site.py の DUP_N と同じ値
+  const MED_MIN = 5; // build_site.py の MED_MIN と同じ値（区分の価格のある機種がこの数未満なら中央値との差を出さない）
   const BAR_N = 30; // 総額の表の棒は安い順に BAR_N 位の総額を100%にする（_ranking.html の clip_n と同じ値）
   const FAR = 30; // 元を取るのにこの年数以上かかるときは、年数を出さない（model.html と同じ値）
   const flip = y => y >= FAR ? '逆転するのは' + FAR + '年以上先です。' : '約' + y.toFixed(1) + '年で逆転します。';
@@ -492,6 +493,7 @@
       set('.n-ac', fmt(cm)); set('.n-mo', fmt(cm / 12)); set('.n-el', fmt(elec(me))); set('.n-wc', fmt(wat(me)));
       document.querySelectorAll('.n-ex').forEach(e => e.textContent = fmt(e.dataset.k * v.rate));
       if (M.dry) set('.n-dry', fmt(M.dry * v.uses * v.rate));
+      medLine(M, cost, me);
       if (kEl) {
         const kn = document.getElementById('m-kmode-on'), kl = document.querySelector('.n-kl'), kw = document.querySelector('.n-kwh'), kr = document.querySelector('.k.run .kl');
         if (kn) kn.hidden = !alt;
@@ -520,6 +522,18 @@
   }
 
   // 機種ページ：入力欄（#mcalc）か保存した値で、総額・内訳・順位・総額が近い機種を計算し直す。入力した値は保存し、ほかのページでも使う
+  // 機種ページの3つの数字の「同じ○○の中央値より年○円安い・高い」（model.html の .vmed）。区分の価格のある機種（M.cls）の年間の費用の中央値と比べる
+  function medLine(M, cost, me) {
+    const e = document.querySelector('.vmed');
+    if (!e) return;
+    const xs = M.cls.map(cost).filter(isFinite).sort((a, b) => a - b), n = xs.length, c = cost(me);
+    e.hidden = n < MED_MIN || !isFinite(c);
+    if (e.hidden) return;
+    const md = n % 2 ? xs[(n - 1) / 2] : (xs[n / 2 - 1] + xs[n / 2]) / 2, d = rnd(c) - rnd(md);
+    e.className = 'vmed' + (d < 0 ? ' lo' : d > 0 ? ' hi' : '');
+    e.innerHTML = e.dataset.p + (d === 0 ? 'と同じ' : 'より年<b>' + Math.abs(d).toLocaleString('ja-JP') + '円</b>' + (d < 0 ? '安い' : '高い'));
+  }
+
   function modelPage(M) {
     const keys = { rate: [M.rk || 'kc:rate', 1, M.rmax || 100], years: ['kc:years:' + M.g, 1, M.ymax], uses: ['kc:uses:' + M.g, 0, 5000], water: ['kc:water', 0, 2000] };
     const v = {};
@@ -669,6 +683,7 @@
       set('.n-ac', fmt(cost(me))); set('.n-mo', fmt(cost(me) / 12)); set('.n-el', fmt(elec(me))); set('.n-wc', fmt(wat(me)));
       document.querySelectorAll('.n-ex').forEach(e => e.textContent = fmt(e.dataset.k * v.rate)); // 冷房だけ・節電機能を使った場合など
       if (M.dry) set('.n-dry', fmt(M.dry * v.uses * v.rate)); // 毎回、乾燥まで使った場合の電気代（洗濯機）
+      medLine(M, cost, me);
       if (kEl) { // 「冷房だけ」：計算式の電力量・電気代の少なさの順位を書き換え、「冷房だけに使うと」の行は隠す
         const kn = document.getElementById('m-kmode-on'), kl = document.querySelector('.n-kl'), kw = document.querySelector('.n-kwh'), ek = document.querySelector('#my-ek b');
         if (kn) kn.hidden = !alt;
