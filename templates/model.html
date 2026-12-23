@@ -92,6 +92,7 @@
   <label>使う年数<input type="number" id="m-years" value="{{ years }}" min="1" max="{{ g.max_years or 20 }}" step="1" inputmode="numeric">年</label>
   {% if g.kwh_alt and not usage and m[g.kwh_alt.key] %}{# ランキングと同じ「冷房だけ」の選択（sessionStorage の kc:kmode:<ジャンル>） #}<label class="km"><select id="m-kmode" data-l="{{ g.kwh_alt.label }}" autocomplete="off" aria-label="計算に入れる電力量"><option value="">{{ g.kwh_alt.both or g.kwh_label }}</option><option value="a">{{ g.kwh_alt.short }}</option></select></label>{% endif %}
 </form>
+{% with tid="m-rate", cls="" %}{% include "_rbill.html" %}{% endwith %}
 {% if g.kwh_alt and not usage and m[g.kwh_alt.key] %}<p class="saved" id="m-kmode-on" hidden>{{ g.kwh_alt.note }}</p>{% endif %}
 {% endif %}
 <p class="saved" id="saved" hidden>入力した値で計算中（ほかのページも同じ値）<button type="button" id="reset">初期値に戻す</button></p>

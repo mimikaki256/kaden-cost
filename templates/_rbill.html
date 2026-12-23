@@ -1,0 +1,4 @@
+{# 明細から単価を出す（請求額÷使用量）。「この単価で計算」で入力欄 tid に入れて計算し直す（recalc.js の末尾の details.rbill）。cls でほかの class を足す #}
+<details class="rbill{{ ' ' ~ cls if cls }}" data-for="{{ tid }}"><summary>明細から単価を出す</summary>
+<div class="in"><label>請求額<input type="number" min="1" step="1" inputmode="numeric" aria-label="請求額（円）">円</label><label>÷ 使用量<input type="number" min="0.1" step="0.1" inputmode="decimal" aria-label="使用量（{{ en.unit }}）">{{ en.unit }}</label><b>＝ <output>－</output>{{ en.price_unit }}</b><button type="button" disabled>この単価で計算</button>
+<small>同じ月の明細の、基本料金{% if not en.gas %}・再エネ賦課金{% endif %}などを含む合計の金額と使用量で、平均の単価になります</small></div></details>

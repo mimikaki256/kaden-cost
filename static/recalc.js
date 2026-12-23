@@ -836,3 +836,27 @@
   window.addEventListener('resize', req);
   update();
 })();
+// 明細から単価を出す（details.rbill。請求額÷使用量）。「この単価で計算」で単価の欄に入れ、input を送ってほかの計算と同じ流れで計算し直す（値の保存もそちら）
+(function () {
+  document.querySelectorAll('details.rbill').forEach(d => {
+    const t = document.getElementById(d.dataset.for);
+    if (!t) { d.hidden = true; return; }
+    const [yen, qty] = d.querySelectorAll('input'), out = d.querySelector('output'), btn = d.querySelector('button');
+    let r = NaN;
+    const calc = () => {
+      r = Math.round(parseFloat(yen.value) / parseFloat(qty.value) * 10) / 10;
+      const ok = isFinite(r) && r >= +t.min && r <= +t.max;
+      out.textContent = ok ? r.toLocaleString('ja-JP') : '－';
+      btn.disabled = !ok;
+    };
+    yen.addEventListener('input', calc);
+    qty.addEventListener('input', calc);
+    btn.addEventListener('click', () => {
+      t.value = r;
+      t.dispatchEvent(new Event('input', { bubbles: true }));
+      t.dispatchEvent(new Event('change', { bubbles: true }));
+      d.open = false;
+      t.focus({ preventScroll: true });
+    });
+  });
+})();
