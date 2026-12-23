@@ -96,6 +96,8 @@ NINKI_G = "ninki.html"  # ジャンル別の人気のページ（<ジャンル>/
 # 大きさの順に並ぶ区分ごとの総額1位と、ひとつ小さい区分の1位との総額の差（大きめを買うといくら増えるか）のページ
 SAIZU = "saizu-sougaku.html"
 SPEC = "shiyou.html"  # 仕様で選ぶ（<ジャンル>/shiyou.html と spec/<id>.html。genre.json の spec_pages。「有機ELテレビ 電気代」で来る人向け）
+CHIGAI_MAX = 2  # 型番の違いのページ（<ジャンル>/chigai/<A>-<B>.html）：1機種が載る組の数の上限（総額の順位の高い相手から）
+CHIGAI_TOP = 30  # 型番の違いのページ：どちらかが区分の総額の上位これ以内か、人気の上位の組だけ作る（ページを増やしすぎない）
 WIDTH = "haba.html"  # 幅で選ぶ（<ジャンル>/haba.html と haba/<id>.html。genre.json の width_pages。「冷蔵庫 幅60cm」で来る人向け）
 SAIZU_G = "saizu.html"  # ジャンル別のサイズと総額（<ジャンル>/saizu.html。「冷蔵庫 サイズ 電気代」で来る人向け）
 # 数値の範囲（min）がない区分のジャンルで、大きさの順に並べる区分の id（照明の「小型」は〜8畳のうち暗いもの＝6畳用の下限未満）
@@ -2046,6 +2048,39 @@ def spec_groups(g, classes):
     return out
 
 
+def _mkey(model):
+    """型番の違いのページ用：英数字だけを大文字で"""
+    return re.sub(r"[^0-9A-Z]", "", unicodedata.normalize("NFKC", model).upper())
+
+
+def chigai_pairs(classes):
+    """型番の違いのページ（「NR-F48HV1 NR-F48HX1 違い」で来る人向け）の組。同じメーカー・同じ区分の価格のある機種で、
+    型番（英数字だけ）の長さが同じで1文字だけ違うもの（年式・色・容量の違いが多い）。1機種が載る組は CHIGAI_MAX まで
+    （総額の順位の高い相手から）。どちらかが区分の総額の上位 CHIGAI_TOP 位以内か人気の上位の組だけ。a は総額の安いほう"""
+    pairs = []
+    for c in classes:
+        r = c["ranked"]
+        keys = [(_mkey(m["model"]), m) for m in r]
+        for i, (ka, a) in enumerate(keys):
+            for kb, b in keys[i + 1:]:
+                if a["maker"] != b["maker"] or len(ka) != len(kb) or ka == kb or len(ka) < 4:
+                    continue
+                if not (min(a["rank"], b["rank"]) <= CHIGAI_TOP or a.get("pop_rank") or b.get("pop_rank")):
+                    continue
+                if sum(1 for x, y in zip(ka, kb) if x != y) == 1:
+                    pairs.append(((a, b) if (a["total"], a["rank"]) <= (b["total"], b["rank"]) else (b, a)) + (c,))
+    pairs.sort(key=lambda p: (min(p[0]["rank"], p[1]["rank"]), max(p[0]["rank"], p[1]["rank"])))
+    used, out = {}, []
+    for a, b, c in pairs:
+        if used.get(a["slug"], 0) >= CHIGAI_MAX or used.get(b["slug"], 0) >= CHIGAI_MAX:
+            continue
+        used[a["slug"]] = used.get(a["slug"], 0) + 1
+        used[b["slug"]] = used.get(b["slug"], 0) + 1
+        out.append({"a": a, "b": b, "id": f"{a['slug']}-{b['slug']}", "c": c,
+                    "date": max(a["latest"]["date"], b["latest"]["date"])})
+    return out
+
+
 def maker_summary(makers):
     """メーカー比較の表の行。総額の上位 MAKER_TOP_RANK 位（同じ区分の全メーカーの中で）に入る機種の数の多い順、
     同じなら価格のある機種の多い順。best＝そのメーカーでいちばん順位の高い機種（同じ順位なら総額の安いほう）"""
@@ -2246,6 +2281,20 @@ def build(genres_dir=None, out=None, only=None):
         # 仕様で選ぶページ（genre.json の spec_pages。絞り込みと同じ判定）
         specs_p = spec_groups(g, classes)
         sp_url = SPEC if specs_p else None
+        # 機種ページのスペックの表から、当てはまる仕様で選ぶページと、入るいちばん狭い幅のページへ（「有機ELテレビ 電気代」などの入口への内部リンク）
+        sp_keys = [f["key"] for f in g.get("filters", [])]
+        for m in models:
+            fl = m.get("flt")
+            m["spec_links"] = [h for h in specs_p if fl and fl[sp_keys.index(h["filter"])] == h["value"]]
+            m["haba_link"] = min((h for h in habas if m.get("wd") and m["wd"][0] <= float(h["cm"]) * 10), key=lambda h: float(h["cm"]), default=None)
+        # 型番の違いのページ（同じメーカー・同じ区分で型番が1文字だけ違う価格のある機種の組）。機種ページのスペックの表からリンク
+        chigai = chigai_pairs(classes)
+        for m in models:
+            m["chigai"] = []
+        for pr in chigai:
+            pr["a"]["chigai"].append((pr, pr["b"]))
+            pr["b"]["chigai"].append((pr, pr["a"]))
+        print(f"  型番の違いのページ {len(chigai)}")
         # 関係の深いジャンル（genre.json の related。ないジャンルは無視）
         related = [x for r in g.get("related", []) for x in genres if x.id == r]
         # 本体価格と電気代の図（SCATTER）へのリンク。図に出る区分（価格のある機種が SCATTER_MIN 以上）だけ、#ジャンル/区分 で開く
@@ -2386,6 +2435,14 @@ def build(genres_dir=None, out=None, only=None):
                       + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{c['label']}の{h['name']} 総額の安い順") for c, xs in h["classes"]])
                 urls.append(spath_)
                 lastmod[spath_] = h["date"]
+        for pr in chigai:
+            cpath_ = f"{gid}/chigai/{pr['id']}.html"
+            a_, b_ = pr["a"], pr["b"]
+            write(cpath_, "chigai.html", **gctx, pr=pr, a=a_, b=b_, c=pr["c"], root="../../", groot="../",
+                  ld=[breadcrumb_ld(base, [top, gcrumb, (a_["cls"]["label"], f"{gid}/class/{a_['cls']['id']}.html"),
+                                           (f"{a_['model']}と{b_['model']}の違い", cpath_)])])
+            urls.append(cpath_)
+            lastmod[cpath_] = pr["date"]
         # 「くわしく」の並び（ジャンルのトップの見出しの下と同じ順。自分のページは出さない）
         gl_all = [(gk_url, f"1ヶ月の{en['cost']}"), (sb_url, "値段の相場"), (nk_url, "人気ランキング"),
                   (ys_url, "予算で選ぶ"), (ec_url, f"{en['cost']}が安い機種"), (jm_url, "何年使う？"),

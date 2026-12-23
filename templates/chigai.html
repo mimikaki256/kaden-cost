@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{# 型番の違いのページ（<ジャンル>/chigai/<A>-<B>.html。build_site.py の chigai_pairs）。同じメーカー・同じ区分で型番が1文字だけ違う、価格のある2機種。
+   a は総額の安いほう。金額は初期値の単価・年数のまま（recalc.js は読み込まない）。文章は1行だけ #}
+{% block title %}{% set t %}{{ a.model }}と{{ b.model }}の違い｜{{ en.cost }}・本体最安値・{{ years }}年総額を比較｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ a.model }}と{{ b.model }}の違い｜{{ en.cost }}と総額｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
+{% block description %}{{ a.maker|mlabel }} {{ a.model }}と{{ b.model }}（{{ c.label }}）の違い。本体最安値{{ a.latest.price|yen }}円と{{ b.latest.price|yen }}円、年間{{ cw }}{{ a.annual_cost|yen }}円と{{ b.annual_cost|yen }}円、{{ years }}年総額{{ a.total|yen }}円と{{ b.total|yen }}円（{{ pr.date }}時点）。仕様の違いも表で。{% endblock %}
+{% block main %}
+{% set dp = a.latest.price - b.latest.price %}{% set dc = a.annual_cost - b.annual_cost %}{% set dtot = b.total - a.total %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}</a> › {{ a.model }}と{{ b.model }}の違い</p>
+<div class="phead">{{ icon(g.id) }}<div><h1>{{ a.model }}と{{ b.model }}の違い</h1>
+<ul class="chips"><li>{{ a.maker|mlabel }}</li><li>{{ c.label }}</li><li>{{ pr.date[5:7]|int }}月{{ pr.date[8:]|int }}日の価格</li></ul></div></div>
+<p class="muted chg-sum">{% if dtot > 0 %}{{ years }}年総額は<b>{{ a.model }}</b>のほうが<b>{{ dtot|yen }}円</b>安い{% else %}{{ years }}年総額は同じ{% endif %}（本体の差{{ (dp|abs)|yen }}円・年間の{{ cw }}の差{{ (dc|abs)|yen }}円。単価{{ rate }}{{ en.price_unit }}で計算）。</p>
+<section class="chg">
+<div class="tablewrap">
+<table class="spec cmpt">
+  <tr><th></th><th><a href="../models/{{ a.slug }}.html">{{ a.model }}</a></th><th><a href="../models/{{ b.slug }}.html">{{ b.model }}</a></th></tr>
+  {% macro row(label, x, y, unit="") %}<tr><th>{{ label }}</th>{% if x != y %}<td><b>{{ x }}</b>{{ unit }}</td><td><b>{{ y }}</b>{{ unit }}</td>{% else %}<td>{{ x }}{{ unit }}</td><td>{{ y }}{{ unit }}</td>{% endif %}</tr>{% endmacro %}
+  {{ row("本体最安値", a.latest.price|yen, b.latest.price|yen, "円") }}
+  {{ row("年間" ~ cw, a.annual_cost|yen, b.annual_cost|yen, "円") }}
+  {{ row("1ヶ月あたり", (a.annual_cost / 12)|yen, (b.annual_cost / 12)|yen, "円") }}
+  {{ row(years ~ "年総額", a.total|yen, b.total|yen, "円") }}
+  {{ row("総額の順位（全" ~ c.ranked|length ~ "機種）", a.rank, b.rank, "位") }}
+  {% for sp in g.specs %}{% set x = a[sp.key] %}{% set y = b[sp.key] %}{% if sp.key != "note" and ((x is not none and x != "") or (y is not none and y != "")) %}
+  {{ row(sp.label, (x|num ~ sp.unit) if x is not none and x != "" else "－", (y|num ~ sp.unit) if y is not none and y != "" else "－") }}
+  {% endif %}{% endfor %}
+  {% if a.listed_on or b.listed_on %}{{ row("省エネデータの掲載日", a.listed_on or "－", b.listed_on or "－") }}{% endif %}
+</table>
+</div>
+<p class="note">太字は2機種で違う値。{% if g.get("source_is_maker") %}仕様はメーカー公式の仕様表{% else %}仕様は省エネ型製品情報サイトの登録データ{% endif %}、本体最安値はYahoo!ショッピングの出品（{{ a.latest.shop }}・{{ b.latest.shop }}）によります。</p>
+<div class="ctas">
+  <a class="buy" href="{{ a.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank">{{ a.model }}をYahoo!ショッピングで見る</a>
+  <a class="buy" href="{{ b.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank">{{ b.model }}をYahoo!ショッピングで見る</a>
+</div>
+</section>
+<p class="more-link"><a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}の全{{ c.ranked|length }}機種の総額ランキング →</a></p>
+{% endblock %}
