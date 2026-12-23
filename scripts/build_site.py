@@ -1363,32 +1363,47 @@ def tere_data(per_genre):
 
 
 def kaden_month_data(per_genre):
-    """ほかの家電の1か月の電気代のページ用：ジャンルごとに、載っている機種（価格のない機種も）が KEISAN_MIN 以上の区分の
-    年間消費電力量の中央値・最も少ない機種の1か月（÷12）・1日（÷365）・1年の電気代。照明・電球は1時間（÷点灯時間）も。
+    """ほかの家電の1か月の費用のページ用：ジャンルごとに、載っている機種（価格のない機種も）が KEISAN_MIN 以上の区分の
+    年間の費用の中央値・最も少ない機種の1か月（÷12）・1日（÷365）・1年。照明・電球は1時間（÷点灯時間）、
+    回数で決まるジャンルは1回（電気＋水道。回数は初期値）、ガスのジャンルはガス代で。
     価格のある機種が GUIDE_MIN 以上なら総額1位の1か月も。区分が2つ未満のジャンルは載せない"""
     out = []
     for g, classes in per_genre:
-        if g.id in KADEN_MONTH_SKIP or g.get("usage") or g.get("energy"):
+        if g.id in KADEN_MONTH_SKIP:
             continue
-        rate = energy_of(g)["price"]
+        e = energy_of(g)
+        rate = e["price"]
+        usage = g.get("usage") or {}
+        uses = usage.get("default_uses")
+        wrate = usage.get("default_water_yen_per_m3", 0) if usage.get("water_field") else 0
         hours = ((g.get("catalog_csv") or {}).get("annual_kwh_from_watts") or {}).get("hours")
 
-        def per(kwh):
-            return {"h": kwh / hours * rate if hours else None, "d": kwh / 365 * rate,
-                    "m": kwh / 12 * rate, "y": kwh * rate, "kwh": kwh}
+        def water(m):
+            return (m.get("annual_water_l") or 0) / 1000 * wrate
+
+        def cost(m):
+            return m["annual_kwh"] * rate + water(m)
+
+        def per(y, qty, w=0):
+            return {"h": qty / hours * rate if hours else None, "u": y / uses if uses else None,
+                    "d": y / 365, "m": y / 12, "y": y, "kwh": qty, "w": w}
         rows = []
         for c in classes:
             ms = [m for m in c["ranked"] + c["unpriced"] if m.get("annual_kwh")]
             if len(ms) < KEISAN_MIN:
                 continue
-            row = {"c": c, "n": len(ms), "md": per(statistics.median(m["annual_kwh"] for m in ms)),
-                   "mn": per(min(m["annual_kwh"] for m in ms)), "best": None}
+            lo = min(ms, key=cost)
+            row = {"c": c, "n": len(ms),
+                   "md": per(statistics.median(cost(m) for m in ms), statistics.median(m["annual_kwh"] for m in ms),
+                             statistics.median(water(m) for m in ms)),
+                   "mn": per(cost(lo), lo["annual_kwh"]), "best": None}
             if len(c["ranked"]) >= GUIDE_MIN:
                 row["best"] = c["ranked"][0]
-                row["bb"] = per(c["ranked"][0]["annual_kwh"])
+                row["bb"] = per(cost(c["ranked"][0]), c["ranked"][0]["annual_kwh"])
             rows.append(row)
         if len(rows) >= 2:
-            out.append({"g": g, "rows": rows, "rate": rate, "hours": hours, "n": sum(r["n"] for r in rows)})
+            out.append({"g": g, "rows": rows, "rate": rate, "hours": hours, "n": sum(r["n"] for r in rows),
+                        "e": e, "uses": uses, "water": bool(wrate), "wrate": wrate})
     return out
 
 
