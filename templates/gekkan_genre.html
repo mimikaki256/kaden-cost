@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_rows.html" import photo %}
+{% from "_icons.html" import icon %}
+{% block title %}{% set t = g.name ~ 'の' ~ x.cw ~ 'は1ヶ月いくら？ ' ~ g.class_name ~ 'ごとの月額と年額（' ~ (x.n|yen) ~ '機種）｜' ~ site.site_name %}{% if t|length > 60 %}{% set t = g.name ~ 'の' ~ x.cw ~ 'は1ヶ月いくら？ ' ~ g.class_name ~ 'ごとの月額｜' ~ site.site_name %}{% endif %}{{ t }}{% endblock %}
+{% block description %}{% set mn = x.main %}{% set lb = mn.c.label %}{% if lb|length > 20 %}{% set lb = lb.split('（')[0] %}{% endif %}{{ g.name }}の1ヶ月の{{ x.cw }}を{{ g.class_name }}ごとに。{{ lb }}は中央値で月{{ (mn.med / 12)|yen }}円（年{{ mn.med|yen }}円）、少ない機種で月{{ (mn.lo / 12)|yen }}円・多い機種で月{{ (mn.hi / 12)|yen }}円。{{ x.n|yen }}機種の公表値から単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}で計算。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {{ g.name }}の{{ x.cw }}は1ヶ月いくら</p>
+<section class="lead">
+  <h1>{{ icon(g.id) }}{{ g.name }}の{{ x.cw }}は1ヶ月いくら？</h1>
+  <p>{{ x.main.c.label }}{% if x.main.c.fit %}（{{ x.main.c.fit }}）{% endif %}は中央値で<strong>月{{ (x.main.med / 12)|yen }}円</strong>（年{{ x.main.med|yen }}円、{{ x.main.n|yen }}機種）。</p>
+  {% if x.rows|length > 1 %}<p class="ecojump">{% for r in x.rows %}<a href="#{{ r.c.id }}">{{ r.c.short or r.c.label }}<small>月{{ (r.med / 12)|yen }}円</small></a>{% endfor %}</p>{% endif %}
+</section>
+
+<section class="cls ninki gekkan">
+  <div class="tablewrap">
+  <table class="rank nk">
+    <thead><tr><th>{{ g.class_name }}・機種</th><th class="r">1ヶ月</th><th class="r">1年</th></tr></thead>
+    {% for r in x.rows %}
+    <tbody id="{{ r.c.id }}">
+    <tr class="grp"><th colspan="3">{% if (g.id ~ "/" ~ r.c.id) in priced_cls %}<a href="class/{{ r.c.id }}.html">{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</a>{% else %}{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}{% endif %}<small>載っている{{ r.n|yen }}機種（{{ r.min|yen }}〜{{ r.max|yen }}円/年）</small></th></tr>
+    <tr><td class="name">少ないほうから1割目</td><td class="r">{{ (r.lo / 12)|yen }}円</td><td class="r">{{ r.lo|yen }}円</td></tr>
+    <tr class="ntop"><td class="name"><b>中央値</b></td><td class="r"><b>{{ (r.med / 12)|yen }}円</b></td><td class="r">{{ r.med|yen }}円</td></tr>
+    <tr><td class="name">多いほうから1割目</td><td class="r">{{ (r.hi / 12)|yen }}円</td><td class="r">{{ r.hi|yen }}円</td></tr>
+    {% if r.low %}{% set m = r.low %}<tr><td class="name wp">{{ photo(m, g.id, "models/" ~ m.slug ~ ".html") }}<a href="models/{{ m.slug }}.html"><span class="mk">総額{{ x.pool }}位以内で最少・{{ m.maker }}</span><b>{{ m.model }}</b></a><small class="nrk">本体 {{ m.latest.price|yen }}円・総額{{ m.rank }}位</small></td><td class="r">{{ (m.annual_cost / 12)|yen }}円</td><td class="r">{{ m.annual_cost|yen }}円</td></tr>{% endif %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+<p class="note">{{ x.cw }}は各機種の公表値の年間{% if en.gas %}ガス消費量{% else %}消費電力量{% endif %}{% if usage %}（1回の量×年{{ usage.default_uses }}回）{% endif %}×{{ en.price_label }}{{ rate }}{{ en.price_unit }}{% if usage and usage.water_field %}＋水道代{% endif %}を12で割った値で、使い方・季節で変わります。価格のない機種も数えています（<a href="{{ root }}about.html">計算方法・出典</a>）。</p>
+{% if keisan and not en.gas %}<p class="more-link"><a href="{{ root }}{{ keisan }}">消費電力（W）や年間消費電力量から電気代を計算する ›</a></p>{% endif %}
+<p class="more-link"><a href="index.html">本体＋{{ years }}年の{{ x.cw }}の総額ランキング（{{ g.name }}） ›</a></p>
+{% if guide %}<p class="more-link"><a href="erabikata.html">{{ g.name }}の選び方 ›</a></p>{% endif %}
+{% endblock %}

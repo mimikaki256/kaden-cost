@@ -87,6 +87,8 @@ NESAGARI_TOP = 10  # 区分の総額の順位がこれ以内の機種の行に�
 # 人気の機種（区分ページの「人気の機種」と同じ c["popular"]）が、同じ区分の総額で何位かを全ジャンル1ページに
 NINKI = "ninki-sougaku.html"
 NINKI_N = 3  # 区分ごとに載せる人気の上位の数（区分ページの表は POPULAR_N）
+GEKKAN = "denkidai.html"  # ジャンル別の1ヶ月の電気代（<ジャンル>/denkidai.html。「冷蔵庫 電気代 1ヶ月」で来る人向け）
+GEKKAN_MIN = 5  # 1ヶ月の電気代のページに載せる区分の最少の機種数（価格のない機種も数える）
 NINKI_G = "ninki.html"  # ジャンル別の人気のページ（<ジャンル>/ninki.html。区分ごとに人気の上位 POPULAR_N 機種）
 # 大きさの順に並ぶ区分ごとの総額1位と、ひとつ小さい区分の1位との総額の差（大きめを買うといくら増えるか）のページ
 SAIZU = "saizu-sougaku.html"
@@ -807,6 +809,30 @@ def ninki_genre(g, classes, top_id=None):
             "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")}
 
 
+def gekkan_genre(g, classes, top_id=None):
+    """ジャンル別の「1ヶ月の電気代」のページ用（<ジャンル>/denkidai.html。「冷蔵庫 電気代 1ヶ月」で来る人向け）：
+    区分ごとに、載っている全機種（価格のない機種も。電気代は価格に関係しないため）の年間の費用の少ない1割・中央値・多い1割を月額で、
+    総額の上位 ECO_LOW_POOL 機種（電気代が安い機種のページと同じ。全体の最少だと本体が数十万円の機種になるため）で費用が最も少ない機種。機種が GEKKAN_MIN 以上の区分だけ。載せる区分がなければ None"""
+    def q(xs, p):
+        return xs[round(p * (len(xs) - 1))]
+    rows = []
+    for c in classes:
+        ms = c["ranked"] + c["unpriced"]
+        if len(ms) < GEKKAN_MIN:
+            continue
+        cs = sorted(m["annual_cost"] for m in ms)
+        low = min(c["ranked"][:ECO_LOW_POOL], key=lambda m: (m["annual_cost"], m["total"])) if c["ranked"] else None
+        rows.append({"c": c, "n": len(ms), "lo": q(cs, 0.1), "med": statistics.median(cs), "hi": q(cs, 0.9),
+                     "min": cs[0], "max": cs[-1], "low": low})
+    if not rows:
+        return None
+    en, usage = energy_of(g), g.get("usage")
+    main = next((x for x in rows if x["c"]["id"] == top_id), None) or max(rows, key=lambda x: x["n"])
+    return {"g": g, "rows": rows, "main": main, "n": sum(x["n"] for x in rows), "en": en, "pool": ECO_LOW_POOL,
+            "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
+            "date": max((r["low"]["latest"]["date"] for r in rows if r["low"]), default=None)}
+
+
 def ninki_data(per_genre, pop_dates):
     """人気の機種と総額のページ用：区分ごとに人気の上位 NINKI_N 機種の、同じ区分の総額の順位と総額1位との差。
     人気の機種がある区分が2つ以上あるときだけ。要約は人気1位の機種が総額1位・NESAGARI_TOP 位以内の区分の数"""
@@ -1412,6 +1438,7 @@ def build(genres_dir=None, out=None, only=None):
     lastmod = {}
     # 価格のある機種がある区分（"ジャンル/区分"）。ない区分のページは noindex なので、ほかのページからリンクしない
     priced_cls = base_ctx["priced_cls"] = set()
+    gekkan_ids = set()  # 1ヶ月の電気代のページ（<ジャンル>/denkidai.html）があるジャンル
     summary = []  # トップページ用：ジャンルごとの概要
     home_drops = []  # トップページ用：全ジャンルの値下がりした機種
     per_genre = []  # 解説ページ用
@@ -1521,6 +1548,18 @@ def build(genres_dir=None, out=None, only=None):
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の人気ランキング", npath)])])
             urls.append(npath)
             lastmod[npath] = max(m["latest"]["date"] for r in nk_g["rows"] for m in r["ms"])
+        # ジャンル別の1ヶ月の電気代（<ジャンル>/denkidai.html。「冷蔵庫 電気代 1ヶ月」で来る人向け）
+        gk_g = gekkan_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if priced else None
+        gk_url = None
+        if gk_g:
+            gk_url = GEKKAN
+            gekkan_ids.add(gid)
+            kpath_ = f"{gid}/{GEKKAN}"
+            write(kpath_, "gekkan_genre.html", **gctx, x=gk_g, root="../", groot="",
+                  ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の{gk_g['cw']}は1ヶ月いくら", kpath_)])])
+            urls.append(kpath_)
+            if gk_g["date"]:
+                lastmod[kpath_] = gk_g["date"]
         # 年数・単価を変えたときだけ要る隠しの行は別のファイルにする（ジャンルのトップを軽くするため。recalc.js が読み込む）
         has_more = any(c["ranked"] and c["more"] for c in classes)
         if has_more:
@@ -1529,7 +1568,7 @@ def build(genres_dir=None, out=None, only=None):
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
-              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url,
+              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -1539,7 +1578,7 @@ def build(genres_dir=None, out=None, only=None):
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
             # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
-            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, hs_url=hs_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url,
+            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, hs_url=hs_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):
@@ -1581,10 +1620,11 @@ def build(genres_dir=None, out=None, only=None):
             brands.setdefault(mk["slug"], []).append({"g": g, "mk": mk, "top": r["top"], "best": r["best"],
                                                       "years": gctx["years"], "cw": gctx["cw"], "gas": en["gas"],
                                                       "date": max(m["latest"]["date"] for _, xs in mk["classes"] for m in xs)})
-        # 機種ページの下部から、ジャンル別のページ（電気代が安い機種・予算・型落ち）のこの区分へ（区分の見出しがあるページだけ #区分）
+        # 機種ページの下部から、ジャンル別のページ（電気代が安い機種・予算・型落ち・省エネの星）のこの区分へ（区分の見出しがあるページだけ #区分）
         g_links = {"eco": {r["c"]["id"] for r in ec_g["rows"]} if ec_g else set(),
                    "ys": {r["c"]["id"] for r in ys_g["rows"]} if ys_g else set(),
-                   "ec_url": ec_url, "ys_url": ys_url, "ko_url": ko_url, "ec_cw": ec_g["cw"] if ec_g else None}
+                   "hs": {r["c"]["id"] for r in hs_g["rows"]} if hs_url else set(),
+                   "ec_url": ec_url, "ys_url": ys_url, "ko_url": ko_url, "hs_url": hs_url, "ec_cw": ec_g["cw"] if ec_g else None}
         # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
         def cost_key(x):
             k = [x["latest"]["price"], x["annual_kwh"]] + ([x["kwh_per_use"], x["water_per_use"]] if usage else [])
@@ -1701,7 +1741,7 @@ def build(genres_dir=None, out=None, only=None):
         cr = json.loads(cr_path.read_text(encoding="utf-8"))
         cats = cr["categories"]
         y, mo, d = cr["since"].split("-")
-        write(COST_RANKING, "cost_ranking.html", root="", cats=cats, rate=DEFAULT_RATE, years_of=years_of,
+        write(COST_RANKING, "cost_ranking.html", root="", cats=cats, gekkan_ids=gekkan_ids, gekkan=GEKKAN, rate=DEFAULT_RATE, years_of=years_of,
               total=sum(c["n"] for c in cats), max_median=max(c["median"] for c in cats),
               since_jp=f"{int(y)}年{int(mo)}月", downloaded=max(c["downloaded"] for c in cats if c["downloaded"]),
               n_listed=sum(c["n"] for c in cats if c.get("source") != "models"),

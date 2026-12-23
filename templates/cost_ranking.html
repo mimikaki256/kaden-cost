@@ -47,6 +47,7 @@
   </table>
   {% endif %}
   <p class="note">使った値：{{ c.kwh_note }}。</p>
+  {% if c.genre and c.genre in gekkan_ids %}<p class="more-link"><a href="{{ c.genre }}/{{ gekkan }}">{{ c.name }}の電気代は1ヶ月いくら？（{{ c.name }}のページ） ›</a></p>{% endif %}
   {% if c.genre and c.genre in genre_ids %}<p class="more-link"><a href="{{ c.genre }}/index.html">{{ c.name }}を本体価格＋電気代のトータルコストで比べる ›</a></p>{% endif %}
 </section>
 {% endfor %}
