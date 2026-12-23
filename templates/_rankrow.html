@@ -1,10 +1,10 @@
-{# ランキングの1機種（2行）。wd=True で本体の幅も出す（幅で選ぶページ）。best（区分の総額1位の総額）を渡すと総額の下に「1位より＋○円」（recalc.js が年数・単価を変えたとき書き直す）。_ranking.html と rank_more.html で共通。g・groot・years・dup_n はページの値を使う（with context で読み込む） #}
+{# ランキングの1機種（2行）。wd=True で本体の幅、wd="d" で奥行きも出す（幅・奥行きで選ぶページ）。best（区分の総額1位の総額）を渡すと総額の下に「1位より＋○円」（recalc.js が年数・単価を変えたとき書き直す）。_ranking.html と rank_more.html で共通。g・groot・years・dup_n はページの値を使う（with context で読み込む） #}
 {% from "_rows.html" import bar_row, photo, size_cell, pdn %}
 {% macro rank_row(m, no, bar_max, cost_word, eager=False, wd=False, best=None) %}
     <tr data-slug="{{ m.slug }}"{% if m.pop_rank %} data-poprank="{{ m.pop_rank }}"{% if no <= dup_n %} class="both"{% endif %}{% endif %}{% for x in m.flt %}{% if x %} data-f{{ loop.index0 }}="{{ x }}"{% endif %}{% endfor %}{% if m.wd %} data-w="{{ m.wd[0]|round|int }}" data-d="{{ m.wd[1]|round|int }}"{% endif %}>
       <td class="no" rowspan="2"><span data-r="{{ no }}">{{ no }}</span>{{ photo(m, g.id, groot ~ "models/" ~ m.slug ~ ".html", eager) }}</td>
-      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a><small class="nmp">本体 {{ m.latest.price|yen }}円{{ pdn(m) }}{% if wd and m.wd %}・幅{{ (m.wd[0] / 10)|num }}cm{% endif %}</small></td>
-      <td class="r hide-sp">{{ size_cell(m, g) }}{% if wd and m.wd %}<small class="sz">幅{{ (m.wd[0] / 10)|num }}cm</small>{% endif %}</td>
+      <td class="name"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span><b>{{ m.model }}</b></a><small class="nmp">本体 {{ m.latest.price|yen }}円{{ pdn(m) }}{% if wd and m.wd %}・{% if wd == "d" %}奥行き{{ (m.wd[1] / 10)|num }}{% else %}幅{{ (m.wd[0] / 10)|num }}{% endif %}cm{% endif %}</small></td>
+      <td class="r hide-sp">{{ size_cell(m, g) }}{% if wd and m.wd %}<small class="sz">{% if wd == "d" %}奥行き{{ (m.wd[1] / 10)|num }}{% else %}幅{{ (m.wd[0] / 10)|num }}{% endif %}cm</small>{% endif %}</td>
       <td class="r hide-sp">{{ m.latest.price|yen }}円{{ pdn(m) }}</td>
       <td class="r ac hide-sp">{{ m.annual_cost|yen }}円<small class="mo">月{{ (m.annual_cost / 12)|yen }}円</small></td>
       <td class="r tot"><b>{{ m.total|yen }}円</b>{% if best is not none %}<small class="t1d">{% if m.total - best >= 0.5 %}1位より＋{{ (m.total - best)|yen }}円{% endif %}</small>{% endif %}</td>

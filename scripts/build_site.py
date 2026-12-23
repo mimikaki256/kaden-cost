@@ -101,6 +101,10 @@ CHIGAI_TOP = 30  # 型番の違いのページ：どちらかが区分の総額�
 CHIGAI_CLASS_N = 8  # 区分ページの「型番の違い」の並びに出す組の数（メーカー別のページは区分ごとに CHIGAI_MAKER_N）
 CHIGAI_MAKER_N = 4
 WIDTH = "haba.html"  # 幅で選ぶ（<ジャンル>/haba.html と haba/<id>.html。genre.json の width_pages。「冷蔵庫 幅60cm」で来る人向け）
+DEPTH = "okuyuki.html"  # 奥行きで選ぶ（<ジャンル>/okuyuki.html と okuyuki/<id>.html。genre.json の depth_pages。「冷蔵庫 奥行き 60cm」で来る人向け）
+# 幅・奥行きで選ぶページの違い（templates/width.html・width_list.html の dim）。idx は size_mm の (幅, 奥行) の位置
+DIM_W = {"key": "width_pages", "idx": 0, "name": "幅", "dir": "haba", "list": WIDTH, "note": "width_note"}
+DIM_D = {"key": "depth_pages", "idx": 1, "name": "奥行き", "dir": "okuyuki", "list": DEPTH, "note": "depth_note"}
 SAIZU_G = "saizu.html"  # ジャンル別のサイズと総額（<ジャンル>/saizu.html。「冷蔵庫 サイズ 電気代」で来る人向け）
 # 数値の範囲（min）がない区分のジャンルで、大きさの順に並べる区分の id（照明の「小型」は〜8畳のうち暗いもの＝6畳用の下限未満）
 SAIZU_ORDER = {"washer": ("v7", "v9", "v10"), "light": ("small", "j8", "j10", "j12", "j14", "j16")}
@@ -2211,19 +2215,20 @@ def series_groups(g, classes):
     return out
 
 
-def haba_groups(g, classes):
+def haba_groups(g, classes, dim=DIM_W):
     """幅で選ぶページ（<ジャンル>/haba/<id>.html）の中身。genre.json の width_pages（本体の幅の上限 mm の並び）ごとに、
     models.csv の size（メーカー公式で確かめた本体の寸法）の幅が上限以下の機種を、区分ごとに総額の安い順（順位は区分の全機種の中での順位）。
     価格のある機種が MAKER_MIN 以上の幅だけ"""
     out = []
-    for mx in g.get("width_pages", []):
-        groups = [(c, [m for m in c["ranked"] if m.get("wd") and m["wd"][0] <= mx]) for c in classes]
+    k = dim["idx"]
+    for mx in g.get(dim["key"], []):
+        groups = [(c, [m for m in c["ranked"] if m.get("wd") and m["wd"][k] <= mx]) for c in classes]
         groups = [(c, xs) for c, xs in groups if xs]
         n = sum(len(xs) for _, xs in groups)
         if n < MAKER_MIN:
             continue
         cm = f"{mx / 10:g}"
-        out.append({"id": cm.replace(".", "_"), "cm": cm, "label": f"幅{cm}cm以下", "n": n, "classes": groups,
+        out.append({"id": cm.replace(".", "_"), "cm": cm, "label": f"{dim['name']}{cm}cm以下", "n": n, "classes": groups,
                     "date": max(m["latest"]["date"] for _, xs in groups for m in xs)})
     return out
 
@@ -2509,6 +2514,8 @@ def build(genres_dir=None, out=None, only=None):
         # 幅で選ぶページ（genre.json の width_pages。大きさを確かめた機種だけ）
         habas = haba_groups(g, classes)
         hb_url = WIDTH if habas else None
+        okus = haba_groups(g, classes, DIM_D)
+        ok_url = DEPTH if okus else None
         # 仕様で選ぶページ（genre.json の spec_pages。絞り込みと同じ判定）
         specs_p = spec_groups(g, classes)
         sp_url = SPEC if specs_p else None
@@ -2518,6 +2525,7 @@ def build(genres_dir=None, out=None, only=None):
             fl = m.get("flt")
             m["spec_links"] = [h for h in specs_p if fl and fl[sp_keys.index(h["filter"])] == h["value"]]
             m["haba_link"] = min((h for h in habas if m.get("wd") and m["wd"][0] <= float(h["cm"]) * 10), key=lambda h: float(h["cm"]), default=None)
+            m["oku_link"] = min((h for h in okus if m.get("wd") and m["wd"][1] <= float(h["cm"]) * 10), key=lambda h: float(h["cm"]), default=None)
         # 型番の違いのページ（同じメーカー・同じ区分で型番が1文字だけ違う価格のある機種の組）。機種ページのスペックの表からリンク
         chigai = chigai_pairs(classes)
         for m in models:
@@ -2638,20 +2646,23 @@ def build(genres_dir=None, out=None, only=None):
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}は何年使う", jpath)])])
             urls.append(jpath)
             lastmod[jpath] = jm_g["date"]
-        # 幅で選ぶ：一覧（<ジャンル>/haba.html）と幅ごとのページ（<ジャンル>/haba/<id>.html）
-        if habas:
-            hbcrumb = (f"{g['name']}を幅で選ぶ", f"{gid}/{WIDTH}")
-            gdefer(f"{gid}/{WIDTH}", "width_list.html", **gctx, habas=habas, root="../", groot="",
-                   classes_w=[c for c in classes if any(cc is c for h in habas for cc, _ in h["classes"])],
+        # 幅・奥行きで選ぶ：一覧（<ジャンル>/haba.html・okuyuki.html）と大きさごとのページ（<ジャンル>/haba/<id>.html・okuyuki/<id>.html）
+        for dim, habas_ in ((DIM_W, habas), (DIM_D, okus)):
+            if not habas_:
+                continue
+            dlist = dim["list"]
+            hbcrumb = (f"{g['name']}を{dim['name']}で選ぶ", f"{gid}/{dlist}")
+            gdefer(f"{gid}/{dlist}", "width_list.html", **gctx, habas=habas_, dim=dim, root="../", groot="",
+                   classes_w=[c for c in classes if any(cc is c for h in habas_ for cc, _ in h["classes"])],
                    ld=[breadcrumb_ld(base, [top, gcrumb, hbcrumb]),
-                       {"@context": "https://schema.org", "@type": "ItemList", "name": hbcrumb[0], "numberOfItems": len(habas),
+                       {"@context": "https://schema.org", "@type": "ItemList", "name": hbcrumb[0], "numberOfItems": len(habas_),
                         "itemListElement": [{"@type": "ListItem", "position": i, "name": f"{h['label']}の{g['name']}",
-                                             "url": page_url(base, f"{gid}/haba/{h['id']}.html")} for i, h in enumerate(habas, 1)]}])
-            urls.append(f"{gid}/{WIDTH}")
-            lastmod[f"{gid}/{WIDTH}"] = max(h["date"] for h in habas)
-            for i, h in enumerate(habas):
-                hpath_ = f"{gid}/haba/{h['id']}.html"
-                write(hpath_, "width.html", **gctx, h=h, habas=habas, top_n=MAKER_TOP_N, root="../../", groot="../",
+                                             "url": page_url(base, f"{gid}/{dim['dir']}/{h['id']}.html")} for i, h in enumerate(habas_, 1)]}])
+            urls.append(f"{gid}/{dlist}")
+            lastmod[f"{gid}/{dlist}"] = max(h["date"] for h in habas_)
+            for i, h in enumerate(habas_):
+                hpath_ = f"{gid}/{dim['dir']}/{h['id']}.html"
+                write(hpath_, "width.html", **gctx, h=h, habas=habas_, dim=dim, top_n=MAKER_TOP_N, root="../../", groot="../",
                       ld=[breadcrumb_ld(base, [top, gcrumb, hbcrumb, (f"{h['label']}の{g['name']}", hpath_)])]
                       + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{h['label']}の{c['label']}の{g['name']} 総額の安い順") for c, xs in h["classes"]])
                 urls.append(hpath_)
@@ -2692,7 +2703,7 @@ def build(genres_dir=None, out=None, only=None):
         # 「くわしく」の並び（ジャンルのトップの見出しの下と同じ順。自分のページは出さない）
         gl_all = [(gk_url, f"1ヶ月の{en['cost']}"), (sb_url, "値段の相場"), (nk_url, "人気ランキング"),
                   (ys_url, "予算で選ぶ"), (ec_url, f"{en['cost']}が安い機種"), (jm_url, "何年使う？"),
-                  (ko_url, "型落ちと新型"), (hs_url, "省エネの星"), (sz_url, "サイズと総額"), (hb_url, "幅で選ぶ"), (sp_url, "仕様で選ぶ"),
+                  (ko_url, "型落ちと新型"), (hs_url, "省エネの星"), (sz_url, "サイズと総額"), (hb_url, "幅で選ぶ"), (ok_url, "奥行きで選ぶ"), (sp_url, "仕様で選ぶ"),
                   (GUIDE if gd else None, "選び方"), ("maker/index.html" if makers else None, "メーカー比較")]
         gl_all = [(u, t) for u, t in gl_all if u]
         for a_, k_ in gpending:
@@ -2707,7 +2718,7 @@ def build(genres_dir=None, out=None, only=None):
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
               place=page_place(g, [m for c in classes for m in c["ranked"][:top_n]]),
-              related=related, makers=makers, series=series, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, sp_url=sp_url,
+              related=related, makers=makers, series=series, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, ok_url=ok_url, sp_url=sp_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -2717,7 +2728,7 @@ def build(genres_dir=None, out=None, only=None):
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
             # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
-            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, sp_url=sp_url,
+            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, ok_url=ok_url, sp_url=sp_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):
@@ -2737,11 +2748,12 @@ def build(genres_dir=None, out=None, only=None):
             c_series = sorted(((x, len(xs)) for x in series for cc, xs in x["classes"] if cc is c), key=lambda t: -t[1])
             # 幅で選ぶページのうち、この区分の機種があるもの（区分ページの「解説・データ」から）
             c_habas = [(h, len(xs)) for h in habas for cc, xs in h["classes"] if cc is c]
+            c_okus = [(h, len(xs)) for h in okus for cc, xs in h["classes"] if cc is c]
             # 仕様で選ぶページのうち、この区分の機種が2つ以上あるもの
             c_specs = [(h, len(xs)) for h in specs_p for cc, xs in h["classes"] if cc is c and len(xs) > 1]
             # この区分の型番の違いのページ（総額の順位の高い組から CHIGAI_CLASS_N まで）
             c_chigai = [pr for pr in chigai if pr["c"] is c][:CHIGAI_CLASS_N]
-            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, c_series=c_series, c_habas=c_habas, c_specs=c_specs, c_chigai=c_chigai, ec_url=ec_url, nk_url=nk_url,
+            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, c_series=c_series, c_habas=c_habas, c_okus=c_okus, c_specs=c_specs, c_chigai=c_chigai, ec_url=ec_url, nk_url=nk_url,
                   # 1ヶ月の電気代のページのこの区分の行（description の月額と、ページへのリンクに使う）
                   gk_url=gk_url, gk_row=next((r for r in gk_g["rows"] if r["c"] is c), None) if gk_g else None,
                   # 本体価格の相場のページのこの区分の行（中央値をリンクの文に添える）
