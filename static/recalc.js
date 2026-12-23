@@ -338,7 +338,8 @@
   const head = i => { const t = document.querySelector('table.rank[data-cls] thead'); return t ? t.rows[0].cells[i].textContent : ''; };
   const cbar = document.createElement('div');
   cbar.className = 'cmpbar'; cbar.hidden = true;
-  cbar.innerHTML = '<div class="cb-body" id="cb-body" hidden><div class="tablewrap"><table class="cbt"></table></div></div>'
+  cbar.innerHTML = '<div class="cb-body" id="cb-body" hidden><div class="tablewrap"><table class="cbt"></table>'
+    + '<p class="cb-sh"><button type="button" class="cb-share">この比較をリンクで送る</button><span class="cb-shm" aria-live="polite"></span></p></div></div>'
     + '<div class="cb-row"><span class="cb-n" aria-live="polite"></span><button type="button" class="cb-open" aria-expanded="false" aria-controls="cb-body">並べて比べる</button><button type="button" class="cb-x">選択を解除</button></div>';
   document.body.append(cbar);
   const cbody = cbar.querySelector('.cb-body'), copen = cbar.querySelector('.cb-open');
@@ -441,6 +442,37 @@
   if (location.hash === '#cmp' && picks.length > 1) cbody.hidden = false; // 機種ページの「並べて比べる」から来たときは開いておく
   cbar.querySelector('.cb-x').addEventListener('click', () => { picks = []; cbody.hidden = true; cmpSave(); });
   cmpDraw();
+  // この比較をリンクで送る：#cmp=<区分>~<slug>,…（ページの URL は今のまま、ハッシュなので検索のページは増えない）。家族に相談するときなどに
+  // スマホは共有の画面（navigator.share）、PC はリンクをコピー。開いた側は区分の一覧 class/<区分>.json から機種名と計算用の値を読み、比べるリストをその機種に置き換えて欄を開く
+  const shm = cbar.querySelector('.cb-shm');
+  cbar.querySelector('.cb-share').addEventListener('click', () => {
+    const u = location.href.split('#')[0] + '#cmp=' + picks.map(x => encodeURIComponent((x.c || '') + '~' + x.s)).join(',');
+    const done = t => { shm.textContent = t; };
+    if (navigator.share) { navigator.share({ title: document.title, url: u }).catch(() => {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(() => done('リンクをコピーしました'), () => done('このリンクを送ってください：' + u));
+    else done('このリンクを送ってください：' + u);
+  });
+  const shared = /^#cmp=(.+)$/.exec(location.hash), rlink = document.querySelector('table.rank td.name a');
+  if (shared && rlink && window.fetch) {
+    const want = shared[1].split(',').map(t => decodeURIComponent(t).split('~')).filter(t => t.length === 2 && t[1]).slice(0, CMP_N);
+    const gbase = new URL('../', rlink.href), cs = [...new Set(want.map(t => t[0]).filter(Boolean))];
+    Promise.all(cs.map(c => fetch(new URL('class/' + encodeURIComponent(c) + '.json', gbase)).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => [c, j])))
+      .then(js => {
+        const got = Object.fromEntries(js), np = [];
+        want.forEach(([c, s]) => {
+          const j = got[c] || {}, m = (j.m || []).find(v => v[0] === s);
+          if (!m) return;
+          const r = document.querySelector('table.rank tr[data-slug="' + CSS.escape(s) + '"]'), z = r && r.cells[2];
+          const d = byslug[s] || { price: m[3], kwh: m[4], kpu: m[5], wpu: m[6], k2: m[7] };
+          np.push({ s, c, mk: (j.mk || [])[m[1]] || '', md: m[2], h: new URL('models/' + encodeURIComponent(s) + '.html', gbase).href,
+            z: z && z.firstChild ? z.firstChild.textContent : '', y: yhref(r), d: { price: d.price, kwh: d.kwh, kpu: d.kpu, wpu: d.wpu, k2: d.k2 } });
+        });
+        if (np.length < 2) return;
+        if (np.some(x => !x.z)) np.forEach(x => { x.z = ''; }); // このページにない機種は大きさが分からないので、大きさは仕様の行に任せる
+        picks = np; cbody.hidden = false; cmpSave();
+        history.replaceState(null, '', location.pathname + location.search + '#cmp');
+      });
+  }
   // ページを開いたとき：保存した値があれば入れて計算し直す
   let changed = false;
   inputs.forEach(([e, k]) => {
