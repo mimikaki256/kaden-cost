@@ -70,6 +70,7 @@ ECO = "denkidai-yasui.html"  # 区分ごとの「電気代が最も安い機種�
 ECO_TOP = 10  # 総額の上位この数の機種の中から、電気代などが最も安い機種を選ぶ（本体が飛び抜けて高い機種を外すため。ジャンルのトップの上位10機種と同じ）
 ECO_FAR = 30  # 差額を取り戻すのにこの年数以上かかるときは、年数を出さない（recalc.js の FAR と同じ値）
 YOSAN = "yosan-betsu.html"  # 本体の予算ごとの総額1位（予算を上げるごとに総額が下がる機種だけを並べる）のページ
+ECO_G = ECO  # ジャンル別の電気代が安い機種のページ（<ジャンル>/denkidai-yasui.html）
 YOSAN_G = "yosan.html"  # ジャンル別の予算のページ（<ジャンル>/yosan.html。区切りのよい予算ごとの総額1位）
 # 型落ちと新しい機種の総額くらべ（省エネ型製品情報サイトへの掲載年で、最新の年・1年前・2年以上前に分ける）のページ。
 # models.csv に listed_on（本サイト掲載日）があるジャンルだけ（冷蔵庫・洗濯機・食洗機・除湿機は列がないので出ない）
@@ -603,32 +604,67 @@ def nensu_data(per_genre):
     return {"rows": rows, "n_over": sum(1 for x in rows if x["ratio"] >= 1)}
 
 
+def eco_row(c):
+    """区分の総額の上位 ECO_TOP 機種のうち年間の費用が最も安い機種と総額1位の比較（eco_data・eco_genre で共用）。
+    同じ費用なら本体の安い機種。上位に限るのは、本体が何十万円も高い機種が区分の最安の電気代になることがあるため"""
+    r = c["ranked"]
+    best = r[0]
+    rk, eco = min(enumerate(r[:ECO_TOP], 1), key=lambda t: (t[1]["annual_cost"], t[1]["latest"]["price"]))
+    same = eco["slug"] == best["slug"]
+    dp = eco["latest"]["price"] - best["latest"]["price"]
+    dc = best["annual_cost"] - eco["annual_cost"]
+    pay = dp / dc if not same and dc > 0 else None
+    return {"c": c, "n": len(r), "best": best, "eco": eco, "rk": rk, "same": same, "dp": dp, "dc": dc, "pay": pay,
+            "dt": eco["total"] - best["total"]}
+
+
+ECO_LOW_N = 5  # ジャンル別の電気代が安い機種のページで、区分ごとに載せる機種の数
+ECO_LOW_POOL = 30  # その機種を選ぶ範囲（総額の上位この数。業務用のような本体が何十万円も高い機種が並ぶのを避ける）
+
+
+def eco_genre(g, classes, top_id=None):
+    """ジャンル別の電気代が安い機種のページ用（<ジャンル>/denkidai-yasui.html。「冷蔵庫 電気代 安い」で来る人向け）：
+    価格のある機種が GUIDE_MIN 以上の区分ごとに、総額の上位 ECO_LOW_POOL 機種から年間の費用（初期値）の安い順に ECO_LOW_N 機種
+    （同じ費用なら本体の安い順）と、
+    総額の上位から選んだ機種と総額1位の比較（eco_row）。載せる区分がなければ None"""
+    rows = []
+    for c in classes:
+        r = c["ranked"]
+        if len(r) < GUIDE_MIN:
+            continue
+        rank = {m["slug"]: i for i, m in enumerate(r, 1)}
+        low = sorted(r[:ECO_LOW_POOL], key=lambda m: (m["annual_cost"], m["latest"]["price"]))[:ECO_LOW_N]
+        row = eco_row(c)
+        row["low"] = [{"m": m, "rk": rank[m["slug"]], "dc": m["annual_cost"] - low[0]["annual_cost"]} for m in low]
+        row["lo"] = min(m["annual_cost"] for m in r)  # 区分の価格のある全機種の年間の費用の幅（見出しに1行で）
+        row["hi"] = max(m["annual_cost"] for m in r)
+        rows.append(row)
+    if not rows:
+        return None
+    en, usage = energy_of(g), g.get("usage")
+    main = next((x for x in rows if x["c"]["id"] == top_id), None) or max(rows, key=lambda x: x["n"])
+    return {"g": g, "rows": rows, "years": g["default_years"], "main": main, "far": ECO_FAR, "top": ECO_TOP, "pool": ECO_LOW_POOL,
+            "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")}
+
+
 def eco_data(per_genre):
     """電気代が最も安い機種のページ用：価格のある機種が GUIDE_MIN 以上の区分ごとに、総額（初期値の年数）の上位 ECO_TOP 機種のうち
-    年間の費用（電気代・ガス代＋水道代。初期値）が最も安い機種と総額1位を比べ、本体の差額を年間の費用の差で取り戻す年数。
-    同じ費用なら本体の安い機種。上位に限るのは、本体が何十万円も高い機種が区分の最安の電気代になることがあるため"""
+    年間の費用（電気代・ガス代＋水道代。初期値）が最も安い機種と総額1位を比べ、本体の差額を年間の費用の差で取り戻す年数（eco_row）"""
     out, n, n_same, pays = [], 0, 0, []
     for g, classes in per_genre:
         en, usage = energy_of(g), g.get("usage")
         years = g["default_years"]
         rows = []
         for c in classes:
-            r = c["ranked"]
-            if len(r) < GUIDE_MIN:
+            if len(c["ranked"]) < GUIDE_MIN:
                 continue
             n += 1
-            best = r[0]
-            rk, eco = min(enumerate(r[:ECO_TOP], 1), key=lambda t: (t[1]["annual_cost"], t[1]["latest"]["price"]))
-            same = eco["slug"] == best["slug"]
-            dp = eco["latest"]["price"] - best["latest"]["price"]
-            dc = best["annual_cost"] - eco["annual_cost"]
-            pay = dp / dc if not same and dc > 0 else None
-            if same:
+            row = eco_row(c)
+            if row["same"]:
                 n_same += 1
-            elif pay is not None:
-                pays.append(pay)
-            rows.append({"c": c, "n": len(r), "best": best, "eco": eco, "rk": rk, "same": same, "dp": dp, "dc": dc, "pay": pay,
-                         "dt": eco["total"] - best["total"]})
+            elif row["pay"] is not None:
+                pays.append(row["pay"])
+            rows.append(row)
         if rows:
             out.append({"g": g, "rows": rows, "years": years,
                         "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
@@ -1272,6 +1308,16 @@ def build(genres_dir=None, out=None, only=None):
                   ld=[breadcrumb_ld(base, [top, gcrumb, ("予算別の総額1位", ypath)])])
             urls.append(ypath)
             lastmod[ypath] = max(s_["m"]["latest"]["date"] for r in ys_g["rows"] for s_ in r["steps"])
+        # ジャンル別の電気代が安い機種のページ（<ジャンル>/denkidai-yasui.html。「冷蔵庫 電気代 安い」で来る人向け）
+        ec_g = eco_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("eco") else None
+        ec_url = None
+        if ec_g:
+            ec_url = ECO_G
+            epath = f"{gid}/{ECO_G}"
+            write(epath, "eco_genre.html", **gctx, x=ec_g, root="../", groot="",
+                  ld=[breadcrumb_ld(base, [top, gcrumb, (f"{ec_g['cw']}が安い{g['name']}", epath)])])
+            urls.append(epath)
+            lastmod[epath] = max(m["latest"]["date"] for r in ec_g["rows"] for m in [r["best"], r["eco"]] + [s_["m"] for s_ in r["low"]])
         # 年数・単価を変えたときだけ要る隠しの行は別のファイルにする（ジャンルのトップを軽くするため。recalc.js が読み込む）
         has_more = any(c["ranked"] and c["more"] for c in classes)
         if has_more:
@@ -1280,7 +1326,7 @@ def build(genres_dir=None, out=None, only=None):
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
-              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, ys_url=ys_url,
+              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, ys_url=ys_url, ec_url=ec_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -1290,7 +1336,7 @@ def build(genres_dir=None, out=None, only=None):
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
             # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
-            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, ys_url=ys_url,
+            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, ys_url=ys_url, ec_url=ec_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):
@@ -1306,7 +1352,7 @@ def build(genres_dir=None, out=None, only=None):
             near_ids = {x["id"] for x in (c, prev_c, next_c) if x}
             # 区分ページの下部の「メーカー別」（この区分に価格のある機種があるメーカーのページの、この区分の見出しへ）
             c_makers = sorted(((x, len(xs)) for x in makers for cc, xs in x["classes"] if cc is c), key=lambda t: -t[1])
-            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers,
+            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, ec_url=ec_url,
                   sc_url=f"{SCATTER}#{gid}/{c['id']}" if c["id"] in sc_cls else None,
                   js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
                   pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]),

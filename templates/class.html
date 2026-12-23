@@ -18,7 +18,7 @@
 {% include "_ranking.html" %}
 {% include "_seen.html" %}
 {% if sc_url %}<p class="guide-link"><a href="{{ root }}{{ sc_url }}">{{ c.label }}の本体価格と{{ en.cost }}の図｜{{ c.ranked|length|yen }}機種を点で見る ›</a></p>{% endif %}
-{% if eco and c.ranked|length >= 2 %}<p class="guide-link"><a href="{{ root }}{{ eco }}#{{ g.id }}">{{ en.cost }}が最も安い{{ g.name }}は元が取れる？｜{{ g.class_name }}ごとに総額1位と比べる ›</a></p>{% endif %}
+{% if ec_url and c.ranked|length >= 2 %}<p class="guide-link"><a href="{{ groot }}{{ ec_url }}#{{ c.id }}">{{ en.cost }}が安い{{ c.label }}の{{ g.name }}｜安い順と元が取れる年数 ›</a></p>{% endif %}
 {% if c_makers %}
 <nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span><a href="../maker/index.html"><b>メーカー比較</b></a>{% for x, n in c_makers %}<a href="../maker/{{ x.slug }}.html#{{ c.id }}">{{ x.name }}<small>{{ n }}</small></a>{% endfor %}</nav>
 {% endif %}

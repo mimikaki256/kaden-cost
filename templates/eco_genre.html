@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{% set t = g.name ~ 'で' ~ x.cw ~ 'が安いのは？ ' ~ g.class_name ~ 'ごとの年間' ~ x.cw ~ 'の安い順｜' ~ site.site_name %}{% if t|length > 60 %}{% set t = g.name ~ 'で' ~ x.cw ~ 'が安いのは？ 年間' ~ x.cw ~ 'の安い順｜' ~ site.site_name %}{% endif %}{{ t }}{% endblock %}
+{% block description %}{% set lb = x.main.c.label %}{% if lb|length > 20 %}{% set lb = lb.split('（')[0] %}{% endif %}{% set m0 = x.main.low[0].m %}{{ g.name }}の{{ g.class_name }}ごとに、総額の上位{{ x.pool }}機種で年間の{{ x.cw }}が安い機種を本体価格・{{ x.years }}年総額と比較。{{ lb }}で最も安いのは{{ m0.model }}（年{{ m0.annual_cost|yen }}円・月{{ (m0.annual_cost / 12)|yen }}円、総額{{ x.main.low[0].rk }}位）。{{ updated }}時点の最安値。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {{ x.cw }}が安い{{ g.name }}</p>
+<section class="lead">
+  <h1>{{ icon(g.id) }}{{ x.cw }}が安い{{ g.name }}</h1>
+  <p>{{ g.class_name }}ごとに、年間の{{ x.cw }}が安い機種と、総額1位と比べて本体の差額を取り戻せる年数です（{{ updated }}時点）。</p>
+  {% if x.rows|length > 1 %}<p class="ecojump">{% for r in x.rows %}<a href="#{{ r.c.id }}">{{ r.c.short or r.c.label }}</a>{% endfor %}</p>{% endif %}
+</section>
+
+{% for r in x.rows %}
+<section class="eco" id="{{ r.c.id }}">
+  <h2><a href="class/{{ r.c.id }}.html">{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</a><span class="count">価格のある{{ r.n }}機種・年間の{{ x.cw }}は{{ r.lo|yen }}〜{{ r.hi|yen }}円</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>年間の{{ x.cw }}が安い順<br><span class="note">（総額の上位{{ x.pool }}機種から）</span></th><th class="r">年間の{{ x.cw }}</th><th class="r">本体</th><th class="r">総額（{{ x.years }}年）</th></tr></thead>
+    <tbody>
+    {% for s in r.low %}
+    <tr{% if s.rk == 1 %} class="same"{% endif %}>
+      <td class="name"><a href="models/{{ s.m.slug }}.html">{{ s.m.model }}</a><span class="note">{{ s.m.maker }}</span></td>
+      <td class="r" data-l="年間の{{ x.cw }}">{{ s.m.annual_cost|yen }}円<br><span class="note">月{{ (s.m.annual_cost / 12)|yen }}円{% if s.dc > 0 %}・+{{ s.dc|yen }}円{% endif %}</span></td>
+      <td class="r" data-l="本体">{{ s.m.latest.price|yen }}円</td>
+      <td class="r" data-l="総額">{{ s.m.total|yen }}円<br><span class="note">総額{{ s.rk }}位</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">{% if r.same %}総額の上位{{ x.top }}機種で{{ x.cw }}が最も安い{{ r.eco.model }}が、総額でも1位です。{% else %}総額の上位{{ x.top }}機種で{{ x.cw }}が最も安い<a href="models/{{ r.eco.slug }}.html">{{ r.eco.model }}</a>は、総額1位の<a href="models/{{ r.best.slug }}.html">{{ r.best.model }}</a>より本体が{{ r.dp|yen }}円高く、年{{ r.dc|yen }}円安い＝差額を取り戻すのに{% if r.pay is none %}―{% elif r.pay >= x.far %}{{ x.far }}年以上{% else %}約{{ '%.1f'|format(r.pay) }}年{% endif %}。{% endif %}</p>
+</section>
+{% endfor %}
+<p class="note">年間の{{ x.cw }}だけで並べると本体が飛び抜けて高い機種が並ぶため、総額の上位{{ x.pool }}機種から選んでいます。本体価格は Yahoo!ショッピングの最安値（送料は含まない）、{{ en.price_label }}{{ rate }}{{ en.price_unit }}、使用年数も初期値（<a href="{{ root }}about.html">計算方法</a>）。単価や年数を変えた順位は<a href="{{ groot }}index.html">{{ g.name }}のランキング</a>と各区分のページで。{% if eco %}ほかの家電は<a href="{{ root }}{{ eco }}">電気代が安い家電（家電ごと）</a>。{% endif %}</p>
+{% endblock %}

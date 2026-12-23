@@ -11,7 +11,7 @@
 
 {% for x in ec.genres %}
 <section class="eco" id="{{ x.g.id }}">
-  <h2>{{ x.g.name }}<span class="count">使用年数の目安 {{ x.years }}年・年間の{{ x.cw }}で比較</span></h2>
+  <h2><a href="{{ x.g.id }}/{{ eco }}">{{ x.g.name }}</a><span class="count">使用年数の目安 {{ x.years }}年・年間の{{ x.cw }}で比較</span></h2>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>大きさ</th><th>{{ x.cw }}が最も安い機種<br><span class="note">（総額の上位{{ ec.top }}機種から）</span></th><th>総額1位（{{ x.years }}年）</th><th class="r">本体が高い分</th><th class="r">年間で安い分</th><th class="r">差額を取り戻す</th></tr></thead>

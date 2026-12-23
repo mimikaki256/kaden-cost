@@ -38,6 +38,7 @@ DESC_MAX = 160
 LD = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
 
 JS_HASH_PAGES = {"kakaku-denkidai.html"}
+JS_HASHES = {"cmp"}  # recalc.js が読む #（区分ページの #cmp＝比べる欄を開く。要素の id ではない）
 
 
 def strip_code(s):
@@ -191,7 +192,7 @@ def main():
                 problems["noindex のページへのリンク"] += 1
                 examples.setdefault("noindex のページへのリンク", []).append(f"{r} → {target}")
             # 本体価格と電気代の図は「#ジャンル/区分」をページの JS が読む（id のアンカーではない）
-            if frag and target in ids and frag not in ids[target] and target not in JS_HASH_PAGES:
+            if frag and target in ids and frag not in ids[target] and target not in JS_HASH_PAGES and frag not in JS_HASHES:
                 bad("リンク切れ（アンカーがない）", f"{r} → {target}#{frag}")
         elif not (out / target.split("?")[0]).exists():
             bad("リンク切れ（ファイルがない）", f"{r} → {target}")
