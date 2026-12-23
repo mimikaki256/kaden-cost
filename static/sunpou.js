@@ -79,9 +79,14 @@
     });
   }
   box.querySelector('.sz-sel').hidden = false;
-  fillClasses(0);
+  // sunpou-sagasu.html#washer のようにジャンルの id が付いていれば、そのジャンルを選んでおく（ジャンルのページからのリンク）
+  var gi0 = 0;
+  D.forEach(function (g, i) { if (location.hash === '#' + g.id) gi0 = i; });
+  gs.value = gi0;
+  fillClasses(gi0);
   gs.addEventListener('change', function () { fillClasses(+gs.value); draw(); });
   cs.addEventListener('change', draw);
   ins.forEach(function (i) { i.addEventListener('input', draw); });
-  if (any) { var s = document.getElementById('sz-saved'); if (s) s.hidden = false; draw(); }
+  if (any) { var s = document.getElementById('sz-saved'); if (s) s.hidden = false; }
+  if (any || gi0) draw();
 })();

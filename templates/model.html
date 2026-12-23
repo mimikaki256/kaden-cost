@@ -10,7 +10,7 @@
 <p class="rankline">
   <a class="rk" id="my-rk" data-r="{{ m.rank }}" href="{{ groot }}class/{{ m.cls.id }}.html#r-{{ m.slug }}" title="{{ m.cls.label }}のランキングでこの機種の行を見る">総額の安さ<b>{{ m.rank }}</b>位<i aria-hidden="true">›</i></a>
   {% if m.kwh_rank %}<span class="rk ek" id="my-ek" title="{% if en.gas %}年間のガス使用量{% else %}年間消費電力量{% endif %}が少ない順（単価・年数では変わりません）">{{ en.cost }}の少なさ<b>{{ m.kwh_rank }}</b>位</span>{% endif %}
-  {% if m.pop_rank %}<span class="rk" data-r="{{ m.pop_rank }}">人気<b>{{ m.pop_rank }}</b>位</span>{% endif %}
+  {% if m.pop_rank %}{% if nk_url %}<a class="rk" data-r="{{ m.pop_rank }}" href="{{ groot }}{{ nk_url }}#{{ m.cls.id }}" title="{{ m.cls.label }}の人気ランキングを見る">人気<b>{{ m.pop_rank }}</b>位<i aria-hidden="true">›</i></a>{% else %}<span class="rk" data-r="{{ m.pop_rank }}">人気<b>{{ m.pop_rank }}</b>位</span>{% endif %}{% endif %}
   {% if m.pop_rank %}<span class="dup" id="my-dup"{% if m.rank > dup_n %} hidden{% endif %}>★ 人気も安さも上位</span>{% endif %}
   <small>{{ m.cls.label }}で価格のある{{ m.rank_of }}機種中（総額は<span class="yrs">{{ years }}</span>年使った場合）{% if m.pop_rank %}<span id="my-dupnote"{% if m.rank > dup_n %} hidden{% endif %}>。「人気も安さも上位」は、人気の上位5機種のうち、総額の安い順でも{{ dup_n }}位以内の機種です</span>{% endif %}</small>
 </p>

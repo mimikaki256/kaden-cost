@@ -27,5 +27,6 @@
   </div>
   <p class="note">金額は各{{ g.class_name }}で総額が最も安い機種（{{ rate }}{{ en.price_unit }}・{{ years }}年で計算）。{{ dim.name }}の名前から、その{{ dim.name }}の機種の一覧へ進めます。</p>
 </section>
+{% if sunpou and g.get("place_filter") %}<p class="guide-link"><a href="{{ root }}{{ sunpou }}#{{ g.id }}">幅・奥行・高さ（cm）をまとめて入れて、置き場所に入る{{ g.name }}を探す ›</a></p>{% endif %}
 {% include "_glinks.html" %}
 {% endblock %}

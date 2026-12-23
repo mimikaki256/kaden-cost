@@ -1517,8 +1517,16 @@ GENRE_CROSS = (
 def genre_explain(g, base_ctx):
     """ジャンルのトップ・区分ページ・選び方に出す、そのジャンルだけの解説ページと、家電をまたいだ解説ページのそのジャンルの節への
     リンク（URL, 文字）の並び"""
-    return ([(base_ctx[k], t) for k, gid, t in GENRE_EXPLAIN if gid == g.id and base_ctx.get(k)]
-            + [(f"{base_ctx[k]}#{a}", t) for k, gid, a, t in GENRE_CROSS if gid == g.id and base_ctx.get(k)])
+    out = ([(base_ctx[k], t) for k, gid, t in GENRE_EXPLAIN if gid == g.id and base_ctx.get(k)]
+           + [(f"{base_ctx[k]}#{a}", t) for k, gid, a, t in GENRE_CROSS if gid == g.id and base_ctx.get(k)])
+    # 置き場所の寸法で探す（#<ジャンル> で sunpou.js がそのジャンルを選ぶ）と、明細から単価を出す計算（ガスは #gas の節）
+    if base_ctx.get("sunpou") and g.get("place_filter"):
+        out.append((f"{base_ctx['sunpou']}#{g.id}", f"置き場所の寸法から{g['name']}を探す｜幅・奥行・高さ（cm）に入る機種を総額順に"))
+    if base_ctx.get("tanka"):
+        en = energy_of(g)
+        out.append((f"{base_ctx['tanka']}#{'gas' if en.get('gas') else 'denki'}",
+                    f"自分の{en['price_label']}を明細から計算する｜請求額と使用量から1{en['unit']}あたりの単価"))
+    return out
 
 
 def reibou_data(per_genre):
@@ -3797,7 +3805,7 @@ def build(genres_dir=None, out=None, only=None):
                 ld.append(product_ld(base, gid, m))
             # 書くのはジャンルのループのあと（ジャンルをまたいだメーカーのページがあるかが決まってから）
             mdl_pages.append((mpath, m, dict(**gctx, m=m, mjs=model_js(m), chart=price_chart_svg(m["history"]),
-                                             g_links=g_links, root="../../", groot="../", ld=ld)))
+                                             g_links=g_links, nk_url=nk_url, root="../../", groot="../", ld=ld)))
         # 価格が取れている機種だけをサイトマップに載せる（価格なしのページはnoindex）
         urls += ([f"{gid}/"] if priced else []) + ([f"{gid}/{GUIDE}"] if gd else []) \
             + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \

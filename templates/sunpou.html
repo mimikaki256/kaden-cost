@@ -10,6 +10,7 @@
 </section>
 
 <section class="szk" id="szk">
+  {# ジャンルのページからの sunpou-sagasu.html#<ジャンル>（sunpou.js がそのジャンルを選ぶ）の行き先 #}{% for x in sz.rows %}<span id="{{ x.g.id }}"></span>{% endfor %}
   <div class="sz-sel" hidden>
     <label>家電<select class="sz-g">{% for x in sz.rows %}<option value="{{ loop.index0 }}">{{ x.g.name }}（{{ x.n }}機種）</option>{% endfor %}</select></label>
     <label>大きさ<select class="sz-c"></select></label>
