@@ -61,6 +61,10 @@
       "value": "ドラム式"
     }
   ],
+  "spec_pages": [
+    {"id": "kansou", "name": "乾燥機能つき洗濯機", "filter": "dry_kwh_per_use", "value": "乾燥つき"},
+    {"id": "heatpump", "name": "ヒートポンプ乾燥の洗濯機", "filter": "dry_method", "value": "ヒートポンプ"}
+  ],
   "filters": [
     {"key": "dry_kwh_per_use", "all": "乾燥の有無", "options": {}, "other": "乾燥つき"},
     {"key": "dry_method", "all": "全乾燥方式", "options": {"ヒートポンプ": "ヒートポンプ", "ヒートポンプ＋ヒーター": "ヒートポンプ", "ヒーター": "ヒートポンプなし", "水冷除湿＋外気": "ヒートポンプなし", "排気（水なし）": "ヒートポンプなし"}}

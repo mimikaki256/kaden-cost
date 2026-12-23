@@ -55,6 +55,11 @@
       "max": 99999
     }
   ],
+  "spec_pages": [
+    {"id": "jidou-seihyou", "name": "自動製氷つき冷蔵庫", "filter": "ice", "value": "自動製氷つき"},
+    {"id": "kannon", "name": "観音開きの冷蔵庫", "filter": "french", "value": "観音開き"},
+    {"id": "chokurei", "name": "直冷式の冷蔵庫", "filter": "cooling", "value": "直冷式"}
+  ],
   "filters": [
     { "key": "ice", "all": "自動製氷の有無", "options": { "あり": "自動製氷つき", "なし": "自動製氷なし" } },
     { "key": "french", "all": "ドアの開き方", "options": { "あり": "観音開き" } },

@@ -52,6 +52,10 @@
       "max": 9999
     }
   ],
+  "spec_pages": [
+    {"id": "chokurei", "name": "直冷式の冷凍庫", "filter": "cooling", "value": "直冷式"},
+    {"id": "kanrei", "name": "間冷式の冷凍庫", "filter": "cooling", "value": "間冷式"}
+  ],
   "filters": [
     {"key": "cooling", "all": "全冷却方式", "options": {"直冷式": "直冷式", "間冷式": "間冷式"}}
   ],

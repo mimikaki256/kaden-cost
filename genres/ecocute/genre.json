@@ -87,6 +87,9 @@
       }
     }
   ],
+  "spec_pages": [
+    {"id": "usugata", "name": "薄型（多缶式）のエコキュート", "filter": "tank_type", "value": "薄型（多缶式）"}
+  ],
   "filters": [
     {"key": "tank_type", "all": "全タンク", "options": {"多缶式": "薄型（多缶式）"}}
   ],

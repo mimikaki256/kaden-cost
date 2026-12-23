@@ -87,6 +87,9 @@
       "type": "str"
     }
   ],
+  "spec_pages": [
+    {"id": "tank", "name": "タンク式対応の食洗機", "filter": "water_supply", "value": "タンク式対応"}
+  ],
   "filters": [
     {"key": "water_supply", "all": "全給水方法", "options": {"タンク式": "タンク式対応", "タンク式・分岐水栓": "タンク式対応", "分岐水栓": "分岐水栓のみ"}}
   ],

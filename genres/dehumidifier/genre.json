@@ -176,6 +176,11 @@
     ],
     "source": "パナソニック公式「衣類乾燥除湿機の選び方」の目安（2026-12-21 確認）"
   },
+  "spec_pages": [
+    {"id": "compressor", "name": "コンプレッサー式の衣類乾燥除湿機", "filter": "method", "value": "コンプレッサー"},
+    {"id": "desiccant", "name": "デシカント式の衣類乾燥除湿機", "filter": "method", "value": "デシカント"},
+    {"id": "hybrid", "name": "ハイブリッド式の衣類乾燥除湿機", "filter": "method", "value": "ハイブリッド"}
+  ],
   "filters": [
     {
       "key": "method",

@@ -44,6 +44,10 @@
       "max": 99
     }
   ],
+  "spec_pages": [
+    {"id": "ih", "name": "IH炊飯器", "filter": "heating", "value": "IH式"},
+    {"id": "maicon", "name": "マイコン式などの炊飯器", "filter": "heating", "value": "マイコン式など"}
+  ],
   "filters": [
     { "key": "heating", "all": "加熱方式", "options": { "IH式": "IH式", "マイコン式など": "マイコン式など" }, "nickname": { "IH": "IH式", "ＩＨ": "IH式", "マイコン": "マイコン式など" } }
   ],

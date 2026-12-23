@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{# 仕様で選ぶの一覧（<ジャンル>/shiyou.html）。仕様ごとのページ（spec/<id>.html）への入口と、仕様ごと・区分ごとの総額1位 #}
+{% block title %}{% set sh %}{% for x in specs_p %}{{ x.name|replace("の" ~ g.name, "")|replace(g.name, "") }}{% if not loop.last %}・{% endif %}{% endfor %}{% endset %}{% set t %}{{ g.name }}を仕様で選ぶ｜{{ sh }}の{{ en.cost }}と総額｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ g.name }}を仕様で選ぶ｜仕様ごとの{{ en.cost }}と総額｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
+{% block description %}{{ specs_p|map(attribute="name")|join("・") }}を、{{ g.class_name }}ごとに本体最安値＋{{ years }}年分の{{ en.cost }}の総額が最も安い機種で比較。価格は毎日自動更新。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › 仕様で選ぶ</p>
+<section class="lead">
+  <h1>{{ icon(g.id) }}{{ g.name }}を仕様で選ぶ</h1>
+  <p>仕様ごとの、{{ g.class_name }}別の総額1位（本体＋{{ years }}年の{{ cw }}）。仕様は{% if g.get("source_is_maker") %}メーカー公式の仕様表{% else %}省エネ型製品情報サイトの登録データ{% endif %}によります。</p>
+</section>
+<section class="yosan">
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>仕様</th>{% for c in classes_w %}<th class="r">{{ c.label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for h in specs_p %}
+    <tr id="s{{ h.id }}">
+      <td class="name"><a href="spec/{{ h.id }}.html"><b>{{ h.name }}</b></a><br><span class="note">価格のある{{ h.n }}機種</span></td>
+      {% for c in classes_w %}{% set xs = h.classes|selectattr(0, "sameas", c)|map(attribute=1)|first %}
+      <td class="r" data-l="{{ c.label|replace("（", "\n（") }}">{% if xs %}<a href="spec/{{ h.id }}.html#{{ c.id }}"><b>{{ xs[0].total|yen }}円</b></a><br><span class="note">{{ xs[0].model }}</span>{% else %}—{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">金額は各{{ g.class_name }}で総額が最も安い機種（{{ rate }}{{ en.price_unit }}・{{ years }}年で計算）。仕様の名前から、その仕様の機種の一覧へ進めます。</p>
+</section>
+{% include "_glinks.html" %}
+{% endblock %}

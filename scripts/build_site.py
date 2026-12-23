@@ -95,6 +95,7 @@ JUMYOU_MIN = 5  # 使用年数のページに載せる区分の、価格のあ�
 NINKI_G = "ninki.html"  # ジャンル別の人気のページ（<ジャンル>/ninki.html。区分ごとに人気の上位 POPULAR_N 機種）
 # 大きさの順に並ぶ区分ごとの総額1位と、ひとつ小さい区分の1位との総額の差（大きめを買うといくら増えるか）のページ
 SAIZU = "saizu-sougaku.html"
+SPEC = "shiyou.html"  # 仕様で選ぶ（<ジャンル>/shiyou.html と spec/<id>.html。genre.json の spec_pages。「有機ELテレビ 電気代」で来る人向け）
 WIDTH = "haba.html"  # 幅で選ぶ（<ジャンル>/haba.html と haba/<id>.html。genre.json の width_pages。「冷蔵庫 幅60cm」で来る人向け）
 SAIZU_G = "saizu.html"  # ジャンル別のサイズと総額（<ジャンル>/saizu.html。「冷蔵庫 サイズ 電気代」で来る人向け）
 # 数値の範囲（min）がない区分のジャンルで、大きさの順に並べる区分の id（照明の「小型」は〜8畳のうち暗いもの＝6畳用の下限未満）
@@ -2025,6 +2026,26 @@ def haba_groups(g, classes):
     return out
 
 
+def spec_groups(g, classes):
+    """仕様で選ぶページ（<ジャンル>/spec/<id>.html。「有機ELテレビ 電気代」「IH炊飯器 電気代」で来る人向け）の中身。
+    genre.json の spec_pages（id・name・filter＝filters の key・value＝その選択肢の名前）ごとに、絞り込みと同じ判定（m["flt"]）で当たる機種を、
+    区分ごとに総額の安い順（順位は区分の全機種の中での順位）。価格のある機種が MAKER_MIN 以上で、全機種ではない仕様だけ"""
+    keys = [f["key"] for f in g.get("filters", [])]
+    total = sum(len(c["ranked"]) for c in classes)
+    out = []
+    for sp in g.get("spec_pages", []):
+        if sp["filter"] not in keys:
+            continue
+        i = keys.index(sp["filter"])
+        groups = [(c, [m for m in c["ranked"] if m["flt"][i] == sp["value"]]) for c in classes]
+        groups = [(c, xs) for c, xs in groups if xs]
+        n = sum(len(xs) for _, xs in groups)
+        if n < MAKER_MIN or n >= total:
+            continue
+        out.append({**sp, "n": n, "classes": groups, "date": max(m["latest"]["date"] for _, xs in groups for m in xs)})
+    return out
+
+
 def maker_summary(makers):
     """メーカー比較の表の行。総額の上位 MAKER_TOP_RANK 位（同じ区分の全メーカーの中で）に入る機種の数の多い順、
     同じなら価格のある機種の多い順。best＝そのメーカーでいちばん順位の高い機種（同じ順位なら総額の安いほう）"""
@@ -2222,6 +2243,9 @@ def build(genres_dir=None, out=None, only=None):
         # 幅で選ぶページ（genre.json の width_pages。大きさを確かめた機種だけ）
         habas = haba_groups(g, classes)
         hb_url = WIDTH if habas else None
+        # 仕様で選ぶページ（genre.json の spec_pages。絞り込みと同じ判定）
+        specs_p = spec_groups(g, classes)
+        sp_url = SPEC if specs_p else None
         # 関係の深いジャンル（genre.json の related。ないジャンルは無視）
         related = [x for r in g.get("related", []) for x in genres if x.id == r]
         # 本体価格と電気代の図（SCATTER）へのリンク。図に出る区分（価格のある機種が SCATTER_MIN 以上）だけ、#ジャンル/区分 で開く
@@ -2344,10 +2368,28 @@ def build(genres_dir=None, out=None, only=None):
                       + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{h['label']}の{c['label']}の{g['name']} 総額の安い順") for c, xs in h["classes"]])
                 urls.append(hpath_)
                 lastmod[hpath_] = h["date"]
+        # 仕様で選ぶ：一覧（<ジャンル>/shiyou.html）と仕様ごとのページ（<ジャンル>/spec/<id>.html）
+        if specs_p:
+            spcrumb = (f"{g['name']}を仕様で選ぶ", f"{gid}/{SPEC}")
+            gdefer(f"{gid}/{SPEC}", "spec_list.html", **gctx, specs_p=specs_p, root="../", groot="",
+                   classes_w=[c for c in classes if any(cc is c for h in specs_p for cc, _ in h["classes"])],
+                   ld=[breadcrumb_ld(base, [top, gcrumb, spcrumb]),
+                       {"@context": "https://schema.org", "@type": "ItemList", "name": spcrumb[0], "numberOfItems": len(specs_p),
+                        "itemListElement": [{"@type": "ListItem", "position": i, "name": h["name"],
+                                             "url": page_url(base, f"{gid}/spec/{h['id']}.html")} for i, h in enumerate(specs_p, 1)]}])
+            urls.append(f"{gid}/{SPEC}")
+            lastmod[f"{gid}/{SPEC}"] = max(h["date"] for h in specs_p)
+            for h in specs_p:
+                spath_ = f"{gid}/spec/{h['id']}.html"
+                write(spath_, "spec.html", **gctx, h=h, specs_p=specs_p, top_n=MAKER_TOP_N, root="../../", groot="../",
+                      ld=[breadcrumb_ld(base, [top, gcrumb, spcrumb, (h["name"], spath_)])]
+                      + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{c['label']}の{h['name']} 総額の安い順") for c, xs in h["classes"]])
+                urls.append(spath_)
+                lastmod[spath_] = h["date"]
         # 「くわしく」の並び（ジャンルのトップの見出しの下と同じ順。自分のページは出さない）
         gl_all = [(gk_url, f"1ヶ月の{en['cost']}"), (sb_url, "値段の相場"), (nk_url, "人気ランキング"),
                   (ys_url, "予算で選ぶ"), (ec_url, f"{en['cost']}が安い機種"), (jm_url, "何年使う？"),
-                  (ko_url, "型落ちと新型"), (hs_url, "省エネの星"), (sz_url, "サイズと総額"), (hb_url, "幅で選ぶ"),
+                  (ko_url, "型落ちと新型"), (hs_url, "省エネの星"), (sz_url, "サイズと総額"), (hb_url, "幅で選ぶ"), (sp_url, "仕様で選ぶ"),
                   (GUIDE if gd else None, "選び方"), ("maker/index.html" if makers else None, "メーカー比較")]
         gl_all = [(u, t) for u, t in gl_all if u]
         for a_, k_ in gpending:
@@ -2362,7 +2404,7 @@ def build(genres_dir=None, out=None, only=None):
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
               place=page_place(g, [m for c in classes for m in c["ranked"][:top_n]]),
-              related=related, makers=makers, series=series, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url,
+              related=related, makers=makers, series=series, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, sp_url=sp_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -2372,7 +2414,7 @@ def build(genres_dir=None, out=None, only=None):
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
             # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
-            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url,
+            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, sp_url=sp_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):
@@ -2392,7 +2434,9 @@ def build(genres_dir=None, out=None, only=None):
             c_series = sorted(((x, len(xs)) for x in series for cc, xs in x["classes"] if cc is c), key=lambda t: -t[1])
             # 幅で選ぶページのうち、この区分の機種があるもの（区分ページの「解説・データ」から）
             c_habas = [(h, len(xs)) for h in habas for cc, xs in h["classes"] if cc is c]
-            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, c_series=c_series, c_habas=c_habas, ec_url=ec_url, nk_url=nk_url,
+            # 仕様で選ぶページのうち、この区分の機種が2つ以上あるもの
+            c_specs = [(h, len(xs)) for h in specs_p for cc, xs in h["classes"] if cc is c and len(xs) > 1]
+            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, c_series=c_series, c_habas=c_habas, c_specs=c_specs, ec_url=ec_url, nk_url=nk_url,
                   # 1ヶ月の電気代のページのこの区分の行（description の月額と、ページへのリンクに使う）
                   gk_url=gk_url, gk_row=next((r for r in gk_g["rows"] if r["c"] is c), None) if gk_g else None,
                   # 本体価格の相場のページのこの区分の行（中央値をリンクの文に添える）

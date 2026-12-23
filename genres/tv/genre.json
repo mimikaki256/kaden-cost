@@ -79,6 +79,13 @@
     ],
     "source": "倍率はパナソニック公式「大画面の4Kテレビがほしいけど、部屋の広さと視聴距離の関係って？」の説明（65V型は1.2mの例も一致。2026-12-21 確認）"
   },
+  "spec_pages": [
+    {"id": "yuki-el", "name": "有機ELテレビ", "filter": "oled", "value": "有機EL"},
+    {"id": "ekisho", "name": "液晶テレビ", "filter": "oled", "value": "液晶"},
+    {"id": "4k", "name": "4Kテレビ", "filter": "resolution", "value": "4K"},
+    {"id": "8k", "name": "8Kテレビ", "filter": "resolution", "value": "8K"},
+    {"id": "baisoku", "name": "倍速駆動のテレビ", "filter": "speed", "value": "倍速"}
+  ],
   "filters": [
     {"key": "oled", "all": "液晶・有機EL", "options": {"": "液晶", "有機EL": "有機EL"}},
     {"key": "resolution", "all": "全解像度", "options": {"2K未満": "2K未満", "2K": "2K", "4K": "4K", "8K": "8K"}},

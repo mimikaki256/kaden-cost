@@ -29,6 +29,9 @@
     {"id": "j16", "label": "16畳以上", "value": "16畳以上"},
     {"id": "small", "label": "小型（4.5畳以下・廊下など）", "value": "～8畳", "where": {"field": "lumen", "max": 2699}}
   ],
+  "spec_pages": [
+    {"id": "choushoku", "name": "調色できるシーリングライト", "filter": "toning", "value": "調色できる"}
+  ],
   "filters": [
     {"key": "toning", "all": "調色の有無", "options": {"○": "調色できる"}, "nickname": {"調色": "調色できる"}}
   ],

@@ -35,6 +35,11 @@
   "extra_costs": [
     { "key": "saving_kwh", "label": "節電機能を使うと", "note": "上の総額は、節電機能を使わない場合です。" }
   ],
+  "spec_pages": [
+    {"id": "onpu", "name": "温風乾燥つきの温水洗浄便座", "filter": "dryer", "value": "温風乾燥つき"},
+    {"id": "jidou-kaihei", "name": "ふたが自動で開閉する温水洗浄便座", "filter": "lid", "value": "自動で開閉"},
+    {"id": "dasshu", "name": "脱臭つきの温水洗浄便座", "filter": "deodor", "value": "脱臭つき"}
+  ],
   "filters": [
     { "key": "dryer", "all": "温風乾燥の有無", "options": { "あり": "温風乾燥つき" } },
     { "key": "lid", "all": "ふたの開閉", "options": { "あり": "自動で開閉" } },

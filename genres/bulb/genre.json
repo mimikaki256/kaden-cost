@@ -108,6 +108,12 @@
       }
     }
   ],
+  "spec_pages": [
+    {"id": "mippei", "name": "密閉器具対応のLED電球", "filter": "sealed", "value": "密閉器具対応"},
+    {"id": "denkyuushoku", "name": "電球色のLED電球", "filter": "color", "value": "電球色"},
+    {"id": "chuhakushoku", "name": "昼白色のLED電球", "filter": "color", "value": "昼白色"},
+    {"id": "chukoushoku", "name": "昼光色のLED電球", "filter": "color", "value": "昼光色"}
+  ],
   "filters": [
     {"key": "color", "all": "全部の光の色", "options": {"電球色": "電球色", "温白色": "温白色", "白色": "白色", "昼白色": "昼白色", "昼光色": "昼光色"}},
     {"key": "sealed", "all": "密閉器具の対応", "options": {"対応": "密閉器具対応"}},

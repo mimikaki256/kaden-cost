@@ -44,6 +44,10 @@
       "max": 999
     }
   ],
+  "spec_pages": [
+    {"id": "oven", "name": "オーブンレンジ", "filter": "oven_kwh", "value": "オーブンつき"},
+    {"id": "range", "name": "単機能電子レンジ（レンジのみ）", "filter": "oven_kwh", "value": "レンジのみ"}
+  ],
   "filters": [
     {"key": "oven_kwh", "all": "オーブンの有無", "options": {"0": "レンジのみ"}, "other": "オーブンつき"},
     {"key": "inverter", "all": "インバーター有無", "options": {"あり": "インバーター"}}

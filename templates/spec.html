@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_rows.html" import legend %}
+{% from "_rankrow.html" import rank_row with context %}
+{# 仕様で選ぶページ（<ジャンル>/spec/<id>.html。genre.json の spec_pages）。機種はランキングの絞り込み（filters）と同じ判定で当たるものだけ。
+   順位は同じ区分の全機種の中での総額の順位（区分ページと同じ）。金額は初期値の単価・年数のまま（recalc.js は読み込まない） #}
+{% block title %}{% set hd %}{{ h.name }}の{{ en.cost }}比較{% endset %}{% set t %}{{ hd }}｜{{ g.class_name }}別の本体＋{{ years }}年の総額が安い順｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ hd }}｜{{ years }}年総額が安い順｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
+{% block description %}{% set b = h.classes|map(attribute=1)|map("first")|sort(attribute="rank")|first %}{{ h.name }}{{ h.n|yen }}機種を、本体最安値＋{{ years }}年分の{{ en.cost }}の総額で{{ g.class_name }}ごとに比較。{{ b.cls.label }}の1位は{{ b.maker }} {{ b.model }}で{{ years }}年総額{{ b.total|yen }}円（本体{{ b.latest.price|yen }}円）。価格は毎日自動更新。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="{{ groot }}shiyou.html">仕様で選ぶ</a> › {{ h.name }}</p>
+<div class="phead">{{ icon(g.id) }}<div><h1>{{ h.name }} {{ en.cost }}比較ランキング</h1>
+<ul class="chips"><li>価格のある<b>{{ h.n|yen }}</b>機種</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
+<p class="muted">{{ g.class_name }}ごとに、本体最安値＋{{ years }}年分の{{ cw }}の総額が安い順。仕様は{% if g.get("source_is_maker") %}メーカー公式の仕様表{% else %}省エネ型製品情報サイトの登録データ{% endif %}によります。順位は同じ{{ g.class_name }}の全機種の中での順位（単価{{ rate }}{{ en.price_unit }}で計算）。</p>
+{% if specs_p|length > 1 %}<nav class="related mkrs" aria-label="ほかの仕様"><span>ほかの仕様</span>{% for x in specs_p %}{% if x is sameas h %}<a aria-current="page"><b>{{ x.name }}</b></a>{% else %}<a href="{{ x.id }}.html">{{ x.name }}<small>{{ x.n }}</small></a>{% endif %}{% endfor %}</nav>{% endif %}
+{% for c, xs in h.classes %}
+<section class="cls" id="{{ c.id }}">
+  <h2>{{ c.label }}{% if c.fit %} {{ c.fit }}{% endif %}<span class="count">{{ xs|length }}機種（全{{ c.ranked|length }}機種中）</span></h2>
+  {% if loop.first %}{{ legend(cw, years, h.classes|map(attribute=1)|sum(start=[])|selectattr("pop_rank")|list) }}{% endif %}
+  {% set shown = xs[:top_n] %}
+  {% set bar_max = shown|map(attribute="total")|max %}
+  <div class="tablewrap">
+  <table class="rank">
+    <thead><tr><th>総額の順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r hide-sp">年間{{ cw }}</th><th class="r">{{ years }}年総額</th></tr></thead>
+    <tbody>
+    {% for m in shown %}
+    {{- rank_row(m, m.rank, bar_max, cw, loop.first and c is sameas h.classes[0][0]) }}
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="more-link"><a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}の全{{ c.ranked|length }}機種のランキング（仕様で絞り込み）→</a>{% if xs|length > top_n %}<br><small class="muted">{{ h.name }}のほか{{ xs|length - top_n }}機種も載っています</small>{% endif %}</p>
+</section>
+{% endfor %}
+{% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
+{% endblock %}
