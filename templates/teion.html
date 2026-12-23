@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% set t0 = tn.top %}{% set h0 = tn.hi %}
+{% block title %}寒い日の暖房能力で選ぶエアコン 低温暖房能力（外気2℃）別の電気代と総額｜{{ site.site_name }}{% endblock %}
+{% block description %}エアコンの低温暖房能力（外気2℃のときの暖房能力）を畳数別に1kWごとに分け、電気代・本体価格の中央値と総額1位を比べます（{{ tn.n|yen }}機種）。{{ t0.c.label.split('（')[0] }}は外気2℃で中央値{{ '%.1f'|format(t0.low_md) }}kW（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 寒い日の暖房能力</p>
+<section class="lead">
+  <h1>寒い日の暖房能力で選ぶエアコン</h1>
+  <p>{{ t0.c.label }}は、外気2℃のときの暖房能力が中央値で<strong>{{ '%.1f'|format(t0.low_md) }}kW</strong>{% if h0 %}。外気2℃で{{ h0.label }}出る機種でも、<strong>総額は区分の{{ h0.rank }}位</strong>（1位より{{ h0.plus|yen }}円高い、{{ tn.years }}年の総額）{% endif %}。</p>
+</section>
+
+<section class="yosan saizu rzmonth benza" id="aircon">
+  <h2><a href="{{ tn.g.id }}/index.html">{{ tn.g.name }}の低温暖房能力（外気2℃）</a><span class="count">中央値・単価{{ tn.rate }}円/kWh</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>{{ tn.g.class_name }}・外気2℃の暖房能力</th><th class="r">電気代</th><th class="r">本体価格</th><th>幅の中の総額1位</th></tr></thead>
+    {% for grp in tn.groups %}
+    <tbody>
+    {% for r in grp.rows %}
+    <tr>
+      <td class="name">{% if grp.c.ranked %}<a href="{{ tn.g.id }}/class/{{ grp.c.id }}.html"><b>{{ grp.c.label }}</b></a>{% else %}<b>{{ grp.c.label }}</b>{% endif %}・<b>{{ r.label }}</b> <span class="note">{{ r.n }}機種{% if r.cold %}（寒冷地仕様{{ r.cold }}）{% endif %}</span></td>
+      <td class="r" data-l="電気代"><b>年{{ r.y|yen }}円</b>{% if r.hy %}<br><span class="note">うち暖房 年{{ r.hy|yen }}円</span>{% endif %}</td>
+      <td class="r" data-l="本体価格">{% if r.price %}{{ r.price|yen }}円<br><span class="note">中央値・{{ r.np }}機種</span>{% else %}—{% if r.np %}<br><span class="note">価格のある機種{{ r.np }}</span>{% endif %}{% endif %}</td>
+      <td class="ebest" data-l="幅の中の総額1位">{% if r.best %}<a href="{{ tn.g.id }}/models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.maker }}</span> {{ r.best.model }}</a><br><span class="note"><span>外気2℃ {{ '%.1f'|format(r.best.heat_low_kw|float) }}kW</span>・<span>本体 {{ r.best.latest.price|yen }}円</span>・<span>{{ tn.years }}年総額 {{ r.best.total|yen }}円</span>・<span>{% if r.rank == 1 %}区分の1位{% else %}区分の{{ r.rank }}位（1位より{{ r.plus|yen }}円高い）{% endif %}</span></span>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+<p class="note">低温暖房能力は外気温2℃のときに出せる暖房の能力で、大きいほど寒い日も暖まりやすくなります。値・電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（JISの条件）で、幅ごとに{{ tn.min }}機種以上の区分だけ載せています。6.3kW以上は大きさの違う機種が混ざるので載せません。総額は本体最安値（Yahoo!ショッピング、送料は含まない）＋電気代×{{ tn.years }}年（<a href="about.html">計算方法</a>）。{% if reibou %}冷房と暖房の電気代の内訳は<a href="{{ root }}{{ reibou }}">冷房と暖房の電気代</a>、{% endif %}{% if heating %}灯油・ガスとの比較は<a href="{{ root }}{{ heating }}">暖房の燃料代くらべ</a>へ。{% endif %}</p>
+{% endblock %}

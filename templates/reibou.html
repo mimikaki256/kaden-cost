@@ -27,5 +27,5 @@
   </table>
   </div>
 </section>
-<p class="note">冷房・暖房は、省エネ型製品情報サイト（資源エネルギー庁）に登録された JIS の条件による期間消費電力量（載っている機種の中央値。地域や部屋、使い方で変わります）×電気料金単価{{ rate }}円/kWh。冷房だけの総額は本体最安値（Yahoo!ショッピング、送料は含まない）＋冷房の電気代×{{ rb.years }}年（<a href="about.html">計算方法</a>）。{% if eakon %}1時間・1か月の電気代は<a href="{{ root }}{{ eakon }}">エアコンの1時間の電気代</a>。{% endif %}{% if heating %}暖房をどの器具でまかなうかは<a href="{{ root }}{{ heating }}">暖房の燃料代くらべ</a>で。{% endif %}</p>
+<p class="note">冷房・暖房は、省エネ型製品情報サイト（資源エネルギー庁）に登録された JIS の条件による期間消費電力量（載っている機種の中央値。地域や部屋、使い方で変わります）×電気料金単価{{ rate }}円/kWh。冷房だけの総額は本体最安値（Yahoo!ショッピング、送料は含まない）＋冷房の電気代×{{ rb.years }}年（<a href="about.html">計算方法</a>）。{% if eakon %}1時間・1か月の電気代は<a href="{{ root }}{{ eakon }}">エアコンの1時間の電気代</a>。{% endif %}{% if teion %}寒い日の暖房の強さは<a href="{{ root }}{{ teion }}">寒い日の暖房能力</a>、{% endif %}{% if heating %}暖房をどの器具でまかなうかは<a href="{{ root }}{{ heating }}">暖房の燃料代くらべ</a>で。{% endif %}</p>
 {% endblock %}

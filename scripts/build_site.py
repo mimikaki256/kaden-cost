@@ -196,6 +196,10 @@ APF_FIELDS = (("aircon", "apf", "APF（通年エネルギー消費効率）", (5
               ("ecocute", "efficiency", "年間給湯保温効率", (3.0, 3.3, 3.6, 3.9)),
               ("light", "efficiency", "エネルギー消費効率", (100, 120, 140, 160), "lm/W"),
               ("bulb", "efficiency", "エネルギー消費効率", (100, 115, 130, 145), "lm/W"))
+# 寒い日の暖房能力のページ：エアコンの区分ごとに、低温暖房能力（外気2℃。登録データ）を1kWごとの幅に分け、
+# 載っている機種（価格のない機種も）が TEION_MIN 以上の幅が2つ以上ある区分だけ。上限のない区分（6.3kW以上）は大きさが混ざるので除く
+TEION = "danbou-nouryoku.html"
+TEION_MIN = 3
 # 大きいほど電気代は安い？のページ：（ジャンル id, 容量の幅 L）。載っている機種（価格のない機種も）が OOKISA_MIN 以上の幅だけ
 OOKISA = "ookisa-denkidai.html"
 OOKISA_GENRES = (("reizouko", 50), ("freezer", 50))
@@ -1789,6 +1793,55 @@ def apf_data(per_genre):
     return out
 
 
+def teion_data(per_genre):
+    """寒い日の暖房能力のページ用：エアコンの区分ごとに、低温暖房能力（外気2℃）の1kWごとの幅で、
+    載っている機種の年間の電気代・暖房期間の電気代の中央値、寒冷地仕様の数、価格のある機種の本体最安値の中央値と
+    幅の中の総額1位（区分の順位、区分の総額1位との差）。要約は下の hi"""
+    for g, classes in per_genre:
+        if g.id != "aircon":
+            continue
+        rate = energy_of(g)["price"]
+        groups = []
+        for c in classes:
+            if "以上" in c["label"].split("（")[0]:
+                continue
+            bins = {}
+            for m in c["ranked"] + c["unpriced"]:
+                if m.get("heat_low_kw") and m.get("annual_kwh"):
+                    bins.setdefault(round(float(m["heat_low_kw"]) * 10) // 10, []).append(m)
+            rows = []
+            for k in sorted(bins):
+                ms = bins[k]
+                if len(ms) < TEION_MIN:
+                    continue
+                slugs = {m["slug"] for m in ms}
+                pr = [m for m in c["ranked"] if m["slug"] in slugs]
+                hk = [float(m["heat_kwh"]) for m in ms if m.get("heat_kwh")]
+                best = pr[0] if pr else None
+                rows.append({"k": k, "label": f"{k}.0〜{k}.9kW", "n": len(ms),
+                             "y": statistics.median(float(m["annual_kwh"]) for m in ms) * rate,
+                             "hy": statistics.median(hk) * rate if len(hk) >= TEION_MIN else None,
+                             "cold": sum(1 for m in ms if m.get("cold_region")),
+                             "price": statistics.median(m["latest"]["price"] for m in pr) if len(pr) >= TEION_MIN else None,
+                             "np": len(pr), "best": best,
+                             "rank": c["ranked"].index(best) + 1 if best else None,
+                             "plus": best["total"] - c["ranked"][0]["total"] if best else None})
+            if len(rows) < 2:
+                continue
+            heat = [float(m["heat_kw"]) for ms in bins.values() for m in ms if m.get("heat_kw")]
+            groups.append({"c": c, "rows": rows, "n": sum(len(v) for v in bins.values()),
+                           "low_md": statistics.median(float(m["heat_low_kw"]) for ms in bins.values() for m in ms),
+                           "heat_md": statistics.median(heat) if heat else None})
+        if not groups:
+            return None
+        top = max(groups, key=lambda x: x["n"])
+        # 要約：機種が最も多い区分で、総額の上位10位（ジャンルのトップに出る数）に入る機種がある、いちばん能力の大きい幅
+        hi = next((r for r in reversed(top["rows"]) if r["best"] and 1 < r["rank"] <= 10), None)
+        return {"g": g, "groups": groups, "rate": rate, "years": g["default_years"], "top": top, "hi": hi,
+                "min": TEION_MIN, "n": sum(x["n"] for x in groups)}
+    return None
+
+
 def ookisa_data(per_genre):
     """大きいほど電気代は安い？のページ用：OOKISA_GENRES のジャンルごとに、容量（class_field の L）を幅 step で分け、
     載っている機種（価格のない機種も）の年間電気代の中央値・最少の機種・100Lあたり（中央値の電力量÷中央値の容量）、
@@ -2675,6 +2728,7 @@ def build(genres_dir=None, out=None, only=None):
                 "doramu": DORAMU if any(g.id == "washer" for g in genres) else None,
                 "apf": APF if any(g.id in {f[0] for f in APF_FIELDS} for g in genres) else None,
                 "ookisa": OOKISA if any(g.id in dict(OOKISA_GENRES) for g in genres) else None,
+                "teion": TEION if any(g.id == "aircon" for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
@@ -3523,6 +3577,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[APF] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["apf"] = None
+    # 寒い日（外気2℃）の暖房能力で選ぶエアコン
+    tn = teion_data(per_genre)
+    if tn:
+        write(TEION, "teion.html", root="", tn=tn,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("寒い日の暖房能力", TEION)])])
+        urls.append(TEION)
+        lastmod[TEION] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["teion"] = None
     # 大きいほど電気代は安い？（冷蔵庫・冷凍庫の容量の幅ごとの電気代）
     oo = ookisa_data(per_genre)
     if oo:
