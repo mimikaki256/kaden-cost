@@ -310,6 +310,8 @@ h2.sub { margin-top: 24px; font-size: 16px; }
 /* ジャンルのトップ：メーカー別のページへのリンク（数字は価格のある機種の数） */
 .related.mkrs a { padding: 4px 12px; gap: 4px; }
 .related.mkrs a small { color: var(--muted); font-size: 12px; }
+.lead nav.related.glinks { margin: 14px 0 0; } /* ジャンルのトップの見出しの下のくわしいページ */
+.lead nav.related.glinks a { white-space: nowrap; }
 
 /* サイトのトップ */
 .hero { padding: 26px 0 0; }
@@ -877,3 +879,4 @@ table.rank td small.pdn { display: block; margin-top: 2px; font-size: 11px; font
 .keys .k .lo30 { display: inline-block; align-self: flex-start; margin: 2px 0 1px; padding: 1px 7px; border-radius: 9px; font-size: 11px; font-weight: 700; color: #fff; background: var(--down); }
 .keys .ks .lastp b { color: var(--ink); font-weight: 700; }
 .keys .ks .lastp i { font-style: normal; white-space: nowrap; }
+@media (max-width: 600px) { .lead nav.related.glinks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 12px -12px 0; padding: 0 12px 2px; } .lead nav.related.glinks::-webkit-scrollbar { display: none; } .lead nav.related.glinks > * { flex: none; } }
