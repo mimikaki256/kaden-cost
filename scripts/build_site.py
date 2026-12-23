@@ -1923,6 +1923,7 @@ def prepare_genre(genre, today, models_path=None):
         m["vs"] = None
         m["near"] = []
         m["alt"] = []
+        m["alt_rng"] = None
         m["rank"] = None
         m["drop"] = price_drop(hist, m["latest"])
         # 価格が古くなった機種：最後に取れた価格（機種ページに「最後に取れた価格」として出す）
@@ -1956,12 +1957,47 @@ def prepare_genre(genre, today, models_path=None):
         for m in priced:  # 電気代（ガス代）の少なさの順位。年間の使用量の順なので、単価・年数・回数を変えても変わらない（同じ量は同じ順位）
             m["kwh_rank"] = 1 + sum(1 for x in priced if x["annual_kwh"] < m["annual_kwh"])
         for m in unpriced:  # 価格が取れない機種のページに出す、同じ区分のいま買える機種（総額の安い順）
-            m["alt"] = priced[:NEAR_N]
+            m["alt"], m["alt_rng"] = alt_models(genre, m, priced)
         classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})
     size_siblings(genre, models)
     model_neighbors(models)
     drops = sorted([m for m in models if m["drop"] and m["cls"]], key=lambda m: -m["drop"]["rate"])
     return models, classes, drops
+
+
+ALT_RATIOS = (1.25, 1.5)  # 価格のない機種の「いま買える機種」：大きさがこの倍率の範囲の機種から選ぶ（狭いほうで足りなければ広いほう）
+
+
+def alt_models(genre, m, priced):
+    """価格のない機種のページの「いま買える同じ区分の機種」（総額の安い順に NEAR_N 機種）と、絞った大きさの範囲（なければ None）。
+    区分の幅が広い（冷蔵庫〜200L に46Lと133Lが入る）ので、大きさ（class_field の数値）が近い機種を先に選ぶ。
+    近い機種が3つに満たなければ区分の全体から。左右開き・色違いで本体価格・電力量・大きさが同じ機種は1つにまとめる。"""
+    def key(x):
+        return (x["maker"], x["latest"]["price"], x["annual_kwh"], x.get(genre["class_field"]))
+
+    def pick(xs):
+        out, seen = [], set()
+        for x in xs:
+            if key(x) in seen:
+                continue
+            seen.add(key(x))
+            out.append(x)
+            if len(out) >= NEAR_N:
+                break
+        return out
+
+    f = genre["class_field"]
+    v = m.get(f)
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
+        for r in ALT_RATIOS:
+            lo, hi = v / r, v * r
+            near = [x for x in priced if isinstance(x.get(f), (int, float)) and lo <= x[f] <= hi]
+            vals = [x[f] for x in near]
+            if len(pick(near)) >= 3:
+                if len(near) == len(priced):  # 区分の全機種が範囲に入る（エアコンなど）なら絞っていない
+                    break
+                return pick(near), (min(vals), max(vals))
+    return pick(priced), None
 
 
 def size_siblings(genre, models):

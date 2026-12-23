@@ -1,5 +1,6 @@
 /* 家電トータルコスト比較 — 白いカードと余白で見せる、落ち着いたデザイン */
 :root {
+  color-scheme: only light;
   --bg: #f3f5f4;          /* ページの地 */
   --surface: #ffffff;     /* カード */
   --ink: #15201c;         /* 本文 */

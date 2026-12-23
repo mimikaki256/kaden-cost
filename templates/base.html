@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{# ブラウザの「サイトを暗くする」機能（Chromium 系のブラウザの自動の暗い表示）で色を変えさせない。グラフの文字の白い縁・順位の金銀銅が崩れるため #}<meta name="color-scheme" content="only light">
 {% for tag in site.google_site_verification or [] %}<meta name="google-site-verification" content="{{ tag }}">
 {% endfor %}{% if site.adsense_client %}<meta name="google-adsense-account" content="{{ site.adsense_client }}">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.adsense_client }}" crossorigin="anonymous"></script>

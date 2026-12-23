@@ -55,7 +55,7 @@
 {% if m.alt %}{# 価格のない機種のページ（recalc.js を読み込まない）なので、金額はいつも初期値の年数・単価 #}
 <section id="alt">
 <h2>いま買える同じ{{ g.class_name }}の機種</h2>
-<p class="note">{{ m.cls.label }}で価格のある機種の、{{ years }}年総額の安い順です。右端は {{ m.model }} と比べた差（−は安い）と、いま {{ m.model }} を使っていて買い替えたとき、本体代をその差で取り戻す年数です。</p>
+<p class="note">{% if m.alt_rng %}{{ m.cls.label }}のうち{{ g.class_column_label }}が近い（{{ m.alt_rng[0]|num }}〜{{ m.alt_rng[1]|num }}{{ g.class_unit }}）機種を、{{ years }}年総額の安い順に（数字は{{ m.cls.label }}の中の順位）。{% else %}{{ m.cls.label }}で価格のある機種を、{{ years }}年総額の安い順に。{% endif %}右端は {{ m.model }} との年間の差（−は安い）と、買い替えたとき本体代をその差で取り戻す年数です。</p>
 <div class="tablewrap">
 <table class="rank near">
   <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r">{{ years }}年総額</th><th class="r">年間{{ cw }}の差</th></tr></thead>
@@ -63,7 +63,7 @@
   {% for x in m.alt %}{% set d = x.annual_cost|round|int - m.annual_cost|round|int %}
   <tr data-slug="{{ x.slug }}">
     <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
-    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a></td>
+    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a><small class="nmp">{% if g.class_unit %}{{ x[g.class_field]|num }}{{ g.class_unit }}・{% endif %}本体 {{ x.latest.price|yen }}円</small></td>
     <td class="r hide-sp">{{ size_cell(x, g) }}</td>
     <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>
