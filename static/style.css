@@ -956,7 +956,7 @@ table.rank td small.pdn { display: block; margin-top: 2px; font-size: 11px; font
   .eakon table.flip td.r { text-align: left; }
   .eakon table.flip td.ebest { grid-column: 1 / -1; }
 }
-/* 冷蔵庫の1か月の電気代のページ：スマホでは1か月・1日・1年の3列、総額1位の機種は幅いっぱいに */
+/* 冷蔵庫の1か月の電気代のページ（テレビの1時間の電気代 .tvmonth も同じ形）：スマホでは1か月・1日・1年の3列、総額1位の機種は幅いっぱいに */
 .rzmonth table.flip td .note span { white-space: nowrap; }
 @media (max-width: 600px) {
   .rzmonth table.flip td.ebest { grid-column: 1 / -1; }

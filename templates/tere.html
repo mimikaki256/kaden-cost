@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}テレビの電気代は1時間いくら？ 画面サイズ別の1時間・1か月・1年の電気代｜{{ site.site_name }}{% endblock %}
+{% block description %}テレビの1時間・1か月の電気代を、画面サイズ別に{{ tr.n }}機種の年間消費電力量（省エネ法の基準、1日5.1時間視聴）の中央値と最も少ない機種から計算（単価{{ tr.rate }}円/kWh）。液晶と有機EL、総額1位の機種も（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › テレビの1時間の電気代</p>
+<section class="lead">
+  <h1>テレビの電気代は1時間いくら？</h1>
+  <p>年間消費電力量を、基準の視聴時間（1日5.1時間）で割った目安です。{% for r in tr.rows if r.c.id == 'v43' %}{{ r.c.label }}なら<strong>1時間 約{{ '%.1f'|format(r.md.h) }}円・1か月 約{{ r.md.m|yen }}円</strong>（中央値）。{% endfor %}</p>
+</section>
+
+<section class="yosan saizu rzmonth tvmonth" id="tv">
+  <h2><a href="{{ tr.g.id }}/index.html">{{ tr.g.name }}</a><span class="count">中央値と最も少ない機種・単価{{ tr.rate }}円/kWh</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>画面サイズ</th><th class="r">1時間</th><th class="r">1か月</th><th class="r">1年</th><th>総額1位の機種</th></tr></thead>
+    <tbody>
+    {% for r in tr.rows %}
+    <tr>
+      <td class="name">{% if r.c.ranked %}<a href="{{ tr.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種</span></td>
+      <td class="r" data-l="1時間"><b>{{ '%.1f'|format(r.md.h) }}円</b><br><span class="note">最少 {{ '%.1f'|format(r.mn.h) }}円</span><br><span class="note">1日 {{ '%.1f'|format(r.md.d) }}円</span></td>
+      <td class="r" data-l="1か月"><b>{{ r.md.m|yen }}円</b><br><span class="note">最少 {{ r.mn.m|yen }}円</span>{% if r.oled %}<br><span class="note"><span>液晶 {{ r.oled.l.m|yen }}円</span>・<span>有機EL {{ r.oled.o.m|yen }}円</span></span>{% endif %}</td>
+      <td class="r" data-l="1年">{{ r.md.y|yen }}円<br><span class="note">{{ r.md.kwh|round|int }}kWh</span></td>
+      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ tr.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>1時間 {{ '%.1f'|format(r.bb.h) }}円</span>・<span>1か月 {{ r.bb.m|yen }}円</span>・<span>{{ r.best.annual_kwh|round|int }}kWh/年</span></span>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<p class="note">1時間＝年間消費電力量÷{{ tr.hours }}時間（1日5.1時間×365日。待機・番組表の取得の電力も含むので、見ている間の電気代よりやや多め）×単価、1か月＝÷12×単価。年間消費電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データで、2026年度基準の計算方法（<a href="{{ tr.src }}" rel="noopener">テレビ告示の改正の説明資料</a>）。明るさの設定・見る時間で変わります（<a href="about.html">計算方法</a>）。有機ELの値は、有機EL・液晶がそれぞれ3機種以上ある大きさだけ。{% if keisan %}消費電力（W）からは<a href="{{ root }}{{ keisan }}">電気代の計算</a>で。{% endif %}</p>
+{% endblock %}
