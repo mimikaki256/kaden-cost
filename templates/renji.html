@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}電子レンジの電気代は1回いくら？ あたため1回・オーブン1回の電気代（容量別）｜{{ site.site_name }}{% endblock %}
+{% block description %}電子レンジのあたため1回・オーブン1回の電気代を、庫内容量別に{{ rj.n }}機種の登録データ（省エネ法の測定方法の年間加熱回数で割った平均）の中央値と最も少ない機種から計算（単価{{ rj.rate }}円/kWh）。1か月の電気代、総額1位の機種も（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 電子レンジの電気代</p>
+<section class="lead">
+  <h1>電子レンジの電気代は1回いくら？</h1>
+  <p>登録データの年間消費電力量を、省エネ法の測定方法の年間加熱回数で割った1回の平均です。{% set r = rj.lead %}{{ r.c.label }}なら<strong>あたため1回 約{{ '%.1f'|format(r.rg) }}円{% if r.ov %}・オーブン1回 約{{ '%.1f'|format(r.ov) }}円{% endif %}</strong>（中央値）。</p>
+</section>
+
+<section class="yosan saizu rzmonth suihan" id="microwave">
+  <h2><a href="{{ rj.g.id }}/index.html">{{ rj.g.name }}</a><span class="count">中央値と最も少ない機種・単価{{ rj.rate }}円/kWh</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>庫内容量</th><th class="r">あたため1回</th><th class="r">オーブン1回</th><th class="r">1か月</th><th>総額1位の機種</th></tr></thead>
+    <tbody>
+    {% for r in rj.rows %}
+    <tr>
+      <td class="name">{% if r.c.ranked %}<a href="{{ rj.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種</span></td>
+      <td class="r" data-l="あたため1回"><b>{{ '%.1f'|format(r.rg) }}円</b><br><span class="note">最少 {{ '%.1f'|format(r.rg_min) }}円</span><br><span class="note">約{{ r.rg_wh|round|int }}Wh</span></td>
+      <td class="r" data-l="オーブン1回">{% if r.ov %}<b>{{ '%.1f'|format(r.ov) }}円</b><br><span class="note">最少 {{ '%.1f'|format(r.ov_min) }}円</span><br><span class="note">オーブンつき{{ r.n_ov }}機種</span>{% else %}—{% endif %}</td>
+      <td class="r" data-l="1か月">{{ r.m|yen }}円<br><span class="note">年{{ (r.m * 12)|yen }}円</span></td>
+      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ rj.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>あたため1回 {{ '%.1f'|format(r.bb.rg) }}円</span>{% if r.bb.ov %}・<span>オーブン1回 {{ '%.1f'|format(r.bb.ov) }}円</span>{% else %}・<span>レンジのみ</span>{% endif %}</span>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<p class="note">あたため1回＝レンジ部の年間消費電力量÷{{ '{:,}'.format(rj.uses) }}回×単価、オーブン1回＝オーブン部の年間消費電力量÷{{ rj.oven }}回×単価、1か月＝年間消費電力量÷12×単価。回数は省エネ法の測定方法の年間加熱回数（冷蔵・冷凍食品、解凍、飲み物、ごはんなど。<a href="{{ rj.src }}" rel="noopener">省エネ型製品情報サイトの電子レンジの解説</a>）で、1回の値は食品の量・メニューの違いをならした平均です。数値は省エネ型製品情報サイト（資源エネルギー庁）の登録データで、温める量・時間で変わります（<a href="about.html">計算方法</a>）。{% if houshiki %}オーブンの有無で比べるなら<a href="{{ root }}{{ houshiki }}#microwave">方式で変わる電気代</a>で。{% endif %}</p>
+{% endblock %}

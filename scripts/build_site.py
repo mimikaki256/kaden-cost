@@ -131,6 +131,13 @@ TERE_SRC = "https://www.cao.go.jp/consumer/iinkai/2021/349/doc/20210805_shiryou1
 # ガスのジャンルを除いた電気のジャンル。照明・電球は登録の W×点灯時間（catalog_csv.annual_kwh_from_watts）なので1時間の電気代も出す
 SUIHAN = "suihanki-denkidai.html"  # 炊飯器の炊飯1回・保温1時間の電気代（炊飯容量別）
 KADEN_MONTH = "kaden-1kagetsu.html"
+# 電子レンジの1回の電気代のページ。省エネ法の測定方法（省エネ型製品情報サイトの「省エネ家電の上手な使い方・選び方 電子レンジ」2025年版の Q&A）：
+# レンジ部の年間消費電力量は、冷蔵食品363・冷凍食品99・解凍55・飲み物205・ごはんなど125gの3メニュー314・115・13回＝年1,164回の加熱から、
+# オーブン部は年31回の加熱から算出。1回の電気代は、年間の値をこの回数で割った平均（加熱係数・食品の重さの違いをならした値）
+RENJI = "denshirenji-denkidai.html"
+RENJI_USES = 1164
+RENJI_OVEN = 31
+RENJI_SRC = "https://seihinjyoho.go.jp/frontguide/pdf/guide_microwave_2025.pdf"
 # 温水洗浄便座の電気代のページ（貯湯式・瞬間式、節電機能を使わない・使う場合。登録データの年間消費電力量の2つの値）
 BENZA = "benza-denkidai.html"
 # 白熱電球からLED電球に替えたときの電気代のページ。白熱電球の消費電力はパナソニックの LED電球カタログ（2026年版）の
@@ -1421,6 +1428,44 @@ def suihan_data(per_genre):
     return None
 
 
+def renji_data(per_genre):
+    """電子レンジの1回の電気代のページ用：載っている機種（価格のない機種も）が KEISAN_MIN 以上の区分ごとに、
+    レンジ部の年間消費電力量÷RENJI_USES（レンジ1回の平均）、オーブンつき（オーブン部が0より大きい）が3機種以上なら
+    オーブン部÷RENJI_OVEN（オーブン1回の平均）の中央値・最少、年間消費電力量の中央値の1か月、価格のある機種が GUIDE_MIN 以上なら総額1位も"""
+    def num(m, k):
+        try:
+            return float(m.get(k) or 0)
+        except (TypeError, ValueError):
+            return 0.0
+    for g, classes in per_genre:
+        if g.id != "microwave":
+            continue
+        rate = energy_of(g)["price"]
+        rows = []
+        for c in classes:
+            ms = [m for m in c["ranked"] + c["unpriced"] if num(m, "range_kwh") > 0]
+            if len(ms) < KEISAN_MIN:
+                continue
+            rg = [num(m, "range_kwh") / RENJI_USES * rate for m in ms]
+            ov = [num(m, "oven_kwh") / RENJI_OVEN * rate for m in ms if num(m, "oven_kwh") > 0]
+            row = {"c": c, "n": len(ms), "rg": statistics.median(rg), "rg_min": min(rg),
+                   "rg_wh": statistics.median(num(m, "range_kwh") for m in ms) / RENJI_USES * 1000,
+                   "ov": statistics.median(ov) if len(ov) >= 3 else None, "ov_min": min(ov) if len(ov) >= 3 else None,
+                   "n_ov": len(ov), "m": statistics.median(m["annual_kwh"] for m in ms) / 12 * rate, "best": None}
+            if len(c["ranked"]) >= GUIDE_MIN and num(c["ranked"][0], "range_kwh") > 0:
+                b = c["ranked"][0]
+                row["best"] = b
+                row["bb"] = {"rg": num(b, "range_kwh") / RENJI_USES * rate,
+                             "ov": num(b, "oven_kwh") / RENJI_OVEN * rate if num(b, "oven_kwh") > 0 else None}
+            rows.append(row)
+        if len(rows) < 2:
+            return None
+        lead = max(rows, key=lambda r: r["n"])
+        return {"g": g, "rows": rows, "rate": rate, "n": sum(r["n"] for r in rows), "lead": lead,
+                "uses": RENJI_USES, "oven": RENJI_OVEN, "src": RENJI_SRC}
+    return None
+
+
 def led_data(per_genre):
     """白熱電球からLED電球に替えたときの電気代のページ用：LED_INC の区分ごとに、白熱電球の年間電気代（W×点灯時間×単価）と、
     載っている機種（価格のない機種も）の年間電気代の中央値・最も少ない機種、その差（1年・1か月）。
@@ -2186,6 +2231,7 @@ def build(genres_dir=None, out=None, only=None):
                 "reizo_month": REIZOUKO_MONTH if any(g.id == "reizouko" for g in genres) else None,
                 "tere": TERE if any(g.id == "tv" for g in genres) else None,
                 "suihan": SUIHAN if any(g.id == "rice" for g in genres) else None,
+                "renji": RENJI if any(g.id == "microwave" for g in genres) else None,
                 "benza": BENZA if any(g.id == "toilet" for g in genres) else None,
                 "kaden_month": KADEN_MONTH if genres else None,
                 "led": LED if any(g.id == "bulb" for g in genres) else None,
@@ -2886,6 +2932,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[SUIHAN] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["suihan"] = None
+    # 電子レンジの1回の電気代
+    rj = renji_data(per_genre)
+    if rj:
+        write(RENJI, "renji.html", root="", rj=rj,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("電子レンジの電気代", RENJI)])])
+        urls.append(RENJI)
+        lastmod[RENJI] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["renji"] = None
     # 温水洗浄便座の電気代（貯湯式・瞬間式、節電機能）
     bz = benza_data(per_genre)
     if bz:
