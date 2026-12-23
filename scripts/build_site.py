@@ -221,6 +221,9 @@ REITOU_MIN = 5
 KAITASHI = "reitouko-kaitashi.html"
 KAITASHI_SLACK = 50
 SHIN = "shin-kishu.html"  # 新しく掲載された機種の総額の順位
+# 電気料金単価の計算のページ（static/tanka.js）：明細の請求額・基本料金・使用量から単価を出し、ほかのページと同じキーに保存する。
+# 表は、ジャンルごとに価格のある機種が最も多い区分（上限のない区分は使わない）の総額1位の年間電気代（ガス代）を、初期値とこの単価で
+TANKA = "denki-tanka.html"
 SHIN_DAYS = 183  # ビルドの日からこの日数以内に省エネ型製品情報サイトに掲載された機種を「新しい機種」とする
 SHIN_N = 5  # 区分ごとに載せる新しい機種の数（総額の安い順）
 DORAMU_BANDS = (("7kg以下", 0, 7, "v7"), ("7.5〜9kg", 7.5, 9, "v9"), ("10kg以上", 10, 999, "v10"))
@@ -2385,6 +2388,35 @@ def keisan_data(per_genre):
             "js": json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
 
 
+def tanka_data(per_genre):
+    """電気料金単価の計算のページ用：ジャンルごとに、価格のある機種が最も多い区分（上限のある区分を優先）の総額1位の
+    年間の電力量（ガスは m³）。電気（e）とガス（g）に分ける"""
+    out = {"e": [], "g": []}
+    for g, classes in per_genre:
+        cs = [c for c in classes if c["ranked"]]
+        if not cs:
+            continue
+        capped = [c for c in cs if c.get("max", 0) < 9999 and "以上" not in c["label"]] or cs
+        c = max(capped, key=lambda c: len(c["ranked"]))
+        b = c["ranked"][0]
+        if not b.get("annual_kwh"):
+            continue
+        en = energy_of(g)
+        out["g" if en["gas"] else "e"].append({
+            "gid": g.id, "n": g["name"], "c": c["label"] + (f"（{c['fit']}）" if c.get("fit") else ""),
+            "cu": f"{g.id}/class/{c['id']}.html", "mk": b["maker"], "md": b["model"], "slug": b["slug"],
+            "k": b["annual_kwh"], "y": g["default_years"], "u": en["unit"], "p0": en["price"],
+            "usage": bool(g.get("usage"))})
+    if len(out["e"]) < 2:
+        return None
+    js = {k: [{"k": r["k"], "y": r["y"]} for r in v] for k, v in out.items()}
+    js["p0e"] = out["e"][0]["p0"]
+    if out["g"]:
+        js["p0g"] = out["g"][0]["p0"]
+    return {**out, "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")),
+            "gas": out["g"][0] if out["g"] else None}
+
+
 def set_data(per_genre, pairs):
     """一人暮らしの家電4点のページ（static/kaden_set.js）用：ジャンルごとの全区分の、単価・年数・回数を変えても
     総額1位・本体最安になりうる機種（本体価格・電力量・水量のどれかで勝る機種）だけ。初期値で計算した総額1位・本体最安も付ける"""
@@ -2995,6 +3027,7 @@ def build(genres_dir=None, out=None, only=None):
                 "kaitashi": KAITASHI if {"reizouko", "freezer"} <= {g.id for g in genres} else None,
                 "kijun": KIJUN if any(g.id in KIJUN_YEAR for g in genres) else None,
                 "shin": SHIN if genres else None,
+                "tanka": TANKA if genres else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
@@ -3892,6 +3925,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[SHIN] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["shin"] = None
+    # 電気料金単価の計算（電気のジャンルが2つ以上あるときだけ）
+    tk = tanka_data(per_genre)
+    if tk:
+        write(TANKA, "tanka.html", root="", tk=tk, rate=DEFAULT_RATE,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("電気料金単価の計算", TANKA)])])
+        urls.append(TANKA)
+        lastmod[TANKA] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["tanka"] = None
     kj = kijun_data(per_genre)
     if kj:
         write(KIJUN, "kijun.html", root="", kj=kj,

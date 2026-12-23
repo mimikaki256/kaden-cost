@@ -950,6 +950,11 @@ table.rank td.name .nmp { display: none; }
 .dkcalc .formula .term { white-space: normal; }
 .dkcalc table.dkres { max-width: 520px; }
 .dkcalc #dk-pos { margin: 12px 0 4px; }
+/* 電気料金単価の計算のページ（tanka.html） */
+.dkcalc.tanka .formula input { width: 5.4em; }
+.dkcalc.tanka .formula .cap.tk-act { padding-bottom: 12px; font-size: 13px; color: var(--ink2); }
+.dkcalc.tanka .tk-save { font: inherit; font-weight: 700; padding: 7px 14px; margin-right: 8px; border: 0; border-radius: 999px; background: var(--brand); color: #fff; cursor: pointer; }
+.dkcalc.tanka .tk-save:disabled { background: var(--line2); color: var(--muted); cursor: default; }
 /* ランキング・人気の表の値下がりの印（_rows.html の pdn。本体の価格の下、スマホは機種名の下の「本体 ○円」の下） */
 table.rank td small.pdn { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--down); white-space: nowrap; }
 table.rank td small.pdn.lo { color: var(--brand); }

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% set gs = tk.gas %}
+{% block title %}電気料金単価の計算｜明細の電気代と使用量（kWh）から1kWhあたりの単価を出して家電の電気代を計算し直す｜{{ site.site_name }}{% endblock %}
+{% block description %}検針票・明細の請求額と使用量（kWh）を入れると、1kWhあたりの電気料金単価を計算します。その単価で{{ tk.e|map(attribute='n')|join('・') }}の総額1位の年間電気代を計算し直し、このサイトのランキングもその単価で並べ替えられます{% if gs %}（ガス代の単価も）{% endif %}。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 電気料金単価の計算</p>
+<section class="lead">
+  <h1>電気料金単価を明細から計算する</h1>
+  <p>明細の金額と使用量を入れると、1kWhあたりの単価がわかります。「この単価で計算する」を押すと、ほかのページのランキングと電気代もこの単価で計算します（このブラウザの中だけに保存）。</p>
+</section>
+
+<section class="dkcalc tanka" id="denki">
+  <h2>電気代の単価</h2>
+  <div class="formula">
+    <form class="eq" onsubmit="return false">
+      (<label class="term"><input type="number" id="tk-bill" min="0" max="1000000" step="1" inputmode="numeric" placeholder="8500" aria-label="電気代の請求額"> 円</label><span class="op">−</span>
+      <label class="term">基本料金 <input type="number" id="tk-base" value="0" min="0" max="100000" step="1" inputmode="numeric" aria-label="基本料金"> 円</label>)<span class="op">÷</span>
+      <label class="term"><input type="number" id="tk-kwh" min="0" max="100000" step="0.1" inputmode="decimal" placeholder="260" aria-label="使用量"> kWh</label><span class="op">＝</span>
+      <span class="res" id="tk-rate">― 円/kWh</span>
+    </form>
+    <p class="cap tk-act"><button type="button" class="tk-save" id="tk-save" disabled>この単価で計算する</button> <span id="tk-cmp">初期値は{{ rate }}円/kWh（家電公取協の目安単価）</span></p>
+    <p class="saved" id="tk-saved" hidden>ほかのページは <b></b> 円/kWh で計算しています。<button type="button" class="tk-reset" data-k="kc:rate">初期値に戻す</button></p>
+  </div>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>家電・大きさ</th><th class="r">{{ rate }}円/kWhのとき</th><th class="r">この単価なら</th><th class="r">使う年数の差</th></tr></thead>
+    <tbody>
+    {% for r in tk.e %}{% set y0 = r.k * rate %}
+    <tr data-i="{{ loop.index0 }}">
+      <td class="name"><a href="{{ r.cu }}"><b>{{ r.n }}</b> {{ r.c }}</a><br><span class="note">総額1位 <a href="{{ r.gid }}/models/{{ r.slug }}.html"><span class="mk">{{ r.mk }}</span> {{ r.md }}</a>・{{ '{:,}'.format(r.k|round(1)) if r.k < 100 else '{:,}'.format(r.k|round|int) }}kWh/年{% if r.usage %}（回数は初期値）{% endif %}</span></td>
+      <td class="r" data-l="{{ rate }}円/kWhのとき"><b>年{{ y0|yen }}円</b><br><span class="note">月{{ (y0 / 12)|yen }}円</span></td>
+      <td class="r tk-y" data-l="この単価なら">―</td>
+      <td class="r tk-d" data-l="使う年数の差">―<br><span class="note">{{ r.y }}年分</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">単価＝（請求額−基本料金）÷使用量。燃料費調整額・再エネ賦課金も使用量で決まるので含めたままです。基本料金は使った量で変わらないため、家電どうしの比べ方には除いた値が近くなります（わからなければ0のまま）。</p>
+</section>
+
+{% if gs %}
+<section class="dkcalc tanka" id="gas">
+  <h2>ガス代の単価</h2>
+  <div class="formula">
+    <form class="eq" onsubmit="return false">
+      (<label class="term"><input type="number" id="tg-bill" min="0" max="1000000" step="1" inputmode="numeric" placeholder="6000" aria-label="ガス代の請求額"> 円</label><span class="op">−</span>
+      <label class="term">基本料金 <input type="number" id="tg-base" value="0" min="0" max="100000" step="1" inputmode="numeric" aria-label="ガスの基本料金"> 円</label>)<span class="op">÷</span>
+      <label class="term"><input type="number" id="tg-m3" min="0" max="10000" step="0.1" inputmode="decimal" placeholder="25" aria-label="ガスの使用量"> {{ gs.u }}</label><span class="op">＝</span>
+      <span class="res" id="tg-rate">― 円/{{ gs.u }}</span>
+    </form>
+    <p class="cap tk-act"><button type="button" class="tk-save" id="tg-save" disabled>この単価で計算する</button> <span id="tg-cmp">初期値は{{ gs.p0 }}円/{{ gs.u }}（都市ガス）</span></p>
+    <p class="saved" id="tg-saved" hidden>ほかのページは <b></b> 円/{{ gs.u }} で計算しています。<button type="button" class="tk-reset" data-k="kc:gas">初期値に戻す</button></p>
+  </div>
+  {% set y0 = gs.k * gs.p0 %}
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>家電・大きさ</th><th class="r">{{ gs.p0 }}円のとき</th><th class="r">この単価なら</th><th class="r">使う年数の差</th></tr></thead>
+    <tbody>
+    <tr data-i="0">
+      <td class="name"><a href="{{ gs.cu }}"><b>{{ gs.n }}</b> {{ gs.c }}</a><br><span class="note">総額1位 <a href="{{ gs.gid }}/models/{{ gs.slug }}.html"><span class="mk">{{ gs.mk }}</span> {{ gs.md }}</a>・{{ gs.k }}{{ gs.u }}/年</span></td>
+      <td class="r" data-l="{{ gs.p0 }}円のとき"><b>年{{ y0|yen }}円</b><br><span class="note">月{{ (y0 / 12)|yen }}円</span></td>
+      <td class="r tk-y" data-l="この単価なら">―</td>
+      <td class="r tk-d" data-l="使う年数の差">―<br><span class="note">{{ gs.y }}年分</span></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">LPガス（プロパン）は単価が都市ガスより高いことが多いので、明細の値で計算してください。年間ガス消費量は都市ガス（13A）で測った登録値です{% if gasu %}（<a href="{{ root }}{{ gasu }}">ガスコンロのガス代</a>）{% endif %}。</p>
+</section>
+{% endif %}
+<p class="note">総額1位は、ジャンルごとに価格のある機種が最も多い大きさの、初期値の単価・使用年数で計算した1位です（{{ updated }}時点）。年間消費電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データかメーカー公式の値（<a href="about.html">計算方法</a>）。{% if keisan %}W・kWhからの計算は<a href="{{ root }}{{ keisan }}">電気代の計算</a>で。{% endif %}</p>
+{% endblock %}
+{% block scripts %}
+<script>window.TANKA = {{ tk.js|safe }};</script>
+<script src="{{ root }}static/tanka.js?v={{ asset_v }}"></script>
+{% endblock %}
