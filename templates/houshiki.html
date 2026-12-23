@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}直冷式と間冷式、デシカントとコンプレッサーの電気代くらべ｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ names }}の電気代を、冷却方式（直冷式・間冷式）・除湿方式（コンプレッサー・デシカント・ハイブリッド）の別に、大きさの区分ごとの中央値で比べます（{{ hs|sum(attribute='n') }}機種、省エネ型製品情報サイトの登録データ・メーカー公式）。本体価格の中央値と方式ごとの総額1位も（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 方式で変わる電気代</p>
+<section class="lead">
+  <h1>方式で電気代はいくら違う？</h1>
+  <p>同じ大きさの区分の中で、方式ごとに年間の電気代の中央値を比べました。{% for x in hs if x.top.high.diff > 0 %}{% set t = x.top %}{{ t.c.label }}の{{ x.g.name }}は{{ t.low.label }}が{{ t.high.label }}より<strong>年約{{ t.high.diff|yen }}円安い</strong>{% if not loop.last %}、{% endif %}{% endfor %}（中央値）。</p>
+</section>
+
+{% for x in hs %}
+<section class="yosan saizu rzmonth benza" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}の{{ x.name }}</a><span class="count">中央値・単価{{ x.rate }}円/kWh</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>{{ x.g.class_name }}・{{ x.name }}</th><th class="r">電気代</th><th class="r">いちばん安い方式との差</th><th class="r">本体価格</th><th>方式の中の総額1位</th></tr></thead>
+    {% for grp in x.groups %}
+    <tbody>
+    {% for r in grp.rows %}
+    <tr>
+      <td class="name">{% if grp.c.ranked %}<a href="{{ x.g.id }}/class/{{ grp.c.id }}.html"><b>{{ grp.c.label }}</b></a>{% else %}<b>{{ grp.c.label }}</b>{% endif %}・<b>{{ r.label }}</b> <span class="note">{{ r.n }}機種</span></td>
+      <td class="r" data-l="電気代"><b>月{{ (r.y / 12)|yen }}円</b><br><span class="note">年{{ r.y|yen }}円</span>{% if r.u is not none %}<br><span class="note">1回 {{ '%.1f'|format(r.u) }}円</span>{% else %}<br><span class="note">{{ r.kwh|round|int }}kWh/年</span>{% endif %}<br><span class="note">最少 年{{ r.ly|yen }}円</span></td>
+      <td class="r" data-l="いちばん安い方式との差">{% if r.diff > 0 %}<b>年{{ r.diff|yen }}円高い</b><br><span class="note">{{ x.years }}年で{{ (r.diff * x.years)|yen }}円</span>{% else %}<b>いちばん安い</b>{% endif %}</td>
+      <td class="r" data-l="本体価格">{% if r.price %}{{ r.price|yen }}円<br><span class="note">中央値</span><br><span class="note">{{ r.np }}機種</span>{% else %}—{% if r.np %}<br><span class="note">価格のある機種{{ r.np }}</span>{% endif %}{% endif %}</td>
+      <td class="ebest" data-l="方式の中の総額1位">{% if r.best %}<a href="{{ x.g.id }}/models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.maker }}</span> {{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.best.latest.price|yen }}円</span>・<span>電気代 年{{ r.best.annual_cost|yen }}円</span>・<span>{{ x.years }}年総額 {{ r.best.total|yen }}円</span>・<span>区分の{{ r.rank }}位</span></span>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">電気代＝年間消費電力量×単価の、方式ごとの中央値（価格のない機種も含む。方式ごとに{{ hs[0].min }}機種以上の区分だけ）。方式は省エネ型製品情報サイト（資源エネルギー庁）の登録データ{% for x in hs if x.uses %}、{{ x.g.name }}はメーカー公式の製品ページ（1回の電力量×年{{ x.uses }}回）{% endfor %}によるもので、使い方で変わります（<a href="about.html">計算方法</a>）。本体価格は価格のある機種の本体最安値の中央値、総額は本体＋電気代の初期値の年数分。方式で絞り込んだランキングは各区分のページで。</p>
+{% endblock %}

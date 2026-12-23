@@ -134,6 +134,11 @@ BENZA = "benza-denkidai.html"
 # 年間電気代比較の値：E26 は JIS規格 一般照明用電球 40形36W・60形54W・100形90W、E17 は同社ミニクリプトン電球60形54W
 # （どれも年2,000時間・31円/kWh で、同じ計算＝54W は約3,348円・90W は約5,580円）。確かめられない区分（E17 40形・40W形未満）は載せない
 LED = "led-denkidai.html"
+# 方式で変わる電気代のページ：genre.json の filters のうち方式を表すもの（ジャンル id, filters の key）。
+# 区分ごとに、方式ごとの機種が HOUSHIKI_MIN 以上あり、2方式以上そろう区分だけ載せる
+HOUSHIKI = "houshiki-denkidai.html"
+HOUSHIKI_FIELDS = (("freezer", "cooling"), ("reizouko", "cooling"), ("dehumidifier", "method"))
+HOUSHIKI_MIN = 3
 LED_INC = {"e26-40": (36, "JIS規格 一般照明用電球 40形"), "e26-60": (54, "JIS規格 一般照明用電球 60形"),
            "e26-100": (90, "JIS規格 一般照明用電球 100形"), "e17-60": (54, "ミニクリプトン電球 60形")}
 LED_SRC = "https://panasonic.jp/content/dam/panasonic/jp/ja/catalog/pdf/ledlamp.pdf"
@@ -1495,6 +1500,54 @@ def benza_data(per_genre):
     return None
 
 
+def houshiki_data(per_genre):
+    """方式で変わる電気代のページ用：HOUSHIKI_FIELDS のジャンルの区分ごとに、方式（冷却方式・除湿方式など）ごとの
+    載っている機種（価格のない機種も）の年間の費用の中央値・最も少ない機種、価格のある機種の本体最安値の中央値、
+    方式の中の総額1位（区分の中の順位も）。同じ区分で最も安い方式との電気代の差"""
+    fields = dict(HOUSHIKI_FIELDS)
+    out = []
+    for g, classes in per_genre:
+        key = fields.get(g.id)
+        if not key:
+            continue
+        flt = next((f for f in g.get("filters") or [] if f["key"] == key), None)
+        if not flt:
+            continue
+        rate = energy_of(g)["price"]
+        uses = (g.get("usage") or {}).get("default_uses")
+        groups = []
+        for c in classes:
+            rows = []
+            for v, label in flt["options"].items():
+                ms = [m for m in c["ranked"] + c["unpriced"] if m.get(key) == v and m.get("annual_kwh")]
+                if len(ms) < HOUSHIKI_MIN:
+                    continue
+                kwh = statistics.median(float(m["annual_kwh"]) for m in ms)
+                lo = min(ms, key=lambda m: float(m["annual_kwh"]))
+                pr = [m for m in c["ranked"] if m.get(key) == v]
+                ps = [m["latest"]["price"] for m in pr]
+                row = {"v": v, "label": label, "n": len(ms), "kwh": kwh, "y": kwh * rate,
+                       "lo": lo, "ly": float(lo["annual_kwh"]) * rate,
+                       "u": kwh * rate / uses if uses else None,
+                       "price": statistics.median(ps) if len(ps) >= HOUSHIKI_MIN else None, "np": len(ps),
+                       "best": pr[0] if pr else None,
+                       "rank": c["ranked"].index(pr[0]) + 1 if pr else None}
+                rows.append(row)
+            if len(rows) < 2:
+                continue
+            low = min(rows, key=lambda r: r["y"])
+            for r in rows:
+                r["diff"] = r["y"] - low["y"]
+            groups.append({"c": c, "rows": rows, "low": low, "high": max(rows, key=lambda r: r["y"])})
+        if groups:
+            # 最初の1行には、2方式の機種が最も多い区分を使う
+            top = max(groups, key=lambda x: sum(r["n"] for r in x["rows"]))
+            out.append({"g": g, "groups": groups, "rate": rate, "uses": uses, "years": g["default_years"],
+                        "name": flt["all"].replace("全", ""), "top": top, "min": HOUSHIKI_MIN,
+                        "n": sum(r["n"] for x in groups for r in x["rows"])})
+    return out
+
+
 def kaden_month_data(per_genre):
     """ほかの家電の1か月の費用のページ用：ジャンルごとに、載っている機種（価格のない機種も）が KEISAN_MIN 以上の区分の
     年間の費用の中央値・最も少ない機種の1か月（÷12）・1日（÷365）・1年。照明・電球は1時間（÷点灯時間）、
@@ -2076,6 +2129,7 @@ def build(genres_dir=None, out=None, only=None):
                 "benza": BENZA if any(g.id == "toilet" for g in genres) else None,
                 "kaden_month": KADEN_MONTH if genres else None,
                 "led": LED if any(g.id == "bulb" for g in genres) else None,
+                "houshiki": HOUSHIKI if any(g.id in dict(HOUSHIKI_FIELDS) for g in genres) else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
@@ -2745,6 +2799,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[LED] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["led"] = None
+    # 方式で変わる電気代（冷却方式・除湿方式）
+    hs = houshiki_data(per_genre)
+    if hs:
+        write(HOUSHIKI, "houshiki.html", root="", hs=hs, names="・".join(x["g"]["name"] for x in hs),
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("方式で変わる電気代", HOUSHIKI)])])
+        urls.append(HOUSHIKI)
+        lastmod[HOUSHIKI] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["houshiki"] = None
     # ほかの家電の1か月の電気代
     km = kaden_month_data(per_genre)
     if km:
