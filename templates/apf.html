@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% set a0 = ap[0] %}{% set t0 = a0.top %}
+{% block title %}APFで電気代はいくら違う？ エアコンのAPF別・エコキュートの効率別の電気代｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ ap|map(attribute='g.name')|join('・') }}の電気代を、APF・年間給湯保温効率の帯ごとに区分の中央値で比べます（{{ ap|sum(attribute='n') }}機種）。{{ t0.c.label }}の{{ a0.g.name }}は{{ a0.name.split('（')[0] }} {{ a0.hi_band.label }}が{{ a0.lo_band.label }}より年約{{ (a0.lo_band.y - a0.hi_band.y)|yen }}円安い（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › APFで変わる電気代</p>
+<section class="lead">
+  <h1>APFで電気代はいくら違う？</h1>
+  <p>{{ t0.c.label }}の{{ a0.g.name }}なら、APF {{ a0.hi_band.label }}の機種は{{ a0.lo_band.label }}より<strong>電気代が年約{{ (a0.lo_band.y - a0.hi_band.y)|yen }}円安い</strong>{% if a0.hi_band.price and a0.lo_band.price %}一方、本体は約{{ (a0.hi_band.price - a0.lo_band.price)|yen }}円高い{% endif %}（中央値）。</p>
+  <p class="ecojump">{% for x in ap %}<a href="#{{ x.g.id }}">{{ x.g.name }}<small>{{ x.name }}</small></a>{% endfor %}</p>
+</section>
+
+{% for x in ap %}
+<section class="yosan saizu rzmonth benza" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}の{{ x.name }}</a><span class="count">中央値・単価{{ x.rate }}円/kWh</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>{{ x.g.class_name }}・効率</th><th class="r">電気代</th><th class="r">効率の低い帯との差</th><th class="r">本体価格</th><th>帯の中の総額1位</th></tr></thead>
+    {% for grp in x.groups %}
+    <tbody>
+    {% for r in grp.rows %}
+    <tr>
+      <td class="name">{% if grp.c.ranked %}<a href="{{ x.g.id }}/class/{{ grp.c.id }}.html"><b>{{ grp.c.label }}</b></a>{% else %}<b>{{ grp.c.label }}</b>{% endif %}・<b>{{ r.label }}</b> <span class="note">{{ r.n }}機種</span></td>
+      <td class="r" data-l="電気代"><b>月{{ (r.y / 12)|yen }}円</b><br><span class="note">年{{ r.y|yen }}円</span><br><span class="note">{{ r.kwh|round|int }}kWh/年</span></td>
+      <td class="r" data-l="効率の低い帯との差">{% if r.save > 0 %}<b>年{{ r.save|yen }}円安い</b><br><span class="note">{{ x.years }}年で{{ (r.save * x.years)|yen }}円</span>{% elif r is sameas grp.high %}<b>基準</b><br><span class="note">電気代が最も高い帯</span>{% else %}<b>年{{ (-r.save)|yen }}円高い</b>{% endif %}</td>
+      <td class="r" data-l="本体価格">{% if r.price %}{{ r.price|yen }}円<br><span class="note">中央値・{{ r.np }}機種</span>{% if r.dp is not none and r.save > 0 %}<br><span class="note">{% if r.dp <= 0 %}本体も安い{% elif r.pay >= far %}差額は{{ far }}年以上{% else %}差額は約{{ '%.1f'|format(r.pay) }}年で{% endif %}</span>{% endif %}{% else %}—{% if r.np %}<br><span class="note">価格のある機種{{ r.np }}</span>{% endif %}{% endif %}</td>
+      <td class="ebest" data-l="帯の中の総額1位">{% if r.best %}<a href="{{ x.g.id }}/models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.maker }}</span> {{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.best.latest.price|yen }}円</span>・<span>電気代 年{{ r.best.annual_cost|yen }}円</span>・<span>{{ x.years }}年総額 {{ r.best.total|yen }}円</span>・<span>区分の{{ r.rank }}位</span></span>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">APF（通年エネルギー消費効率）は1年間の冷房・暖房の能力の合計を期間消費電力量で割った値、年間給湯保温効率はお湯をわかして保温した熱量を消費電力量で割った値で、どちらも大きいほど電気代が安くなります。値・電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（JISの条件）で、帯ごとに{{ ap[0].min }}機種以上の区分だけ載せています。上限のない区分（〜以上）は大きさの違う機種が混ざるので載せません（<a href="about.html">計算方法</a>）。本体価格は価格のある機種の本体最安値の中央値、「差額は約○年で」は電気代が最も高い帯との本体の差を電気代の差で取り戻す年数です。{% if ap|selectattr('g.id', 'equalto', 'ecocute')|list %}エコキュートは夜間の割安な単価の契約なら、それに合わせて下がります。{% endif %}{% if houshiki %}冷却方式・液晶と有機ELなどの違いは<a href="{{ root }}{{ houshiki }}">方式で変わる電気代</a>、{% endif %}{% if hoshi %}省エネの星の数で比べるなら<a href="{{ root }}{{ hoshi }}">省エネの星と総額</a>へ。{% endif %}</p>
+{% endblock %}

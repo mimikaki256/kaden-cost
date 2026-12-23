@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_features.html" import features with context %}
 {% block title %}家電の電気代の解説・計算ツール一覧｜{{ site.site_name }}{% endblock %}
-{% block description %}W・kWh・元が取れる年数・買い替え・家じゅう・一人暮らし〜4人家族の電気代の計算と、本体価格と電気代の関係・使用年数・電気代が安い機種・予算別の総額1位・本体価格の相場・型落ちと新しい機種・省エネの星と総額・サイズと総額・人気の機種・値下がり・価格の動き・電気代ランキングなどの解説。公的データと毎日の最安値から{% endblock %}
+{% block description %}W・kWh・元が取れる年数・買い替え・家じゅう・一人暮らし〜4人家族の電気代の計算と、本体価格と電気代の関係・使用年数・電気代が安い機種・予算別の総額1位・本体価格の相場・型落ちと新しい機種・省エネの星と総額・APF・サイズと総額・人気の機種・値下がり・価格の動き・電気代ランキングなどの解説。公的データと毎日の最安値から{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 解説・計算ツール</p>
 <section class="lead">
@@ -14,6 +14,6 @@
 </section>
 <section class="tools">
   <h2>データで見る</h2>
-  {{ features(["reversal", "scatter", "nensu", "nenbetsu", "eco", "yosan", "souba", "haba", "kataochi", "hoshi", "saizu", "ninki", "nesagari", "ugoki", "reibou", "eakon", "reizo_month", "tere", "suihan", "renji", "benza", "gasu", "led", "houshiki", "kinou", "kaden_month", "ikkai", "doramu", "cost_ranking"]) }}
+  {{ features(["reversal", "scatter", "nensu", "nenbetsu", "eco", "yosan", "souba", "haba", "kataochi", "hoshi", "saizu", "ninki", "nesagari", "ugoki", "reibou", "eakon", "reizo_month", "tere", "suihan", "renji", "benza", "gasu", "led", "houshiki", "kinou", "apf", "kaden_month", "ikkai", "doramu", "cost_ranking"]) }}
 </section>
 {% endblock %}

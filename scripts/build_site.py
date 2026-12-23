@@ -186,6 +186,11 @@ IKKAI_MIN = 3
 # ドラム式と縦型の洗濯機のページ：縦型の区分と同じ容量の幅（定格洗濯容量 kg。縦型の区分 id）で、ドラム式の機種も分けて比べる。
 # 方式ごとに HOUSHIKI_MIN 機種以上ある幅だけ。乾燥は genre.json の filters の dry_method の表示名（ヒートポンプ・ヒートポンプなし）で
 DORAMU = "doramu-tategata.html"
+# 効率（APF）で変わる電気代のページ：（ジャンル id, models.csv の列, 名前, 帯の区切り（小数1桁の値で、この値以上を次の帯に））。
+# 区分ごとに、帯ごとの機種が HOUSHIKI_MIN 以上で2帯以上そろう区分だけ（method_groups）
+APF = "apf-denkidai.html"
+APF_FIELDS = (("aircon", "apf", "APF（通年エネルギー消費効率）", (5.0, 5.5, 6.0, 6.5, 7.0)),
+              ("ecocute", "efficiency", "年間給湯保温効率", (3.0, 3.3, 3.6, 3.9)))
 DORAMU_BANDS = (("7kg以下", 0, 7, "v7"), ("7.5〜9kg", 7.5, 9, "v9"), ("10kg以上", 10, 999, "v10"))
 KEISAN_MIN = 10  # 載っている機種がこれ以上の区分だけ選べるようにする
 # 本体価格の動きのページ：表示している最安値（店が替わったものも含む）を、UGOKI_DAYS 日前ごろ（UGOKI_DAYS〜2倍の日数前の最後の記録）と比べる。
@@ -1709,6 +1714,47 @@ def kinou_data(per_genre):
     return out
 
 
+def apf_bands(cuts):
+    """APF_FIELDS の区切りから帯の名前（低い順）と、値→帯の名前の関数。値は小数1桁に丸めて分ける"""
+    names = [f"{cuts[0]:.1f}未満"] + [f"{a:.1f}〜{b - 0.1:.1f}" for a, b in zip(cuts, cuts[1:])] + [f"{cuts[-1]:.1f}以上"]
+
+    def band(v):
+        try:
+            t = round(float(v) * 10)
+        except (TypeError, ValueError):
+            return None
+        return names[sum(1 for c in cuts if t >= round(c * 10))]
+    return names, band
+
+
+def apf_data(per_genre):
+    """効率（APF）で変わる電気代のページ用：APF_FIELDS のジャンルごとに、効率の帯で method_groups。
+    帯ごとに、電気代が最も高い帯（ふつうは効率が最も低い帯）との電気代の差と、本体の中央値の差を取り戻す年数"""
+    by = dict((g.id, (g, classes)) for g, classes in per_genre)
+    out = []
+    for gid, col, name, cuts in APF_FIELDS:
+        if gid not in by:
+            continue
+        g, classes = by[gid]
+        names, band = apf_bands(cuts)
+        # 上限のない区分（6.3kW以上など）は大きさの違う機種が混ざり、効率の差より大きさの差が出るので使わない
+        classes = [c for c in classes if "以上" not in c["label"].split("（")[0]]
+        x = method_groups(g, classes, lambda m, col=col, band=band: band(m.get(col)), names)
+        if not x:
+            continue
+        for grp in x["groups"]:
+            hi = grp["high"]
+            for r in grp["rows"]:
+                r["save"] = hi["y"] - r["y"]
+                r["dp"] = r["price"] - hi["price"] if r["price"] and hi["price"] else None
+                r["pay"] = r["dp"] / r["save"] if r["dp"] and r["dp"] > 0 and r["save"] > 0 else None
+        # 最初の1行：機種の最も多い区分の、効率が最も高い帯と最も低い帯
+        t = x["top"]
+        x.update(name=name, col=col, lo_band=t["rows"][0], hi_band=t["rows"][-1])
+        out.append(x)
+    return out
+
+
 def doramu_data(per_genre):
     """ドラム式と縦型の洗濯機のページ用：DORAMU_BANDS の容量の幅ごとに、縦型・ドラム式それぞれの載っている機種（価格のない機種も）の
     1回の電気代・水道代（初期値の単価）の中央値、年間（初期値の回数）、乾燥まで使う1回の電気代の中央値（公表のある機種）、
@@ -2497,6 +2543,7 @@ def build(genres_dir=None, out=None, only=None):
                 "kinou": KINOU if any(g.id in {f[0] for f in KINOU_FIELDS} for g in genres) else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
                 "doramu": DORAMU if any(g.id == "washer" for g in genres) else None,
+                "apf": APF if any(g.id in {f[0] for f in APF_FIELDS} for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
@@ -3314,6 +3361,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[DORAMU] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["doramu"] = None
+    # 効率（APF）で変わる電気代（エアコンの APF・エコキュートの年間給湯保温効率）
+    ap = apf_data(per_genre)
+    if ap:
+        write(APF, "apf.html", root="", ap=ap, far=ECO_FAR,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("APFで変わる電気代", APF)])])
+        urls.append(APF)
+        lastmod[APF] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["apf"] = None
     # 元が取れる年数の計算（選べる電気のジャンルが2つ以上あるときだけ）
     mt = moto_data(per_genre, DEFAULT_RATE)
     if mt:
