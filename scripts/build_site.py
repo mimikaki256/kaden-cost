@@ -108,6 +108,10 @@ KEISAN = "denkidai-keisan.html"
 # エアコンの冷房と暖房の電気代のページ（期間消費電力量の内訳 cool_kwh・heat_kwh から）。区分ごとの中央値と、
 # 冷房だけに使うとき（本体最安値＋冷房の電気代×使用年数）の総額1位
 REIBOU = "reibou-danbou.html"
+# 1回あたりの電気代・水道代のページ（回数で決まるジャンル＝genre.json の usage。洗濯機・食洗機・衣類乾燥除湿機）。
+# 載っている機種（価格のない機種も）が IKKAI_MIN 以上の区分ごとに、1回の電気代・水道代の最小・中央値・最大と、総額1位の1回の費用
+IKKAI = "ikkai-denkidai.html"
+IKKAI_MIN = 3
 KEISAN_MIN = 10  # 載っている機種がこれ以上の区分だけ選べるようにする
 # 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
@@ -1125,6 +1129,54 @@ def reibou_data(per_genre):
     return None
 
 
+def ikkai_data(per_genre):
+    """1回あたりの電気代・水道代のページ用（単価は初期値）。ジャンルごとに区分の行。洗濯機は洗濯乾燥1回の電気代（公表のある機種）も"""
+    out = []
+    for g, classes in per_genre:
+        usage = g.get("usage")
+        if not usage:
+            continue
+        rate = energy_of(g)["price"]
+        wrate = usage.get("default_water_yen_per_m3", 0) if usage.get("water_field") else 0
+        df = usage.get("dry_field")
+
+        def dry(m):
+            v = m.get(df) if df else None
+            try:
+                return float(v) if v not in (None, "") else None
+            except ValueError:
+                return None
+
+        def one(m):
+            e = m["kwh_per_use"] * rate
+            w = (m["water_per_use"] or 0) / 1000 * wrate
+            return e, w
+        rows = []
+        for c in classes:
+            ms = [m for m in c["ranked"] + c["unpriced"] if m.get("kwh_per_use")]
+            if len(ms) < IKKAI_MIN:
+                continue
+            es = sorted(one(m)[0] for m in ms)
+            ws = sorted(one(m)[1] for m in ms if m["water_per_use"] is not None)
+            ts = sorted(sum(one(m)) for m in ms)
+            ds = sorted(dry(m) * rate for m in ms if dry(m))
+            mins = [int(m["minutes"]) for m in ms if str(m.get("minutes") or "").isdigit()]
+            row = {"c": c, "n": len(ms), "e": statistics.median(es), "emin": es[0], "emax": es[-1],
+                   "w": statistics.median(ws) if ws else None, "t": statistics.median(ts), "tmin": ts[0], "tmax": ts[-1],
+                   "d": statistics.median(ds) if len(ds) >= IKKAI_MIN else None, "nd": len(ds),
+                   "min": statistics.median(mins) if mins else None, "best": None}
+            if len(c["ranked"]) >= GUIDE_MIN:
+                b = c["ranked"][0]
+                row["best"] = b
+                row["be"], row["bw"] = one(b)
+                row["bd"] = dry(b) * rate if dry(b) else None
+            rows.append(row)
+        if rows:
+            out.append({"g": g, "rows": rows, "rate": rate, "wrate": wrate, "water": bool(wrate),
+                        "dry": any(r["d"] for r in rows), "uses": usage["default_uses"]})
+    return out
+
+
 def _quantile(xs, p):
     """並べ替え済みの xs の p（0〜1）の分位点（直線で補う。static/denkidai_calc.js がこの21点から何%かを出す）"""
     i = p * (len(xs) - 1)
@@ -1507,6 +1559,7 @@ def build(genres_dir=None, out=None, only=None):
                 "nenbetsu": NENBETSU if genres else None,
                 "keisan": KEISAN if genres else None,
                 "reibou": REIBOU if any(g.id == "aircon" for g in genres) else None,
+                "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
                    for sp in SET_PAGES},
                 "tools": TOOLS,
@@ -2020,6 +2073,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[REIBOU] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["reibou"] = None
+    # 1回あたりの電気代・水道代（回数で決まるジャンルがあるときだけ）
+    ik = ikkai_data(per_genre)
+    if ik:
+        write(IKKAI, "ikkai.html", root="", ik=ik, names="・".join(x["g"]["name"] for x in ik),
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("1回あたりの電気代・水道代", IKKAI)])])
+        urls.append(IKKAI)
+        lastmod[IKKAI] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["ikkai"] = None
     # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
     write(TOOLS, "tools.html", root="", tl=True,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])
