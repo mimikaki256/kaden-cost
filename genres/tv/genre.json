@@ -10,6 +10,7 @@
   "energy_source": "省エネ型製品情報サイト（資源エネルギー庁）に登録された年間消費電力量です。JISの測定条件による値で、見る時間や画面の明るさで実際の電力量は変わります。",
   "default_unit_price_yen_per_kwh": 31,
   "maker_class_min": 10,
+  "line_pages": {"min": 4},
   "default_years": 11,
   "years_basis": "平均使用年数",
   "years_short": "内閣府の「消費動向調査」（2026年3月）で、テレビを買い替えた家庭がそれまで使っていた年数の平均10.8年を、四捨五入した値です。",

@@ -3927,6 +3927,48 @@ def series_groups(g, classes):
     return out
 
 
+def line_groups(g, models, series):
+    """型番のシリーズのページ（<ジャンル>/line/<メーカー>-<記号>.html。「レグザ Z890S 電気代」「ブラビア X81L 55と65」で来る人向け）。
+    genre.json の line_pages（min＝価格のある機種がこの数以上）があるジャンルだけ。型番の中の大きさの数字（class_field の値。
+    55Z890S の 55）だけが違う同じメーカーの価格のある機種を、大きさの順に1つの表で並べる"""
+    lp = g.get("line_pages")
+    if not lp:
+        return []
+    f = g["class_field"]
+    groups = collections.defaultdict(list)
+    for m in models:
+        if m["total"] is None or not m["cls"]:
+            continue
+        try:
+            v = str(int(float(m[f])))
+        except (TypeError, ValueError, KeyError):
+            continue
+        k = re.sub(rf"(?<!\d){v}(?!\d)", "#", m["model"], count=1)
+        if k != m["model"]:
+            groups[(m["maker"], k)].append(m)
+    out, used = [], set()
+    for (mk, k), xs in groups.items():
+        if len(xs) < lp["min"] or len({x[f] for x in xs}) < len(xs):
+            continue
+        pre, rest = k.split("#", 1)
+        # 「4T-C」「KJ-」のような区切りのある頭は外し、「OLED」「RGB」のような語の頭は残す（「OLED C5PJA」）
+        code = rest if ("-" in pre or not pre) else f"{pre} {rest}"
+        xs = sorted(xs, key=lambda x: float(x[f]))
+        ser = next((s for s in series if s["hit"](xs[0])), None)
+        label = maker_label(mk)
+        name = f"{label} {ser['name']} {code}" if ser else f"{label} {code}"
+        slug = re.sub(r"[^a-z0-9]+", "-", f"{maker_slug(mk)}-{code}".lower()).strip("-")
+        if slug in used:
+            continue
+        used.add(slug)
+        out.append({"slug": slug, "code": code, "name": name, "maker": label, "mslug": maker_slug(mk), "ser": ser, "xs": xs,
+                    "lo": xs[0][f], "hi": xs[-1][f], "date": max(x["latest"]["date"] for x in xs)})
+        for x in xs:
+            x["line"] = out[-1]
+    out.sort(key=lambda t: (t["maker"], t["code"]))
+    return out
+
+
 def haba_groups(g, classes, dim=DIM_W):
     """幅で選ぶページ（<ジャンル>/haba/<id>.html）の中身。genre.json の width_pages（本体の幅の上限 mm の並び）ごとに、
     models.csv の size（メーカー公式で確かめた本体の寸法）の幅が上限以下の機種を、区分ごとに総額の安い順（順位は区分の全機種の中での順位）。
@@ -4353,6 +4395,14 @@ def build(genres_dir=None, out=None, only=None):
             m["series"] = next((s for s in series if s["hit"](m)), None)
         for mk in makers:
             mk["series"] = [s for s in series if s["mslug"] == mk["slug"]]
+        # 型番のシリーズのページ（genre.json の line_pages。大きさの数字だけ違う機種）。機種ページ・メーカー別・シリーズ別のページからリンクする
+        for m in models:
+            m["line"] = None
+        lines = line_groups(g, models, series)
+        for mk in makers:
+            mk["lines"] = [x for x in lines if x["mslug"] == mk["slug"]]
+        for s in series:
+            s["lines"] = [x for x in lines if x["ser"] is s]
         # 幅で選ぶページ（genre.json の width_pages。大きさを確かめた機種だけ）
         habas = haba_groups(g, classes)
         hb_url = WIDTH if habas else None
@@ -4702,6 +4752,19 @@ def build(genres_dir=None, out=None, only=None):
                   + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{s['name']}の{c['label']} 総額の安い順") for c, xs in s["classes"]])
             urls.append(spath)
             lastmod[spath] = max(m["latest"]["date"] for _, xs in s["classes"] for m in xs)
+        # 型番のシリーズのページ（<ジャンル>/line/<id>.html）。パンくずはメーカー比較 › メーカー › シリーズ別（あるとき） › 型番のシリーズ
+        for ln in lines:
+            lpath = f"{gid}/line/{ln['slug']}.html"
+            mkc = [(f"{ln['maker']}の{g['name']}", f"{gid}/maker/{ln['mslug']}.html")] if ln["mslug"] in mk_slugs_ else []
+            sc = [(ln["ser"]["name"], f"{gid}/series/{ln['ser']['id']}.html")] if ln["ser"] else []
+            crumbs = [top, gcrumb] + ([mkcrumb] if makers else []) + mkc + sc + [(ln["name"], lpath)]
+            sib = [x for x in lines if x is not ln and x["mslug"] == ln["mslug"]]
+            write(lpath, "line.html", **gctx, ln=ln, mk_page=bool(mkc), sib=sib, root="../../", groot="../",
+                  ld=[breadcrumb_ld(base, crumbs), itemlist_ld(base, gid, ln["xs"], f"{ln['name']} {g['class_name']}別の総額")])
+            urls.append(lpath)
+            lastmod[lpath] = ln["date"]
+        if lines:
+            print(f"  型番のシリーズのページ {len(lines)}")
         # 機種ページの下部から、ジャンル別のページ（電気代が安い機種・予算・型落ち・省エネの星）のこの区分へ（区分の見出しがあるページだけ #区分）
         g_links = {"eco": {r["c"]["id"] for r in ec_g["rows"]} if ec_g else set(),
                    "ys": {r["c"]["id"] for r in ys_g["rows"]} if ys_g else set(),
