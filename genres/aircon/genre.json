@@ -156,6 +156,12 @@
       "label": "寒冷地仕様",
       "unit": "",
       "type": "str"
+    },
+    {
+      "key": "size",
+      "label": "室内機・室外機の大きさ",
+      "unit": "",
+      "type": "str"
     }
   ],
   "search": {
