@@ -156,6 +156,9 @@ HOUSHIKI = "houshiki-denkidai.html"
 HOUSHIKI_FIELDS = (("freezer", "cooling"), ("reizouko", "cooling"), ("dehumidifier", "method"), ("tv", "oled"),
                    ("aircon", "voltage"), ("rice", "heating"), ("microwave", "oven_kwh"))
 HOUSHIKI_MIN = 3
+# filters に全部の方式の選択肢がない列は、models.csv の列から直接（ジャンル id, 列, 方式の名前, 登録データの値→表示名）
+HOUSHIKI_COLS = (("ecocute", "tank_type", "タンクの形", {"一缶式": "一缶式", "多缶式": "薄型（多缶式）"}),
+                 ("bulb", "color", "光の色", {"電球色": "電球色", "温白色": "温白色", "白色": "白色", "昼白色": "昼白色", "昼光色": "昼光色"}))
 # 機能で変わる電気代のページ：（ジャンル id, models.csv の列, 名前, 登録データの値→表示名）。「あり・なし」が両方書かれている列だけ
 KINOU = "kinou-denkidai.html"
 KINOU_FIELDS = (("reizouko", "ice", "自動製氷", {"あり": "自動製氷つき", "なし": "自動製氷なし"}),
@@ -1662,8 +1665,16 @@ def method_groups(g, classes, label_of, labels):
 def houshiki_data(per_genre):
     """方式で変わる電気代のページ用：HOUSHIKI_FIELDS のジャンルの、genre.json の filters の方式（冷却方式・除湿方式など）ごと"""
     fields = dict(HOUSHIKI_FIELDS)
+    cols = {c[0]: c[1:] for c in HOUSHIKI_COLS}
     out = []
     for g, classes in per_genre:
+        if g.id in cols:
+            col, name, vals = cols[g.id]
+            x = method_groups(g, classes, lambda m, col=col, vals=vals: vals.get(m.get(col) or ""), list(vals.values()))
+            if x:
+                x["name"] = name
+                out.append(x)
+            continue
         key = fields.get(g.id)
         if not key:
             continue
@@ -2476,7 +2487,7 @@ def build(genres_dir=None, out=None, only=None):
                 "kaden_month": KADEN_MONTH if genres else None,
                 "led": LED if any(g.id == "bulb" for g in genres) else None,
                 "gasu": GASU if any(energy_of(g).get("gas") for g in genres) else None,
-                "houshiki": HOUSHIKI if any(g.id in dict(HOUSHIKI_FIELDS) for g in genres) else None,
+                "houshiki": HOUSHIKI if any(g.id in dict(HOUSHIKI_FIELDS) or g.id in {c[0] for c in HOUSHIKI_COLS} for g in genres) else None,
                 "kinou": KINOU if any(g.id in {f[0] for f in KINOU_FIELDS} for g in genres) else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
                 "doramu": DORAMU if any(g.id == "washer" for g in genres) else None,
