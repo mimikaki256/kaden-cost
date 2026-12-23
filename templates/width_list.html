@@ -18,7 +18,7 @@
     <tr id="w{{ h.id }}">
       <td class="name"><a href="haba/{{ h.id }}.html"><b>{{ h.label }}</b></a><br><span class="note">価格のある{{ h.n }}機種</span></td>
       {% for c in classes_w %}{% set xs = h.classes|selectattr(0, "sameas", c)|map(attribute=1)|first %}
-      <td class="r" data-l="{{ c.label }}">{% if xs %}<a href="haba/{{ h.id }}.html#{{ c.id }}"><b>{{ xs[0].total|yen }}円</b></a><br><span class="note">{{ xs[0].model }}</span>{% else %}—{% endif %}</td>
+      <td class="r" data-l="{{ c.label|replace("（", "\n（") }}">{% if xs %}<a href="haba/{{ h.id }}.html#{{ c.id }}"><b>{{ xs[0].total|yen }}円</b></a><br><span class="note">{{ xs[0].model }}</span>{% else %}—{% endif %}</td>
       {% endfor %}
     </tr>
     {% endfor %}

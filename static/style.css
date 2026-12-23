@@ -720,6 +720,8 @@ td.wp a:not(.ph), table.rank td.wp b { white-space: normal; overflow-wrap: anywh
   /* 縦に並べた表は、数字を列の左にそろえる（右寄せだと列の中ほどに浮いて見え、行ごとに位置がずれるため。列の幅も3等分にそろえる） */
   table.flip td, table.flip td.r { text-align: left; }
   table.flip td .note { word-break: auto-phrase; overflow-wrap: anywhere; }
+  /* 列の名前（data-l）が3等分の1列に収まらないときは、隣の列に重ならないよう文節で折り返す（冷蔵庫の幅で選ぶの「351〜450L（2〜3人）」など） */
+  table.flip td[data-l]::before { white-space: pre-line; word-break: auto-phrase; overflow-wrap: anywhere; line-height: 1.35; }
   table.rank.near th { white-space: normal; }
 }
 
