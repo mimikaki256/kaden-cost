@@ -720,3 +720,34 @@
     return () => { if (list) { order(); if (sel.value) show(sel.value); else out.innerHTML = ''; } };
   }
 })();
+
+// ジャンルのトップの区分の目次（nav.toc.stk）：画面の上に貼り付く（CSS の sticky）。いま見ている区分の項目に色を付け、
+// スマホでは横にスクロールしてその項目を見せる。ページ内リンクで飛んだ見出しが目次に隠れないよう、目次の高さを --toch に入れる
+(function () {
+  const toc = document.querySelector('nav.toc.stk');
+  if (!toc) return;
+  const links = [...toc.querySelectorAll('a[href^="#"]')];
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  let cur = null, busy = false;
+  function update() {
+    busy = false;
+    const h = toc.offsetHeight;
+    document.documentElement.style.setProperty('--toch', h + 'px');
+    toc.classList.toggle('stuck', toc.getBoundingClientRect().top <= 0.5 && window.scrollY > 0);
+    let on = null;
+    secs.forEach((s, i) => { if (s && !s.hidden && s.getBoundingClientRect().top <= h + 40) on = links[i]; });
+    if (on === cur) return;
+    if (cur) { cur.classList.remove('on'); cur.removeAttribute('aria-current'); }
+    cur = on;
+    if (!on) return;
+    on.classList.add('on'); on.setAttribute('aria-current', 'true');
+    if (toc.scrollWidth > toc.clientWidth) { // 横スクロールの目次：項目が見えていなければ、左に少し余白を残して見せる
+      const l = on.getBoundingClientRect().left - toc.getBoundingClientRect().left + toc.scrollLeft, r = l + on.offsetWidth;
+      if (l < toc.scrollLeft + 12 || r > toc.scrollLeft + toc.clientWidth - 12) toc.scrollTo({ left: Math.max(0, l - 24), behavior: 'smooth' });
+    }
+  }
+  const req = () => { if (!busy) { busy = true; requestAnimationFrame(update); } };
+  window.addEventListener('scroll', req, { passive: true });
+  window.addEventListener('resize', req);
+  update();
+})();

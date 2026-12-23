@@ -16,8 +16,9 @@
 </section>
 {% include "_controls.html" %}
 
-<nav class="toc">
-{% for c in classes %}<a href="#{{ c.id }}">{{ c.label }}{% if c.ranked %}<small data-best="{{ c.id }}">1位 <span class="bv">{{ c.ranked[0].total|yen }}</span>円</small>{% endif %}</a>{% endfor %}{% if drops %}<a href="#drops">値下がり</a>{% endif %}
+{# 区分の目次：画面の上に貼り付き、いま見ている区分に色を付ける（recalc.js の末尾） #}
+<nav class="toc stk" aria-label="{{ g.class_name }}の目次">
+{% for c in classes %}{% set lp = c.label.split("（", 1) %}<a href="#{{ c.id }}">{{ lp[0] }}{% if lp|length > 1 %}<span class="lp{% if lp[1]|length > 10 %} long{% endif %}">（{{ lp[1] }}</span>{% endif %}{% if c.ranked %}<small data-best="{{ c.id }}">1位 <span class="bv">{{ c.ranked[0].total|yen }}</span>円</small>{% endif %}</a>{% endfor %}{% if drops %}<a href="#drops">値下がり</a>{% endif %}
 </nav>
 
 {% include "_ranking.html" %}

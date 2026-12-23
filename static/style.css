@@ -154,6 +154,14 @@ nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 .toc a small { margin-left: 6px; font-size: 11px; color: var(--muted); }
 .toc a:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-50); }
 nav.toc.mtoc { margin-top: 14px; margin-bottom: 6px; } /* 機種ページの目次 */
+/* ジャンルのトップの区分の目次：スクロールしても画面の上に残し、いま見ている区分に色を付ける（recalc.js の末尾が .on・.stuck を付ける） */
+nav.toc.stk { position: sticky; top: 0; z-index: 30; background: var(--bg); padding: 8px 0; margin-bottom: -8px; gap: 6px; }
+nav.toc.stk a { padding: 3px 12px; font-size: 12.5px; }
+nav.toc.stk a .lp { display: none; } /* PC は括弧の中（畳数・人数など）を省いて行数を減らす。見出しには出ている。スマホは横スクロールなので出す */
+nav.toc.stk.stuck { box-shadow: 0 6px 8px -6px rgba(0,0,0,.18); }
+nav.toc.stk a.on { border-color: var(--brand); background: var(--brand); color: #fff; }
+nav.toc.stk a.on small { color: rgba(255,255,255,.85); }
+main > section.cls { scroll-margin-top: calc(var(--toch, 0px) + 8px); }
 
 /* 自動コメント */
 .insight { font-size: 14px; margin: 0 0 14px; padding: 10px 14px; background: var(--brand-50); border-radius: var(--radius-s); color: var(--ink2); }
@@ -475,6 +483,10 @@ table.heat-bands td, table.heat-bands th { white-space: nowrap; }
   /* 区分の目次：1行で横にスクロール（早く順位が見えるように） */
   nav.toc { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 12px -12px 0; padding: 0 12px; }
   nav.toc::-webkit-scrollbar { display: none; }
+  nav.toc.stk { padding: 8px 12px; margin-top: 4px; }
+  nav.toc.stk a { padding: 5px 14px; font-size: 13px; }
+  nav.toc.stk a .lp { display: inline; }
+  nav.toc.stk a .lp.long { display: none; } /* 電球の lm の範囲など長い括弧はスマホでも省く */
   .toc a { flex: none; }
   table.heat-bands td, table.heat-bands th { font-size: 13px; padding: 7px 5px; }
 }
