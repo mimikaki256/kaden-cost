@@ -300,6 +300,9 @@ def same_value(a, b):
         return str(a or "") == str(b or "")
 
 
+MANUAL_COLUMNS = ["size"]  # 一括CSVにない、メーカー公式で確かめて手で書く列（取り込み直しても消さない）
+
+
 def fill_specs(genre, path):
     """genre.json の catalog_csv の fill_fields（列名→CSV の列）を、今の models.csv の全機種に書く（冷蔵庫の自動製氷など）。
     型番か色違いの型番が CSV にあり、大きさと年間消費電力量が同じ登録だけを使う。登録どうしで値が違う項目は空欄にする"""
@@ -376,17 +379,27 @@ def main():
             for p in problems[:20]:
                 print("  ", p)
             continue
-        kept = {}
+        kept, manual, old_cols = {}, {}, []
         if g.models_csv.exists():
             with open(g.models_csv, encoding="utf-8", newline="") as f:
-                for row in csv.DictReader(f):
-                    if "確認" in (row.get("checked_on") or "") and SOURCE not in row["checked_on"]:
-                        kept[row["model"]] = row["checked_on"]
+                reader = csv.DictReader(f)
+                old_cols = list(reader.fieldnames or [])
+                for row in reader:
+                    if "確認" in (row.get("checked_on") or "") and (SOURCE not in row["checked_on"]
+                                                                    or any(row.get(c) for c in MANUAL_COLUMNS)):
+                        kept[row["model"]] = row["checked_on"]  # 手で書いた列の出典も残す
+                    manual[row["model"]] = row
         cols = ["maker", "model"] + field_keys(g["catalog_csv"]) + ["annual_kwh", "stars", "nickname", "listed_on",
                                                                                 "checked_on", "variants"]
         if g["catalog_csv"].get("query_column"):
             cols.append("query")
         cols = list(dict.fromkeys(cols))
+        # CSV にない、手で書いた列（メーカー公式で確かめた本体の大きさ size など）は、型番ごとに残す
+        extra = [c for c in MANUAL_COLUMNS if c in old_cols and c not in cols]
+        cols[cols.index("checked_on"):cols.index("checked_on")] = extra
+        for r in models:
+            for c in extra:
+                r[c] = (manual.get(r["model"]) or {}).get(c, "")
         with open(g.models_csv, "w", encoding="utf-8", newline="") as f:
             w = csv.writer(f)
             w.writerow(cols)

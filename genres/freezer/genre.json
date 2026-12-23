@@ -62,6 +62,7 @@
       "unit": "L",
       "type": "int"
     },
+    { "key": "size", "label": "本体の大きさ", "unit": "", "type": "str" },
     {
       "key": "annual_kwh",
       "label": "年間消費電力量",
