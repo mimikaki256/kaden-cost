@@ -395,6 +395,29 @@ def num(n):
     return f"{n:g}" if isinstance(n, float) else str(n)
 
 
+GO_L = 0.18  # 1合＝180mL（炊飯器の「5.5合（1.0L）」「1升（1.8L）」の言い方）
+
+
+def go_text(v):
+    """炊飯容量の L を「5.5合」「1升」に。0.5合きざみに近くない値（0.6L・1.3L など）は None（L のまま出す）"""
+    g = v / GO_L
+    h = round(g * 2) / 2
+    if not h or abs(g - h) > 0.07:
+        return None
+    return "1升" if h == 10 else f"{h:g}合"
+
+
+def class_size(v, genre):
+    """区分の値（数値）の表示。genre.json の class_go があれば L を合・升に（炊飯器）"""
+    if not isinstance(v, (int, float)):
+        return "" if v is None else str(v)
+    if genre.get("class_go"):
+        t = go_text(v)
+        if t:
+            return t
+    return f"{num(v)}{genre.get('class_unit') or ''}"
+
+
 def spec_rows(specs, models):
     """機種ページの「ほかの機種と比べる」用：仕様の見出し（単位つき）と、機種ごとの値。
     年間消費電力量（年間の費用として比べている）と備考、どの機種にも値がない項目は出さない。値がない機種は空文字"""
@@ -3176,7 +3199,13 @@ def model_brief(genre, m):
     elif m.get("cls") and m["cls"].get("short"):
         out.append(m["cls"]["short"])
     elif isinstance(v, (int, float)) and genre.get("class_unit"):
-        out.append(f"{v:g}{genre['class_unit']}")
+        t = class_size(v, genre)
+        t = t + "炊き" if t.endswith(("合", "升")) else t
+        # 区分の名前の括弧の中が範囲でなければ添える（エアコン「2.2kW（おもに6畳用）」、エコキュート「370L（一般地用）」、冷蔵庫「408L（2～3人）」）
+        q = re.search(r"（([^）]+)）", m["cls"]["label"]) if m.get("cls") else None
+        if q and genre["class_unit"] not in q[1]:
+            t += f"（{q[1]}）"
+        out.append(t)
     if sf and isinstance(m.get(sf), (int, float)):
         out.append(f"{m[sf]:g}{genre.get('size_unit', '')}")
     skip = [set(f.get("tag_skip", [])) for f in genre.get("filters", [])]
@@ -3560,6 +3589,7 @@ def build(genres_dir=None, out=None, only=None):
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape())
     env.filters["yen"] = yen
     env.filters["num"] = num
+    env.filters["csize"] = class_size  # 区分の値の表示（炊飯器は「5.5合」「1升」）
     env.filters["mlabel"] = maker_label  # 機種ページの title・description のメーカー名（「ZOJIRUSHI」→「象印」、「ＬＧ」→「LG」）
     env.globals["dup_n"] = DUP_N
     env.globals["drop_days"] = DROP_DAYS  # 値下がりの印（_rows.html の pdn）

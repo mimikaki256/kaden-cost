@@ -21,6 +21,7 @@
   "class_name": "炊飯容量",
   "class_field": "capacity_l",
   "class_unit": "L",
+  "class_go": true,
   "class_column_label": "最大炊飯容量",
   "classes": [
     {

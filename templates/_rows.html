@@ -27,8 +27,8 @@
 {% macro tags(x) %}{% if x.tags %}<small class="spt">{{ x.tags|join("・") }}</small>{% endif %}{% endmacro %}
 {# スマホの機種名の下の行（.nmp）の先頭に付ける大きさ。PC は size_cell の列 #}
 {# 区分が文字の値のジャンル（洗濯機の「縦型 7kg以下」など）は、genre.json の size_field・size_unit（洗濯容量 kg）を大きさとして出す #}
-{% macro sz_sp(x, g) %}{% set sf = g.size_field or g.class_field %}{% set su = g.size_unit if g.size_field else g.class_unit %}{% if su and x[sf] is number %}<span class="nsz">{{ x[sf]|num }}{{ su }}</span>・{% endif %}{% endmacro %}
-{% macro size_cell(x, g) %}{% if g.size_field and x[g.size_field] is number %}{{ x[g.class_field] }}<small class="sz">{{ x[g.size_field]|num }}{{ g.size_unit }}</small>{% elif x.cls and x.cls.short %}{{ x.cls.short }}<small class="sz">{{ x[g.class_field]|num }}{{ g.class_unit }}</small>{% else %}{{ x[g.class_field]|num }}{{ g.class_unit }}{% endif %}{% endmacro %}
+{% macro sz_sp(x, g) %}{% set sf = g.size_field or g.class_field %}{% set su = g.size_unit if g.size_field else g.class_unit %}{% if su and x[sf] is number %}<span class="nsz">{% if g.size_field %}{{ x[sf]|num }}{{ su }}{% else %}{{ x[sf]|csize(g) }}{% endif %}</span>・{% endif %}{% endmacro %}
+{% macro size_cell(x, g) %}{% if g.size_field and x[g.size_field] is number %}{{ x[g.class_field] }}<small class="sz">{{ x[g.size_field]|num }}{{ g.size_unit }}</small>{% elif x.cls and x.cls.short %}{{ x.cls.short }}<small class="sz">{{ x[g.class_field]|num }}{{ g.class_unit }}</small>{% elif g.class_go and x[g.class_field] is number and not (x[g.class_field]|csize(g)).endswith(g.class_unit) %}{{ x[g.class_field]|csize(g) }}<small class="sz">{{ x[g.class_field]|num }}{{ g.class_unit }}</small>{% else %}{{ x[g.class_field]|num }}{{ g.class_unit }}{% endif %}{% endmacro %}
 
 {# ジャンルのトップと選び方の最初に出す、答えの数字（いちばん機種の多い区分の年間の費用の幅を月額で） #}
 {% macro answer(g, gd, cw, years, rate, en, link) %}{% set t = gd.top %}

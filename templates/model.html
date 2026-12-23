@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_rows.html" import photo, size_cell, sz_sp %}
 {% block title %}{% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}{{ m.maker|mlabel }} {{ m.model }} の{{ cw }}（年{{ m.annual_cost|yen }}円）と最安値・{{ years }}年総額｜{{ site.site_name }}{% endblock %}
-{% block description %}{% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}{{ m.maker|mlabel }} {{ m.model }}（{% if m.cls and m.cls.short %}{{ m.cls.short }}・{% endif %}{{ m[g.class_field]|num }}{{ g.class_unit }}）{% if m.latest %}の本体最安値{{ m.latest.price|yen }}円、年間{{ cw }}{{ m.annual_cost|yen }}円（月約{{ (m.annual_cost / 12)|yen }}円）、{{ years }}年総額{{ m.total|yen }}円（{{ m.latest.date }}時点）。最安値は毎日更新、同じ{{ g.class_name }}の総額ランキングと比べられます。{% else %}の年間{{ cw }}{{ m.annual_cost|yen }}円（月約{{ (m.annual_cost / 12)|yen }}円）、本体最安値の推移、{{ years }}年使った場合のトータルコストを毎日更新。{% endif %}{% endblock %}
+{% block description %}{% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}{{ m.maker|mlabel }} {{ m.model }}（{% if m.cls and m.cls.short %}{{ m.cls.short }}・{% endif %}{{ m[g.class_field]|csize(g) }}）{% if m.latest %}の本体最安値{{ m.latest.price|yen }}円、年間{{ cw }}{{ m.annual_cost|yen }}円（月約{{ (m.annual_cost / 12)|yen }}円）、{{ years }}年総額{{ m.total|yen }}円（{{ m.latest.date }}時点）。最安値は毎日更新、同じ{{ g.class_name }}の総額ランキングと比べられます。{% else %}の年間{{ cw }}{{ m.annual_cost|yen }}円（月約{{ (m.annual_cost / 12)|yen }}円）、本体最安値の推移、{{ years }}年使った場合のトータルコストを毎日更新。{% endif %}{% endblock %}
 {% block head %}{% if not m.latest %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {% if m.cls %}<a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}</a> › {% endif %}{{ m.model }}</p>
@@ -37,7 +37,7 @@
     <a class="buy amz" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank">Amazonで本体価格を比べる</a>
     <a class="buy amz" href="{{ m|rakuten }}" rel="sponsored nofollow noopener" referrerpolicy="no-referrer-when-downgrade" target="_blank">楽天市場で本体価格を比べる</a>
   </div>
-  {% if mjs and m.latest %}<p class="mcmp" id="mcmp" hidden data-mk="{{ m.maker }}" data-md="{{ m.model }}" data-z="{% if m.cls and m.cls.short %}{{ m.cls.short }}{% else %}{{ m[g.class_field]|num }}{{ g.class_unit }}{% endif %}"><button type="button" aria-pressed="false">＋ 比べるリストに入れる</button><span class="mc-n" aria-live="polite"></span><a href="{{ groot }}class/{{ m.cls.id }}.html#cmp" hidden>並べて比べる ›</a></p>{% endif %}
+  {% if mjs and m.latest %}<p class="mcmp" id="mcmp" hidden data-mk="{{ m.maker }}" data-md="{{ m.model }}" data-z="{% if m.cls and m.cls.short %}{{ m.cls.short }}{% else %}{{ m[g.class_field]|csize(g) }}{% endif %}"><button type="button" aria-pressed="false">＋ 比べるリストに入れる</button><span class="mc-n" aria-live="polite"></span><a href="{{ groot }}class/{{ m.cls.id }}.html#cmp" hidden>並べて比べる ›</a></p>{% endif %}
   <p class="note">{% if m.latest %}{% set other = m.latest.image and m.latest.image_shop and m.latest.image_shop != m.latest.shop %}上の最安値{% if m.latest.image and not other %}と写真{% endif %}は、Yahoo!ショッピングの出品（{{ m.latest.shop }}）のものです。{% if other %}写真は、同じ型番の別の出品（{{ m.latest.image_shop }}）のものです。{% endif %}{% if m.latest.image %}写真は色やセット内容が実際と違うことがあります。{% endif %}{% endif %}Amazonと楽天市場の価格は当サイトでは記録していません。ボタンから検索結果を開き、型番を確かめて比べてください。</p>
 </div>
 
