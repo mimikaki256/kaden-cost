@@ -281,6 +281,15 @@ table.near tr.me > td.no { box-shadow: inset 4px 0 0 var(--brand); }
 .buy::after { content: "›"; font-size: 18px; line-height: 1; }
 .buy.amz { background: #fff; color: var(--ink); border-color: var(--line2); }
 .buy.amz:hover { border-color: var(--ink2); color: var(--ink); }
+/* 機種ページの最後の店へのリンク（枠だけ。Yahoo! を1段目、Amazon・楽天を2段目に半分ずつ。スマホでも2列のまま） */
+main > section.endbuy { padding-top: 16px; padding-bottom: 16px; }
+section.endbuy .ebp { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+section.endbuy .ebp b { font-size: 18px; color: var(--ink); margin: 0 4px; }
+section.endbuy .ebp small { display: inline-block; font-size: 12px; }
+section.endbuy .ebl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+section.endbuy .ebl .buy { width: auto; padding: 10px 8px; font-size: 14px; }
+section.endbuy .ebl .buy.eby { grid-column: 1 / -1; color: var(--brand); border-color: var(--brand); }
+section.endbuy .ebl .buy.eby:hover { background: var(--brand); color: #fff; }
 .pricebox .note { margin: 10px 0 0; }
 table.spec th { width: 38%; background: #fafbfb; font-weight: 400; font-size: 13px; color: var(--ink2); }
 table.spec tr:last-child th, table.spec tr:last-child td { border-bottom: 0; }

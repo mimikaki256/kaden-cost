@@ -256,6 +256,17 @@
 </details>
 </section>
 {% endif %}
+{# ページの最後まで読んだ人のための店へのリンク（上のボタンと同じリンク。目立たせすぎないよう、枠だけのボタン） #}
+{% if m.latest %}
+<section class="endbuy" aria-label="販売ページ">
+<p class="ebp">本体最安値 <b>{{ m.latest.price|yen }}円</b><small>{{ m.latest.shop }}・{{ m.latest.date }} 時点</small></p>
+<div class="ebl">
+  <a class="buy amz eby" href="{{ m.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank">Yahoo!ショッピングで見る</a>
+  <a class="buy amz" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank">Amazonで比べる</a>
+  <a class="buy amz" href="{{ m|rakuten }}" rel="sponsored nofollow noopener" referrerpolicy="no-referrer-when-downgrade" target="_blank">楽天市場で比べる</a>
+</div>
+</section>
+{% endif %}
 {% set mpage = true %}{% include "_seen.html" %}
 {% endblock %}
 {% block scripts %}{% if mjs %}<script>const MODEL = {{ mjs|safe }};</script>
