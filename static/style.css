@@ -121,6 +121,7 @@ form.mcalc input:focus { outline: 0; border-color: var(--brand); box-shadow: 0 0
 .cmpq { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
 .cmpq button { font: inherit; font-size: 13px; padding: 5px 14px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; color: var(--ink2); cursor: pointer; }
 .cmpq button:hover { border-color: var(--brand); color: var(--brand); }
+.cmpq button.on { border-color: var(--brand); color: var(--brand); background: var(--brand-50); font-weight: 700; }
 .cmpq select { font: inherit; font-size: 16px; padding: 4px 8px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); max-width: 100%; min-width: 0; flex: 1 1 12em; }
 table.cmpt { table-layout: fixed; }
 table.cmpt th, table.cmpt td { text-align: right; width: auto; white-space: nowrap; padding-left: 8px; padding-right: 8px; }

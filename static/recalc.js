@@ -821,15 +821,20 @@
       while (sel.options.length > 1) sel.remove(1);
       ok.forEach((o, i) => { if (o.slug !== M.me) sel.add(new Option((i + 1) + '位 ' + o.name, o.slug)); });
       sel.value = cur;
+      // 本体最安・年間の費用が最少の機種は、同じ値が並べば総額の安いほう（ok は総額の安い順なので先のもの）
       const best = ok[0], body = ok.reduce((a, b) => b.t[0] < a.t[0] ? b : a);
+      const run = ok.reduce((a, b) => cost(b.t) < cost(a.t) - 0.5 ? b : a);
+      const pick = { best, body, run };
       qs.forEach(b => {
-        const o = b.dataset.q === 'best' ? best : body;
-        b.hidden = o.slug === M.me || (b.dataset.q === 'body' && body === best); // この機種自身・総額1位と同じなら出さない
-        b.dataset.slug = o.slug;
+        const q = b.dataset.q, o = pick[q];
+        // この機種自身・総額1位と同じなら出さない。年間の費用が最少の機種は、本体最安と同じでも出さない
+        b.hidden = !o || o.slug === M.me || (q !== 'best' && o === best) || (q === 'run' && o === body);
+        if (o) b.dataset.slug = o.slug;
       });
     }
     function show(slug) {
       const o = list && list.find(x => x.slug === slug);
+      qs.forEach(b => b.classList.toggle('on', !!o && b.dataset.slug === slug)); // いま比べている機種のボタンに色
       if (!o) { out.innerHTML = ''; return; }
       sel.value = slug;
       const dp = me[0] - o.t[0], dc = cost(o.t) - cost(me), dt = tot(me) - tot(o.t);
