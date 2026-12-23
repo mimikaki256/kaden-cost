@@ -20,4 +20,4 @@
     </tbody>
   </table>
   </div>
-  <p class="note popnote">人気順は、Yahoo!ショッピングの注文した人の数やレビュー評価などの順位をもとに集計（{{ pop_date }}時点。<a href="{{ root }}about.html#popular">調べ方</a>）</p>
+  <p class="note popnote">人気順は、Yahoo!ショッピングの注文した人の数やレビュー評価などの順位をもとに集計（{{ pop_date }}時点。<a href="{{ root }}about.html#popular">調べ方</a>）{% if nk_url %} <a href="{{ groot }}{{ nk_url }}#{{ c.id }}">{{ g.name }}の人気ランキング（{{ g.class_name }}ごと） ›</a>{% endif %}</p>

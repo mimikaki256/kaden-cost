@@ -11,7 +11,7 @@
 
 {% for x in hs.genres %}
 <section class="yosan" id="{{ x.g.id }}">
-  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">年＝年間の{{ x.cw }}・総額は使用年数の目安 {{ x.years }}年</span></h2>
+  <h2><a href="{{ x.g.id }}/{{ hoshi_g }}">{{ x.g.name }}</a><span class="count">年＝年間の{{ x.cw }}・総額は使用年数の目安 {{ x.years }}年</span></h2>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>星の数</th><th class="r">本体の中央値</th><th class="r">年の中央値</th><th>総額が最も安い機種</th></tr></thead>

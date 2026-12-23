@@ -78,6 +78,7 @@ KATAOCHI = "kataochi.html"
 # 省エネの星（省エネ型製品情報サイトの多段階評価点。models.csv の stars）で機種を分け、区分ごとに総額をくらべるページ。
 # stars の列があるジャンルだけ（冷蔵庫・エアコン・テレビ・冷凍庫・便座・照明・エコキュート）
 HOSHI = "hoshi-sougaku.html"
+HOSHI_G = "hoshi.html"  # ジャンル別の省エネの星と総額（<ジャンル>/hoshi.html。「エアコン 省エネ 星」で来る人向け）
 HOSHI_GROUPS = ((1.0, "★1"), (2.0, "★2"), (3.0, "★3"), (4.0, "★4〜5"))  # 下限と名前（★1＝1.0〜1.9）
 # 全ジャンルの値下がりした機種（price_drop）を1ページに。ジャンルごとに下落率の大きい順、区分の総額の順位つき
 NESAGARI = "nesagari.html"
@@ -880,45 +881,54 @@ def _stars(m):
         return None
 
 
-def hoshi_data(per_genre):
-    """省エネの星と総額のページ用：価格のある機種が GUIDE_MIN 以上の区分ごとに、星（多段階評価点）で HOSHI_GROUPS に分け、
+def hoshi_genre(g, classes):
+    """省エネの星と総額のページ用（1ジャンル分）：価格のある機種が GUIDE_MIN 以上の区分ごとに、星（多段階評価点）で HOSHI_GROUPS に分け、
     機種数・本体と年間の費用の中央値・総額（初期値の年数）が最も上位の機種。2つ以上の組に機種がある区分だけ。
-    星の列があるジャンルが2つ以上あるときだけ。星のデータがないジャンルの名前は "missing" に"""
-    out, missing = [], []
+    星のデータがないジャンルは "missing"、載せる区分がなければ None"""
+    if not any(_stars(m) is not None for c in classes for m in c["ranked"]):
+        return "missing" if any(c["ranked"] for c in classes) else None
+    rows = []
     wins = [0] * len(HOSHI_GROUPS)
-    for g, classes in per_genre:
-        if not any(_stars(m) is not None for c in classes for m in c["ranked"]):
-            if any(c["ranked"] for c in classes):
-                missing.append(g["name"])
+    for c in classes:
+        r = c["ranked"]
+        if len(r) < GUIDE_MIN:
             continue
-        rows = []
-        for c in classes:
-            r = c["ranked"]
-            if len(r) < GUIDE_MIN:
-                continue
-            grp = [[] for _ in HOSHI_GROUPS]
-            for i, m in enumerate(r, 1):
-                st = _stars(m)
-                if st is not None:
-                    k = max(j for j, (lo, _) in enumerate(HOSHI_GROUPS) if st >= lo or j == 0)
-                    grp[k].append((i, m))
-            if sum(1 for x in grp if x) < 2:
-                continue
-            win = next((k for k, x in enumerate(grp) if x and x[0][0] == 1), None)
-            if win is not None:
-                wins[win] += 1
-            rows.append({"c": c, "n": len(r), "win": win, "grp": [
-                {"name": HOSHI_GROUPS[k][1], "n": len(x), "best": x[0][1] if x else None, "rk": x[0][0] if x else None,
-                 "price": statistics.median(m["latest"]["price"] for _, m in x) if x else None,
-                 "cost": statistics.median(m["annual_cost"] for _, m in x) if x else None}
-                for k, x in enumerate(grp)]})
-        if rows:
-            en, usage = energy_of(g), g.get("usage")
-            out.append({"g": g, "rows": rows, "years": g["default_years"],
-                        "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+        grp = [[] for _ in HOSHI_GROUPS]
+        for i, m in enumerate(r, 1):
+            st = _stars(m)
+            if st is not None:
+                k = max(j for j, (lo, _) in enumerate(HOSHI_GROUPS) if st >= lo or j == 0)
+                grp[k].append((i, m))
+        if sum(1 for x in grp if x) < 2:
+            continue
+        win = next((k for k, x in enumerate(grp) if x and x[0][0] == 1), None)
+        if win is not None:
+            wins[win] += 1
+        rows.append({"c": c, "n": len(r), "win": win, "grp": [
+            {"name": HOSHI_GROUPS[k][1], "n": len(x), "best": x[0][1] if x else None, "rk": x[0][0] if x else None,
+             "price": statistics.median(m["latest"]["price"] for _, m in x) if x else None,
+             "cost": statistics.median(m["annual_cost"] for _, m in x) if x else None}
+            for k, x in enumerate(grp)]})
+    if not rows:
+        return None
+    en, usage = energy_of(g), g.get("usage")
+    return {"g": g, "rows": rows, "years": g["default_years"], "wins": wins, "names": [n for _, n in HOSHI_GROUPS],
+            "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")}
+
+
+def hoshi_data(per_genre):
+    """省エネの星と総額のページ（全ジャンル）用：hoshi_genre をジャンルごとにまとめる。星の列があるジャンルが2つ以上あるときだけ"""
+    out, missing = [], []
+    for g, classes in per_genre:
+        x = hoshi_genre(g, classes)
+        if x == "missing":
+            missing.append(g["name"])
+        elif x:
+            out.append(x)
     if len(out) < 2:
         return None
-    return {"genres": out, "n": sum(len(x["rows"]) for x in out), "wins": wins,
+    return {"genres": out, "n": sum(len(x["rows"]) for x in out),
+            "wins": [sum(x["wins"][k] for x in out) for k in range(len(HOSHI_GROUPS))],
             "names": [n for _, n in HOSHI_GROUPS], "missing": missing}
 
 
@@ -1404,6 +1414,16 @@ def build(genres_dir=None, out=None, only=None):
                   ld=[breadcrumb_ld(base, [top, gcrumb, ("型落ちと新しい機種", kpath)])])
             urls.append(kpath)
             lastmod[kpath] = max(s_["best"]["latest"]["date"] for r in ko_g["rows"] for s_ in r["grp"] if s_["best"])
+        # ジャンル別の省エネの星と総額（<ジャンル>/hoshi.html。「エアコン 省エネ 星」で来る人向け）
+        hs_g = hoshi_genre(g, classes) if base_ctx.get("hoshi") else None
+        hs_url = None
+        if isinstance(hs_g, dict):
+            hs_url = HOSHI_G
+            hpath = f"{gid}/{HOSHI_G}"
+            write(hpath, "hoshi_genre.html", **gctx, x=hs_g, root="../", groot="",
+                  ld=[breadcrumb_ld(base, [top, gcrumb, ("省エネの星と総額", hpath)])])
+            urls.append(hpath)
+            lastmod[hpath] = max(s_["best"]["latest"]["date"] for r in hs_g["rows"] for s_ in r["grp"] if s_["best"])
         # ジャンル別の予算のページ（<ジャンル>/yosan.html。「冷蔵庫 5万円以下」で来る人向け）
         ys_g = yosan_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("yosan") else None
         ys_url = None
@@ -1442,7 +1462,7 @@ def build(genres_dir=None, out=None, only=None):
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
-              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url,
+              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -1452,7 +1472,7 @@ def build(genres_dir=None, out=None, only=None):
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
             # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
-            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url,
+            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, hs_url=hs_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):
@@ -1468,7 +1488,7 @@ def build(genres_dir=None, out=None, only=None):
             near_ids = {x["id"] for x in (c, prev_c, next_c) if x}
             # 区分ページの下部の「メーカー別」（この区分に価格のある機種があるメーカーのページの、この区分の見出しへ）
             c_makers = sorted(((x, len(xs)) for x in makers for cc, xs in x["classes"] if cc is c), key=lambda t: -t[1])
-            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, ec_url=ec_url,
+            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, ec_url=ec_url, nk_url=nk_url,
                   sc_url=f"{SCATTER}#{gid}/{c['id']}" if c["id"] in sc_cls else None,
                   js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
                   pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]),
@@ -1734,7 +1754,7 @@ def build(genres_dir=None, out=None, only=None):
     # 省エネの星と総額（星のデータのあるジャンルが2つ以上あるときだけ）
     hs_ = hoshi_data(per_genre)
     if hs_:
-        write(HOSHI, "hoshi.html", root="", hs=hs_, rate=DEFAULT_RATE,
+        write(HOSHI, "hoshi.html", root="", hs=hs_, rate=DEFAULT_RATE, hoshi_g=HOSHI_G,
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("省エネの星と総額", HOSHI)])])
         urls.append(HOSHI)
         lastmod[HOSHI] = max(lastmod.values(), default=today.isoformat())
