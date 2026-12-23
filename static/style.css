@@ -1017,3 +1017,15 @@ table.rank.near td.df small.pb { display: block; margin-top: 2px; font-size: 11p
 /* 型番の違いのページ（chigai.html）：仕様の値（本体の大きさなど）は折り返す */
 .chg table.cmpt td { white-space: normal; overflow-wrap: anywhere; }
 .chg .ctas { margin-bottom: 8px; }
+
+/* スマホ：絞り込みの項目が多いページは「絞り込み（○項目）」のボタンにたたみ、並びと絞り込みの状態だけ出す（表が早く見えるように） */
+.filter .ftg { display: none; }
+@media (max-width: 600px) {
+  .filter.fcol .ftg { display: flex; align-items: center; justify-content: space-between; gap: 4px; font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); cursor: pointer; min-width: 0; white-space: nowrap; }
+  .filter.fcol .ftg small { font-size: 11.5px; color: var(--muted); margin-right: auto; }
+  .filter.fcol .ftg::after { content: "▾"; color: var(--muted); }
+  .filter.fcol.open .ftg::after { content: "▴"; }
+  .filter.fcol.nosort .ftg { grid-column: 1 / -1; }
+  .filter.fcol:not(.open) > :not(.ftg):not(.fso):not(.fst) { display: none; }
+  .filter.fcol .ftg { order: -2; } .filter.fcol .fso { order: -1; } /* 開いても1行目は「絞り込み」と「並び」 */
+}

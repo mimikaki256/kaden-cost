@@ -256,6 +256,8 @@
   }
   if (fm) {
     if (!ranks.some(t => t.querySelector('tr[data-slug]'))) fm.hidden = true;
+    const tg = fm.querySelector('.ftg'); // スマホでたたんだ絞り込みを開く・閉じる
+    if (tg) tg.addEventListener('click', () => { const o = fm.classList.toggle('open'); tg.setAttribute('aria-expanded', o); });
     fillMakers(f.mk);
     if (f.max !== '' && f.max >= 0) maxEl.value = f.max;
     [[wEl, f.pw], [dEl, f.pd]].forEach(([e, v]) => { if (e) { e.value = v > 0 ? v : ''; e.addEventListener('input', filter); } });

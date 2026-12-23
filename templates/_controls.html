@@ -21,15 +21,17 @@
   <p class="saved" id="saved" hidden>入力した値で計算中（ほかのページも同じ値）<button type="button" id="reset">初期値に戻す</button></p>
   <details class="foot"><summary>初期値の根拠と説明</summary><div class="in">{{ en.price_label }}の初期値{{ rate }}{{ en.price_unit }}は、{{ en.price_source }}です。<br>使用年数の初期値{{ g.default_years }}年：{% if g.years_short %}{{ g.years_short }}{% else %}{{ g.name }}の{{ g.years_basis or "目安" }}です。{% endif %}（<a href="{{ root }}about.html#years">詳しく</a>）{% if usage %}<br>{{ usage.uses_label }}の初期値{{ usage.default_uses }}回{% if usage.water_field %}・水道料金単価の初期値{{ usage.default_water_yen_per_m3 }}円/m³{% endif %}（<a href="{{ root }}about.html#usage">根拠</a>）{% endif %}<br>{% if usage %}どれも{% else %}どちらも{% endif %}自分の使い方に合わせて変えられます。{% if reversal %}<a href="{{ root }}{{ reversal }}">本体が安いのにトータルで高くなるのはなぜ？</a>{% endif %}</div></details>
 </div>
-<form class="filter" id="filter" data-top="{{ '' if full else top_n }}" onsubmit="return false">
+{% set fcount = (2 if place else 0) + (1 if full else 0) + 2 + filters|length %}
+<form class="filter{% if fcount > 2 %} fcol{% if not full %} nosort{% endif %}{% endif %}" id="filter" data-top="{{ '' if full else top_n }}" onsubmit="return false">
   <span class="cap">絞り込み</span>
+  {% if fcount > 2 %}<button type="button" class="ftg" aria-expanded="false">絞り込み<small>（{{ fcount - (1 if place else 0) }}項目）</small></button>{% endif %}
   {% if place %}<span class="fpl"><label>置き場所 幅<input type="number" id="f-w" inputmode="decimal" min="0" step="0.5" placeholder="－" aria-label="置き場所の幅（cm）"></label><label>×奥行<input type="number" id="f-d" inputmode="decimal" min="0" step="0.5" placeholder="－" aria-label="置き場所の奥行（cm）">cm</label></span>{% endif %}
   <select id="f-mk" aria-label="メーカー"><option value="">全メーカー</option></select>
   {% if full %}<label>型番<input type="search" id="f-q" class="fq" autocomplete="off" spellcheck="false" placeholder="一部でも" aria-label="型番で絞り込む"></label>{% endif %}
   <label>本体<input type="number" id="f-max" inputmode="numeric" min="0" step="1000" placeholder="上限なし" aria-label="本体価格の上限">円以下</label>
   {% for i, all, opts in filters %}<select class="f-sp" data-i="{{ i }}" autocomplete="off" aria-label="{{ all }}"><option value="">{{ all }}</option>{% for x in opts %}<option>{{ x }}</option>{% endfor %}</select>
   {% endfor %}
-  {% if full %}<label>並び<select id="f-sort" autocomplete="off" aria-label="並び順"><option value="">総額の安い順</option><option value="price">本体の安い順</option><option value="cost">{{ en.cost }}{% if usage and usage.water_field %}＋水道代{% endif %}の安い順</option></select></label>
+  {% if full %}<label class="fso">並び<select id="f-sort" autocomplete="off" aria-label="並び順"><option value="">総額の安い順</option><option value="price">本体の安い順</option><option value="cost">{{ en.cost }}{% if usage and usage.water_field %}＋水道代{% endif %}の安い順</option></select></label>
   <p class="fst" id="f-sn" hidden>丸い数字は総額の順位のままです</p>{% endif %}
   <p class="fst" id="f-st" hidden><span></span><button type="button" id="f-clr">解除</button></p>
 </form>
