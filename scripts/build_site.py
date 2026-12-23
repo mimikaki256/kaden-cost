@@ -220,6 +220,9 @@ REITOU_MIN = 5
 # 合わせた容量以上・KAITASHI_SLACK L 以内の価格のある冷蔵庫の総額1位と比べる。年数はどちらも冷蔵庫の使用年数
 KAITASHI = "reitouko-kaitashi.html"
 KAITASHI_SLACK = 50
+SHIN = "shin-kishu.html"  # 新しく掲載された機種の総額の順位
+SHIN_DAYS = 183  # ビルドの日からこの日数以内に省エネ型製品情報サイトに掲載された機種を「新しい機種」とする
+SHIN_N = 5  # 区分ごとに載せる新しい機種の数（総額の安い順）
 DORAMU_BANDS = (("7kg以下", 0, 7, "v7"), ("7.5〜9kg", 7.5, 9, "v9"), ("10kg以上", 10, 999, "v10"))
 KEISAN_MIN = 10  # 載っている機種がこれ以上の区分だけ選べるようにする
 # 本体価格の動きのページ：表示している最安値（店が替わったものも含む）を、UGOKI_DAYS 日前ごろ（UGOKI_DAYS〜2倍の日数前の最後の記録）と比べる。
@@ -2095,6 +2098,41 @@ def kijun_data(per_genre):
             "n": sum(x["n_ok"] + x["n_ng"] for x in out), "min": KIJUN_MIN}
 
 
+def shin_data(per_genre, today):
+    """新しく出た機種のページ用：掲載日（listed_on）のあるジャンルの区分ごとに、ビルドの日から SHIN_DAYS 日以内に掲載された
+    価格のある機種を総額の安い順に SHIN_N まで（区分の中の順位・1位との差）。価格のない新しい機種は数だけ。
+    掲載日は省エネ型製品情報サイトへの掲載日で、発売日とは限らない"""
+    since = (today - dt.timedelta(days=SHIN_DAYS)).isoformat()
+    out, missing = [], []
+    for g, classes in per_genre:
+        if not any(m.get("listed_on") for c in classes for m in c["ranked"] + c["unpriced"]):
+            if any(c["ranked"] for c in classes):
+                missing.append(g["name"])
+            continue
+        rows = []
+        for c in classes:
+            r = c["ranked"]
+            new = [(i, m) for i, m in enumerate(r, 1) if (m.get("listed_on") or "") >= since]
+            if not new:
+                continue
+            nu = sum(1 for m in c["unpriced"] if (m.get("listed_on") or "") >= since)
+            rows.append({"c": c, "n": len(r), "k": len(new), "nu": nu, "top": r[0], "top_new": new[0][0] == 1,
+                         "ms": [{"m": m, "rk": i, "d": m["total"] - r[0]["total"]} for i, m in new[:SHIN_N]]})
+        if not rows:
+            continue
+        en, usage = energy_of(g), g.get("usage")
+        out.append({"g": g, "rows": rows, "years": g["default_years"],
+                    "k": sum(x["k"] for x in rows), "nu": sum(x["nu"] for x in rows),
+                    "wins": sum(1 for x in rows if x["top_new"]),
+                    "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+    if len(out) < 2:
+        return None
+    out.sort(key=lambda x: -x["k"])
+    return {"genres": out, "since": since, "days": SHIN_DAYS, "n": SHIN_N, "missing": missing,
+            "k": sum(x["k"] for x in out), "nu": sum(x["nu"] for x in out),
+            "n_cls": sum(len(x["rows"]) for x in out), "wins": sum(x["wins"] for x in out)}
+
+
 def doramu_data(per_genre):
     """ドラム式と縦型の洗濯機のページ用：DORAMU_BANDS の容量の幅ごとに、縦型・ドラム式それぞれの載っている機種（価格のない機種も）の
     1回の電気代・水道代（初期値の単価）の中央値、年間（初期値の回数）、乾燥まで使う1回の電気代の中央値（公表のある機種）、
@@ -2954,6 +2992,7 @@ def build(genres_dir=None, out=None, only=None):
                 "reitou": REITOU if any(g.id == "reizouko" for g in genres) else None,
                 "kaitashi": KAITASHI if {"reizouko", "freezer"} <= {g.id for g in genres} else None,
                 "kijun": KIJUN if any(g.id in KIJUN_YEAR for g in genres) else None,
+                "shin": SHIN if genres else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
@@ -3842,6 +3881,15 @@ def build(genres_dir=None, out=None, only=None):
     else:
         base_ctx["kaitashi"] = None
     # 省エネ基準を満たす機種と満たさない機種（達成率100%以上・未満の区分ごとの電気代と総額1位）
+    # 新しく出た機種（直近 SHIN_DAYS 日に掲載）の総額の順位
+    sn = shin_data(per_genre, today)
+    if sn:
+        write(SHIN, "shin.html", root="", sn=sn,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("新しく出た機種の総額", SHIN)])])
+        urls.append(SHIN)
+        lastmod[SHIN] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["shin"] = None
     kj = kijun_data(per_genre)
     if kj:
         write(KIJUN, "kijun.html", root="", kj=kj,

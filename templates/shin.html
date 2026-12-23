@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}新しく出た家電の電気代と総額の順位｜直近{{ (sn.days / 30.5)|round|int }}か月に登録された機種｜{{ site.site_name }}{% endblock %}
+{% block description %}{% for x in sn.genres[:3] %}{{ x.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}など、{{ sn.since }}以降に省エネ型製品情報サイトに掲載された機種のうち価格のある{{ sn.k|yen }}機種を、大きさ別に本体最安値・年間の電気代・総額の順位で一覧に（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 新しく出た機種の総額</p>
+<section class="lead">
+  <h1>新しく出た家電は、電気代込みの総額で何位？</h1>
+  <p>{{ sn.since }}以降に掲載された機種のうち、価格のある<strong>{{ sn.k|yen }}機種</strong>。総額1位が新しい機種なのは<strong>{{ sn.n_cls }}区分のうち{{ sn.wins }}区分</strong>です（{{ updated }}時点）。</p>
+  <p class="ecojump">{% for x in sn.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}</a>{% endfor %}</p>
+</section>
+
+{% for x in sn.genres %}
+<section class="yosan kataochi" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">新しい機種：価格あり{{ x.k }}・なし{{ x.nu }}・総額は{{ x.years }}年</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>機種・掲載日</th><th class="r">本体最安値</th><th class="r">年間の{{ x.cw }}</th><th class="r">{{ x.years }}年総額</th><th class="r">1位との差</th></tr></thead>
+    {% for r in x.rows %}
+    <tbody id="{{ x.g.id }}-{{ r.c.id }}">
+    <tr class="ycls"><td class="name" colspan="5"><a href="{{ x.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</b></a> <span class="note">価格のある{{ r.n }}機種のうち新しい機種{{ r.k }}{% if r.k > sn.n %}（上位{{ sn.n }}を表示）{% endif %}</span></td></tr>
+    {% for it in r.ms %}{% set m = it.m %}
+    <tr{% if it.rk == 1 %} class="ytop"{% endif %}>
+      <td class="name"><a href="{{ x.g.id }}/models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span> {{ m.model }}</a> <span class="note">{{ m.listed_on }}掲載</span></td>
+      <td class="r" data-l="本体最安値">{{ m.latest.price|yen }}円</td>
+      <td class="r" data-l="年間の{{ x.cw }}">{{ m.annual_cost|yen }}円<br><span class="note">月 {{ (m.annual_cost / 12)|yen }}円</span></td>
+      <td class="r" data-l="{{ x.years }}年総額">{{ m.total|yen }}円<br><span class="note">{% if it.rk == 1 %}<b>総額1位</b>{% else %}{{ it.rk }}位{% endif %}／{{ r.n }}</span></td>
+      <td class="r" data-l="1位との差">{% if it.rk == 1 %}—{% else %}+{{ it.d|yen }}円{% endif %}</td>
+    </tr>
+    {% endfor %}
+    {% if not r.top_new %}{% set m = r.top %}
+    <tr>
+      <td class="name"><span class="note">参考：区分の1位</span> <a href="{{ x.g.id }}/models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span> {{ m.model }}</a>{% if m.listed_on %} <span class="note">{{ m.listed_on }}掲載</span>{% endif %}</td>
+      <td class="r" data-l="本体最安値">{{ m.latest.price|yen }}円</td>
+      <td class="r" data-l="年間の{{ x.cw }}">{{ m.annual_cost|yen }}円<br><span class="note">月 {{ (m.annual_cost / 12)|yen }}円</span></td>
+      <td class="r" data-l="{{ x.years }}年総額">{{ m.total|yen }}円<br><span class="note">1位／{{ r.n }}</span></td>
+      <td class="r" data-l="1位との差">—</td>
+    </tr>
+    {% endif %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">新しい機種＝{{ sn.since }}以降に省エネ型製品情報サイト（資源エネルギー庁）に掲載された機種で、発売日とは限りません。{% if sn.missing %}{{ sn.missing|join('・') }}は掲載日のデータがないため載せていません。{% endif %}本体価格は Yahoo!ショッピングの最安値（送料は含まない）、電気料金単価・水道代・ガス代・使用年数は初期値（<a href="about.html">計算方法</a>）。{% if kataochi %}掲載年ごとの中央値は<a href="{{ root }}{{ kataochi }}">型落ちと新しい機種</a>。{% endif %}</p>
+{% endblock %}
