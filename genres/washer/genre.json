@@ -67,7 +67,15 @@
   ],
   "spec_pages": [
     {"id": "kansou", "name": "乾燥機能つき洗濯機", "filter": "dry_kwh_per_use", "value": "乾燥つき"},
-    {"id": "heatpump", "name": "ヒートポンプ乾燥の洗濯機", "filter": "dry_method", "value": "ヒートポンプ"}
+    {"id": "heatpump", "name": "ヒートポンプ乾燥の洗濯機", "filter": "dry_method", "value": "ヒートポンプ"},
+    {"id": "5kg", "name": "5kgの洗濯機", "field": "capacity_kg", "eq": 5},
+    {"id": "6kg", "name": "6kgの洗濯機", "field": "capacity_kg", "eq": 6},
+    {"id": "7kg", "name": "7kgの洗濯機", "field": "capacity_kg", "eq": 7},
+    {"id": "8kg", "name": "8kgの洗濯機", "field": "capacity_kg", "eq": 8},
+    {"id": "9kg", "name": "9kgの洗濯機", "field": "capacity_kg", "eq": 9},
+    {"id": "10kg", "name": "10kgの洗濯機", "field": "capacity_kg", "eq": 10},
+    {"id": "11kg", "name": "11kgの洗濯機", "field": "capacity_kg", "eq": 11},
+    {"id": "12kg", "name": "12kgの洗濯機", "field": "capacity_kg", "eq": 12}
   ],
   "filters": [
     {"key": "dry_kwh_per_use", "all": "乾燥の有無", "options": {}, "other": "乾燥つき"},

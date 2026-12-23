@@ -2388,21 +2388,33 @@ def haba_groups(g, classes, dim=DIM_W):
 
 def spec_groups(g, classes):
     """仕様で選ぶページ（<ジャンル>/spec/<id>.html。「有機ELテレビ 電気代」「IH炊飯器 電気代」で来る人向け）の中身。
-    genre.json の spec_pages（id・name・filter＝filters の key・value＝その選択肢の名前）ごとに、絞り込みと同じ判定（m["flt"]）で当たる機種を、
+    genre.json の spec_pages（id・name・filter＝filters の key・value＝その選択肢の名前。または field＝models.csv の列・eq＝その値）ごとに、
+    絞り込みと同じ判定（m["flt"]）か列の値がちょうど eq の機種を、
     区分ごとに総額の安い順（順位は区分の全機種の中での順位）。価格のある機種が MAKER_MIN 以上で、全機種ではない仕様だけ"""
     keys = [f["key"] for f in g.get("filters", [])]
     total = sum(len(c["ranked"]) for c in classes)
     out = []
     for sp in g.get("spec_pages", []):
-        if sp["filter"] not in keys:
+        if "field" in sp:
+            # 大きさちょうどのページ（field＝models.csv の列、eq＝その値。「43型 テレビ 電気代」「洗濯機 8kg」で来る人向け）
+            def hit(m, f=sp["field"], eq=float(sp["eq"])):
+                try:
+                    return float(str(m.get(f))) == eq
+                except ValueError:
+                    return False
+        elif sp["filter"] in keys:
+            def hit(m, i=keys.index(sp["filter"]), v=sp["value"]):
+                return bool(m.get("flt")) and m["flt"][i] == v
+        else:
             continue
-        i = keys.index(sp["filter"])
-        groups = [(c, [m for m in c["ranked"] if m["flt"][i] == sp["value"]]) for c in classes]
+        groups = [(c, [m for m in c["ranked"] if hit(m)]) for c in classes]
         groups = [(c, xs) for c, xs in groups if xs]
         n = sum(len(xs) for _, xs in groups)
         if n < MAKER_MIN or n >= total:
             continue
-        out.append({**sp, "n": n, "classes": groups, "date": max(m["latest"]["date"] for _, xs in groups for m in xs)})
+        if len(groups) == 1 and len(groups[0][1]) == len(groups[0][0]["ranked"]):
+            continue  # 区分ページと同じ機種の並びになる（32V型＝「32V型前後」など）ページは作らない
+        out.append({**sp, "hit": hit, "n": n, "classes": groups, "date": max(m["latest"]["date"] for _, xs in groups for m in xs)})
     return out
 
 
@@ -2677,10 +2689,8 @@ def build(genres_dir=None, out=None, only=None):
         specs_p = spec_groups(g, classes)
         sp_url = SPEC if specs_p else None
         # 機種ページのスペックの表から、当てはまる仕様で選ぶページと、入るいちばん狭い幅のページへ（「有機ELテレビ 電気代」などの入口への内部リンク）
-        sp_keys = [f["key"] for f in g.get("filters", [])]
         for m in models:
-            fl = m.get("flt")
-            m["spec_links"] = [h for h in specs_p if fl and fl[sp_keys.index(h["filter"])] == h["value"]]
+            m["spec_links"] = [h for h in specs_p if h["hit"](m)]
             m["haba_link"] = min((h for h in habas if m.get("wd") and m["wd"][0] <= float(h["cm"]) * 10), key=lambda h: float(h["cm"]), default=None)
             m["oku_link"] = min((h for h in okus if m.get("wd") and m["wd"][1] <= float(h["cm"]) * 10), key=lambda h: float(h["cm"]), default=None)
             m["taka_link"] = min((h for h in takas if m.get("wd") and m["wd"][2] is not None and m["wd"][2] <= float(h["cm"]) * 10), key=lambda h: float(h["cm"]), default=None)

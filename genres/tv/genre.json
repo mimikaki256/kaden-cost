@@ -84,7 +84,14 @@
     {"id": "ekisho", "name": "液晶テレビ", "filter": "oled", "value": "液晶"},
     {"id": "4k", "name": "4Kテレビ", "filter": "resolution", "value": "4K"},
     {"id": "8k", "name": "8Kテレビ", "filter": "resolution", "value": "8K"},
-    {"id": "baisoku", "name": "倍速駆動のテレビ", "filter": "speed", "value": "倍速"}
+    {"id": "baisoku", "name": "倍速駆動のテレビ", "filter": "speed", "value": "倍速"},
+    {"id": "24v", "name": "24V型テレビ", "field": "size_v", "eq": 24},
+    {"id": "40v", "name": "40V型テレビ", "field": "size_v", "eq": 40},
+    {"id": "43v", "name": "43V型テレビ", "field": "size_v", "eq": 43},
+    {"id": "48v", "name": "48V型テレビ", "field": "size_v", "eq": 48},
+    {"id": "50v", "name": "50V型テレビ", "field": "size_v", "eq": 50},
+    {"id": "75v", "name": "75V型テレビ", "field": "size_v", "eq": 75},
+    {"id": "85v", "name": "85V型テレビ", "field": "size_v", "eq": 85}
   ],
   "filters": [
     {"key": "oled", "all": "液晶・有機EL", "options": {"": "液晶", "有機EL": "有機EL"}},
