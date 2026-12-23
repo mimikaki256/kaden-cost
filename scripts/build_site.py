@@ -125,6 +125,7 @@ TERE_HOURS = 1861.5  # 2026年度基準の年間の視聴時間（5.1h/日×365�
 TERE_SRC = "https://www.cao.go.jp/consumer/iinkai/2021/349/doc/20210805_shiryou1_8.pdf"
 # ほかの家電の1か月の電気代のページ：冷蔵庫・テレビ・エアコン（専用のページあり）、回数で決まるジャンル（1回の電気代のページ）、
 # ガスのジャンルを除いた電気のジャンル。照明・電球は登録の W×点灯時間（catalog_csv.annual_kwh_from_watts）なので1時間の電気代も出す
+SUIHAN = "suihanki-denkidai.html"  # 炊飯器の炊飯1回・保温1時間の電気代（炊飯容量別）
 KADEN_MONTH = "kaden-1kagetsu.html"
 KADEN_MONTH_SKIP = ("reizouko", "tv", "aircon")
 # 1回あたりの電気代・水道代のページ（回数で決まるジャンル＝genre.json の usage。洗濯機・食洗機・衣類乾燥除湿機）。
@@ -1362,6 +1363,45 @@ def tere_data(per_genre):
     return None
 
 
+def suihan_data(per_genre):
+    """炊飯器の炊飯1回・保温1時間の電気代のページ用：載っている機種（価格のない機種も）が KEISAN_MIN 以上の区分ごとに、
+    登録データの炊飯時（Wh/回）・保温時（Wh/h）の消費電力量の中央値・最も少ない機種の電気代と、
+    保温が炊飯1回分の電気代に届く時間（炊飯の中央値÷保温の中央値）。IH式・それ以外がそれぞれ3機種以上なら両方の中央値、
+    価格のある機種が GUIDE_MIN 以上なら総額1位も"""
+    for g, classes in per_genre:
+        if g.id != "rice":
+            continue
+        rate = energy_of(g)["price"]
+        rows = []
+        for c in classes:
+            ms = [m for m in c["ranked"] + c["unpriced"] if m.get("cook_wh") and m.get("keep_wh")]
+            if len(ms) < KEISAN_MIN:
+                continue
+            ck = statistics.median(m["cook_wh"] for m in ms)
+            kp = statistics.median(m["keep_wh"] for m in ms)
+            row = {"c": c, "n": len(ms), "ck": ck / 1000 * rate, "kp": kp / 1000 * rate, "hours": ck / kp,
+                   "ck_min": min(m["cook_wh"] for m in ms) / 1000 * rate,
+                   "kp_min": min(m["keep_wh"] for m in ms) / 1000 * rate,
+                   "ck_wh": ck, "kp_wh": kp, "heat": None, "best": None}
+            ih = [m for m in ms if m.get("heating") == "IH式"]
+            mc = [m for m in ms if m.get("heating") and m.get("heating") != "IH式"]
+            if len(ih) >= 3 and len(mc) >= 3:
+                row["heat"] = [{"name": name, "short": short, "n": len(xs),
+                                "ck": statistics.median(m["cook_wh"] for m in xs) / 1000 * rate,
+                                "kp": statistics.median(m["keep_wh"] for m in xs) / 1000 * rate}
+                               for name, short, xs in (("IH式", "IH式", ih), ("マイコン式など", "マイコン等", mc))]
+            ranked = [m for m in c["ranked"] if m.get("cook_wh") and m.get("keep_wh")]
+            if len(c["ranked"]) >= GUIDE_MIN and ranked and ranked[0] is c["ranked"][0]:
+                b = ranked[0]
+                row["best"] = b
+                row["bb"] = {"ck": b["cook_wh"] / 1000 * rate, "kp": b["keep_wh"] / 1000 * rate}
+            rows.append(row)
+        if len(rows) < 2:
+            return None
+        return {"g": g, "rows": rows, "rate": rate, "n": sum(r["n"] for r in rows)}
+    return None
+
+
 def kaden_month_data(per_genre):
     """ほかの家電の1か月の費用のページ用：ジャンルごとに、載っている機種（価格のない機種も）が KEISAN_MIN 以上の区分の
     年間の費用の中央値・最も少ない機種の1か月（÷12）・1日（÷365）・1年。照明・電球は1時間（÷点灯時間）、
@@ -1922,6 +1962,7 @@ def build(genres_dir=None, out=None, only=None):
                 "eakon": EAKON if any(g.id == "aircon" for g in genres) else None,
                 "reizo_month": REIZOUKO_MONTH if any(g.id == "reizouko" for g in genres) else None,
                 "tere": TERE if any(g.id == "tv" for g in genres) else None,
+                "suihan": SUIHAN if any(g.id == "rice" for g in genres) else None,
                 "kaden_month": KADEN_MONTH if genres else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
@@ -2542,6 +2583,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[TERE] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["tere"] = None
+    # 炊飯器の炊飯1回・保温1時間の電気代
+    sh = suihan_data(per_genre)
+    if sh:
+        write(SUIHAN, "suihan.html", root="", sh=sh,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("炊飯器の電気代", SUIHAN)])])
+        urls.append(SUIHAN)
+        lastmod[SUIHAN] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["suihan"] = None
     # ほかの家電の1か月の電気代
     km = kaden_month_data(per_genre)
     if km:
