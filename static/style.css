@@ -571,6 +571,14 @@ section.find { margin-top: 22px; scroll-margin-top: 8px; }
 .find .fp.none { font-weight: 400; font-size: 12px; color: var(--muted); }
 .find .fp { text-align: right; }
 .find .fp .fa { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); }
+/* トップ以外のページで、ヘッダーの虫めがねから開く欄（base.html のスクリプトが main の先頭に作る） */
+section.find.hfind { margin-top: 12px; padding-top: 16px; padding-bottom: 16px; }
+.find.hfind #find-form { display: flex; align-items: center; gap: 8px; max-width: 600px; }
+.find.hfind #find-q { flex: 1 1 auto; min-width: 0; }
+.find.hfind .fx { flex: none; height: 40px; padding: 0 14px; font: inherit; font-size: 13px; line-height: 1; color: var(--muted); background: transparent; border: 1px solid var(--line2); border-radius: 999px; cursor: pointer; }
+.find.hfind .fx:hover { color: var(--ink); background: var(--brand-50); }
+.find.hfind #find-list { max-width: 600px; }
+header.site .bar .tofind[aria-expanded="true"] { color: #fff; background: var(--brand); border-color: var(--brand); }
 header.site .bar .tofind { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 12px; font-size: 13px; text-decoration: none; white-space: nowrap; border: 1px solid var(--line2); border-radius: 999px; }
 header.site .bar .tofind svg { width: 16px; height: 16px; }
 @media (max-width: 600px) { header.site .bar { gap: 8px; } header.site .bar .w { display: none; } header.site .bar .about { font-size: 12px; } header.site .bar .tofind { padding: 0 9px; } header.site .logo { gap: 8px; } header.site .logo .ttl { font-size: 15.5px; letter-spacing: 0; } }

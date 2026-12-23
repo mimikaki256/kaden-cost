@@ -55,6 +55,36 @@
     <p><a href="{{ root }}about.html">計算方法・出典・広告について</a>　<a href="{{ root }}privacy.html">プライバシーポリシー</a>　<a href="{{ root }}operator.html">運営者情報</a>　&copy; {{ site.site_name }}</p>
   </div>
 </footer>
+<script>
+// ヘッダーの「型番で探す」：トップ以外では、ページを移らずにメニューの下に欄を出す（static/search.js をそのとき読み込む）
+(function () {
+  var a = document.querySelector('header.site .tofind'), m = document.querySelector('main');
+  if (!a || !m || document.getElementById('find-q') || !window.fetch) return;
+  a.setAttribute('aria-expanded', 'false');
+  function close() { var p = document.getElementById('find'); if (p) { p.hidden = true; a.setAttribute('aria-expanded', 'false'); a.focus(); } }
+  a.addEventListener('click', function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault();
+    var p = document.getElementById('find');
+    if (p) {
+      if (!p.hidden) { close(); return; }
+      p.hidden = false; a.setAttribute('aria-expanded', 'true');
+      document.getElementById('find-q').focus(); return;
+    }
+    p = document.createElement('section');
+    p.className = 'find hfind'; p.id = 'find';
+    p.innerHTML = '<form id="find-form" role="search"><input type="search" id="find-q" data-src="{{ root }}models.json?v={{ updated }}" data-root="{{ root }}" aria-label="型番・メーカー名" placeholder="型番・メーカー名（例：NR-F60WX3）" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" class="fx">閉じる</button></form><p class="note" id="find-msg" role="status"></p><ul id="find-list"></ul>';
+    m.insertBefore(p, m.firstChild);
+    a.setAttribute('aria-expanded', 'true');
+    p.querySelector('.fx').addEventListener('click', close);
+    p.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    document.getElementById('find-q').focus();  // 押した直後に入れる（スマホでキーボードが出るように）
+    var s = document.createElement('script');
+    s.src = '{{ root }}static/search.js?v={{ asset_v }}';
+    document.body.appendChild(s);
+  });
+})();
+</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

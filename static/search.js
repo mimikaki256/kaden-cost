@@ -1,9 +1,10 @@
 // トップの「型番で探す」：models.json（全機種の型番。build_site.py の find_data）を、欄に触れたときに読み込んでブラウザの中だけで探す
+// ほかのページでは、ヘッダーの虫めがねを押すと base.html の小さいスクリプトが欄を作ってからこのファイルを読み込む（data-root で機種ページへのパスを直す）
 (function () {
   var box = document.getElementById('find-q'), list = document.getElementById('find-list'), msg = document.getElementById('find-msg');
   if (!box || !window.fetch) return;
   document.getElementById('find').hidden = false;
-  var MAX = 20, KEY = 'kc:find', rows = null, loading = null;
+  var MAX = 20, KEY = 'kc:find', rows = null, loading = null, ROOT = box.getAttribute('data-root') || '';
 
   // common.py の normalize と同じ（全角・半角、大文字・小文字、区切りの違いを無視）。長音「ー」もハイフンとみなす
   function norm(s) {
@@ -21,7 +22,7 @@
         d.forEach(function (g) {
           g.m.forEach(function (x) {
             // x = [メーカーの番号, 型番, 区分の番号, 本体最安値, 年間の費用, 区分の中の総額の順位, slug, 色違いなどの型番]
-            rows.push({ url: g.id + '/models/' + (x[6] || slug(x[1])) + '.html', maker: g.mk[x[0]], model: x[1],
+            rows.push({ url: ROOT + g.id + '/models/' + (x[6] || slug(x[1])) + '.html', maker: g.mk[x[0]], model: x[1],
               genre: g.name + (x[2] < 0 ? '' : '・' + g.c[x[2]]), price: x[3], ac: x[4], rk: x[5], cw: g.cw,
               n: norm(x[1]), v: (x[7] || []).map(norm), k: norm(g.mk[x[0]] + g.name) });
           });
