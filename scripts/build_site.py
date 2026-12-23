@@ -128,6 +128,8 @@ TERE_SRC = "https://www.cao.go.jp/consumer/iinkai/2021/349/doc/20210805_shiryou1
 # ガスのジャンルを除いた電気のジャンル。照明・電球は登録の W×点灯時間（catalog_csv.annual_kwh_from_watts）なので1時間の電気代も出す
 SUIHAN = "suihanki-denkidai.html"  # 炊飯器の炊飯1回・保温1時間の電気代（炊飯容量別）
 KADEN_MONTH = "kaden-1kagetsu.html"
+# 温水洗浄便座の電気代のページ（貯湯式・瞬間式、節電機能を使わない・使う場合。登録データの年間消費電力量の2つの値）
+BENZA = "benza-denkidai.html"
 # 白熱電球からLED電球に替えたときの電気代のページ。白熱電球の消費電力はパナソニックの LED電球カタログ（2026年版）の
 # 年間電気代比較の値：E26 は JIS規格 一般照明用電球 40形36W・60形54W・100形90W、E17 は同社ミニクリプトン電球60形54W
 # （どれも年2,000時間・31円/kWh で、同じ計算＝54W は約3,348円・90W は約5,580円）。確かめられない区分（E17 40形・40W形未満）は載せない
@@ -1452,6 +1454,47 @@ def led_data(per_genre):
     return None
 
 
+def benza_data(per_genre):
+    """温水洗浄便座の電気代のページ用：方式（区分）ごとに、載っている機種（価格のない機種も）の年間消費電力量の
+    節電機能を使わない場合・使う場合の中央値と最も少ない機種の1か月・1年の電気代、節電で減る額、
+    価格のある機種の本体最安値の中央値と総額1位。2つの方式の中央値どうしで、本体の差額を電気代の差で取り戻す年数"""
+    for g, classes in per_genre:
+        if g.id != "toilet":
+            continue
+        rate = energy_of(g)["price"]
+        years = g["default_years"]
+        rows = []
+        for c in classes:
+            ms = [m for m in c["ranked"] + c["unpriced"] if m.get("annual_kwh") and m.get("saving_kwh")]
+            if len(ms) < KEISAN_MIN:
+                continue
+            a = statistics.median(float(m["annual_kwh"]) for m in ms)
+            b = statistics.median(float(m["saving_kwh"]) for m in ms)
+            lo = min(ms, key=lambda m: float(m["annual_kwh"]))
+            ps = [m["latest"]["price"] for m in c["ranked"]]
+            row = {"c": c, "n": len(ms), "kwh": a, "skwh": b, "y": a * rate, "sy": b * rate,
+                   "lo": lo, "ly": float(lo["annual_kwh"]) * rate, "save": (a - b) * rate,
+                   "price": statistics.median(ps) if len(ps) >= SOUBA_MIN else None, "np": len(ps), "best": None}
+            if len(c["ranked"]) >= GUIDE_MIN:
+                bm = c["ranked"][0]
+                row["best"] = bm
+                row["bb"] = {"price": bm["latest"]["price"], "y": bm["annual_cost"], "total": bm["total"],
+                             "sy": float(bm["saving_kwh"]) * rate if bm.get("saving_kwh") else None}
+            rows.append(row)
+        if len(rows) < 2:
+            return None
+        hi, lo_ = max(rows, key=lambda r: r["y"]), min(rows, key=lambda r: r["y"])
+        cmp_ = None
+        if hi is not lo_ and hi["price"] and lo_["price"]:
+            dy = hi["y"] - lo_["y"]
+            dp = lo_["price"] - hi["price"]
+            cmp_ = {"hi": hi, "lo": lo_, "dy": dy, "dp": dp,
+                    "years": dp / dy if dp > 0 and dy > 0 else None}
+        return {"g": g, "rows": rows, "rate": rate, "years": years, "cmp": cmp_,
+                "n": sum(r["n"] for r in rows)}
+    return None
+
+
 def kaden_month_data(per_genre):
     """ほかの家電の1か月の費用のページ用：ジャンルごとに、載っている機種（価格のない機種も）が KEISAN_MIN 以上の区分の
     年間の費用の中央値・最も少ない機種の1か月（÷12）・1日（÷365）・1年。照明・電球は1時間（÷点灯時間）、
@@ -2030,6 +2073,7 @@ def build(genres_dir=None, out=None, only=None):
                 "reizo_month": REIZOUKO_MONTH if any(g.id == "reizouko" for g in genres) else None,
                 "tere": TERE if any(g.id == "tv" for g in genres) else None,
                 "suihan": SUIHAN if any(g.id == "rice" for g in genres) else None,
+                "benza": BENZA if any(g.id == "toilet" for g in genres) else None,
                 "kaden_month": KADEN_MONTH if genres else None,
                 "led": LED if any(g.id == "bulb" for g in genres) else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
@@ -2683,6 +2727,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[SUIHAN] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["suihan"] = None
+    # 温水洗浄便座の電気代（貯湯式・瞬間式、節電機能）
+    bz = benza_data(per_genre)
+    if bz:
+        write(BENZA, "benza.html", root="", bz=bz,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("温水洗浄便座の電気代", BENZA)])])
+        urls.append(BENZA)
+        lastmod[BENZA] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["benza"] = None
     # 白熱電球からLED電球に替えたときの電気代
     ld_ = led_data(per_genre)
     if ld_:

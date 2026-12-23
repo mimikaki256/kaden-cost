@@ -967,6 +967,7 @@ table.rank td small.pdn { display: block; margin-top: 2px; font-size: 11px; font
 }
 /* 冷蔵庫の1か月の電気代のページ（テレビの1時間の電気代 .tvmonth も同じ形）：スマホでは1か月・1日・1年の3列、総額1位の機種は幅いっぱいに */
 .rzmonth table.flip td .note span { white-space: nowrap; }
+.benza table.rank td.ebest .mk { color: var(--muted); }
 @media (max-width: 600px) {
   .rzmonth table.flip td.ebest { grid-column: 1 / -1; }
 }
