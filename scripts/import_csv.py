@@ -300,7 +300,7 @@ def same_value(a, b):
         return str(a or "") == str(b or "")
 
 
-MANUAL_COLUMNS = ["size"]  # 一括CSVにない、メーカー公式で確かめて手で書く列（取り込み直しても消さない）
+MANUAL_COLUMNS = ["size", "door_type"]  # 一括CSVにない、メーカー公式で確かめて手で書く列（取り込み直しても消さない）
 
 
 def fill_specs(genre, path):
