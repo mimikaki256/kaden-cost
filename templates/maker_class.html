@@ -4,7 +4,7 @@
 {% from "_rankrow.html" import rank_row with context %}
 {# メーカー×区分のページ（<ジャンル>/maker/<メーカー>-<区分>.html。genre.json の maker_class_min）。「ダイキン 6畳 エアコン」で来る人向け。
    順位は同じ区分の全メーカーの中での総額の順位（区分ページと同じ）。金額は初期値の単価・年数のまま（recalc.js は読み込まない） #}
-{% block title %}{% set hd %}{{ mk.name }}の{{ c.label }}の{{ g.name }}{% endset %}{% set t %}{{ hd }} {{ en.cost }}比較｜本体＋{{ years }}年の総額が安い順｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ hd }} {{ en.cost }}比較｜{{ years }}年総額の順｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
+{% block title %}{% set hd %}{{ mk.name }}の{{ c.label }}の{{ g.name }}{% endset %}{% set t %}{{ hd }} {{ en.cost }}比較｜本体＋{{ years }}年の総額が安い順｜{{ site.site_name }}{% endset %}{% set t2 %}{{ hd }} {{ en.cost }}比較｜{{ years }}年総額の順｜{{ site.site_name }}{% endset %}{% if t|length <= 60 %}{{ t }}{% elif t2|length <= 60 %}{{ t2 }}{% else %}{{ hd }} {{ en.cost }}比較｜{{ site.site_name }}{% endif %}{% endblock %}
 {% block description %}{% set hd %}{{ mk.name }}の{{ c.label }}の{{ g.name }}{% endset %}{% set b = xs|first %}{{ hd }}{{ xs|length }}機種を、本体最安値＋{{ years }}年分の{{ en.cost }}{% if usage and usage.water_field %}・水道代{% endif %}の総額で比較。1位は{{ b.model }}で{{ years }}年総額{{ b.total|yen }}円（本体{{ b.latest.price|yen }}円、全メーカー{{ c.ranked|length }}機種中{{ b.rank }}位）。価格は毎日自動更新。{% endblock %}
 {% block main %}
 {% set hd %}{{ mk.name }}の{{ c.label }}の{{ g.name }}{% endset %}

@@ -520,6 +520,14 @@ def breadcrumb_ld(base, crumbs):
     }
 
 
+def website_ld(base, site):
+    """トップページの WebSite（Google の検索結果のサイト名に「家電トータルコスト比較」を出すため。url はトップのURL）"""
+    d = {"@context": "https://schema.org", "@type": "WebSite", "name": site["site_name"], "url": page_url(base, "")}
+    if site.get("operator"):
+        d["alternateName"] = site["operator"]  # 運営者名（kadencost＝ドメイン名と同じ）
+    return d
+
+
 def itemlist_ld(base, gid, models, name):
     """ランキング（総額の安い順）を ItemList にする"""
     return {
@@ -4629,7 +4637,7 @@ def build(genres_dir=None, out=None, only=None):
     fj = json.dumps(find, ensure_ascii=False, separators=(",", ":")).encode()
     (out / "models.json").write_bytes(fj)
     write("index.html", "home.html", find_v=hashlib.sha1(fj).hexdigest()[:8], summary=summary, root="", drops=home_top_drops(home_drops), ex=rv["example"],
-          drop_days=DROP_DAYS, drop_min_rate=DROP_MIN_RATE, drop_min_yen=DROP_MIN_YEN)
+          drop_days=DROP_DAYS, drop_min_rate=DROP_MIN_RATE, drop_min_yen=DROP_MIN_YEN, ld=[website_ld(base, site)])
     write("about.html", "about.html", root="",
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("計算方法・出典", "about.html")])])
     write("privacy.html", "privacy.html", root="",
