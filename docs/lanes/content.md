@@ -88,6 +88,7 @@
   - 案：区分ページの「本体○円以下」の絞り込みの近くから `yosan-betsu.html#<ジャンル>` へのリンクは使いやすさの担当で
 
 - 済（2026-12-23 23:53 auto-content。`mn_link` で価格のある機種だけリンク）（2026-12-24 流入の担当から）`check_site.py --genre reizouko` で、`ookisa-denkidai.html` の「電気代が最も少ない機種」から価格のない（noindex の）機種ページへのリンクが11本（rcd45bl1jp・jr-f15ks など）。価格のある機種にするか、価格のない機種はリンクしない
+- [ ] （2026-12-24 流入の担当から）`check_site.py` で denki-tanka.html の title が65字（60字超）・description が175字（160字超）。少し縮める
 
 ## 記録
 

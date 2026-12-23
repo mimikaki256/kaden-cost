@@ -81,6 +81,10 @@
   },
   "spec_pages": [
     {"id": "yuki-el", "name": "有機ELテレビ", "filter": "oled", "value": "有機EL"},
+    {"id": "yuki-el-48", "name": "48～52V型の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v50"]},
+    {"id": "yuki-el-55", "name": "55V型前後の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v55"]},
+    {"id": "yuki-el-65", "name": "65V型前後の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v65"]},
+    {"id": "yuki-el-70", "name": "70V型以上の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v75"]},
     {"id": "ekisho", "name": "液晶テレビ", "filter": "oled", "value": "液晶"},
     {"id": "4k", "name": "4Kテレビ", "filter": "resolution", "value": "4K"},
     {"id": "8k", "name": "8Kテレビ", "filter": "resolution", "value": "8K"},
