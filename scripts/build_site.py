@@ -74,6 +74,10 @@ YOSAN_G = "yosan.html"  # ジャンル別の予算のページ（<ジャンル>/
 # 型落ちと新しい機種の総額くらべ（省エネ型製品情報サイトへの掲載年で、最新の年・1年前・2年以上前に分ける）のページ。
 # models.csv に listed_on（本サイト掲載日）があるジャンルだけ（冷蔵庫・洗濯機・食洗機・除湿機は列がないので出ない）
 KATAOCHI = "kataochi.html"
+# 省エネの星（省エネ型製品情報サイトの多段階評価点。models.csv の stars）で機種を分け、区分ごとに総額をくらべるページ。
+# stars の列があるジャンルだけ（冷蔵庫・エアコン・テレビ・冷凍庫・便座・照明・エコキュート）
+HOSHI = "hoshi-sougaku.html"
+HOSHI_GROUPS = ((1.0, "★1"), (2.0, "★2"), (3.0, "★3"), (4.0, "★4〜5"))  # 下限と名前（★1＝1.0〜1.9）
 # 全ジャンルの値下がりした機種（price_drop）を1ページに。ジャンルごとに下落率の大きい順、区分の総額の順位つき
 NESAGARI = "nesagari.html"
 NESAGARI_TOP = 10  # 区分の総額の順位がこれ以内の機種の行に色を付ける（ジャンルのトップの上位10機種と同じ）
@@ -811,6 +815,55 @@ def kataochi_data(per_genre):
             "wins": [sum(x["wins"][k] for x in out) for k in range(3)], "missing": missing}
 
 
+def _stars(m):
+    try:
+        return float(m.get("stars") or "")
+    except ValueError:
+        return None
+
+
+def hoshi_data(per_genre):
+    """省エネの星と総額のページ用：価格のある機種が GUIDE_MIN 以上の区分ごとに、星（多段階評価点）で HOSHI_GROUPS に分け、
+    機種数・本体と年間の費用の中央値・総額（初期値の年数）が最も上位の機種。2つ以上の組に機種がある区分だけ。
+    星の列があるジャンルが2つ以上あるときだけ。星のデータがないジャンルの名前は "missing" に"""
+    out, missing = [], []
+    wins = [0] * len(HOSHI_GROUPS)
+    for g, classes in per_genre:
+        if not any(_stars(m) is not None for c in classes for m in c["ranked"]):
+            if any(c["ranked"] for c in classes):
+                missing.append(g["name"])
+            continue
+        rows = []
+        for c in classes:
+            r = c["ranked"]
+            if len(r) < GUIDE_MIN:
+                continue
+            grp = [[] for _ in HOSHI_GROUPS]
+            for i, m in enumerate(r, 1):
+                st = _stars(m)
+                if st is not None:
+                    k = max(j for j, (lo, _) in enumerate(HOSHI_GROUPS) if st >= lo or j == 0)
+                    grp[k].append((i, m))
+            if sum(1 for x in grp if x) < 2:
+                continue
+            win = next((k for k, x in enumerate(grp) if x and x[0][0] == 1), None)
+            if win is not None:
+                wins[win] += 1
+            rows.append({"c": c, "n": len(r), "win": win, "grp": [
+                {"name": HOSHI_GROUPS[k][1], "n": len(x), "best": x[0][1] if x else None, "rk": x[0][0] if x else None,
+                 "price": statistics.median(m["latest"]["price"] for _, m in x) if x else None,
+                 "cost": statistics.median(m["annual_cost"] for _, m in x) if x else None}
+                for k, x in enumerate(grp)]})
+        if rows:
+            en, usage = energy_of(g), g.get("usage")
+            out.append({"g": g, "rows": rows, "years": g["default_years"],
+                        "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+    if len(out) < 2:
+        return None
+    return {"genres": out, "n": sum(len(x["rows"]) for x in out), "wins": wins,
+            "names": [n for _, n in HOSHI_GROUPS], "missing": missing}
+
+
 def set_data(per_genre, pairs):
     """一人暮らしの家電4点のページ（static/kaden_set.js）用：ジャンルごとの全区分の、単価・年数・回数を変えても
     総額1位・本体最安になりうる機種（本体価格・電力量・水量のどれかで勝る機種）だけ。初期値で計算した総額1位・本体最安も付ける"""
@@ -1087,6 +1140,7 @@ def build(genres_dir=None, out=None, only=None):
                 "kataochi": KATAOCHI if genres else None,
                 "nesagari": NESAGARI if genres else None,
                 "ninki": NINKI if genres else None,
+                "hoshi": HOSHI if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
                    for sp in SET_PAGES},
                 "tools": TOOLS,
@@ -1472,6 +1526,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[NINKI] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["ninki"] = None
+    # 省エネの星と総額（星のデータのあるジャンルが2つ以上あるときだけ）
+    hs_ = hoshi_data(per_genre)
+    if hs_:
+        write(HOSHI, "hoshi.html", root="", hs=hs_, rate=DEFAULT_RATE,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("省エネの星と総額", HOSHI)])])
+        urls.append(HOSHI)
+        lastmod[HOSHI] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["hoshi"] = None
     # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
     write(TOOLS, "tools.html", root="", tl=True,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])

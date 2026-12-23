@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_features.html" import features with context %}
 {% block title %}家電の電気代の解説・計算ツール一覧｜{{ site.site_name }}{% endblock %}
-{% block description %}買い替え・家じゅう・一人暮らし・二人暮らし・4人家族の家電の電気代の計算と、本体価格と電気代の関係・使用年数・電気代が安い機種・予算別の総額1位・型落ちと新しい機種・人気の機種の総額の順位・値下がりした家電・電気代ランキングなどの解説。数字はすべて公的な省エネデータと毎日の最安値から。{% endblock %}
+{% block description %}買い替え・家じゅう・一人暮らし・二人暮らし・4人家族の家電の電気代の計算と、本体価格と電気代の関係・使用年数・電気代が安い機種・予算別の総額1位・型落ちと新しい機種・省エネの星と総額・人気の機種の総額の順位・値下がりした家電・電気代ランキングなどの解説。数字はすべて公的な省エネデータと毎日の最安値から。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 解説・計算ツール</p>
 <section class="lead">
@@ -14,6 +14,6 @@
 </section>
 <section class="tools">
   <h2>データで見る</h2>
-  {{ features(["reversal", "scatter", "nensu", "eco", "yosan", "kataochi", "ninki", "nesagari", "cost_ranking"]) }}
+  {{ features(["reversal", "scatter", "nensu", "eco", "yosan", "kataochi", "hoshi", "ninki", "nesagari", "cost_ranking"]) }}
 </section>
 {% endblock %}
