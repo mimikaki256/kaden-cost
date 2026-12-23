@@ -115,7 +115,8 @@
     {"id": "chukoushoku", "name": "昼光色のLED電球", "filter": "color", "value": "昼光色"},
     {"id": "ball", "name": "ボール電球形のLED電球", "filter": "shape", "value": "ボール電球形"},
     {"id": "reflector", "name": "レフ電球形のLED電球", "filter": "shape", "value": "レフ電球形"},
-    {"id": "t-shape", "name": "T形のLED電球", "filter": "shape", "value": "T形"}
+    {"id": "t-shape", "name": "T形のLED電球", "filter": "shape", "value": "T形"},
+    {"id": "mini-krypton", "name": "ミニクリプトン形のLED電球", "field": "shape", "text": "ミニクリプトン形"}
   ],
   "filters": [
     {"key": "color", "all": "全部の光の色", "options": {"電球色": "電球色", "温白色": "温白色", "白色": "白色", "昼白色": "昼白色", "昼光色": "昼光色"}},

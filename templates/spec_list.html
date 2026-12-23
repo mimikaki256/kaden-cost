@@ -2,7 +2,7 @@
 {% from "_icons.html" import icon %}
 {# 仕様で選ぶの一覧（<ジャンル>/shiyou.html）。仕様ごとのページ（spec/<id>.html）への入口と、仕様ごと・区分ごとの総額1位 #}
 {% block title %}{% set sh %}{% for x in specs_p %}{{ x.name|replace("の" ~ g.name, "")|replace(g.name, "") }}{% if not loop.last %}・{% endif %}{% endfor %}{% endset %}{% set t %}{{ g.name }}を仕様で選ぶ｜{{ sh }}の{{ en.cost }}と総額｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ g.name }}を仕様で選ぶ｜仕様ごとの{{ en.cost }}と総額｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
-{% block description %}{{ specs_p|map(attribute="name")|join("・") }}を、{{ g.class_name }}ごとに本体最安値＋{{ years }}年分の{{ en.cost }}の総額が最も安い機種で比較。価格は毎日自動更新。{% endblock %}
+{% block description %}{% set nm = specs_p|map(attribute="name")|list %}{% set ns = namespace(t="", full=False) %}{% for x in nm %}{% if not ns.full and (ns.t ~ "・" ~ x)|length <= 80 %}{% set ns.t = (ns.t ~ "・" ~ x) if ns.t else x %}{% else %}{% set ns.full = True %}{% endif %}{% endfor %}{% if ns.t|length < nm|join("・")|length %}{{ ns.t }}など{{ nm|length }}種類の仕様{% else %}{{ ns.t }}{% endif %}を、{{ g.class_name }}ごとに本体最安値＋{{ years }}年分の{{ en.cost }}の総額が最も安い機種で比較。価格は毎日自動更新。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › 仕様で選ぶ</p>
 <section class="lead">

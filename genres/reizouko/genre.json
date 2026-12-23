@@ -70,7 +70,8 @@
     {"id": "chokurei", "name": "直冷式の冷蔵庫", "filter": "cooling", "value": "直冷式"},
     {"id": "reitou-100l", "name": "冷凍室100L以上の冷蔵庫", "field": "freezer_l", "min": 100},
     {"id": "reitou-150l", "name": "冷凍室150L以上の冷蔵庫", "field": "freezer_l", "min": 150},
-    {"id": "yasai-100l", "name": "野菜室100L以上の冷蔵庫", "field": "veg_l", "min": 100}
+    {"id": "yasai-100l", "name": "野菜室100L以上の冷蔵庫", "field": "veg_l", "min": 100},
+    {"id": "hidaribiraki", "name": "左開きが選べる冷蔵庫", "suffix": "L", "note": "左開きの型番（末尾に L）が右開きと同じ性能で登録されている機種。本体最安値は右開き・左開きのどちらかの出品の価格です。"}
   ],
   "filters": [
     { "key": "ice", "all": "自動製氷の有無", "options": { "あり": "自動製氷つき", "なし": "自動製氷なし" } },

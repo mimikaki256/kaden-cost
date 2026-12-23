@@ -2582,14 +2582,25 @@ def haba_groups(g, classes, dim=DIM_W):
 
 def spec_groups(g, classes):
     """仕様で選ぶページ（<ジャンル>/spec/<id>.html。「有機ELテレビ 電気代」「IH炊飯器 電気代」で来る人向け）の中身。
-    genre.json の spec_pages（id・name・filter＝filters の key・value＝その選択肢の名前。または field＝models.csv の列・eq＝その値か min＝その値以上）ごとに、
+    genre.json の spec_pages（id・name・filter＝filters の key・value＝その選択肢の名前。または field＝models.csv の列・eq＝その値か min＝その値以上か text＝その文字。suffix＝variants に型番＋その末尾があるもの）ごとに、
     絞り込みと同じ判定（m["flt"]）か列の値がちょうど eq の機種を、
     区分ごとに総額の安い順（順位は区分の全機種の中での順位）。価格のある機種が MAKER_MIN 以上で、全機種ではない仕様だけ"""
     keys = [f["key"] for f in g.get("filters", [])]
     total = sum(len(c["ranked"]) for c in classes)
     out = []
     for sp in g.get("spec_pages", []):
-        if "field" in sp and "min" in sp:
+        if "suffix" in sp:
+            # 型番の末尾が違う型番（variants）があるページ（「左開きが選べる冷蔵庫」。左開きは型番の末尾に L。色コードは - の後ろ）
+            def hit(m, sfx=sp["suffix"]):
+                base = m["model"].upper()
+                pat = re.compile(re.escape(sfx) + r"(-[A-Z0-9]+)?")
+                return any(v.upper().startswith(base) and pat.fullmatch(v.upper()[len(base):])
+                           for v in (m.get("variants") or "").split())
+        elif "field" in sp and "text" in sp:
+            # 列の値（文字）がちょうど text のページ（「ミニクリプトン形のLED電球」。絞り込みの選択肢にない形など）
+            def hit(m, f=sp["field"], t=sp["text"]):
+                return str(m.get(f) or "") == t
+        elif "field" in sp and "min" in sp:
             # 列の値が min 以上のページ（「冷凍室150L以上の冷蔵庫」。冷凍室が大きい冷蔵庫を探す人向け）
             def hit(m, f=sp["field"], lo=float(sp["min"])):
                 try:

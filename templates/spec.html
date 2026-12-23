@@ -11,6 +11,7 @@
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ h.name }} {{ en.cost }}比較ランキング</h1>
 <ul class="chips"><li>価格のある<b>{{ h.n|yen }}</b>機種</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
 <p class="muted">{{ g.class_name }}ごとに、本体最安値＋{{ years }}年分の{{ cw }}の総額が安い順。仕様は{% if g.get("source_is_maker") %}メーカー公式の仕様表{% else %}省エネ型製品情報サイトの登録データ{% endif %}によります。順位は同じ{{ g.class_name }}の全機種の中での順位（単価{{ rate }}{{ en.price_unit }}で計算）。</p>
+{% if h.note %}<p class="muted">{{ h.note }}</p>{% endif %}
 {% if specs_p|length > 1 %}<nav class="related mkrs" aria-label="ほかの仕様"><span>ほかの仕様</span>{% for x in specs_p %}{% if x is sameas h %}<a aria-current="page"><b>{{ x.name }}</b></a>{% else %}<a href="{{ x.id }}.html">{{ x.name }}<small>{{ x.n }}</small></a>{% endif %}{% endfor %}</nav>{% endif %}
 {% for c, xs in h.classes %}
 <section class="cls" id="{{ c.id }}">
