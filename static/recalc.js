@@ -649,7 +649,7 @@
         mapPick();
       });
     });
-    if (changed() || alt) apply(); else { vsChart(); costMap(); }
+    if (changed() || alt) apply(); else { vsChart(); costMap(); yRank(); }
     mcmp();
     oldSwap(true);
     // 今使っている家電から買い替えたときの電気代の差（年間消費電力量、照明・電球は消費電力W×年の点灯時間）。値はジャンルごとに保存
@@ -676,6 +676,30 @@
       out.innerHTML = '電気代は<b>年' + fmt(d) + '円</b>（月' + fmt(d / 12) + '円）安くなり、' + v.years + '年で' + fmt(d * v.years) + '円の差です。'
         + (pb >= FAR ? '本体価格（' + fmt(me[0]) + '円）を電気代の差で取り戻すには' + FAR + '年以上かかります。'
           : '本体価格（' + fmt(me[0]) + '円）は<b>約' + pb.toFixed(1) + '年</b>で電気代の差で取り戻せる計算です。');
+    }
+    // 使う年数ごとの総額の順位（年数のボタンと同じ年数＋入力中の年数）。短く使うと上位か、長く使うと上位かを1行で。押すとその年数で計算し直す
+    function yRank() {
+      const box = document.getElementById('yrank'), me = M.m[M.me], yi = document.getElementById('m-years');
+      if (!box || !me || !yi) return;
+      const ys = [...new Set([...document.querySelectorAll('.ychips[data-for="m-years"] button[data-y]')].map(b => +b.dataset.y).concat([v.years]))].sort((a, b) => a - b);
+      const live = M.cls.filter(t => isFinite(cost(t)));
+      if (!isFinite(cost(me)) || live.length < 3 || ys.length < 2) { box.hidden = true; return; }
+      const rk = y => { const x = me[0] + cost(me) * y; return 1 + live.filter(t => t[0] + cost(t) * y < x - 0.5).length; };
+      if (!box.dataset.on) {
+        box.dataset.on = '1';
+        box.addEventListener('click', e => {
+          const b = e.target.closest('button[data-y]');
+          if (!b) return;
+          yi.value = b.dataset.y;
+          yi.dispatchEvent(new Event('input', { bubbles: true }));
+          yi.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      }
+      box.innerHTML = '<p class="yrh">使う年数ごとの総額の順位<small>（同じ' + box.dataset.cn + 'の' + live.length + '機種中' + (alt ? '・冷房だけ' : '') + '）</small></p><p class="yrt">'
+        + ys.map(y => { const r = rk(y); return '<button type="button" data-y="' + y + '" aria-pressed="' + (y === v.years) + '"><span>' + y + '年</span><b' + (r <= 3 ? ' class="t3"' : '') + '>' + r + '<small>位</small></b></button>'; }).join('') + '</p>'
+        + (() => { const r0 = rk(ys[0]), r1 = rk(ys[ys.length - 1]);
+          return '<p class="yrn">' + (r0 < r1 ? '短く使うほど順位が上がります（本体の安さが効く機種）。' : r0 > r1 ? '長く使うほど順位が上がります（' + (document.getElementById('cmap')?.dataset.cw || M.cw || '電気代') + 'の少なさが効く機種）。' : ys.every(y => rk(y) === r0) ? '使う年数を変えても順位は同じです。' : '') + '</p>'; })();
+      box.hidden = false;
     }
     // 本体最安の機種との総額の線（使った年数ごとの 本体＋それまでの費用）。線が交わる年が、本体の差額を取り戻す年
     function vsChart() {
@@ -878,6 +902,7 @@
       }
       vsChart();
       costMap();
+      yRank();
       oldSwap();
       // 区分が違う機種（table.sib）：総額と年間の費用を計算し直す。順位はほかの区分の中の順位で、ここでは計算できないので、初期値でないときは隠す
       document.querySelectorAll('table.sib tr[data-t]').forEach(r => {

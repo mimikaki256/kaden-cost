@@ -1192,3 +1192,18 @@ a.c1st .cv small { font-size: 12px; color: var(--brand); font-weight: 700; }
 /* 機種ページ：型番が近い機種の「○年○月掲載」、スペックの掲載日の説明（2026-12-24） */
 table.sib td.name .lsd { display: block; font-size: 11px; color: var(--muted); font-weight: 400; line-height: 1.4; }
 table.spec td small.lsn { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+/* 機種ページの「使う年数ごとの総額の順位」（recalc.js の yRank。押すとその年数で計算し直す） */
+#total div.yrank { margin: 10px 0 4px; }
+#total div.yrank p.yrh { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--ink2); }
+#total div.yrank p.yrh small { display: inline-block; margin-left: 2px; font-weight: 400; font-size: 11.5px; color: var(--muted); }
+#total div.yrank p.yrt { display: flex; gap: 6px; margin: 0; max-width: 460px; }
+#total div.yrank p.yrn { margin: 5px 0 0; font-size: 12px; color: var(--muted); word-break: auto-phrase; }
+#total div.yrank p.yrn:empty { display: none; }
+#total div.yrank p.yrt button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; font: inherit; border: 1px solid var(--line2); border-radius: 10px; background: #fff; color: var(--ink2); cursor: pointer; font-variant-numeric: tabular-nums; }
+#total div.yrank p.yrt button span { font-size: 11.5px; color: var(--muted); }
+#total div.yrank p.yrt button b { font-size: 17px; line-height: 1.2; }
+#total div.yrank p.yrt button b small { font-size: 11px; font-weight: 400; margin-left: 1px; }
+#total div.yrank p.yrt button b.t3 { color: var(--brand); }
+#total div.yrank p.yrt button:hover { border-color: var(--brand); }
+#total div.yrank p.yrt button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-50); box-shadow: inset 0 0 0 1px var(--brand); }
