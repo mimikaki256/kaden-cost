@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% macro pct(a, n) %}{{ (a * 100 / n)|round|int }}%{% endmacro %}
+{% block title %}家電の本体価格の動き（この{{ ug.days }}日間）｜下がった・上がった機種の数｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ ug.genres|map(attribute='g')|map(attribute='name')|join('・') }}の大きさごとに、本体最安値が{{ ug.days }}日前ごろより下がった・上がった機種の数と割合（{{ ug.newest }}までの価格）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 本体価格の動き</p>
+<section class="lead">
+  <h1>家電の本体価格の動き（この{{ ug.days }}日間）</h1>
+  <p>{{ ug.n }}機種の最安値を{{ ug.days }}日前ごろと比べると、{{ (urate * 100)|round|int }}%以上<strong>下がった{{ ug.down }}機種（{{ pct(ug.down, ug.n) }}）</strong>・上がった{{ ug.up }}機種（{{ pct(ug.up, ug.n) }}）で、ほかは{{ (urate * 100)|round|int }}%未満の変化でした（{{ ug.newest }}までの価格）。</p>
+  <p class="ecojump">{% for x in ug.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}<small>↓{{ x.down }}・↑{{ x.up }}</small></a>{% endfor %}</p>
+</section>
+
+{% for x in ug.genres %}
+<section class="yosan saizu" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">{{ x.n }}機種・下がった{{ x.down }}・上がった{{ x.up }}</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>大きさ</th><th class="r">比べた機種</th><th class="r">下がった</th><th class="r">上がった</th></tr></thead>
+    <tbody>
+    {% for r in x.rows %}
+    <tr{% if r.down > r.up %} class="ytop"{% endif %}>
+      <td class="name"><a href="{{ x.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</b></a></td>
+      <td class="r" data-l="比べた機種"><b>{{ r.n }}機種</b></td>
+      <td class="r{% if r.down %} down{% endif %}" data-l="下がった"><b>{{ r.down }}機種</b><br><span class="note">{{ pct(r.down, r.n) }}</span></td>
+      <td class="r" data-l="上がった"><b>{{ r.up }}機種</b><br><span class="note">{{ pct(r.up, r.n) }}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">本体価格は Yahoo!ショッピングで表示している最安値（送料は含まない。最安の店が替わった分も含む）を、{{ ug.days }}〜{{ ug.days * 2 }}日前の最後の記録と比べ、{{ (urate * 100)|round|int }}%以上の変化を数えたもの。最新の価格が{{ ug.newest }}から{{ ufresh }}日以内の機種だけ、比べられた機種が{{ umin }}つ以上の区分だけ。色付きの行は、下がった機種が上がった機種より多い区分。{% if nesagari %}同じ店の値下がりは<a href="{{ root }}{{ nesagari }}">値下がりした家電</a>。{% endif %}{% if souba %}大きさ別の相場は<a href="{{ root }}{{ souba }}">本体価格の相場</a>。{% endif %}</p>
+{% endblock %}

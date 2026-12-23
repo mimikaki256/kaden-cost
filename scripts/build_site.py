@@ -113,6 +113,13 @@ REIBOU = "reibou-danbou.html"
 IKKAI = "ikkai-denkidai.html"
 IKKAI_MIN = 3
 KEISAN_MIN = 10  # 載っている機種がこれ以上の区分だけ選べるようにする
+# 本体価格の動きのページ：表示している最安値（店が替わったものも含む）を、UGOKI_DAYS 日前ごろ（UGOKI_DAYS〜2倍の日数前の最後の記録）と比べる。
+# 最新の価格が全体で最も新しい日付から UGOKI_FRESH 日以内の機種だけ（期間をそろえるため）。UGOKI_RATE 以上の変化を「下がった・上がった」と数える
+UGOKI = "kakaku-ugoki.html"
+UGOKI_DAYS = 7
+UGOKI_FRESH = 3
+UGOKI_RATE = 0.03
+UGOKI_MIN = 5  # 比べられた機種がこれ未満の区分は載せない
 # 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
 TOOLS = "kaisetsu.html"
@@ -806,6 +813,41 @@ def nesagari_data(pairs):
     allm = [m for x in out for m in x["rows"]]
     return {"genres": out, "n": len(allm), "n_top": sum(1 for m in allm if m["rank"] and m["rank"] <= NESAGARI_TOP),
             "max_rate": max(m["drop"]["rate"] for m in allm)}
+
+
+def ugoki_data(per_genre, days=UGOKI_DAYS, fresh=UGOKI_FRESH, min_n=UGOKI_MIN):
+    """本体価格の動きのページ用：区分ごとに、最安値が days 日前ごろより UGOKI_RATE 以上下がった・上がった機種の数。
+    多くの機種は価格が変わらず中央値は0%になるため、中央値は出さない。比べられた機種が min_n 以上の区分だけ、2区分以上あるときだけ"""
+    lates = [dt.date.fromisoformat(m["latest"]["date"]) for _, cs in per_genre for c in cs for m in c["ranked"]]
+    if not lates:
+        return None
+    newest = max(lates)
+
+    def move(m):
+        end = dt.date.fromisoformat(m["latest"]["date"])
+        if (newest - end).days > fresh:
+            return None
+        prev = [e for e in m["history"] if e.get("price")
+                and end - dt.timedelta(days=2 * days) <= dt.date.fromisoformat(e["date"]) <= end - dt.timedelta(days=days)]
+        return (m["latest"]["price"] - prev[-1]["price"]) / prev[-1]["price"] if prev else None
+
+    def summary(rs):
+        return {"n": len(rs), "down": sum(1 for r in rs if r <= -UGOKI_RATE), "up": sum(1 for r in rs if r >= UGOKI_RATE)}
+
+    out, allr = [], []
+    for g, classes in per_genre:
+        rows, grs = [], []
+        for c in classes:
+            rs = [r for r in (move(m) for m in c["ranked"]) if r is not None]
+            grs += rs
+            if len(rs) >= min_n:
+                rows.append({"c": c, **summary(rs)})
+        if rows:
+            out.append({"g": g, "rows": rows, **summary(grs)})
+            allr += grs
+    if sum(len(x["rows"]) for x in out) < 2:
+        return None
+    return {"genres": out, "days": days, "newest": newest, **summary(allr)}
 
 
 def ninki_genre(g, classes, top_id=None):
@@ -1560,6 +1602,7 @@ def build(genres_dir=None, out=None, only=None):
                 "keisan": KEISAN if genres else None,
                 "reibou": REIBOU if any(g.id == "aircon" for g in genres) else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
+                "ugoki": UGOKI if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
                    for sp in SET_PAGES},
                 "tools": TOOLS,
@@ -2087,6 +2130,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[IKKAI] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["ikkai"] = None
+    # 本体価格の動き（比べられる区分が2つ以上あるときだけ）
+    ug = ugoki_data(per_genre)
+    if ug:
+        write(UGOKI, "ugoki.html", root="", ug=ug, urate=UGOKI_RATE, umin=UGOKI_MIN, ufresh=UGOKI_FRESH,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("本体価格の動き", UGOKI)])])
+        urls.append(UGOKI)
+        lastmod[UGOKI] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["ugoki"] = None
     # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
     write(TOOLS, "tools.html", root="", tl=True,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])
