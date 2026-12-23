@@ -72,6 +72,7 @@
 - `scripts/make_cost_ranking.py`：「電気代がかかる家電ランキング」（`denkidai-ranking.html`）のデータ `data/cost_ranking.json`（コミットする）を一括CSVから作る。2023年以降に掲載された機種の年間消費電力量の中央値・10%目・90%目を家電の種類別・サイズ別に集計（台数の重みなし、ページに明記）。CSV を取り直したら実行し直す。家電を足すときはスクリプトの `CATEGORIES` に追加。食洗機・洗濯機・衣類乾燥除湿機は models.csv の1回の消費電力量×年間回数で集計（`source: "models"`、CSV不要）。時間・回数を決めて計算する家電には `assumed` が付き、gyakuten.html の比較には使わない
 - 解説ページ「本体が安いのにトータルで高くつく理由」（`gyakuten.html`、templates/reversal.html。2026-12-15 ユーザーの指示）：文章は固定、数字（サイズ別の電気代の幅、価格の安い半分と高い半分の電気代、いま逆転している区分と元が取れる年数）は build_site.py の `reversal_data` が毎日のデータから計算。実例は同じ冷房能力のエアコンで総額の差が最大のもの
 - `scripts/make_kaikae.py`：「買い替えると電気代はいくら変わるか」（`kaikae.html`）のデータ `data/kaikae.json` を一括CSVから作る（条件は作業リストの記録を参照）。ページの最初の計算欄（2026-12-21 auto。`static/swap.js`、build_site.py の `swap_data`）は、今の家電の年間消費電力量から、総額が最安・電気代が最安の機種との電気代の差と元が取れる年数を出す。対象は冷蔵庫・エアコン・テレビ・冷凍庫・炊飯器・電子レンジ・便座だけ
+- `scripts/make_kata.py`：「今の家電の電気代を型番で調べる」（`kata-denkidai.html`）のデータ `data/kata.json`（コミットする）を一括CSVの全掲載分から作る（買い替えの計算欄と同じ7家電。一括CSVは目標年度が1つなので今の機種と同じ測り方）。CSV を取り直したら実行し直す（2026-12-24）
 - `scripts/make_heating.py`：「暖房の燃料代くらべ」（`danbou-nenryouhi.html`）のデータ `data/heating.json` を一括CSV（エアコン・石油ストーブ number=12・ガスストーブ number=11）から作る。燃料代はページのJS（`static/heating.js`、build_site.py の `heating_tables` と同じ計算）で、利用者が変えられる単価から計算。単価の初期値と出典はスクリプトの `PRICES`、発熱量は都市ガス45MJ/m³（東京ガスのプレスリリースで確認）・LPガス102MJ/m³（経産省の審議会資料、検索結果の抜粋で確認）
 - `scripts/import_catalog.py`：【冷蔵庫専用・旧方式】`genres/reizouko/catalog/*.txt` から `genres/reizouko/models.csv` を作る。色違いは基本型番にまとめ、`variants` 列に色コード付き型番を残す
 - `scripts/common.py`：共通処理（`Genre` クラス、`list_genres`、`load_models` など）

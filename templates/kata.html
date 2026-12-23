@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}今の家電の電気代を型番で調べる｜買い替えると年いくら安くなる？｜{{ site.site_name }}{% endblock %}
+{% block description %}今使っている{{ kt|map(attribute='g')|map(attribute='name')|join('・') }}の型番を入れると、国の省エネデータの年間消費電力量から今の電気代を出し、いま買える機種に替えたときの電気代の差と元が取れる年数を計算します。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 今の家電の電気代を型番で調べる</p>
+<section class="lead">
+  <h1>今の家電の電気代を型番で調べる</h1>
+  <p>本体のラベルや説明書の型番を入れると、登録データの年間消費電力量で今の電気代と、買い替えたときの差を計算します。</p>
+</section>
+
+<section class="swap kata" id="kata" data-src="{{ root }}{{ kata_json }}?v={{ kata_v }}" hidden>
+  <div class="swap-in">
+    <label>今の家電の型番 <input type="search" id="kt-q" autocomplete="off" spellcheck="false" placeholder="例：NR-F507HPX" aria-describedby="kt-msg"></label>
+  </div>
+  <p class="note" id="kt-msg" aria-live="polite">{{ kt|sum(attribute='n')|yen }}機種の型番から探します（メーカー名は不要。ハイフン・全角は区別しません）。</p>
+  <ul class="kt-list" id="kt-list"></ul>
+</section>
+
+<section class="swap" id="swap" hidden>
+  <h2>買い替えたら？</h2>
+  <p>型番が見つからないときは、説明書や本体のラベルの年間消費電力量を入れてください。</p>
+  <div class="swap-in">
+    <label>家電 <select id="sw-g"></select></label>
+    <label>大きさ <select id="sw-c"></select></label>
+    <label>今の年間消費電力量 <span><input type="number" id="sw-k" min="1" max="9999" step="1" inputmode="decimal"> kWh</span></label>
+    <label>電気料金単価 <span><input type="number" id="sw-r" value="{{ rate }}" min="1" max="100" step="0.1" inputmode="decimal"> 円/kWh</span></label>
+  </div>
+  <div id="sw-out" aria-live="polite"></div>
+  <p class="note">本体価格はYahoo!ショッピングの最安値（{{ updated }}時点。エアコンの工事費は含みません）。{% if kaikae %}家電・大きさ別の傾向は<a href="{{ root }}{{ kaikae }}">買い替えの電気代</a>に。{% endif %}</p>
+</section>
+
+<section>
+  <h2>調べられる機種</h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>家電</th><th class="r">機種の数</th><th class="r">掲載年</th></tr></thead>
+    <tbody>
+    {% for x in kt %}
+    <tr>
+      <td class="name"><a href="{{ root }}{{ x.g.id }}/index.html"><b>{{ x.g.name }}</b></a></td>
+      <td class="r" data-l="機種の数">{{ x.n|yen }}機種</td>
+      <td class="r" data-l="掲載年">{% if x.from %}{{ x.from }}年ごろ〜{% else %}―{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">出典：<a href="https://seihinjyoho.go.jp/csvdl.html" rel="noopener">省エネ型製品情報サイト（資源エネルギー庁）の登録データ</a>（{{ kt[0].downloaded }}取得）。今の機種と同じ測り方の値だけが載っているため、表の掲載年より古い機種の多くは見つかりません。</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.SWAP = {{ js_swap|safe }};</script>
+<script src="{{ root }}static/swap.js?v={{ asset_v }}"></script>
+<script src="{{ root }}static/kata.js?v={{ asset_v }}"></script>
+{% endblock %}

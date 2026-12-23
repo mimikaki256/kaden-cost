@@ -10,6 +10,8 @@
 - [x] 済（2026-12-23 05:00 auto-content）メニューの解説・計算のページ8つを「解説・計算ツール」の1項目にまとめ、一覧のページ `kaisetsu.html`（計算する4・データで見る4）を作る（ユーザーの指示「メニューの項目が増えすぎた」）
 - [x] 済（2026-12-23 05:50 auto-content）二人暮らし・4人家族の家電4点（一人暮らしのページと同じ作りで、選び方の表の2人・4人の行に合う区分。`SET_PAGES`）
 - [ ] ほかに必要なページを考えて末尾に足す（公的なデータとこのサイトの価格だけで作れるもの）
+  - 済（2026-12-24 03:00 auto-content）型番で今の電気代を調べる（`kata-denkidai.html`、templates/kata.html・static/kata.js、build_site.py の `kata_data`。データは `scripts/make_kata.py` が一括CSVの全掲載分から作る `data/kata.json`（コミットする。CSV を取り直したら実行し直す）→ ビルドで `kata.json`（gzip 約95KB、欄に触れたときに読み込む）。冷蔵庫・エアコン・テレビ・冷凍庫・炊飯器・電子レンジ・便座の約1.7万機種。選んだ機種の年間消費電力量と区分を買い替えの計算欄（swap.js）に入れる。`#型番` で開ける）
+  - 案：機種ページ（価格のない古い機種）・ジャンル別の買い替えのページ（`<ジャンル>/kaikae.html`）から `kata-denkidai.html` へのリンク（「冷蔵庫 型番 電気代」「○○（型番） 消費電力」で来る人向け）は流入・使いやすさの担当で
   - 済（2026-12-24 02:40 auto-content）置き場所の寸法で探す（`sunpou-sagasu.html`、templates/sunpou.html・static/sunpou.js、build_site.py の `sunpou_data`・`SUNPOU_N`=20）。place_filter の4ジャンル（冷蔵庫・食洗機・洗濯機・ガステーブル）で、幅・奥行・高さ（cm）を入れると本体の寸法（models.csv の size）が収まる価格のある機種を総額の安い順に。大きさは区分か「すべての大きさ」。保存した単価・年数・回数で計算
   - 案：幅・奥行き・高さで選ぶページ（haba.html など）とランキングの「置き場所」の絞り込みの近くから `sunpou-sagasu.html` へのリンク（「冷蔵庫 幅60 奥行65 高さ180」で来る人向け）は流入・使いやすさの担当で
   - 済（2026-12-24 02:30 auto-content）機種を選んで比べる（`kishu-hikaku.html`、templates/kurabe.html・static/kurabe.js、build_site.py の `kurabe_data`。同じ区分から3機種まで選び、総額の順位・本体・年間の費用（月額）・総額と差・仕様を1つの表に。保存した単価・年数で計算し直す。`#ジャンル/区分/機種,機種` で選んだ状態を開ける）
@@ -100,6 +102,7 @@
 
 ## 記録
 
+- 2026-12-24 03:00 auto-content：`kata-denkidai.html`（今の家電の電気代を型番で調べる）を追加し、解説・計算ツールの一覧（計算する）と買い替えのページの計算欄の説明からリンク。色違い（末尾の英字1〜2文字だけ違い値が同じ）は1行にまとめた。swap_data の区分に id（`i`）を足した。幅375px（iframe）・1000px で新ページ・一覧・買い替えのページに崩れなし、`check_site.py --genre toilet` で問題0件。
 - 2026-12-24 02:40 auto-content：`sunpou-sagasu.html`（置き場所の寸法で探す）を追加し、解説・計算ツールの一覧（計算する）に足した。データはページに埋め込み（冷蔵庫280・洗濯機198・食洗機13・ガステーブル11機種、約52KB）。高さの分からない機種は高さを入れると外す。幅375px（iframe）・1000px で新ページ（入力あり・なし）・一覧・機種を選んで比べるを見て崩れなし（スマホの入力欄は3列）。`check_site.py --genre dishwasher` で問題なし
 - 2026-12-24 02:30 auto-content：`kishu-hikaku.html`（機種を選んで比べる）を追加し、解説・計算ツールの一覧（計算する）・本体価格と電気代の図・元が取れる年数の計算からリンク。データは既存の `<ジャンル>/class/<区分>.json` を読む（新しいファイルなし）。幅375px（iframe）・1000px で新ページ・一覧・冷蔵庫のトップに崩れなし（型番の長い列は折り返し）、`check_site.py --genre gasstove` で新ページの問題なし（一覧の description 163字は直した）
 - 2026-12-24 01:50 auto-content：`ichii-irekawari.html`（templates/irekawari.html、build_site.py の `irekawari_data`・`IREKAWARI_DAYS`=14）を追加し、解説・計算ツールの一覧と本体価格の動きの注記からリンク。各日の総額＝その日までの最後の価格（7日より古い価格は使わない）＋初期値の年間の費用×年数、最後の日はランキングの1位と同じ。12-24 時点で63区分中48区分で1位が入れ替わり、2位との差1,000円未満は24区分。denki-tanka.html の title・description も縮めた。幅375px（iframe）・1000px で新ページ・一覧・トップ・冷蔵庫のトップに崩れなし、新ページ・一覧のリンク先に欠け・noindex なし

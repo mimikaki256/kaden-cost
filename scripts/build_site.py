@@ -242,6 +242,11 @@ KURABE = "kishu-hikaku.html"
 # メーカー公式の本体の寸法（models.csv の size）がその中に収まる価格のある機種を総額の安い順に並べる。大きさの分かる価格のある機種が SUNPOU_MIN 以上のジャンルだけ
 SUNPOU = "sunpou-sagasu.html"
 SUNPOU_MIN = 5
+# 今の家電の電気代を型番で調べるページ（static/kata.js）：data/kata.json（scripts/make_kata.py が一括CSVの全掲載分から作る）の型番を
+# 欄に触れたときに読み込み、見つかった機種の年間消費電力量と大きさを買い替えの計算欄（static/swap.js）に入れる
+KATA = "kata-denkidai.html"
+KATA_JSON = "kata.json"
+KATA_FROM_N = 10  # 「○年〜」と書く掲載年：その年に掲載された機種がこの数以上ある最も古い年
 SUNPOU_N = 20  # 表に出す機種の数（JS と同じ値）
 SHIN_DAYS = 183  # ビルドの日からこの日数以内に省エネ型製品情報サイトに掲載された機種を「新しい機種」とする
 SHIN_N = 5  # 区分ごとに載せる新しい機種の数（総額の安い順）
@@ -708,7 +713,7 @@ def swap_data(per_genre):
                 if not front or m["annual_kwh"] < front[-1][3]:
                     front.append([f'{m["maker"]} {m["model"]}', m["slug"], m["latest"]["price"], m["annual_kwh"]])
             if front:
-                cs.append({"l": c["label"], "m": front})
+                cs.append({"l": c["label"], "i": c.get("id"), "m": front})
         if cs:
             out.append({"id": g.id, "n": g["name"], "y": g["default_years"], "c": cs})
     return out
@@ -828,6 +833,29 @@ def sunpou_data(per_genre):
              "k": len(x["sized"][x["d"]])}
     return {"rows": out, "first": first, "nmax": SUNPOU_N,
             "js": json.dumps([r["js"] for r in out], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
+
+
+def kata_data(per_genre, raw):
+    """型番で調べるページ用：data/kata.json の機種を区分に振り分ける（区分は genre.json の classes の番号、どれにも入らなければ -1）。
+    買い替えの計算欄（swap_data）と同じジャンルだけ。返り値は (ページの表の行, kata.json の中身)"""
+    sw = {x["id"] for x in swap_data(per_genre)}
+    rows, js = [], []
+    for g, _ in per_genre:
+        x = raw["genres"].get(g.id)
+        if not x or g.id not in sw:
+            continue
+        cls = g["classes"]
+        ids = [c["id"] for c in cls]
+        ms = []
+        for mi, model, kwh, size, y, *sf in x["models"]:  # sf＝まとめた色違いの末尾の記号（「-N -W」）
+            c = class_of(g, {g["class_field"]: size})
+            ms.append([mi, model, kwh, ids.index(c["id"]) if c else -1, y, *sf])
+        years = collections.Counter(m[4] for m in ms if m[4])
+        frm = min((y for y, n in years.items() if n >= KATA_FROM_N), default=None)
+        rows.append({"g": g, "n": len(ms), "from": frm, "downloaded": x["downloaded"]})
+        js.append({"id": g.id, "n": g["name"], "c": [c["label"] for c in cls], "ci": ids,
+                   "mk": x["makers"], "m": ms})
+    return rows, js
 
 
 def kurabe_data(per_genre):
@@ -3300,6 +3328,7 @@ def build(genres_dir=None, out=None, only=None):
                 "kurabe": KURABE if genres else None,
                 "sunpou": SUNPOU if any(g.get("place_filter") for g in genres) else None,
                 "tanka": TANKA if genres else None,
+                "kata": KATA if (ROOT / "data" / "kata.json").exists() else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
@@ -3881,6 +3910,18 @@ def build(genres_dir=None, out=None, only=None):
               js_swap=json.dumps(swap_data(per_genre), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("買い替えると電気代はいくら変わるか", KAIKAE)])])
         urls.append(KAIKAE)
+    # 今の家電の電気代を型番で調べる（data/kata.json は scripts/make_kata.py で作る）
+    kt = kata_data(per_genre, json.loads((ROOT / "data" / "kata.json").read_text(encoding="utf-8"))) if base_ctx.get("kata") else ([], [])
+    if kt[0]:
+        kj_ = json.dumps(kt[1], ensure_ascii=False, separators=(",", ":")).encode()
+        (out / KATA_JSON).write_bytes(kj_)
+        write(KATA, "kata.html", root="", kt=kt[0], rate=DEFAULT_RATE, kata_json=KATA_JSON, kata_v=hashlib.sha1(kj_).hexdigest()[:8],
+              js_swap=json.dumps(swap_data(per_genre), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("今の家電の電気代を型番で調べる", KATA)])])
+        urls.append(KATA)
+        lastmod[KATA] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["kata"] = None
     # 一人暮らしの家電4点の総額（価格のある区分が2ジャンル以上そろうときだけ）
     # 人数別（一人暮らし・二人暮らし・4人家族）の家電4点の総額（価格のある区分が2ジャンル以上そろうときだけ）
     sets = [(sp, set_data(per_genre, sp["pairs"])) for sp in SET_PAGES]

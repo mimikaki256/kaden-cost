@@ -771,6 +771,13 @@ td.wp a:not(.ph), table.rank td.wp b { white-space: normal; overflow-wrap: anywh
 .swap .swap-in select:focus, .swap .swap-in input:focus { outline: 0; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-100); }
 .swap #sw-out p { margin: 0 0 8px; }
 .swap #sw-out td.name .note { display: block; }
+.swap.kata .swap-in label { flex: 1 1 260px; }
+.swap.kata .swap-in input { width: 100%; }
+.swap.kata .kt-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.swap.kata .kt-list button { display: block; width: 100%; text-align: left; font: inherit; padding: 8px 12px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); cursor: pointer; }
+.swap.kata .kt-list button:hover, .swap.kata .kt-list button:focus { border-color: var(--brand); outline: 0; }
+.swap.kata .kt-list .note { display: block; overflow-wrap: anywhere; }
+.swap.kata #kt-msg b { overflow-wrap: anywhere; }
 
 /* 最近見た機種 */
 .seen h2 button { margin-left: auto; font: inherit; font-size: 12px; font-weight: 400; padding: 4px 12px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; color: var(--ink2); cursor: pointer; white-space: nowrap; }

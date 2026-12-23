@@ -13,7 +13,7 @@
 
 <section class="swap" id="swap" hidden>
   <h2>今の家電から買い替えたら？</h2>
-  <p>今の家電の年間消費電力量（説明書やメーカーの仕様表にあります）を入れると、いま買える機種との電気代の差を計算します。</p>
+  <p>今の家電の年間消費電力量（説明書やメーカーの仕様表にあります）を入れると、いま買える機種との電気代の差を計算します。{% if kata %}型番からは<a href="{{ root }}{{ kata }}">型番で今の電気代を調べる</a>で。{% endif %}</p>
   <div class="swap-in">
     <label>家電 <select id="sw-g"></select></label>
     <label>大きさ <select id="sw-c"></select></label>
