@@ -134,6 +134,7 @@
     "outlier_ratio": 0.7,
     "outlier_min_count": 3
   },
+  "place_filter": true,
   "specs": [
     {
       "key": "grill",
@@ -164,6 +165,12 @@
       "label": "火力（グリル）",
       "unit": "kW",
       "type": "float"
+    },
+    {
+      "key": "size",
+      "label": "本体の大きさ",
+      "unit": "",
+      "type": "str"
     }
   ],
   "guide_table": {
