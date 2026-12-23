@@ -1,11 +1,13 @@
 {% extends "base.html" %}
-{% block title %}直冷式と間冷式、デシカントとコンプレッサーの電気代くらべ｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ names }}の電気代を、冷却方式（直冷式・間冷式）・除湿方式（コンプレッサー・デシカント・ハイブリッド）の別に、大きさの区分ごとの中央値で比べます（{{ hs|sum(attribute='n') }}機種、省エネ型製品情報サイトの登録データ・メーカー公式）。本体価格の中央値と方式ごとの総額1位も（{{ updated }}時点）。{% endblock %}
+{% block title %}方式で変わる電気代｜直冷式と間冷式・有機ELと液晶・IHとマイコンなど｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ names }}の電気代を、冷却方式・除湿方式・液晶と有機EL・100Vと200V・IHとマイコン・オーブンの有無の別に、大きさの区分ごとの中央値で比べます（{{ hs|sum(attribute='n') }}機種）。本体価格の中央値と方式ごとの総額1位も（{{ updated }}時点）。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 方式で変わる電気代</p>
 <section class="lead">
   <h1>方式で電気代はいくら違う？</h1>
-  <p>同じ大きさの区分の中で、方式ごとに年間の電気代の中央値を比べました。{% for x in hs if x.top.high.diff > 0 %}{% set t = x.top %}{{ t.c.label }}の{{ x.g.name }}は{{ t.low.label }}が{{ t.high.label }}より<strong>年約{{ t.high.diff|yen }}円安い</strong>{% if not loop.last %}、{% endif %}{% endfor %}（中央値）。</p>
+  {% set bx = hs|sort(attribute='top.high.diff')|last %}{% set big = bx.top %}
+  <p>同じ大きさの区分の中で、方式ごとに年間の電気代の中央値を比べました。差が大きいのは{{ big.c.label }}の{{ bx.g.name }}で、{{ big.low.label }}が{{ big.high.label }}より<strong>年約{{ big.high.diff|yen }}円安い</strong>（中央値）。</p>
+  <p class="ecojump">{% for x in hs %}<a href="#{{ x.g.id }}">{{ x.g.name }}<small>{{ x.name }}</small></a>{% endfor %}</p>
 </section>
 
 {% for x in hs %}

@@ -137,7 +137,8 @@ LED = "led-denkidai.html"
 # 方式で変わる電気代のページ：genre.json の filters のうち方式を表すもの（ジャンル id, filters の key）。
 # 区分ごとに、方式ごとの機種が HOUSHIKI_MIN 以上あり、2方式以上そろう区分だけ載せる
 HOUSHIKI = "houshiki-denkidai.html"
-HOUSHIKI_FIELDS = (("freezer", "cooling"), ("reizouko", "cooling"), ("dehumidifier", "method"))
+HOUSHIKI_FIELDS = (("freezer", "cooling"), ("reizouko", "cooling"), ("dehumidifier", "method"), ("tv", "oled"),
+                   ("aircon", "voltage"), ("rice", "heating"), ("microwave", "oven_kwh"))
 HOUSHIKI_MIN = 3
 LED_INC = {"e26-40": (36, "JIS規格 一般照明用電球 40形"), "e26-60": (54, "JIS規格 一般照明用電球 60形"),
            "e26-100": (90, "JIS規格 一般照明用電球 100形"), "e17-60": (54, "ミニクリプトン電球 60形")}
@@ -1510,23 +1511,26 @@ def houshiki_data(per_genre):
         key = fields.get(g.id)
         if not key:
             continue
-        flt = next((f for f in g.get("filters") or [] if f["key"] == key), None)
-        if not flt:
+        fi = next((i for i, f in enumerate(g.get("filters") or []) if f["key"] == key), None)
+        if fi is None:
             continue
+        flt = g["filters"][fi]
+        # 選択肢は表示名でまとめる（電子レンジの「オーブンつき」のような other も1つの方式として）
+        labels = [x for x in dict.fromkeys([*flt["options"].values(), flt.get("other")]) if x]
         rate = energy_of(g)["price"]
         uses = (g.get("usage") or {}).get("default_uses")
         groups = []
         for c in classes:
             rows = []
-            for v, label in flt["options"].items():
-                ms = [m for m in c["ranked"] + c["unpriced"] if m.get(key) == v and m.get("annual_kwh")]
+            for label in labels:
+                ms = [m for m in c["ranked"] + c["unpriced"] if m["flt"][fi] == label and m.get("annual_kwh")]
                 if len(ms) < HOUSHIKI_MIN:
                     continue
                 kwh = statistics.median(float(m["annual_kwh"]) for m in ms)
                 lo = min(ms, key=lambda m: float(m["annual_kwh"]))
-                pr = [m for m in c["ranked"] if m.get(key) == v]
+                pr = [m for m in c["ranked"] if m["flt"][fi] == label]
                 ps = [m["latest"]["price"] for m in pr]
-                row = {"v": v, "label": label, "n": len(ms), "kwh": kwh, "y": kwh * rate,
+                row = {"label": label, "n": len(ms), "kwh": kwh, "y": kwh * rate,
                        "lo": lo, "ly": float(lo["annual_kwh"]) * rate,
                        "u": kwh * rate / uses if uses else None,
                        "price": statistics.median(ps) if len(ps) >= HOUSHIKI_MIN else None, "np": len(ps),
