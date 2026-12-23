@@ -873,3 +873,7 @@ table.rank td small.pdn { display: block; margin-top: 2px; font-size: 11px; font
 /* 機種ページ：今の家電から買い替えると（#mswap。form.mcalc を使い回す） */
 #mswap p.swr { margin: 6px 0 0; padding: 10px 12px; border-left: 4px solid var(--brand); background: #fff; font-size: 14px; line-height: 1.7; }
 #mswap p.swr:empty { display: none; }
+/* 機種ページの3つの数字：最新の価格が直近30日の最安のときの印と、価格のない機種の最後に取れた価格（model.html） */
+.keys .k .lo30 { display: inline-block; align-self: flex-start; margin: 2px 0 1px; padding: 1px 7px; border-radius: 9px; font-size: 11px; font-weight: 700; color: #fff; background: var(--down); }
+.keys .ks .lastp b { color: var(--ink); font-weight: 700; }
+.keys .ks .lastp i { font-style: normal; white-space: nowrap; }

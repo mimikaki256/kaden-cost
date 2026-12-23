@@ -1309,7 +1309,9 @@ def prepare_genre(genre, today, models_path=None):
                                   if usage and m.get("annual_water_l") is not None else None)
         m["annual_cost"] = m["annual_elec"] + (m["annual_water_cost"] or 0)
         m["total"] = (latest["price"] + m["annual_cost"] * years) if fresh else None
-        recent = [e["price"] for e in hist[-30:] if e.get("price")]
+        # 直近30日（日付で数える。間引きの日があるので記録の数では数えない）の価格の幅
+        since = (today - dt.timedelta(days=30)).isoformat()
+        recent = [e["price"] for e in hist if e.get("price") and e["date"] >= since]
         m["low30"] = min(recent) if recent else None
         m["high30"] = max(recent) if recent else None
         m["cls"] = class_of(genre, m)
@@ -1319,6 +1321,8 @@ def prepare_genre(genre, today, models_path=None):
         m["alt"] = []
         m["rank"] = None
         m["drop"] = price_drop(hist, m["latest"])
+        # 価格が古くなった機種：最後に取れた価格（機種ページに「最後に取れた価格」として出す）
+        m["last_seen"] = None if fresh else next((e for e in reversed(hist) if e.get("price")), None)
 
     classes = []
     for c in genre["classes"]:
