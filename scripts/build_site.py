@@ -1288,6 +1288,7 @@ def build(genres_dir=None, out=None, only=None):
     maker_warn = []  # メーカー別のページを作れなかったメーカー名（MAKER_SLUGS にない日本語の名前）
     mk_pages = []  # ジャンルごとのメーカー別のページ（ジャンルのループのあとに書く）
     brands = {}  # メーカーのURL名 → ジャンルごとのメーカー別のページの要約（ジャンルをまたいだメーカーのページ用）
+    mdl_pages = []  # 機種ページ（ジャンルのループのあとに書く）
     for g in genres:
         models, classes, drops = prepare_genre(g, today)
         per_genre.append((g, classes))
@@ -1428,6 +1429,10 @@ def build(genres_dir=None, out=None, only=None):
             brands.setdefault(mk["slug"], []).append({"g": g, "mk": mk, "top": r["top"], "best": r["best"],
                                                       "years": gctx["years"], "cw": gctx["cw"], "gas": en["gas"],
                                                       "date": max(m["latest"]["date"] for _, xs in mk["classes"] for m in xs)})
+        # 機種ページの下部から、ジャンル別のページ（電気代が安い機種・予算・型落ち）のこの区分へ（区分の見出しがあるページだけ #区分）
+        g_links = {"eco": {r["c"]["id"] for r in ec_g["rows"]} if ec_g else set(),
+                   "ys": {r["c"]["id"] for r in ys_g["rows"]} if ys_g else set(),
+                   "ec_url": ec_url, "ys_url": ys_url, "ko_url": ko_url, "ec_cw": ec_g["cw"] if ec_g else None}
         # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
         def cost_key(x):
             k = [x["latest"]["price"], x["annual_kwh"]] + ([x["kwh_per_use"], x["water_per_use"]] if usage else [])
@@ -1464,8 +1469,9 @@ def build(genres_dir=None, out=None, only=None):
             ld = [breadcrumb_ld(base, crumbs)]
             if m["latest"]:
                 ld.append(product_ld(base, gid, m))
-            write(mpath, "model.html", **gctx, m=m, mjs=model_js(m), chart=price_chart_svg(m["history"]),
-                  root="../../", groot="../", ld=ld)
+            # 書くのはジャンルのループのあと（ジャンルをまたいだメーカーのページがあるかが決まってから）
+            mdl_pages.append((mpath, m, dict(**gctx, m=m, mjs=model_js(m), chart=price_chart_svg(m["history"]),
+                                             g_links=g_links, root="../../", groot="../", ld=ld)))
         # 価格が取れている機種だけをサイトマップに載せる（価格なしのページはnoindex）
         urls += ([f"{gid}/"] if priced else []) + ([f"{gid}/{GUIDE}"] if gd else []) \
             + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
@@ -1509,6 +1515,8 @@ def build(genres_dir=None, out=None, only=None):
     bl.sort(key=lambda b: (-len(b["items"]), -b["top"], -b["n"], b["name"]))
     base_ctx["brands"] = bl
     bmap = {b["slug"]: b for b in bl}
+    for mpath, m, kw in mdl_pages:
+        write(mpath, "model.html", **kw, brand=bmap.get(maker_slug(m["maker"])))
     for mkpath, gctx_, mk, crumbs in mk_pages:
         g_ = gctx_["g"]
         write(mkpath, "maker.html", **gctx_, mk=mk, top_n=MAKER_TOP_N, root="../../", groot="../", brand=bmap.get(mk["slug"]),
