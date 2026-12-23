@@ -3027,7 +3027,7 @@ def alt_models(genre, m, priced):
                 break
         return out
 
-    f = genre["class_field"]
+    f = genre.get("size_field") or genre["class_field"]  # 区分が文字の値のジャンル（洗濯機）は size_field（洗濯容量）
     v = m.get(f)
     if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
         for r in ALT_RATIOS:

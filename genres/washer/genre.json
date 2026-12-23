@@ -40,6 +40,9 @@
   "width_note": "幅はメーカー公式の仕様表の本体の寸法です。防水パンに置けるかは、機種ページの「置ける防水パン（奥行の内寸）」で確かめてください。",
   "class_unit": "",
   "class_column_label": "種類・容量",
+  "size_field": "capacity_kg",
+  "size_unit": "kg",
+  "size_label": "洗濯容量",
   "classes": [
     {
       "id": "v7",

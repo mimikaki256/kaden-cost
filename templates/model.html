@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_rows.html" import photo, size_cell %}
+{% from "_rows.html" import photo, size_cell, sz_sp %}
 {% block title %}{% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}{{ m.maker|mlabel }} {{ m.model }} の{{ cw }}（年{{ m.annual_cost|yen }}円）と最安値・{{ years }}年総額｜{{ site.site_name }}{% endblock %}
 {% block description %}{% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}{{ m.maker|mlabel }} {{ m.model }}（{% if m.cls and m.cls.short %}{{ m.cls.short }}・{% endif %}{{ m[g.class_field]|num }}{{ g.class_unit }}）{% if m.latest %}の本体最安値{{ m.latest.price|yen }}円、年間{{ cw }}{{ m.annual_cost|yen }}円（月約{{ (m.annual_cost / 12)|yen }}円）、{{ years }}年総額{{ m.total|yen }}円（{{ m.latest.date }}時点）。最安値は毎日更新、同じ{{ g.class_name }}の総額ランキングと比べられます。{% else %}の年間{{ cw }}{{ m.annual_cost|yen }}円（月約{{ (m.annual_cost / 12)|yen }}円）、本体最安値の推移、{{ years }}年使った場合のトータルコストを毎日更新。{% endif %}{% endblock %}
 {% block head %}{% if not m.latest %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
@@ -56,7 +56,7 @@
 {% if m.alt %}{# 価格のない機種のページ。入力した単価・年数で recalc.js の noPrice が金額・並び・順位を計算し直す #}
 <section id="alt">
 <h2>いま買える同じ{{ g.class_name }}の機種</h2>
-<p class="note">{% if m.alt_rng %}{{ m.cls.label }}のうち{{ g.class_column_label }}が近い（{{ m.alt_rng[0]|num }}〜{{ m.alt_rng[1]|num }}{{ g.class_unit }}）機種を、<span class="yrs">{{ years }}</span>年総額の安い順に（数字は{{ m.cls.label }}の中の順位）。{% else %}{{ m.cls.label }}で価格のある機種を、<span class="yrs">{{ years }}</span>年総額の安い順に。{% endif %}右端は {{ m.model }} との年間の差（−は安い）と、買い替えたとき本体代をその差で取り戻す年数です。</p>
+<p class="note">{% if m.alt_rng %}{{ m.cls.label }}のうち{{ g.size_label or g.class_column_label }}が近い（{{ m.alt_rng[0]|num }}〜{{ m.alt_rng[1]|num }}{{ g.size_unit or g.class_unit }}）機種を、<span class="yrs">{{ years }}</span>年総額の安い順に（数字は{{ m.cls.label }}の中の順位）。{% else %}{{ m.cls.label }}で価格のある機種を、<span class="yrs">{{ years }}</span>年総額の安い順に。{% endif %}右端は {{ m.model }} との年間の差（−は安い）と、買い替えたとき本体代をその差で取り戻す年数です。</p>
 <div class="tablewrap">
 <table class="rank near">
   <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">年間{{ cw }}の差</th></tr></thead>
@@ -64,7 +64,7 @@
   {% for x in m.alt %}{% set d = x.annual_cost|round|int - m.annual_cost|round|int %}
   <tr data-slug="{{ x.slug }}">
     <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
-    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a><small class="nmp">{% if g.class_unit %}{{ x[g.class_field]|num }}{{ g.class_unit }}・{% endif %}本体 {{ x.latest.price|yen }}円</small></td>
+    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a><small class="nmp">{{ sz_sp(x, g) }}本体 {{ x.latest.price|yen }}円</small></td>
     <td class="r hide-sp">{{ size_cell(x, g) }}</td>
     <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>

@@ -26,8 +26,9 @@
 {# ランキングの機種名の下の仕様の札（build_site.py の row_tags。区分の中で少数派の絞り込みの値だけ） #}
 {% macro tags(x) %}{% if x.tags %}<small class="spt">{{ x.tags|join("・") }}</small>{% endif %}{% endmacro %}
 {# スマホの機種名の下の行（.nmp）の先頭に付ける大きさ。PC は size_cell の列 #}
-{% macro sz_sp(x, g) %}{% if g.class_unit and x[g.class_field] is number %}<span class="nsz">{{ x[g.class_field]|num }}{{ g.class_unit }}</span>・{% endif %}{% endmacro %}
-{% macro size_cell(x, g) %}{% if x.cls and x.cls.short %}{{ x.cls.short }}<small class="sz">{{ x[g.class_field]|num }}{{ g.class_unit }}</small>{% else %}{{ x[g.class_field]|num }}{{ g.class_unit }}{% endif %}{% endmacro %}
+{# 区分が文字の値のジャンル（洗濯機の「縦型 7kg以下」など）は、genre.json の size_field・size_unit（洗濯容量 kg）を大きさとして出す #}
+{% macro sz_sp(x, g) %}{% set sf = g.size_field or g.class_field %}{% set su = g.size_unit if g.size_field else g.class_unit %}{% if su and x[sf] is number %}<span class="nsz">{{ x[sf]|num }}{{ su }}</span>・{% endif %}{% endmacro %}
+{% macro size_cell(x, g) %}{% if g.size_field and x[g.size_field] is number %}{{ x[g.class_field] }}<small class="sz">{{ x[g.size_field]|num }}{{ g.size_unit }}</small>{% elif x.cls and x.cls.short %}{{ x.cls.short }}<small class="sz">{{ x[g.class_field]|num }}{{ g.class_unit }}</small>{% else %}{{ x[g.class_field]|num }}{{ g.class_unit }}{% endif %}{% endmacro %}
 
 {# ジャンルのトップと選び方の最初に出す、答えの数字（いちばん機種の多い区分の年間の費用の幅を月額で） #}
 {% macro answer(g, gd, cw, years, rate, en, link) %}{% set t = gd.top %}
