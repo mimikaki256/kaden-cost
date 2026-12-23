@@ -20,6 +20,7 @@
   "class_name": "容量帯",
   "class_field": "capacity_l",
   "place_filter": true,
+  "width_pages": [500, 550, 600, 650, 700],
   "class_unit": "L",
   "class_column_label": "容量",
   "classes": [

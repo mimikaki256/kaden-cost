@@ -30,5 +30,8 @@
 {% if c_series %}
 <nav class="related mkrs" aria-label="シリーズ別"><span>シリーズ別</span>{% for x, n in c_series %}<a href="../series/{{ x.id }}.html#{{ c.id }}">{{ x.name }}<small>{{ n }}</small></a>{% endfor %}</nav>
 {% endif %}
+{% if c_habas %}
+<nav class="related mkrs" aria-label="幅で選ぶ"><span>幅で選ぶ</span><a href="../haba.html"><b>幅の一覧</b></a>{% for h, n in c_habas %}<a href="../haba/{{ h.id }}.html#{{ c.id }}">{{ h.label }}<small>{{ n }}</small></a>{% endfor %}</nav>
+{% endif %}
 {% endblock %}
 {% block scripts %}{% include "_recalc.html" %}{% endblock %}
