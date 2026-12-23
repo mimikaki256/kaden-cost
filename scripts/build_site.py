@@ -177,6 +177,11 @@ KINOU_FIELDS = (("reizouko", "ice", "自動製氷", {"あり": "自動製氷つ�
 LED_INC = {"e26-40": (36, "JIS規格 一般照明用電球 40形"), "e26-60": (54, "JIS規格 一般照明用電球 60形"),
            "e26-100": (90, "JIS規格 一般照明用電球 100形"), "e17-60": (54, "ミニクリプトン電球 60形")}
 LED_SRC = "https://panasonic.jp/content/dam/panasonic/jp/ja/catalog/pdf/ledlamp.pdf"
+# LED電球の寿命と費用のページ：区分ごとに、登録データの定格寿命（時間）を JUMYOU_BANDS の帯（この時間以上を次の帯に）に分け、
+# 帯ごとの機種が JUMYOU_MIN 以上で2帯以上そろう区分だけ。寿命の年数＝定格寿命÷年間の点灯時間（genre.json の annual_kwh_from_watts）
+LED_JUMYOU = "led-jumyou.html"
+JUMYOU_BANDS = (40000, 45000)
+JUMYOU_MIN = 3
 KADEN_MONTH_SKIP = ("reizouko", "tv", "aircon")
 # ガスコンロのガス代（都市ガスとLPガス）のページ。登録の年間ガス消費量は都市ガス13A（45MJ/m³）の値なので、
 # LPガスは data/heating.json の発熱量（暖房の燃料代くらべと同じ）で同じ熱量のm³に直し、同じページの LPガスの単価を掛ける
@@ -1357,6 +1362,7 @@ GENRE_EXPLAIN = (
     ("suihan", "rice", "炊飯器の電気代は1回いくら？｜炊飯1回・保温1時間"),
     ("benza", "toilet", "温水洗浄便座の電気代は1か月いくら？｜貯湯式と瞬間式・節電機能"),
     ("led", "bulb", "LED電球に替えると電気代はいくら下がる？｜白熱電球と比べる"),
+    ("jumyou_led", "bulb", "LED電球の寿命で費用はいくら変わる？｜定格寿命別の電気代と本体"),
     ("gasu", "gasstove", "ガスコンロのガス代は1か月いくら？｜都市ガスとプロパン（LPガス）"),
     ("doramu", "washer", "ドラム式と縦型、電気代・水道代はいくら違う？｜容量別"),
 )
@@ -1671,6 +1677,53 @@ def led_data(per_genre):
                 "n": sum(r["n"] for r in rows), "src": LED_SRC}
     return None
 
+
+
+def led_jumyou_data(per_genre):
+    """LED電球の寿命と費用のページ用：区分ごとに定格寿命の帯（JUMYOU_BANDS）で、載っている機種（価格のない機種も）の数・
+    寿命の中央値と年数（÷年間の点灯時間）・年間電気代の中央値、価格のある機種の本体最安値の中央値と1年あたりの本体代（本体÷寿命の年数）、
+    帯の中の総額1位（区分の順位、区分の総額1位との差）"""
+    for g, classes in per_genre:
+        if g.id != "bulb":
+            continue
+        rate = energy_of(g)["price"]
+        hours = ((g.get("catalog_csv") or {}).get("annual_kwh_from_watts") or {}).get("hours")
+        if not hours:
+            return None
+        edges = (0,) + JUMYOU_BANDS + (10 ** 9,)
+        groups = []
+        for c in classes:
+            ms_all = [m for m in c["ranked"] + c["unpriced"] if m.get("life_h") and m.get("annual_kwh")]
+            rows = []
+            for lo, hi in zip(edges, edges[1:]):
+                ms = [m for m in ms_all if lo <= float(m["life_h"]) < hi]
+                if len(ms) < JUMYOU_MIN:
+                    continue
+                slugs = {m["slug"] for m in ms}
+                pr = [m for m in c["ranked"] if m["slug"] in slugs]
+                lives = [float(m["life_h"]) for m in ms]
+                life = statistics.median(lives)
+                price = statistics.median(m["latest"]["price"] for m in pr) if len(pr) >= JUMYOU_MIN else None
+                best = pr[0] if pr else None
+                a, b = min(lives) / 10000, max(lives) / 10000
+                label = f"{a:g}万時間" if a == b else f"{a:g}万〜{b:g}万時間"
+                rows.append({"label": label, "n": len(ms), "life": life, "lmin": min(lives), "lmax": max(lives),
+                             "years": life / hours,
+                             "y": statistics.median(float(m["annual_kwh"]) for m in ms) * rate,
+                             "price": price, "np": len(pr),
+                             "py": price / (life / hours) if price else None,
+                             "best": best, "rank": c["ranked"].index(best) + 1 if best else None,
+                             "plus": best["total"] - c["ranked"][0]["total"] if best else None})
+            if len(rows) >= 2:
+                groups.append({"c": c, "rows": rows, "n": sum(r["n"] for r in rows)})
+        if not groups:
+            return None
+        top = max(groups, key=lambda x: x["n"])
+        # 要約：機種が最も多い区分の、いちばん短い帯と機種が最も多い帯
+        top["short"], top["main"] = top["rows"][0], max(top["rows"], key=lambda r: r["n"])
+        return {"g": g, "groups": groups, "rate": rate, "hours": hours, "years": g["default_years"], "top": top,
+                "min": JUMYOU_MIN, "n": sum(x["n"] for x in groups)}
+    return None
 
 def benza_data(per_genre):
     """温水洗浄便座の電気代のページ用：方式（区分）ごとに、載っている機種（価格のない機種も）の年間消費電力量の
@@ -3019,6 +3072,7 @@ def build(genres_dir=None, out=None, only=None):
                 "benza": BENZA if any(g.id == "toilet" for g in genres) else None,
                 "kaden_month": KADEN_MONTH if genres else None,
                 "led": LED if any(g.id == "bulb" for g in genres) else None,
+                "jumyou_led": LED_JUMYOU if any(g.id == "bulb" for g in genres) else None,
                 "gasu": GASU if any(energy_of(g).get("gas") for g in genres) else None,
                 "houshiki": HOUSHIKI if any(g.id in dict(HOUSHIKI_FIELDS) or g.id in {c[0] for c in HOUSHIKI_COLS} for g in genres) else None,
                 "kinou": KINOU if any(g.id in {f[0] for f in KINOU_FIELDS} for g in genres) else None,
@@ -3820,6 +3874,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[LED] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["led"] = None
+    # LED電球の寿命と費用
+    lj = led_jumyou_data(per_genre)
+    if lj:
+        write(LED_JUMYOU, "led_jumyou.html", root="", lj=lj,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("LED電球の寿命と費用", LED_JUMYOU)])])
+        urls.append(LED_JUMYOU)
+        lastmod[LED_JUMYOU] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["jumyou_led"] = None
     # ガスコンロのガス代（都市ガスとLPガス）
     gu = gasu_data(per_genre)
     if gu:

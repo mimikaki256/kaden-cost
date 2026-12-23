@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% set t0 = lj.top %}{% set a = t0.short %}{% set b = t0.main %}
+{% block title %}LED電球の寿命で費用はいくら変わる？ 定格寿命別の電気代と本体価格｜{{ site.site_name }}{% endblock %}
+{% block description %}LED電球の定格寿命（2万〜4万時間など）別に、明るさごとの電気代・本体価格の中央値、1年あたりの本体代、総額1位を比べます（{{ lj.n|yen }}機種、年{{ lj.hours|yen }}時間点灯、{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › LED電球の寿命と費用</p>
+<section class="lead">
+  <h1>LED電球の寿命で費用はいくら変わる？</h1>
+  <p>年{{ lj.hours|yen }}時間つけると、{{ t0.c.where.value }} {{ t0.c.short }}で最も多い定格寿命{{ b.label }}の電球は<strong>約{{ b.years|round|int }}年</strong>、{{ a.label }}なら約{{ a.years|round|int }}年もちます（中央値）。{% if a.py and b.py %}1年あたりの本体代は{{ b.label }}が{{ b.py|yen }}円、{{ a.label }}が{{ a.py|yen }}円です。{% endif %}</p>
+</section>
+
+<section class="yosan saizu rzmonth benza" id="bulb">
+  <h2><a href="{{ lj.g.id }}/index.html">{{ lj.g.name }}の定格寿命</a><span class="count">中央値・年{{ lj.hours|yen }}時間・単価{{ lj.rate }}円/kWh</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>明るさ・定格寿命</th><th class="r">電気代</th><th class="r">本体価格</th><th>寿命の帯の中の総額1位</th></tr></thead>
+    {% for grp in lj.groups %}
+    <tbody>
+    {% for r in grp.rows %}
+    <tr>
+      <td class="name">{% if grp.c.ranked %}<a href="{{ lj.g.id }}/class/{{ grp.c.id }}.html"><b>{{ grp.c.where.value }} {{ grp.c.short }}</b></a>{% else %}<b>{{ grp.c.where.value }} {{ grp.c.short }}</b>{% endif %}・<b>{{ r.label }}</b> <span class="note">{{ r.n }}機種・約{{ r.years|round|int }}年もつ</span></td>
+      <td class="r" data-l="電気代"><b>年{{ r.y|yen }}円</b></td>
+      <td class="r" data-l="本体価格">{% if r.price %}{{ r.price|yen }}円<br><span class="note">1年あたり{{ r.py|yen }}円</span>{% else %}—{% if r.np %}<br><span class="note">価格のある機種{{ r.np }}</span>{% endif %}{% endif %}</td>
+      <td class="ebest" data-l="寿命の帯の中の総額1位">{% if r.best %}<a href="{{ lj.g.id }}/models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.maker }}</span> {{ r.best.model }}</a><br><span class="note"><span>寿命 {{ r.best.life_h|float|yen }}時間</span>・<span>本体 {{ r.best.latest.price|yen }}円</span>・<span>{{ lj.years }}年総額 {{ r.best.total|yen }}円</span>・<span>{% if r.rank == 1 %}区分の1位{% else %}区分の{{ r.rank }}位（1位より{{ r.plus|yen }}円高い）{% endif %}</span></span>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+<p class="note">定格寿命・消費電力は省エネ型製品情報サイト（資源エネルギー庁）の登録データで、もつ年数＝定格寿命÷年{{ lj.hours|yen }}時間、1年あたりの本体代＝本体価格の中央値÷もつ年数。寿命の帯ごとに{{ lj.min }}機種以上の区分だけ載せています。総額は本体最安値（Yahoo!ショッピング、送料は含まない）＋電気代×{{ lj.years }}年（<a href="about.html">計算方法</a>）。{% if led %}白熱電球との差は<a href="{{ root }}{{ led }}">LED電球に替えると</a>へ。{% endif %}</p>
+{% endblock %}
