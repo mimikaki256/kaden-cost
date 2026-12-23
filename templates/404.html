@@ -1,14 +1,27 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon %}
 {% block title %}ページが見つかりません｜{{ site.site_name }}{% endblock %}
 {% block description %}お探しのページは見つかりませんでした。{% endblock %}
 {% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block main %}
 <h1>ページが見つかりません</h1>
-<p>ページは移動または削除されました。下のジャンルから探せます。</p>
-<ul>
-  <li><a href="{{ root }}index.html">トップページ</a></li>
-  {% for x in genres %}<li><a href="{{ root }}{{ x.id }}/index.html">{{ icon(x.id) }}{{ x.name }}のトータルコストランキング</a></li>
-  {% endfor %}{% if tools %}<li><a href="{{ root }}{{ tools }}">解説・計算ツール</a></li>{% endif %}<li><a href="{{ root }}about.html">計算方法・出典</a></li>
-</ul>
+<p>ページは移動または削除されました。型番か、下のジャンルから探せます。</p>
+<section class="find" id="find" hidden>
+  <h2>型番で探す</h2>
+  <form id="find-form" role="search"><input type="search" id="find-q" data-src="{{ root }}models.json?v={{ updated }}" data-root="{{ root }}" aria-label="型番・メーカー名" placeholder="例：NR-F60WX3" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></form>
+  <p class="note" id="find-msg" role="status"></p>
+  <ul id="find-list"></ul>
+</section>
+<script>
+// 機種ページのURL（…/models/<型番>.html）で来たら、その型番を欄に入れて探す（型番の変わった・まとめた機種の行き先がわかるように）
+(function () {
+  var q = document.getElementById('find-q'), m = location.pathname.match(/\/models\/([^\/]+)\.html?$/i);
+  if (q && m) { try { q.value = decodeURIComponent(m[1]); } catch (e) { q.value = m[1]; } }
+})();
+</script>
+<script src="{{ root }}static/search.js?v={{ asset_v }}"></script>
+<nav class="gdlist card" aria-label="ジャンルから探す"><p class="glh">ジャンルから探す</p>
+  <p class="guide-link"><a href="{{ root }}index.html">トップページ</a></p>
+  {% for x in genres %}<p class="guide-link"><a href="{{ root }}{{ x.id }}/index.html">{{ x.name }}のトータルコストランキング</a></p>
+  {% endfor %}{% if tools %}<p class="guide-link"><a href="{{ root }}{{ tools }}">解説・計算ツール</a></p>{% endif %}<p class="guide-link"><a href="{{ root }}about.html">計算方法・出典</a></p>
+</nav>
 {% endblock %}

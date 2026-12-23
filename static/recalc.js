@@ -531,7 +531,7 @@
     if (e.hidden) return;
     const md = n % 2 ? xs[(n - 1) / 2] : (xs[n / 2 - 1] + xs[n / 2]) / 2, d = rnd(c) - rnd(md);
     e.className = 'vmed' + (d < 0 ? ' lo' : d > 0 ? ' hi' : '');
-    e.innerHTML = e.dataset.p + (d === 0 ? 'と同じ' : 'より年<b>' + Math.abs(d).toLocaleString('ja-JP') + '円</b>' + (d < 0 ? '安い' : '高い'));
+    e.innerHTML = e.dataset.p + (d === 0 ? 'と同じ' : 'より<i class="vd">年<b>' + Math.abs(d).toLocaleString('ja-JP') + '円</b>' + (d < 0 ? '安い' : '高い') + '</i>');
   }
 
   function modelPage(M) {
@@ -620,10 +620,10 @@
       const x = y => L + (W - L - R) * y / X, yy = p => T + (H - T - B) * (1 - (p - lo) / (top - lo));
       const ln = (t, c) => '<line x1="' + x(0).toFixed(1) + '" y1="' + yy(t[0]).toFixed(1) + '" x2="' + x(X).toFixed(1) + '" y2="' + yy(at(t, X)).toFixed(1) + '" class="line ' + c + '"/>';
       const tx = (px, py, s, c, a) => '<text x="' + px.toFixed(1) + '" y="' + py.toFixed(1) + '" class="lbl' + (c ? ' ' + c : '') + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + s + '</text>';
-      let s = '';
-      for (let p = Math.ceil(lo / st) * st || st; p < top; p += st) s += '<line x1="' + L + '" y1="' + yy(p).toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy(p).toFixed(1) + '" class="grid"/>' + tx(L, yy(p) - 4, fmt(p) + '円');
+      let s = '', gl = '';  // 縦軸の金額は線の後に描く（白い縁で線の上でも読めるように）
+      for (let p = Math.ceil(lo / st) * st || st; p < top; p += st) { s += '<line x1="' + L + '" y1="' + yy(p).toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy(p).toFixed(1) + '" class="grid"/>'; gl += tx(L, yy(p) - 4, fmt(p) + '円'); }
       if (v.years < X) s += '<line x1="' + x(v.years).toFixed(1) + '" y1="' + T + '" x2="' + x(v.years).toFixed(1) + '" y2="' + (H - B) + '" class="yl"/>';
-      s += ln(base, 'b') + ln(me, 'm');
+      s += ln(base, 'b') + ln(me, 'm') + gl;
       if (pb && pb <= X) {
         const px = x(pb), py = yy(at(me, pb));
         // 文字は線のない側に置く：線は右上がりなので、点の右下か左上。左端の縦軸の金額・下端の年数と重ならない方を選ぶ（文字の幅は約100）
