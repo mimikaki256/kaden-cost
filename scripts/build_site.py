@@ -229,6 +229,10 @@ SHIN = "shin-kishu.html"  # 新しく掲載された機種の総額の順位
 # 電気料金単価の計算のページ（static/tanka.js）：明細の請求額・基本料金・使用量から単価を出し、ほかのページと同じキーに保存する。
 # 表は、ジャンルごとに価格のある機種が最も多い区分（上限のない区分は使わない）の総額1位の年間電気代（ガス代）を、初期値とこの単価で
 TANKA = "denki-tanka.html"
+# 総額1位の入れ替わりのページ：区分ごとに、ビルドの日までの IREKAWARI_DAYS 日の各日の総額1位（その日までの最後の価格。STALE_DAYS より古い価格は使わない。
+# 電気代などは初期値）。最後の日はランキングと同じ1位になる
+IREKAWARI = "ichii-irekawari.html"
+IREKAWARI_DAYS = 14
 SHIN_DAYS = 183  # ビルドの日からこの日数以内に省エネ型製品情報サイトに掲載された機種を「新しい機種」とする
 SHIN_N = 5  # 区分ごとに載せる新しい機種の数（総額の安い順）
 DORAMU_BANDS = (("7kg以下", 0, 7, "v7"), ("7.5〜9kg", 7.5, 9, "v9"), ("10kg以上", 10, 999, "v10"))
@@ -2189,6 +2193,61 @@ def shin_data(per_genre, today):
             "n_cls": sum(len(x["rows"]) for x in out), "wins": sum(x["wins"] for x in out)}
 
 
+def irekawari_data(per_genre, today, days=IREKAWARI_DAYS):
+    """総額1位の入れ替わりのページ用：区分ごとに、直近 days 日の各日の総額1位を、価格履歴から求める（その日までの最後の価格、
+    STALE_DAYS 日より古い価格は使わない。年間の費用・年数は初期値）。1位が続いた期間の並び、今の1位が何日続いているか、
+    今の2位との差。今日の1位はランキング（c["ranked"][0]）と同じ。価格のある区分が2つ未満なら None"""
+    dates = [today - dt.timedelta(days=i) for i in range(days - 1, -1, -1)]
+    out = []
+    for g, classes in per_genre:
+        years = g["default_years"]
+        rows = []
+        for c in classes:
+            if not c["ranked"]:
+                continue
+            ms = c["ranked"] + c["unpriced"]
+            hs = [(m, [(dt.date.fromisoformat(e["date"]), e["price"]) for e in m["history"] if e.get("price")]) for m in ms]
+            seq = []
+            for d in dates:
+                best = None
+                for m, h in hs:
+                    e = next(((dd, pr) for dd, pr in reversed(h) if dd <= d), None)
+                    if e is None or (d - e[0]).days > STALE_DAYS:
+                        continue
+                    t = e[1] + m["annual_cost"] * years
+                    if best is None or t < best[1]:
+                        best = (m, t)
+                seq.append(best[0] if best else None)
+            seq[-1] = c["ranked"][0]
+            segs = []
+            for d, m in zip(dates, seq):
+                if m is None:
+                    continue
+                if segs and segs[-1]["m"] is m:
+                    segs[-1]["end"], segs[-1]["n"] = d, segs[-1]["n"] + 1
+                else:
+                    segs.append({"m": m, "start": d, "end": d, "n": 1})
+            if not segs:
+                continue
+            top = c["ranked"][0]
+            second = c["ranked"][1] if len(c["ranked"]) > 1 else None
+            prev = segs[-2]["m"] if len(segs) > 1 else None
+            rows.append({"c": c, "top": top, "segs": segs, "k": len(segs) - 1, "streak": segs[-1]["n"],
+                         "first": segs[0]["start"], "gap": (second["total"] - top["total"]) if second else None,
+                         "second": second, "prev": prev,
+                         "prev_rank": prev["rank"] if prev and prev.get("rank") else None,
+                         "prev_gap": (prev["total"] - top["total"]) if prev and prev.get("total") is not None else None})
+        if rows:
+            out.append({"g": g, "rows": rows, "years": g["default_years"],
+                        "changed": sum(1 for r in rows if r["k"])})
+    if sum(len(x["rows"]) for x in out) < 2:
+        return None
+    allr = [r for x in out for r in x["rows"]]
+    return {"genres": out, "days": days, "start": dates[0], "end": dates[-1], "n": len(allr), "stale": STALE_DAYS,
+            "changed": sum(1 for r in allr if r["k"]), "k": sum(r["k"] for r in allr),
+            "close": sum(1 for r in allr if r["gap"] is not None and r["gap"] < 1000)}
+
+
 def doramu_data(per_genre):
     """ドラム式と縦型の洗濯機のページ用：DORAMU_BANDS の容量の幅ごとに、縦型・ドラム式それぞれの載っている機種（価格のない機種も）の
     1回の電気代・水道代（初期値の単価）の中央値、年間（初期値の回数）、乾燥まで使う1回の電気代の中央値（公表のある機種）、
@@ -3085,6 +3144,7 @@ def build(genres_dir=None, out=None, only=None):
                 "kaitashi": KAITASHI if {"reizouko", "freezer"} <= {g.id for g in genres} else None,
                 "kijun": KIJUN if any(g.id in KIJUN_YEAR for g in genres) else None,
                 "shin": SHIN if genres else None,
+                "irekawari": IREKAWARI if genres else None,
                 "tanka": TANKA if genres else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
@@ -3992,6 +4052,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[SHIN] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["shin"] = None
+    # 総額1位の入れ替わり（直近 IREKAWARI_DAYS 日の各日の総額1位）
+    ik = irekawari_data(per_genre, today)
+    if ik:
+        write(IREKAWARI, "irekawari.html", root="", ik=ik,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("総額1位の入れ替わり", IREKAWARI)])])
+        urls.append(IREKAWARI)
+        lastmod[IREKAWARI] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["irekawari"] = None
     # 電気料金単価の計算（電気のジャンルが2つ以上あるときだけ）
     tk = tanka_data(per_genre)
     if tk:

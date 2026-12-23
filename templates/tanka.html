@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set gs = tk.gas %}
-{% block title %}電気料金単価の計算｜明細の電気代と使用量（kWh）から1kWhあたりの単価を出して家電の電気代を計算し直す｜{{ site.site_name }}{% endblock %}
-{% block description %}検針票・明細の請求額と使用量（kWh）を入れると、1kWhあたりの電気料金単価を計算します。その単価で{{ tk.e|map(attribute='n')|join('・') }}の総額1位の年間電気代を計算し直し、このサイトのランキングもその単価で並べ替えられます{% if gs %}（ガス代の単価も）{% endif %}。{% endblock %}
+{% block title %}電気料金単価の計算｜明細の請求額と使用量から1kWhあたりの単価を出す｜{{ site.site_name }}{% endblock %}
+{% block description %}検針票・明細の請求額と使用量（kWh）を入れると、1kWhあたりの電気料金単価を計算します。その単価で家電ごとの総額1位の年間電気代と、このサイトのランキングを計算し直せます{% if gs %}（ガス代の単価も）{% endif %}。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 電気料金単価の計算</p>
 <section class="lead">

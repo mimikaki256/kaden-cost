@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% macro md(d) %}{{ d.month }}/{{ d.day }}{% endmacro %}
+{% block title %}家電の総額1位の入れ替わり｜直近{{ ik.days }}日の電気代込み1位の移り変わり｜{{ site.site_name }}{% endblock %}
+{% block description %}{% for x in ik.genres[:3] %}{{ x.g.name }}{% if not loop.last %}・{% endif %}{% endfor %}など{{ ik.n }}区分の、本体最安値＋電気代の総額1位が直近{{ ik.days }}日でどう入れ替わったか。今の1位が何日続いているかと2位との差も（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 総額1位の入れ替わり</p>
+<section class="lead">
+  <h1>電気代込みの総額1位は、この{{ ik.days }}日で入れ替わった？</h1>
+  <p>{{ md(ik.start) }}〜{{ md(ik.end) }}の毎日の最安値で計算すると、<strong>{{ ik.n }}区分のうち{{ ik.changed }}区分</strong>で1位が入れ替わりました。2位との差が1,000円未満の区分は{{ ik.close }}です（{{ updated }}時点）。</p>
+  <p class="ecojump">{% for x in ik.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}</a>{% endfor %}</p>
+</section>
+
+{% for x in ik.genres %}
+<section class="yosan kataochi irekawari" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">{{ x.rows|length }}区分のうち入れ替わり{{ x.changed }}・総額は{{ x.years }}年</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>区分・今の総額1位</th><th class="r">{{ x.years }}年総額</th><th class="r">2位との差</th><th>{{ ik.days }}日の1位の移り変わり</th></tr></thead>
+    {% for r in x.rows %}{% set m = r.top %}
+    <tr id="{{ x.g.id }}-{{ r.c.id }}"{% if r.k %} class="ytop"{% endif %}>
+      <td class="name"><a href="{{ x.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a><br><a href="{{ x.g.id }}/models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span> {{ m.model }}</a> <span class="note">{% if r.streak == ik.days %}{{ ik.days }}日ずっと1位{% else %}{{ r.streak }}日連続{% endif %}</span></td>
+      <td class="r" data-l="{{ x.years }}年総額">{{ m.total|yen }}円<br><span class="note">本体 {{ m.latest.price|yen }}円</span></td>
+      <td class="r" data-l="2位との差">{% if r.second %}{{ r.gap|yen }}円<br><span class="note"><a href="{{ x.g.id }}/models/{{ r.second.slug }}.html">{{ r.second.model }}</a></span>{% else %}—{% endif %}</td>
+      <td class="ikw" data-l="1位の移り変わり">{% if r.k %}{% for sg in r.segs[-3:] %}<span class="note">{{ md(sg.start) }}{% if sg.end != sg.start %}〜{{ md(sg.end) }}{% endif %}</span> {{ sg.m.model }}{% if not loop.last %} → {% endif %}{% endfor %}{% if r.segs|length > 3 %}<br><span class="note">ほかに前の1位{{ r.segs|length - 3 }}つ</span>{% endif %}{% if r.prev_gap is not none %}<br><span class="note">前の1位は今{{ r.prev_rank }}位（+{{ r.prev_gap|yen }}円）</span>{% elif r.prev %}<br><span class="note">前の1位は今は価格なし</span>{% endif %}{% else %}<span class="note">{{ md(r.first) }}から同じ</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">各日の総額＝その日までに取れた最後の本体最安値（{{ ik.stale }}日より古い価格は使わない）＋年間の電気代（ガス代・水道代）×使用年数。単価・年数は初期値（<a href="about.html">計算方法</a>）。価格は Yahoo!ショッピングの最安値（送料は含まない）で、毎日すべての機種を調べてはいないため、実際の入れ替わりの日とずれることがあります。{% if nesagari %}値下がりした機種は<a href="{{ root }}{{ nesagari }}">値下がりした家電</a>。{% endif %}</p>
+{% endblock %}

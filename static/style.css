@@ -1083,3 +1083,7 @@ p.ychips button:hover { border-color: var(--brand); color: var(--brand); }
 p.ychips button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
 p.ychips button[aria-pressed="true"] small { color: #fff; opacity: .85; }
 @media (max-width: 600px) { p.ychips:not(.m) { padding: 0 14px 10px; } }
+/* 総額1位の入れ替わり：スマホでは移り変わりの欄を1行の幅いっぱいに */
+@media (max-width: 600px) {
+  .irekawari table.flip td.ikw { grid-column: 1 / -1; }
+}
