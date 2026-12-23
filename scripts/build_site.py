@@ -2935,6 +2935,9 @@ def page_filters(genre, models):
     return out
 
 
+FIND_UNITS = {"capacity_l": "L", "tank_l": "L", "cool_kw": "KW", "size_v": "V"}  # 型番で探す：数値で区分を選べる大きさの単位（find_data）
+
+
 def find_data(genre, models):
     """トップの「型番で探す」（static/search.js）用の1ジャンル分。
     機種は [メーカーの番号, 型番, 区分の番号, 本体最安値（なければ0）, 年間の費用（初期値の単価で計算、円）,
@@ -2952,7 +2955,15 @@ def find_data(genre, models):
         rows.append(row + ([slug, vs] if vs else [slug] if slug else []))
     usage = genre.get("usage")
     cw = energy_of(genre)["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")
-    return {"id": genre.id, "name": genre["name"], "cw": cw, "mk": mks, "c": [re.sub("（.*?人.*?）", "", c["label"]) for c in genre["classes"]], "m": rows}
+    # 「冷蔵庫 300L」「エアコン 6畳」のように家電の名前と大きさで探した人を区分のランキングへ案内する（search.js の guide）。
+    # cu＝区分のid（価格のある機種がない区分は空＝noindex のページへは案内しない）、u・b＝数値で比べられる単位と区分の範囲
+    priced = {m["cls"]["id"] for m in models if m["cls"] and m["latest"]}
+    unit = FIND_UNITS.get(genre["class_field"])
+    out = {"id": genre.id, "name": genre["name"], "cw": cw, "mk": mks, "c": [re.sub("（.*?人.*?）", "", c["label"]) for c in genre["classes"]],
+           "cu": [c["id"] if c["id"] in priced else "" for c in genre["classes"]], "m": rows}
+    if unit and all(c.get("min") is not None for c in genre["classes"]):
+        out["u"], out["b"] = unit, [[c["min"], c["max"]] for c in genre["classes"]]
+    return out
 
 
 def home_top_drops(pairs, n=HOME_DROPS, per_genre=HOME_DROPS_PER_GENRE):
@@ -3321,8 +3332,11 @@ def build(genres_dir=None, out=None, only=None):
     mdl_pages = []  # 機種ページ（ジャンルのループのあとに書く）
     kk_raw = json.loads((ROOT / "data" / "kaikae.json").read_text(encoding="utf-8")) if base_ctx.get("kaikae") else None
     kaikae_ids = base_ctx["kaikae_ids"] = set()  # ジャンル別の買い替えのページ（<ジャンル>/kaikae.html）があるジャンル
-    for g in genres:
-        models, classes, drops = prepare_genre(g, today)
+    prepared = [(g, *prepare_genre(g, today)) for g in genres]
+    # フッターの「価格は○○時点」：ビルドした日ではなく、いちばん新しい価格の日付（定期取得が失敗した日は前の日のまま）
+    base_ctx["price_date"] = max((m["latest"]["date"] for _, ms, _, _ in prepared for m in ms if m.get("latest")),
+                                 default=today.isoformat())
+    for g, models, classes, drops in prepared:
         per_genre.append((g, classes))
         find.append(find_data(g, models))
         usage = g.get("usage")

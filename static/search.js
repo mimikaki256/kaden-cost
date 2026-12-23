@@ -4,7 +4,7 @@
   var box = document.getElementById('find-q'), list = document.getElementById('find-list'), msg = document.getElementById('find-msg');
   if (!box || !window.fetch) return;
   document.getElementById('find').hidden = false;
-  var MAX = 20, KEY = 'kc:find', rows = null, loading = null, ROOT = box.getAttribute('data-root') || '';
+  var MAX = 20, KEY = 'kc:find', rows = null, gens = [], loading = null, ROOT = box.getAttribute('data-root') || '';
 
   // common.py の normalize と同じ（全角・半角、大文字・小文字、区切りの違いを無視）。長音「ー」もハイフンとみなす
   function norm(s) {
@@ -19,6 +19,7 @@
         return r.json();
       }).then(function (d) {
         rows = [];
+        gens = d.map(function (g) { return { id: g.id, name: g.name, n: norm(g.name), a: (ALIAS[g.id] || []).map(norm), c: g.c, cn: g.c.map(norm), cu: g.cu || [], u: g.u, b: g.b }; });
         d.forEach(function (g) {
           g.m.forEach(function (x) {
             // x = [メーカーの番号, 型番, 区分の番号, 本体最安値, 年間の費用, 区分の中の総額の順位, slug, 色違いなどの型番]
@@ -83,6 +84,33 @@
     return [];
   }
 
+  // 「冷蔵庫 300L」「エアコン 6畳」「テレビ 50型」のように家電の名前（と大きさ）を入れたら、そのランキングへのリンクを出す
+  var UNIT = { L: /^(\d+(?:\.\d+)?)(?:L|リットル)$/, KW: /^(\d+(?:\.\d+)?)KW$/, V: /^(\d+)(?:V型|V|型|インチ)$/ };
+  var ALIAS = { light: ['照明'], toilet: ['トイレ', 'ウォシュレット'], gasstove: ['ガスコンロ', 'コンロ'], dishwasher: ['食器洗い'], washer: ['洗濯乾燥機'], aircon: ['クーラー'] };
+  function guide(q) {
+    var words = q.split(/[\s　]+/).map(norm).filter(Boolean), out = [];
+    gens.forEach(function (g) {
+      var gw = words.filter(function (w) { return w.length >= 2 && (g.n.indexOf(w) >= 0 || w.indexOf(g.n) >= 0 || g.a.indexOf(w) >= 0); });
+      if (!gw.length) return;
+      var rest = words.filter(function (w) { return gw.indexOf(w) < 0; }).map(function (w) { return w.replace(g.n, ''); }).filter(Boolean)
+        .concat(gw.map(function (w) { return w.indexOf(g.n) === 0 ? w.slice(g.n.length) : ''; }).filter(Boolean)), hit = [];
+      rest.forEach(function (w) {
+        var re = g.u && UNIT[g.u], mt = re && w.match(re), v = mt && parseFloat(mt[1]);
+        g.c.forEach(function (lb, i) {
+          if (!g.cu[i] || hit.indexOf(i) >= 0) return;
+          if (mt ? v >= g.b[i][0] && v <= g.b[i][1] : (function () {  // 区分の名前の一部（「6畳」が「16畳」に当たらないよう、前が数字でないこと）
+            var k = g.cn[i].indexOf(w);
+            while (k >= 0) { if (!(/[0-9.]/.test(w[0]) && /[0-9.]/.test(g.cn[i][k - 1] || ''))) return true; k = g.cn[i].indexOf(w, k + 1); }
+            return false;
+          })()) hit.push(i);
+        });
+      });
+      hit.slice(0, 3).forEach(function (i) { out.push({ t: g.c[i] + 'の' + g.name + 'のランキング', u: ROOT + g.id + '/class/' + g.cu[i] + '.html' }); });
+      out.push({ t: g.name + 'のランキング（' + g.c.length + '区分）', u: ROOT + g.id + '/' });
+    });
+    return out.slice(0, 4);
+  }
+
   function el(tag, text, cls) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -93,8 +121,7 @@
   function show() {
     var q = box.value;
     try { sessionStorage.setItem(KEY, q); } catch (e) {}
-    var old = list.parentNode.querySelector('.fold');
-    if (old) old.remove();
+    [].forEach.call(list.parentNode.querySelectorAll('.fold, .fgo'), function (x) { x.remove(); });
     if (!q.trim()) { list.textContent = ''; msg.textContent = ''; return; }
     if (!rows) msg.textContent = '読み込み中…';
     load().then(function () {
@@ -102,8 +129,15 @@
       var hits = search(q), nr = false;
       list.textContent = '';
       if (!hits) { msg.textContent = '2文字以上入れてください'; return; }
-      if (!hits.length) { hits = near(q).slice(0, 5); nr = hits.length > 0; }
-      msg.textContent = !hits.length ? '見つかりませんでした。型番の一部だけでも探せます'
+      var go = guide(q);
+      if (go.length) {
+        var ul = el('ul', '', 'fgo');
+        go.forEach(function (x) { var li = document.createElement('li'), a = el('a', x.t + ' ›'); a.href = x.u; li.appendChild(a); ul.appendChild(li); });
+        list.parentNode.insertBefore(ul, list);
+      }
+      if (!hits.length && !go.length) { hits = near(q).slice(0, 5); nr = hits.length > 0; }
+      msg.textContent = !hits.length && go.length ? ''
+        : !hits.length ? '見つかりませんでした。型番の一部だけでも探せます'
         : nr ? '一致する型番はありません。型番の前のほうが同じ機種'
         : hits.length > MAX ? hits.length.toLocaleString('ja-JP') + '機種のうち' + MAX + '機種を表示。続きを入れると絞れます'
         : hits.length + '機種';
@@ -120,7 +154,7 @@
         li.appendChild(a);
         list.appendChild(li);
       });
-      if (nr || !hits.length) {  // 載っていない古い機種：年間消費電力量を入れると、買い替えの電気代の差を計算できる
+      if (nr || (!hits.length && !go.length)) {  // 載っていない古い機種：年間消費電力量を入れると、買い替えの電気代の差を計算できる
         var p = el('p', '載っていない型番（古い機種など）は、本体のラベルの年間消費電力量から', 'fold'), a = el('a', '買い替えの電気代の差を計算 ›');
         a.href = ROOT + 'kaikae.html#swap';
         p.appendChild(a);

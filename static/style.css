@@ -599,6 +599,10 @@ section.find { margin-top: 22px; scroll-margin-top: 8px; }
 .find .fp { text-align: right; }
 .find .fp .fa { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); }
 .find .fold { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.find .fgo { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.find .fgo li { margin: 0; }
+.find .fgo a { display: inline-block; padding: 7px 12px; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: var(--brand); background: var(--brand-50); border: 1px solid var(--brand-100); border-radius: 12px; text-decoration: none; }
+.find .fgo a:hover { background: var(--brand-100); }
 /* トップ以外のページで、ヘッダーの虫めがねから開く欄（base.html のスクリプトが main の先頭に作る） */
 section.find.hfind { margin-top: 12px; padding-top: 16px; padding-bottom: 16px; }
 .find.hfind #find-form { display: flex; align-items: center; gap: 8px; max-width: 600px; }
