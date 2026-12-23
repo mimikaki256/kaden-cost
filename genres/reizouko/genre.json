@@ -22,6 +22,8 @@
   "place_filter": true,
   "width_pages": [500, 550, 600, 650, 700],
   "depth_pages": [600, 650, 700],
+  "height_pages": [1200, 1500, 1700, 1800],
+  "height_note": "高さはメーカー公式の本体の寸法です。上に必要な放熱のすき間は含みません（すき間の大きさはメーカーの取扱説明書で確かめてください）。",
   "class_unit": "L",
   "class_column_label": "容量",
   "classes": [

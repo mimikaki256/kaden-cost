@@ -39,6 +39,9 @@
 {% if c_okus %}
 <nav class="related mkrs" aria-label="奥行きで選ぶ"><span>奥行きで選ぶ</span><a href="../okuyuki.html"><b>奥行きの一覧</b></a>{% for h, n in c_okus %}<a href="../okuyuki/{{ h.id }}.html#{{ c.id }}">{{ h.label }}<small>{{ n }}</small></a>{% endfor %}</nav>
 {% endif %}
+{% if c_takas %}
+<nav class="related mkrs" aria-label="高さで選ぶ"><span>高さで選ぶ</span><a href="../takasa.html"><b>高さの一覧</b></a>{% for h, n in c_takas %}<a href="../takasa/{{ h.id }}.html#{{ c.id }}">{{ h.label }}<small>{{ n }}</small></a>{% endfor %}</nav>
+{% endif %}
 {% if c_chigai %}
 <nav class="related mkrs" aria-label="型番の違い"><span>型番の違い</span>{% for pr in c_chigai %}<a href="../chigai/{{ pr.id }}.html">{{ pr.a.model }}と{{ pr.b.model }}</a>{% endfor %}</nav>
 {% endif %}
