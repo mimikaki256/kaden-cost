@@ -1,0 +1,4 @@
+{# 使う年数をワンタップで変えるボタン（スマホで数字を打たずに、年数で順位・総額がどう変わるかを見られるように）。tid の入力欄に入れて input を送る（recalc.js の末尾の .ychips）。JS がないときは出さない（hidden）。cls でほかの class を足す #}
+{% set d = g.default_years %}{% set mx = g.max_years or 20 %}
+{% set ys = [[1, (d * 0.4)|round|int]|max, (d * 0.7)|round|int, d, [mx, (d * 1.3)|round|int]|min]|unique|select("le", mx)|list %}
+{% if d and ys|length > 1 %}<p class="ychips{{ ' ' ~ cls if cls }}" data-for="{{ tid }}" hidden><span>使う年数</span>{% for y in ys %}<button type="button" data-y="{{ y }}" aria-pressed="false"{% if y == d %} title="{{ g.name }}の{{ g.years_basis or '目安' }}（初期値）"{% endif %}>{{ y }}年{% if y == d %}<small>目安</small>{% endif %}</button>{% endfor %}</p>{% endif %}

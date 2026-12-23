@@ -875,3 +875,25 @@
     });
   });
 })();
+// 使う年数のボタン（.ychips）。押すと年数の欄に入れて input・change を送り、ほかの計算と同じ流れで計算し直す（値の保存もそちら）。
+// 欄の値と同じボタンに印を付ける（手で打ったとき・「初期値に戻す」のときも合わせる）
+(function () {
+  document.querySelectorAll('.ychips').forEach(box => {
+    const t = document.getElementById(box.dataset.for);
+    if (!t) return;
+    const bs = [...box.querySelectorAll('button[data-y]')];
+    const sync = () => { const y = String(parseInt(t.value, 10)); bs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.y === y))); };
+    bs.forEach(b => b.addEventListener('click', () => {
+      t.value = b.dataset.y;
+      t.dispatchEvent(new Event('input', { bubbles: true }));
+      t.dispatchEvent(new Event('change', { bubbles: true }));
+      sync();
+    }));
+    t.addEventListener('input', sync);
+    t.addEventListener('change', sync);
+    document.getElementById('reset')?.addEventListener('click', () => setTimeout(sync));
+    box.hidden = false;
+    sync();
+    setTimeout(sync); // 保存した値を欄に入れる処理より後にもう1回
+  });
+})();

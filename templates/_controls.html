@@ -17,6 +17,7 @@
     <label class="term"><input type="number" id="years" value="{{ years }}" min="1" max="{{ g.max_years or 20 }}" aria-label="使う年数"> 年</label><span class="op">＝</span>
     <span class="term res">トータルコスト</span>
   </form>
+  {% with tid="years", cls="" %}{% include "_ychips.html" %}{% endwith %}
   {% if g.kwh_alt %}<p class="saved" id="kmode-on" hidden>{{ g.kwh_alt.note }}</p>{% endif %}
   <p class="saved" id="saved" hidden>入力した値で計算中（ほかのページも同じ値）<button type="button" id="reset">初期値に戻す</button></p>
   {% with tid="rate", cls="foot" %}{% include "_rbill.html" %}{% endwith %}

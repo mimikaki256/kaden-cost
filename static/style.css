@@ -1057,3 +1057,14 @@ body > a.totop.on { visibility: visible; opacity: 1; transition: opacity .15s; }
 body > a.totop svg { width: 14px; height: 14px; flex: none; }
 body > a.totop span { writing-mode: vertical-rl; }
 @media print { body > a.totop { display: none !important; } }
+/* 使う年数のボタン（_ychips.html。ランキングの計算式の欄 .formula と機種ページの入力欄の下 .m） */
+p.ychips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0 18px 12px; font-size: 12px; color: var(--muted); }
+form.mcalc p.ychips.m { flex-basis: 100%; padding: 0; margin: 0; }
+form.mcalc p.ychips.m > span { display: none; }  /* 機種ページは上の「使う年数」の欄のすぐ下なので見出しを省く */
+p.ychips > span { margin-right: 2px; }
+p.ychips button { font: inherit; font-size: 13px; font-weight: 700; min-height: 32px; padding: 3px 12px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; color: var(--ink2); cursor: pointer; font-variant-numeric: tabular-nums; }
+p.ychips button small { margin-left: 3px; font-size: 10.5px; font-weight: 400; color: var(--muted); }
+p.ychips button:hover { border-color: var(--brand); color: var(--brand); }
+p.ychips button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+p.ychips button[aria-pressed="true"] small { color: #fff; opacity: .85; }
+@media (max-width: 600px) { p.ychips:not(.m) { padding: 0 14px 10px; } }

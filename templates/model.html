@@ -91,6 +91,7 @@
   {% if m.annual_water_cost is not none %}<label>水道料金<input type="number" id="m-water" value="{{ usage.default_water_yen_per_m3 }}" min="0" max="2000" step="1" inputmode="numeric">円/m³</label>{% endif %}{% endif %}
   <label>使う年数<input type="number" id="m-years" value="{{ years }}" min="1" max="{{ g.max_years or 20 }}" step="1" inputmode="numeric">年</label>
   {% if g.kwh_alt and not usage and m[g.kwh_alt.key] %}{# ランキングと同じ「冷房だけ」の選択（sessionStorage の kc:kmode:<ジャンル>） #}<label class="km"><select id="m-kmode" data-l="{{ g.kwh_alt.label }}" autocomplete="off" aria-label="計算に入れる電力量"><option value="">{{ g.kwh_alt.both or g.kwh_label }}</option><option value="a">{{ g.kwh_alt.short }}</option></select></label>{% endif %}
+  {% with tid="m-years", cls="m" %}{% include "_ychips.html" %}{% endwith %}
 </form>
 {% with tid="m-rate", cls="" %}{% include "_rbill.html" %}{% endwith %}
 {% if g.kwh_alt and not usage and m[g.kwh_alt.key] %}<p class="saved" id="m-kmode-on" hidden>{{ g.kwh_alt.note }}</p>{% endif %}
