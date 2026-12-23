@@ -55,10 +55,13 @@
   "spec_pages": [
     {"id": "chokurei", "name": "直冷式の冷凍庫", "filter": "cooling", "value": "直冷式"},
     {"id": "kanrei", "name": "間冷式の冷凍庫", "filter": "cooling", "value": "間冷式"},
-    {"id": "inverter", "name": "インバーターの冷凍庫", "field": "inverter", "text": "あり", "note": "登録データ（省エネ型製品情報サイト）で、インバーターが「あり」の機種だけです。"}
+    {"id": "inverter", "name": "インバーターの冷凍庫", "field": "inverter", "text": "あり", "note": "登録データ（省エネ型製品情報サイト）で、インバーターが「あり」の機種だけです。"},
+    {"id": "maebiraki", "name": "前開きの冷凍庫", "filter": "door_type", "value": "前開き", "note": "扉の向きは、登録データの愛称（アップライト型・チェスト型など）とメーカー公式の製品ページで確かめられた機種だけです。"},
+    {"id": "uebiraki", "name": "上開きの冷凍庫", "filter": "door_type", "value": "上開き", "note": "扉の向きは、登録データの愛称（アップライト型・チェスト型など）とメーカー公式の製品ページで確かめられた機種だけです。"}
   ],
   "filters": [
-    {"key": "cooling", "all": "全冷却方式", "options": {"直冷式": "直冷式", "間冷式": "間冷式"}}
+    {"key": "cooling", "all": "全冷却方式", "options": {"直冷式": "直冷式", "間冷式": "間冷式"}},
+    {"key": "door_type", "all": "全扉の向き", "options": {"前開き": "前開き", "上開き": "上開き", "引き出し": "引き出し"}}
   ],
   "specs": [
     {

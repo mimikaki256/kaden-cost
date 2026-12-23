@@ -1372,9 +1372,37 @@ GENRE_EXPLAIN = (
 )
 
 
+# 家電をまたいだ解説ページのうち、ジャンルごとの節（アンカー）があるもの：(base_ctx のキー, ジャンル id, アンカー, 文字)。
+# 節はデータが足りないと出ないので、今の出力で節のあるジャンルだけ書く（check_site.py のアンカーの点検で確かめる）
+GENRE_CROSS = (
+    ("houshiki", "reizouko", "reizouko", "直冷式と間冷式、冷蔵庫の電気代はいくら違う？｜容量帯別"),
+    ("houshiki", "freezer", "freezer", "直冷式と間冷式、冷凍庫の電気代はいくら違う？｜容量帯別"),
+    ("houshiki", "aircon", "aircon", "100Vと200V、エアコンの電気代はいくら違う？｜畳数別"),
+    ("houshiki", "tv", "tv", "有機ELと液晶、テレビの電気代はいくら違う？｜画面サイズ別"),
+    ("houshiki", "rice", "rice", "IHとマイコン式、炊飯器の電気代はいくら違う？｜炊飯容量別"),
+    ("houshiki", "microwave", "microwave", "オーブンレンジと単機能レンジ、電気代はいくら違う？｜庫内容量別"),
+    ("houshiki", "dehumidifier", "dehumidifier", "コンプレッサー式とデシカント式、除湿機の電気代の違い｜除湿能力別"),
+    ("houshiki", "ecocute", "ecocute", "一缶式と薄型（多缶式）、エコキュートの電気代の違い｜タンク容量別"),
+    ("houshiki", "bulb", "bulb", "電球色と昼白色で、LED電球の電気代は変わる？｜光の色別"),
+    ("kinou", "reizouko", "reizouko-ice", "自動製氷・観音開きの冷蔵庫は電気代が高い？｜容量帯別"),
+    ("kinou", "tv", "tv-resolution", "4Kと2K・倍速で、テレビの電気代はいくら違う？｜画面サイズ別"),
+    ("kinou", "microwave", "microwave-inverter", "インバーターの電子レンジは電気代が安い？｜庫内容量別"),
+    ("kinou", "toilet", "toilet-dryer", "温風乾燥・ふたの自動開閉・脱臭で、便座の電気代はいくら違う？"),
+    ("apf", "aircon", "aircon", "APFが高いエアコンは電気代がいくら安い？｜APF別"),
+    ("apf", "ecocute", "ecocute", "年間給湯保温効率で、エコキュートの電気代はいくら違う？｜効率別"),
+    ("apf", "light", "light", "効率（lm/W）の高いシーリングライトは電気代がいくら安い？"),
+    ("apf", "bulb", "bulb", "効率（lm/W）の高いLED電球は電気代がいくら安い？"),
+    *(("kijun", gid, gid, f"省エネ基準を満たす{name}は電気代がいくら安い？｜達成率100%以上と未満")
+      for gid, name in (("aircon", "エアコン"), ("tv", "テレビ"), ("reizouko", "冷蔵庫"), ("freezer", "冷凍庫"),
+                        ("ecocute", "エコキュート"), ("light", "シーリングライト"), ("bulb", "LED電球"), ("rice", "炊飯器"))),
+)
+
+
 def genre_explain(g, base_ctx):
-    """ジャンルのトップ・区分ページ・選び方に出す、そのジャンルだけの解説ページへのリンク（URL, 文字）の並び"""
-    return [(base_ctx[k], t) for k, gid, t in GENRE_EXPLAIN if gid == g.id and base_ctx.get(k)]
+    """ジャンルのトップ・区分ページ・選び方に出す、そのジャンルだけの解説ページと、家電をまたいだ解説ページのそのジャンルの節への
+    リンク（URL, 文字）の並び"""
+    return ([(base_ctx[k], t) for k, gid, t in GENRE_EXPLAIN if gid == g.id and base_ctx.get(k)]
+            + [(f"{base_ctx[k]}#{a}", t) for k, gid, a, t in GENRE_CROSS if gid == g.id and base_ctx.get(k)])
 
 
 def reibou_data(per_genre):
