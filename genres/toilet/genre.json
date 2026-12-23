@@ -173,6 +173,8 @@
   "series": [
     {"id": "washlet", "name": "ウォシュレット", "maker": "TOTO", "match": ["ウォシュレット"]},
     {"id": "beautytoilet", "name": "ビューティ・トワレ", "maker": "パナソニック", "match": ["ビューティ・トワレ", "ビューティトワレ"]},
-    {"id": "cleanwash", "name": "CLEAN WASH", "maker": "東芝", "match": ["CLEAN WASH"]}
+    {"id": "cleanwash", "name": "CLEAN WASH", "maker": "東芝", "match": ["CLEAN WASH"]},
+    {"id": "apricot", "name": "ウォシュレット アプリコット", "maker": "TOTO", "match": ["アプリコット"]},
+    {"id": "sunwash", "name": "サンウォッシュ", "maker": "アサヒ衛陶", "match": ["サンウォッシュ"]}
   ]
 }

@@ -204,6 +204,7 @@
     {"id": "regza", "name": "レグザ", "maker": "東芝", "match": ["レグザ"]},
     {"id": "aquos", "name": "AQUOS", "maker": "シャープ", "match": ["AQUOS"]},
     {"id": "viera", "name": "ビエラ", "maker": "パナソニック", "match": ["ビエラ"]},
-    {"id": "bravia", "name": "ブラビア", "maker": "ソニー", "match": ["ブラビア"]}
+    {"id": "bravia", "name": "ブラビア", "maker": "ソニー", "match": ["ブラビア"]},
+    {"id": "luca", "name": "LUCA", "maker": "アイリスオーヤマ", "match": ["LUCA"]}
   ]
 }

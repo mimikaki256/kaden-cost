@@ -166,6 +166,7 @@
     {"id": "ishigama", "name": "石窯ドーム", "maker": "東芝", "match": ["石窯ドーム"]},
     {"id": "healsio", "name": "ヘルシオ", "maker": "シャープ", "match": ["ヘルシオ"]},
     {"id": "bistro", "name": "ビストロ", "maker": "パナソニック", "match": ["ビストロ"]},
-    {"id": "healthychef", "name": "ヘルシーシェフ", "maker": "日立", "match": ["ヘルシーシェフ"]}
+    {"id": "healthychef", "name": "ヘルシーシェフ", "maker": "日立", "match": ["ヘルシーシェフ"]},
+    {"id": "plainly", "name": "PLAINLY", "maker": "シャープ", "match": ["PLAINLY"]}
   ]
 }

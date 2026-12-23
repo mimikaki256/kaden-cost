@@ -244,6 +244,8 @@
     {"id": "nocria", "name": "ノクリア", "maker": "ゼネラル", "match": ["ノクリア"]},
     {"id": "daiseikai", "name": "大清快", "maker": "東芝", "match": ["大清快"]},
     {"id": "urusara", "name": "うるさらX", "maker": "ダイキン工業", "match": ["うるさらX"]},
-    {"id": "beaver", "name": "ビーバーエアコン", "maker": "三菱重工", "match": ["ビーバー"]}
+    {"id": "beaver", "name": "ビーバーエアコン", "maker": "三菱重工", "match": ["ビーバー"]},
+    {"id": "plasmacluster", "name": "プラズマクラスター", "maker": "シャープ", "match": ["プラズマクラスター"]},
+    {"id": "huu", "name": "huu", "maker": "Haier", "match": ["huu"]}
   ]
 }

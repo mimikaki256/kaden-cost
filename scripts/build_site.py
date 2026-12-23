@@ -166,6 +166,19 @@ MAKER_SLUGS = {
     "APEX、QUALL": "apex-quall", "セキスイ": "sekisui", "ハウステック": "housetec", "リンナイ": "rinnai", "パロマ": "paloma",
 }
 
+# メーカー別・シリーズ別・ジャンルをまたいだメーカーのページの title・見出しに出すメーカー名（URL名 → 名前）。
+# 登録データの英字・社名より、検索で打たれる言い方にする（「ZOJIRUSHI」→「象印」、「ダイキン工業」→「ダイキン」）。
+# ここにないメーカーは登録データの名前を全角・半角だけそろえて出す（「ＬＧ」→「LG」）
+MAKER_LABELS = {
+    "zojirushi": "象印", "haier": "ハイアール", "daikin": "ダイキン", "tiger": "タイガー", "takizumi": "瀧住",
+    "ohm": "オーム電機", "maxzen": "maxzen",
+}
+
+
+def maker_label(name):
+    """メーカー名 → ページの title・見出しに出す名前（MAKER_LABELS）"""
+    return MAKER_LABELS.get(maker_slug(name) or "", maker_key(name))
+
 
 def maker_key(name):
     """メーカー名の全角・半角の違いをなくした比較用の名前（「ＡＱＵＡ」と「AQUA」を同じにする）"""
@@ -1685,7 +1698,7 @@ def maker_groups(classes, warn=None):
             continue
         mine = {id(m) for m in ms}
         groups = [(c, [m for m in c["ranked"] if id(m) in mine]) for c in classes]
-        out.append({"name": ms[0]["maker"], "slug": slug, "n": len(ms), "classes": [(c, xs) for c, xs in groups if xs]})
+        out.append({"name": maker_label(ms[0]["maker"]), "slug": slug, "n": len(ms), "classes": [(c, xs) for c, xs in groups if xs]})
     out.sort(key=lambda x: (-x["n"], x["name"]))
     return out
 
@@ -1703,7 +1716,7 @@ def series_groups(g, classes):
         n = sum(len(xs) for _, xs in groups)
         if n < MAKER_MIN:
             continue
-        out.append({**s, "n": n, "hit": hit, "mslug": maker_slug(s["maker"]), "classes": [(c, xs) for c, xs in groups if xs]})
+        out.append({**s, "maker": maker_label(s["maker"]), "n": n, "hit": hit, "mslug": maker_slug(s["maker"]), "classes": [(c, xs) for c, xs in groups if xs]})
     return out
 
 
@@ -2041,7 +2054,9 @@ def build(genres_dir=None, out=None, only=None):
             near_ids = {x["id"] for x in (c, prev_c, next_c) if x}
             # 区分ページの下部の「メーカー別」（この区分に価格のある機種があるメーカーのページの、この区分の見出しへ）
             c_makers = sorted(((x, len(xs)) for x in makers for cc, xs in x["classes"] if cc is c), key=lambda t: -t[1])
-            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, ec_url=ec_url, nk_url=nk_url,
+            # その下の「シリーズ別」（この区分に機種があるシリーズのページの、この区分の見出しへ）
+            c_series = sorted(((x, len(xs)) for x in series for cc, xs in x["classes"] if cc is c), key=lambda t: -t[1])
+            write(cpath, "class.html", **gctx, c=c, classes=[c], c_makers=c_makers, c_series=c_series, ec_url=ec_url, nk_url=nk_url,
                   # 1ヶ月の電気代のページのこの区分の行（description の月額と、ページへのリンクに使う）
                   gk_url=gk_url, gk_row=next((r for r in gk_g["rows"] if r["c"] is c), None) if gk_g else None,
                   # 本体価格の相場のページのこの区分の行（中央値をリンクの文に添える）
