@@ -59,7 +59,8 @@
     }
   ],
   "filters": [
-    {"key": "dry_kwh_per_use", "all": "乾燥の有無", "options": {}, "other": "乾燥つき"}
+    {"key": "dry_kwh_per_use", "all": "乾燥の有無", "options": {}, "other": "乾燥つき"},
+    {"key": "dry_method", "all": "全乾燥方式", "options": {"ヒートポンプ": "ヒートポンプ", "ヒートポンプ＋ヒーター": "ヒートポンプ", "ヒーター": "ヒートポンプなし", "水冷除湿＋外気": "ヒートポンプなし", "排気（水なし）": "ヒートポンプなし"}}
   ],
   "specs": [
     {
@@ -97,6 +98,12 @@
       "label": "洗濯乾燥1回の消費電力量（標準乾燥）",
       "unit": "kWh",
       "type": "float"
+    },
+    {
+      "key": "dry_method",
+      "label": "乾燥方式",
+      "unit": "",
+      "type": "str"
     }
   ],
   "search": {
