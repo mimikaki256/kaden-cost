@@ -199,5 +199,11 @@
       "tuner2": "付加機能ダブルチューナー"
     },
     "value_map": { "tuner2": { "○": "あり", "-": "なし" } }
-  }
+  },
+  "series": [
+    {"id": "regza", "name": "レグザ", "maker": "東芝", "match": ["レグザ"]},
+    {"id": "aquos", "name": "AQUOS", "maker": "シャープ", "match": ["AQUOS"]},
+    {"id": "viera", "name": "ビエラ", "maker": "パナソニック", "match": ["ビエラ"]},
+    {"id": "bravia", "name": "ブラビア", "maker": "ソニー", "match": ["ブラビア"]}
+  ]
 }

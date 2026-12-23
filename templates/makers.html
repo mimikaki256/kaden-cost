@@ -25,6 +25,7 @@
   </div>
   <p class="note">価格のある機種が{{ min_n }}機種以上のメーカーだけを載せています（価格のあるメーカーは全{{ n_all }}社）。メーカー名から、そのメーカーの機種を{{ g.class_name }}ごとに総額の安い順で見られます。</p>
 </section>
+{% set sers = series %}{% if sers %}<nav class="related mkrs" aria-label="シリーズ別"><span>シリーズ別</span>{% for s in sers %}<a href="{{ groot }}series/{{ s.id }}.html">{{ s.name }}（{{ s.maker }}）<small>{{ s.n }}</small></a>{% endfor %}</nav>{% endif %}
 <p class="guide-link"><a href="{{ groot }}index.html">{{ g.name }}の{{ cw }}比較ランキング（全メーカー） ›</a></p>
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
 {% endblock %}

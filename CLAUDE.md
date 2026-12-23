@@ -43,6 +43,7 @@
 
 - `site.json`：サイト全体の設定（サイト名・キャッチコピー・`base_url`）
 - `genres/<ジャンル>/genre.json`：ジャンルの設定（表示文言、`class_field` と `classes`、`specs`、検索設定 `search`、一括CSVの取り込み設定 `catalog_csv`）。新ジャンルは genre.json を書いて `python scripts/import_csv.py --genre <id> --download` で models.csv を作るだけ（README「ジャンルを追加する」）
+  - `series`：シリーズ別のページ（`<ジャンル>/series/<id>.html`。id・name・maker・match）。登録データの愛称（nickname）に match のどれかを含む同じメーカーの機種だけを載せる（愛称の列がないジャンルでは作らない。2026-12-23）
   - `related`：関係の深いジャンルの id（ジャンルのトップの下部にリンク。冷蔵庫⇔冷凍庫など。ジャンルを足したら相手側にも書く）
 - `genres/<ジャンル>/models.csv`：機種リスト／`genres/<ジャンル>/prices/*.json`：価格履歴（Actionsが毎日コミット）／`genres/reizouko/catalog/*.txt`：冷蔵庫カタログの書き起こし
 - `scripts/fetch_prices.py`：価格取得。環境変数 `YAHOO_APPID`（必須）、`VC_AFFILIATE_ID`（任意）。ローカルでは `.env`（`.env.example` をコピー、git対象外）から読む。`--genre`／`--limit N`／`--model 型番…`／`--dry-run`（保存せず応答の要点を表示）。2秒間隔（1.2秒では約30件ごとに429で60秒止まったため。2026-12-16。直前の応答から数え、写真選びの時間は待ち時間に含める＝`pause`。2026-12-17）、429は待って再試行。300分（`MAX_MINUTES`）を過ぎたら残りをやめて、取得済みの分を保存して終える

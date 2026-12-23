@@ -1653,6 +1653,23 @@ def maker_groups(classes, warn=None):
     return out
 
 
+def series_groups(g, classes):
+    """シリーズ別のページ（<ジャンル>/series/<id>.html。「白くまくん 電気代」で来る人向け）の中身。genre.json の series
+    （id・name・maker・match）ごとに、メーカーが同じで、登録データの愛称（nickname）に match のどれかを含む機種。
+    価格のある機種が MAKER_MIN 以上のシリーズだけ。区分ごとの機種は区分ページの総額の安い順（順位は全メーカーの中での順位）"""
+    out = []
+    for s in g.get("series", []):
+        mk, words = maker_key(s["maker"]), [maker_key(w) for w in s["match"]]
+        def hit(m, mk=mk, words=words):  # 既定値で、このシリーズの mk・words を固定する（あとで機種ページの判定にも使う）
+            return maker_key(m["maker"]) == mk and any(w in maker_key(m.get("nickname") or "") for w in words)
+        groups = [(c, [m for m in c["ranked"] if hit(m)]) for c in classes]
+        n = sum(len(xs) for _, xs in groups)
+        if n < MAKER_MIN:
+            continue
+        out.append({**s, "n": n, "hit": hit, "mslug": maker_slug(s["maker"]), "classes": [(c, xs) for c, xs in groups if xs]})
+    return out
+
+
 def maker_summary(makers):
     """メーカー比較の表の行。総額の上位 MAKER_TOP_RANK 位（同じ区分の全メーカーの中で）に入る機種の数の多い順、
     同じなら価格のある機種の多い順。best＝そのメーカーでいちばん順位の高い機種（同じ順位なら総額の安いほう）"""
@@ -1833,6 +1850,12 @@ def build(genres_dir=None, out=None, only=None):
             # 機種ページから「このメーカーの同じ区分の機種」へ（メーカー別のページの区分の見出し #区分）
             n_ = mk_cls.get((s_, m["cls"]["id"])) if m["cls"] else None
             m["maker_cls_n"] = n_ if n_ and n_ > 1 else None
+        # シリーズ別のページ（genre.json の series）。機種ページ・メーカー別のページ・ジャンルのトップからリンクする
+        series = series_groups(g, classes)
+        for m in models:
+            m["series"] = next((s for s in series if s["hit"](m)), None)
+        for mk in makers:
+            mk["series"] = [s for s in series if s["mslug"] == mk["slug"]]
         # 関係の深いジャンル（genre.json の related。ないジャンルは無視）
         related = [x for r in g.get("related", []) for x in genres if x.id == r]
         # 本体価格と電気代の図（SCATTER）へのリンク。図に出る区分（価格のある機種が SCATTER_MIN 以上）だけ、#ジャンル/区分 で開く
@@ -1954,7 +1977,7 @@ def build(genres_dir=None, out=None, only=None):
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
-              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url,
+              related=related, makers=makers, series=series, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -1995,7 +2018,7 @@ def build(genres_dir=None, out=None, only=None):
         mkcrumb = (f"{g['name']}のメーカー比較", f"{gid}/maker/index.html")
         mk_rows = maker_summary(makers)
         if makers:
-            write(f"{gid}/maker/index.html", "makers.html", **gctx, mk_rows=mk_rows, top_rank=MAKER_TOP_RANK, min_n=MAKER_MIN,
+            write(f"{gid}/maker/index.html", "makers.html", **gctx, mk_rows=mk_rows, series=series, top_rank=MAKER_TOP_RANK, min_n=MAKER_MIN,
                   n_all=len({maker_key(m["maker"]) for c in classes for m in c["ranked"]}),
                   root="../../", groot="../",
                   ld=[breadcrumb_ld(base, [top, gcrumb, mkcrumb]),
@@ -2012,6 +2035,17 @@ def build(genres_dir=None, out=None, only=None):
             brands.setdefault(mk["slug"], []).append({"g": g, "mk": mk, "top": r["top"], "best": r["best"],
                                                       "years": gctx["years"], "cw": gctx["cw"], "gas": en["gas"],
                                                       "date": max(m["latest"]["date"] for _, xs in mk["classes"] for m in xs)})
+        # シリーズ別のページ（<ジャンル>/series/<id>.html）。パンくずはメーカー比較 › メーカー（ページがあるとき） › シリーズ
+        mk_slugs_ = {x["slug"] for x in makers}
+        for s in series:
+            spath = f"{gid}/series/{s['id']}.html"
+            mkc = [(f"{s['maker']}の{g['name']}", f"{gid}/maker/{s['mslug']}.html")] if s["mslug"] in mk_slugs_ else []
+            crumbs = [top, gcrumb] + ([mkcrumb] if makers else []) + mkc + [(f"{s['name']}（{s['maker']}の{g['name']}）", spath)]
+            write(spath, "series.html", **gctx, s=s, mk_page=bool(mkc), top_n=MAKER_TOP_N, root="../../", groot="../",
+                  ld=[breadcrumb_ld(base, crumbs)]
+                  + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{s['name']}の{c['label']} 総額の安い順") for c, xs in s["classes"]])
+            urls.append(spath)
+            lastmod[spath] = max(m["latest"]["date"] for _, xs in s["classes"] for m in xs)
         # 機種ページの下部から、ジャンル別のページ（電気代が安い機種・予算・型落ち・省エネの星）のこの区分へ（区分の見出しがあるページだけ #区分）
         g_links = {"eco": {r["c"]["id"] for r in ec_g["rows"]} if ec_g else set(),
                    "ys": {r["c"]["id"] for r in ys_g["rows"]} if ys_g else set(),

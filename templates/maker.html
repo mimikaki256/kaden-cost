@@ -10,6 +10,7 @@
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ mk.name }}の{{ g.name }} {{ en.cost }}比較ランキング</h1>
 <ul class="chips"><li>価格のある<b>{{ mk.n|yen }}</b>機種</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
 <p class="muted">順位は同じ{{ g.class_name }}の全メーカーの中での総額の順位です（単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}・{{ years }}年で計算。条件を変えるときは{{ g.class_name }}のランキングで）。</p>
+{% if mk.series %}<nav class="related mkrs" aria-label="シリーズ別"><span>シリーズ別</span>{% for s in mk.series %}<a href="{{ groot }}series/{{ s.id }}.html">{{ s.name }}<small>{{ s.n }}</small></a>{% endfor %}</nav>{% endif %}
 {% set cost_word = en.cost ~ "＋水道代" if usage and usage.water_field else en.cost %}
 {% for c, xs in mk.classes %}
 <section class="cls" id="{{ c.id }}">

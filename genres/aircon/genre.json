@@ -236,5 +236,14 @@
       "cold_region": "寒冷地仕様"
     },
     "fill_fields": { "heat_low_kw": "暖房・暖房低温能力(外気2℃)(kW)" }
-  }
+  },
+  "series": [
+    {"id": "shirokumakun", "name": "白くまくん", "maker": "日立", "match": ["白くまくん"]},
+    {"id": "eolia", "name": "エオリア", "maker": "パナソニック", "match": ["エオリア"]},
+    {"id": "kirigamine", "name": "霧ヶ峰", "maker": "三菱電機", "match": ["霧ヶ峰"]},
+    {"id": "nocria", "name": "ノクリア", "maker": "ゼネラル", "match": ["ノクリア"]},
+    {"id": "daiseikai", "name": "大清快", "maker": "東芝", "match": ["大清快"]},
+    {"id": "urusara", "name": "うるさらX", "maker": "ダイキン工業", "match": ["うるさらX"]},
+    {"id": "beaver", "name": "ビーバーエアコン", "maker": "三菱重工", "match": ["ビーバー"]}
+  ]
 }

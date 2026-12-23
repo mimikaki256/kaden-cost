@@ -59,6 +59,7 @@
 </nav>{% endif %}
 {% if makers %}
 <nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span><a href="maker/index.html"><b>メーカー比較</b></a>{% for x in makers %}<a href="maker/{{ x.slug }}.html">{{ x.name }}<small>{{ x.n }}</small></a>{% endfor %}</nav>
+{% set sers = series %}{% if sers %}<nav class="related mkrs" aria-label="シリーズ別"><span>シリーズ別</span>{% for s in sers %}<a href="series/{{ s.id }}.html">{{ s.name }}<small>{{ s.n }}</small></a>{% endfor %}</nav>{% endif %}
 {% endif %}
 {% if related %}
 <nav class="related" aria-label="関連するランキング"><span>あわせて比べる</span>{% for x in related %}<a href="{{ root }}{{ x.id }}/index.html">{{ icon(x.id) }}{{ x.name }}</a>{% endfor %}</nav>

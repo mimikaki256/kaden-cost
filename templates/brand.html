@@ -17,7 +17,7 @@
     <tbody>
     {% for x in b["items"] %}
     <tr>
-      <td class="name"><a href="{{ root }}{{ x.g.id }}/maker/{{ b.slug }}.html"><b>{{ b.name }}の{{ x.g.name }}</b></a><span class="mk">価格のある{{ x.mk.n|yen }}機種・{{ x.years }}年で計算</span></td>
+      <td class="name"><a href="{{ root }}{{ x.g.id }}/maker/{{ b.slug }}.html"><b>{{ b.name }}の{{ x.g.name }}</b></a><span class="mk">価格のある{{ x.mk.n|yen }}機種・{{ x.years }}年で計算</span>{% if x.mk.series %}<span class="mk">シリーズ：{% for s in x.mk.series %}<a href="{{ root }}{{ x.g.id }}/series/{{ s.id }}.html">{{ s.name }}</a>{% if not loop.last %}・{% endif %}{% endfor %}</span>{% endif %}</td>
       <td class="r rn" data-l="総額の上位{{ top_rank }}位の機種"><b>{{ x.top }}</b>機種</td>
       <td class="r tot" data-l="いちばん上位の機種"><a href="{{ root }}{{ x.g.id }}/models/{{ x.best.slug }}.html"><span class="mk">{{ x.best.cls.label }} {{ x.best.rank }}位</span> {{ x.best.model }}</a><b>{{ x.best.total|yen }}円</b></td>
     </tr>
