@@ -258,6 +258,11 @@ TV_SIZE_RES = (("4K", "8K"), ("2K", "2K未満"))  # 登録データの解像度�
 TV_SIZE_H = 2.54 * 9 / (16 ** 2 + 9 ** 2) ** 0.5  # 16:9 の画面の、1V型あたりの高さ（cm）
 TV_SIZE_D = 1.5  # 初めに入れておく距離（m）
 TV_SIZE_ROWS = 8  # 表に出すサイズの数（収まるサイズの大きい順）
+# 部屋の広さからエアコンを選ぶページ（static/heya.js）：畳数を入れると、genre.json の aircon の guide_table（冷房能力と畳数のめやす）で
+# その広さに足りる冷房能力の帯を小さい順に HEYA_ROWS まで、帯ごとの総額1位と並べる。帯＝表の行（「～3.6kW」は前の行より大きく3.6kW以下）
+HEYA = "heya-eakon.html"
+HEYA_T = 8  # 初めに入れておく畳数
+HEYA_ROWS = 5  # 表に出す帯の数。static/heya.js の ROWS と同じ
 # 今の家電の電気代を型番で調べるページ（static/kata.js）：data/kata.json（scripts/make_kata.py が一括CSVの全掲載分から作る）の型番を
 # 欄に触れたときに読み込み、見つかった機種の年間消費電力量と大きさを買い替えの計算欄（static/swap.js）に入れる
 KATA = "kata-denkidai.html"
@@ -864,6 +869,107 @@ def tv_size_rows(ms, d, k):
         xs = sorted(by[v], key=lambda m: m["m"]["total"])
         out.append({"v": v, "n": len(xs), "best": xs[0]["m"], "dist": v * TV_SIZE_H * TV_SIZE_K[k] / 100})
     return {"lim": int(lim + 1e-9), "rows": out}
+
+
+def heya_tiers(g):
+    """aircon の guide_table の行から [(冷房能力の上限 kW, 畳数, 表の文字)]。読めなければ None"""
+    out = []
+    for r in (g.get("guide_table") or {}).get("rows") or []:
+        k, t = re.search(r"([\d.]+)\s*kW", r[0]), re.search(r"(\d+)", r[1])
+        if not k or not t:
+            return None
+        out.append((float(k.group(1)), int(t.group(1)), r[0], k.group(1) + "kW"))
+    return out if len(out) >= 3 and out == sorted(out) else None
+
+
+def heya_tier(tiers, kw):
+    """冷房能力 kw の帯の番号（表の行。最後の行より大きければ len(tiers)）"""
+    return next((i for i, x in enumerate(tiers) if kw <= x[0] + 1e-9), len(tiers))
+
+
+def heya_rows(ms, tiers, t, key="annual_kwh"):
+    """t 畳に足りる帯（畳数が t 以上か、表より大きい帯）を小さい順に HEYA_ROWS まで、帯ごとの総額1位（初期値の単価・年数）。
+    static/heya.js の draw と同じ選び方"""
+    by = collections.defaultdict(list)
+    for x in ms:
+        i = x["i"]
+        if i < len(tiers) and tiers[i][1] < t:
+            continue
+        by[i].append(x["m"])
+    out = []
+    for i in sorted(by)[:HEYA_ROWS]:
+        xs = sorted(by[i], key=lambda m: m["total"])
+        out.append({"i": i, "n": len(xs), "best": xs[0],
+                    "label": tiers[i][2] if i < len(tiers) else tiers[-1][3] + "超",
+                    "kw": tiers[i][3] if i < len(tiers) else tiers[-1][3] + "超",
+                    "jou": tiers[i][1] if i < len(tiers) else None})
+    return out
+
+
+def lower_hull(pts):
+    """(本体価格, 電力量, 値) の点のうち、本体価格＋電力量×c（c>0）を最小にしうる点（左下の凸包）だけ"""
+    pts = sorted(pts, key=lambda p: (p[0], p[1]))
+    par = []
+    for p in pts:
+        if not par or p[1] < par[-1][1]:
+            par.append(p)
+    hull = []
+    for p in par:
+        while len(hull) >= 2:
+            (x1, y1, _), (x2, y2, _) = hull[-2], hull[-1]
+            if (x2 - x1) * (p[1] - y1) - (y2 - y1) * (p[0] - x1) <= 0:
+                hull.pop()
+            else:
+                break
+        hull.append(p)
+    return [p[2] for p in hull]
+
+
+def heya_data(per_genre):
+    """部屋の広さからエアコンを選ぶページ用。JS には帯ごとに、どの単価・年数でも総額1位になりうる機種（左下の凸包）だけを入れる
+    [slug, メーカーの番号, 型番, 冷房能力 kW, 本体価格, 年間消費電力量, 冷房期間消費電力量（ないとき0）, 帯の番号]"""
+    for g, classes in per_genre:
+        if g.id != "aircon":
+            continue
+        tiers = heya_tiers(g)
+        if not tiers:
+            return None
+        ms = []
+        for c in classes:
+            for m in c["ranked"]:
+                try:
+                    kw = float(m.get("cool_kw") or 0)
+                except ValueError:
+                    continue
+                if kw > 0:
+                    ms.append({"m": m, "kw": kw, "i": heya_tier(tiers, kw)})
+        if not ms:
+            return None
+        cool = lambda m: float(m.get("cool_kwh") or 0)
+        keep, cnt, cntc = set(), collections.Counter(), collections.Counter()
+        for i in {x["i"] for x in ms}:
+            xs = [x for x in ms if x["i"] == i]
+            cnt[i] = len(xs)
+            keep.update(lower_hull([(x["m"]["latest"]["price"], float(x["m"]["annual_kwh"]), x["m"]["slug"]) for x in xs]))
+            xc = [x for x in xs if cool(x["m"]) > 0]
+            cntc[i] = len(xc)
+            keep.update(lower_hull([(x["m"]["latest"]["price"], cool(x["m"]), x["m"]["slug"]) for x in xc]))
+        sel = [x for x in ms if x["m"]["slug"] in keep]
+        mks = sorted({x["m"]["maker"] for x in sel})
+        en = energy_of(g)
+        num = lambda v: int(v) if isinstance(v, float) and v.is_integer() else v
+        rows = [[x["m"]["slug"], mks.index(x["m"]["maker"]), x["m"]["model"], num(x["kw"]), x["m"]["latest"]["price"],
+                 num(float(x["m"]["annual_kwh"])), num(cool(x["m"])), x["i"]] for x in sel]
+        n_t = len(tiers) + 1
+        js = {"id": g.id, "y": g["default_years"], "rk": en["key"], "r": en["price"], "mk": mks, "m": rows,
+              "t": [[x[2], x[1], x[3]] for x in tiers] + [[tiers[-1][3] + "超", None, tiers[-1][3] + "超"]],
+              "n": [cnt[i] for i in range(n_t)], "nc": [cntc[i] for i in range(n_t)]}
+        gt = g.get("guide_table") or {}
+        first = heya_rows(ms, tiers, HEYA_T)
+        return {"g": g, "n": len(ms), "t": HEYA_T, "tiers": tiers, "first": first, "src": gt.get("source"),
+                "glead": gt.get("lead"), "alt": g.get("kwh_alt"),
+                "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
+    return None
 
 
 def tv_size_data(per_genre):
@@ -3458,6 +3564,7 @@ def build(genres_dir=None, out=None, only=None):
                 "kurabe": KURABE if genres else None,
                 "sunpou": SUNPOU if any(g.get("place_filter") for g in genres) else None,
                 "tv_size": TV_SIZE if any(g.id == "tv" for g in genres) else None,
+                "heya": HEYA if any(g.id == "aircon" for g in genres) else None,
                 "tanka": TANKA if genres else None,
                 "kata": KATA if (ROOT / "data" / "kata.json").exists() else None,
                 "ugoki": UGOKI if genres else None,
@@ -4420,6 +4527,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[TV_SIZE] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["tv_size"] = None
+    # 部屋の広さからエアコン（aircon の guide_table が読めて、価格のあるエアコンがあるときだけ）
+    hy = heya_data(per_genre)
+    if hy:
+        write(HEYA, "heya.html", root="", hy=hy,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("部屋の広さからエアコン", HEYA)])])
+        urls.append(HEYA)
+        lastmod[HEYA] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["heya"] = None
     # 電気料金単価の計算（電気のジャンルが2つ以上あるときだけ）
     tk = tanka_data(per_genre)
     if tk:

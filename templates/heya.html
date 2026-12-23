@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% set f = hy.first %}{% set g = hy.g %}{% set r0 = f[0] %}
+{% block title %}エアコンは何畳用？ 部屋の広さから冷房能力を選ぶ｜畳数別の総額1位｜{{ site.site_name }}{% endblock %}
+{% block description %}部屋の畳数を入れると、足りる冷房能力（{% for x in hy.tiers[:3] %}{{ x[1] }}畳＝{{ x[3] }}{% if not loop.last %}・{% endif %}{% endfor %}など）と、能力ごとに本体最安値＋{{ g.default_years }}年の電気代の総額1位のエアコンを並べます（価格のある{{ hy.n }}機種、{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 部屋の広さからエアコン</p>
+<section class="lead">
+  <h1>部屋の広さからエアコンを選ぶ</h1>
+  <p>冷房能力の目安は{% for x in hy.tiers[:3] %}{{ x[1] }}畳＝{{ x[3] }}{% if not loop.last %}、{% endif %}{% endfor %}。{{ hy.t }}畳なら<strong>{{ r0.kw }}（{{ r0.jou }}畳の目安）から</strong>。</p>
+</section>
+
+<section class="szk" id="heya">
+  <div class="sz-sel" hidden>
+    <div class="sz-dims">
+      <label><span>部屋の広さ（畳）</span><input class="hy-t" type="number" inputmode="decimal" min="1" max="60" step="0.5" value="{{ hy.t }}"></label>
+    </div>
+    {% if hy.alt %}<label>電気代<select class="hy-k"><option value="0">{{ hy.alt.both }}</option><option value="1">{{ hy.alt.short }}</option></select></label>{% endif %}
+  </div>
+  <p class="sz-cap"><b class="hy-ans">{{ hy.t }}畳なら{{ r0.kw }}から</b>：<span class="hy-sub">足りる冷房能力の小さい順に、価格のある機種の総額1位</span></p>
+  <div class="scroll">
+  <table class="rank rv flip sz-t">
+    <thead><tr><th>冷房能力・総額1位の機種</th><th class="r">本体最安値</th><th class="r">年間の電気代</th><th class="r">{{ g.default_years }}年総額</th></tr></thead>
+    <tbody class="hy-out">
+    {% for r in f %}{% set m = r.best %}
+    <tr>
+      <td class="name"><a href="{{ g.id }}/models/{{ m.slug }}.html"><span class="mk"><span class="sz-no">{{ r.label }}</span> {{ m.maker }}</span> {{ m.model }}</a> <span class="note">{% if r.jou %}{{ r.jou }}畳の目安{% else %}{{ hy.tiers[-1][1] }}畳より広い部屋{% endif %}・{% if r.n > 1 %}{{ r.n }}機種中1位{% else %}この能力は1機種{% endif %}</span></td>
+      <td class="r" data-l="本体最安値">{{ m.latest.price|yen }}円</td>
+      <td class="r" data-l="年間の電気代">{{ m.annual_cost|yen }}円<br><span class="note">月 {{ (m.annual_cost / 12)|yen }}円</span></td>
+      <td class="r" data-l="{{ g.default_years }}年総額"><b>{{ m.total|yen }}円</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note" id="hy-saved" hidden>保存した単価・年数で計算しています（<a href="{{ g.id }}/index.html">エアコンのページ</a>の計算式の欄で変えられます）。</p>
+  <p class="note">畳数は木造（南向き・和室）の目安。{{ hy.glead|replace('暖房で使える広さはこれより狭くなります。', '') if hy.glead }}暖房で使う広さはこれより狭くなります。{{ hy.src }}。総額＝本体最安値＋年間の電気代×{{ g.default_years }}年（<a href="about.html">計算方法</a>）。{% if eakon %}1時間の電気代は<a href="{{ root }}{{ eakon }}">エアコンの1時間の電気代</a>で。{% endif %}</p>
+  <noscript><p class="note">畳数を変えて計算するには JavaScript を有効にしてください。冷房能力別の一覧は<a href="{{ g.id }}/index.html">エアコンのページ</a>にあります。</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.HEYA = {{ hy.js|safe }};</script>
+<script src="{{ root }}static/heya.js?v={{ asset_v }}"></script>
+{% endblock %}

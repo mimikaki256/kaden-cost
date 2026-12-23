@@ -29,5 +29,5 @@
   </table>
   </div>
 </section>
-<p class="note">1時間＝期間消費電力量÷日数÷{{ ek.hours }}時間×単価、1か月＝÷日数×30日×単価。期間消費電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（JIS C 9612、東京・木造住宅・機種に合った広さ。冷房27℃・暖房20℃）、日数と時間は<a href="{{ ek.src }}" rel="noopener">パナソニック公式の計算式</a>で確認。運転の入り切りを含む平均で、地域・部屋・使い方で変わります（<a href="about.html">計算方法</a>）。{% if reibou %}年間の冷房と暖房の比較は<a href="{{ root }}{{ reibou }}">冷房と暖房の電気代</a>、{% endif %}{% if keisan %}消費電力（W）からは<a href="{{ root }}{{ keisan }}">電気代の計算</a>で。{% endif %}</p>
+<p class="note">1時間＝期間消費電力量÷日数÷{{ ek.hours }}時間×単価、1か月＝÷日数×30日×単価。期間消費電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（JIS C 9612、東京・木造住宅・機種に合った広さ。冷房27℃・暖房20℃）、日数と時間は<a href="{{ ek.src }}" rel="noopener">パナソニック公式の計算式</a>で確認。運転の入り切りを含む平均で、地域・部屋・使い方で変わります（<a href="about.html">計算方法</a>）。{% if reibou %}年間の冷房と暖房の比較は<a href="{{ root }}{{ reibou }}">冷房と暖房の電気代</a>、{% endif %}{% if heya %}部屋に合う能力は<a href="{{ root }}{{ heya }}">部屋の広さからエアコン</a>、{% endif %}{% if keisan %}消費電力（W）からは<a href="{{ root }}{{ keisan }}">電気代の計算</a>で。{% endif %}</p>
 {% endblock %}
