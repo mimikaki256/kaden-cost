@@ -260,6 +260,9 @@ table.near tr.me > td.no { box-shadow: inset 4px 0 0 var(--brand); }
 .big b { display: block; font-size: 34px; line-height: 1.25; color: var(--ink); margin-top: 2px; }
 .big b small { font-size: 16px; margin-left: 3px; color: var(--ink2); }
 .ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+/* PC：Yahoo! を1段目、Amazon・楽天を2段目に半分ずつ（3つ目だけが次の行に落ちて形が崩れていた）。スマホは縦に1列（下の @media） */
+.ctas { display: grid; grid-template-columns: 1fr 1fr; }
+.ctas .buy:not(.amz) { grid-column: 1 / -1; }
 .buy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; background: var(--brand); color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; border-radius: 10px; border: 1px solid var(--brand); }
 .buy:hover { background: var(--brand-d); color: #fff; }
 .buy::after { content: "›"; font-size: 18px; line-height: 1; }
@@ -438,7 +441,7 @@ table.heat-bands td, table.heat-bands th { white-space: nowrap; }
   .genre table.nums th:first-child { width: 60%; }
   .thumb { width: 124px; margin-left: 12px; }
   .big b { font-size: 28px; }
-  .ctas { flex-direction: column; }
+  .ctas { grid-template-columns: 1fr; }
   .buy { width: 100%; }
   .formula .eq { font-size: 14px; padding: 8px 14px 12px; }
   .formula .cap, .formula .foot summary, .formula .foot .in { padding-left: 14px; padding-right: 14px; }
@@ -467,6 +470,28 @@ table.heat-bands td, table.heat-bands th { white-space: nowrap; }
 .guide-link { margin: 8px 0 0; font-size: 14px; }
 .guide-link a { font-weight: 700; }
 .more-link + .guide-link { margin-top: 6px; text-align: right; }
+/* 解説・データのページへのリンクの一覧（ジャンルのトップ・区分ページ・選び方の下。行を並べるだけだと、下線のリンクが何行も続いて読みにくかった） */
+.gdlist { margin: 20px 0 0; }
+.gdlist.card { padding: 12px 20px 4px; }
+section .gdlist { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 8px; }
+.gdlist .glh { margin: 0 0 2px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.gdlist .guide-link { margin: 0; border-top: 1px solid var(--line); text-align: left; }
+.gdlist .glh + .guide-link { border-top: 0; }
+.gdlist .guide-link a { display: block; padding: 9px 0; color: var(--ink); text-decoration: none; line-height: 1.6; }
+.gdlist .guide-link a:hover { color: var(--brand); text-decoration: underline; }
+@media (min-width: 760px) {
+  .gdlist { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .gdlist .glh { grid-column: 1 / -1; }
+  .gdlist .glh + .guide-link + .guide-link { border-top: 0; }
+}
+/* 機種ページの表の下のリンク（右寄せで折り返すと形が崩れたので、左寄せの行に。関係するページは小さい札） */
+.mlinks { margin: 14px 0 0; border-top: 1px solid var(--line); }
+.mlinks .more-link, .mlinks .guide-link { margin: 0; text-align: left; font-size: 14px; }
+.mlinks .more-link a, .mlinks .guide-link a { display: block; padding: 8px 0; text-decoration: none; font-weight: 700; line-height: 1.6; }
+.mlinks .more-link a:hover, .mlinks .guide-link a:hover { text-decoration: underline; }
+.mlinks .more-link.rel { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 2px; font-size: 0; }
+.mlinks .more-link.rel a { display: inline-block; padding: 3px 11px; font-size: 12.5px; font-weight: 400; color: var(--ink2); border: 1px solid var(--line2); border-radius: 999px; background: var(--surface); }
+.mlinks .more-link.rel a:hover { border-color: var(--brand); color: var(--brand); text-decoration: none; }
 ul.points { margin: 6px 0 4px; padding-left: 1.2em; }
 ul.points li { margin: 4px 0; }
 table.guide th small { display: block; font-size: 11px; font-weight: normal; }
@@ -880,3 +905,5 @@ table.rank td small.pdn { display: block; margin-top: 2px; font-size: 11px; font
 .keys .ks .lastp b { color: var(--ink); font-weight: 700; }
 .keys .ks .lastp i { font-style: normal; white-space: nowrap; }
 @media (max-width: 600px) { .lead nav.related.glinks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 12px -12px 0; padding: 0 12px 2px; } .lead nav.related.glinks::-webkit-scrollbar { display: none; } .lead nav.related.glinks > * { flex: none; } }
+/* 機種ページの総額の線のグラフ：PC では図が広がって目盛りの文字が本文より大きくなっていた */
+@media (min-width: 601px) { .vsbox .chart .lbl { font-size: 13px; } }

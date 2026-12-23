@@ -45,6 +45,7 @@
 </section>
 {% endif %}
 {% include "_seen.html" %}
+{% if sc_url or gk_url or nk_url or ec_url or sb_url or ys_url or ko_url or hs_url or sz_url %}<nav class="gdlist card" aria-label="{{ g.name }}の解説・データ"><p class="glh">{{ g.name }}の解説・データ</p>
 {% if sc_url %}<p class="guide-link"><a href="{{ root }}{{ sc_url }}">{{ g.name }}の本体価格と{{ en.cost }}の図｜{{ g.class_name }}ごとに点で見る ›</a></p>{% endif %}
 {% if gk_url %}<p class="guide-link"><a href="{{ gk_url }}">{{ g.name }}の{{ cw }}は1ヶ月いくら？｜{{ g.class_name }}ごとの月額 ›</a></p>{% endif %}
 {% if nk_url %}<p class="guide-link"><a href="{{ nk_url }}">{{ g.name }}の人気ランキング｜人気の上位は総額で何位？ ›</a></p>{% endif %}
@@ -54,6 +55,7 @@
 {% if ko_url %}<p class="guide-link"><a href="{{ ko_url }}">{{ g.name }}は型落ちと新型どっちが安い？｜掲載年別に総額で比べる ›</a></p>{% endif %}
 {% if hs_url %}<p class="guide-link"><a href="{{ hs_url }}">{{ g.name }}は省エネの星が多いほど安い？｜星の数別に総額で比べる ›</a></p>{% endif %}
 {% if sz_url %}<p class="guide-link"><a href="{{ sz_url }}">{{ g.name }}はひとつ大きいサイズにすると総額いくら増える？｜{{ g.class_name }}ごとの総額1位 ›</a></p>{% endif %}
+</nav>{% endif %}
 {% if makers %}
 <nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span><a href="maker/index.html"><b>メーカー比較</b></a>{% for x in makers %}<a href="maker/{{ x.slug }}.html">{{ x.name }}<small>{{ x.n }}</small></a>{% endfor %}</nav>
 {% endif %}
