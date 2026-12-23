@@ -441,6 +441,32 @@
     });
     if (changed()) apply(); else vsChart();
     mcmp();
+    oldSwap(true);
+    // 今使っている家電から買い替えたときの電気代の差（年間消費電力量、照明・電球は消費電力W×年の点灯時間）。値はジャンルごとに保存
+    function oldSwap(init) {
+      const box = document.getElementById('mswap'), el = document.getElementById('old-k'), out = document.getElementById('old-out'), me = M.m[M.me];
+      if (!box || !el || !out || !me) return;
+      const k = 'kc:old:' + M.g, h = +box.dataset.h || 0;
+      if (init) {
+        const x = parseFloat(get(ls, k));
+        if (isFinite(x) && x > 0) el.value = x;
+        el.addEventListener('input', () => {
+          const y = parseFloat(el.value);
+          put(ls, k, isFinite(y) && y > 0 ? String(y) : null);
+          oldSwap();
+        });
+        box.hidden = false;
+      }
+      const x = parseFloat(el.value);
+      if (!(isFinite(x) && x > 0 && x <= +el.max)) { out.innerHTML = ''; return; }
+      const kwh = h ? x * h / 1000 : x, d = (kwh - me[1]) * v.rate; // 正＝この機種のほうが安い
+      if (Math.abs(d) < 0.5) { out.innerHTML = '電気代は今とほぼ同じです。'; return; }
+      if (d < 0) { out.innerHTML = '電気代は今より<b>年' + fmt(-d) + '円高く</b>なります（この機種は年' + fmt(me[1]) + 'kWh）。'; return; }
+      const pb = me[0] / d;
+      out.innerHTML = '電気代は<b>年' + fmt(d) + '円</b>（月' + fmt(d / 12) + '円）安くなり、' + v.years + '年で' + fmt(d * v.years) + '円の差です。'
+        + (pb >= FAR ? '本体価格（' + fmt(me[0]) + '円）を電気代の差で取り戻すには' + FAR + '年以上かかります。'
+          : '本体価格（' + fmt(me[0]) + '円）は<b>約' + pb.toFixed(1) + '年</b>で電気代の差で取り戻せる計算です。');
+    }
     // 本体最安の機種との総額の線（使った年数ごとの 本体＋それまでの費用）。線が交わる年が、本体の差額を取り戻す年
     function vsChart() {
       const box = document.getElementById('vs-chart'), me = M.m[M.me], base = M.base && M.m[M.base];
@@ -532,6 +558,7 @@
           : dc > 0 && dp > 0 ? '本体の差額は<b>約' + (dp / dc).toFixed(1) + '年</b>で' + (M.cw || '電気代') + 'の差で取り戻せる計算です。' : (M.cw || '電気代') + 'の面でも有利になりません。');
       }
       vsChart();
+      oldSwap();
       // 区分が違う機種（table.sib）：総額と年間の費用を計算し直す。順位はほかの区分の中の順位で、ここでは計算できないので、初期値でないときは隠す
       document.querySelectorAll('table.sib tr[data-t]').forEach(r => {
         const t = JSON.parse(r.dataset.t), b = r.querySelector('.no span[data-r]');

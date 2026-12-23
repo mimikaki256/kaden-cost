@@ -43,6 +43,7 @@
 {% set ts = [] %}
 {% if m.alt %}{% set _ = ts.append(("alt", "いま買える機種")) %}{% endif %}
 {% set _ = ts.append(("total", "総額の計算")) %}
+{% if mjs and not usage and not en.gas %}{% set _ = ts.append(("mswap", "買い替えると")) %}{% endif %}
 {% if m.near and m.near|length > 1 %}{% set _ = ts.append(("near", "総額が近い機種")) %}{% endif %}
 {% if m.gens %}{% set _ = ts.append(("gen", "型番が近い機種")) %}{% endif %}
 {% if m.sibs %}{% set _ = ts.append(("sib", g.class_name ~ "が違う機種")) %}{% endif %}
@@ -113,6 +114,16 @@
 {% endif %}
 {% endif %}
 </section>
+
+{% set aw = (g.catalog_csv or {}).annual_kwh_from_watts %}
+{% if mjs and not usage and not en.gas %}{# 今使っている家電の年間消費電力量（照明・電球は消費電力W）から、この機種に替えたときの電気代の差。recalc.js の oldSwap が計算し、値はジャンルごとに保存（kc:old:<ジャンル>） #}
+<section id="mswap" hidden{% if aw %} data-h="{{ aw.hours }}"{% endif %}>
+<h2>今の{{ g.name }}から買い替えると</h2>
+<form class="mcalc" onsubmit="return false"><label>今の{{ g.name }}の{% if aw %}消費電力<input type="number" id="old-k" min="0.1" max="2000" step="0.1" inputmode="decimal">W{% else %}{% if g.id == "aircon" %}期間消費電力量{% else %}年間消費電力量{% endif %}<input type="number" id="old-k" min="1" max="20000" step="1" inputmode="decimal">kWh/年{% endif %}</label></form>
+<p class="note">{% if aw %}本体や箱に書かれた消費電力（W）を入れると、年{{ aw.hours|yen }}時間点けるとして計算します。{% else %}本体の省エネラベルや取扱説明書に書かれた値を入れてください。{% if kaikae %}10年以上前の機種は測り方が違い、そのままでは比べられないことがあります（<a href="{{ root }}{{ kaikae }}#old">くわしく</a>）。{% endif %}{% endif %}</p>
+<p class="swr" id="old-out" aria-live="polite"></p>
+</section>
+{% endif %}
 
 {% if m.near and m.near|length > 1 %}
 <section id="near">

@@ -870,3 +870,6 @@ table.rank td small.pdn { display: block; margin-top: 2px; font-size: 11px; font
 .vsbox .vsleg i { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--brand); margin-right: 6px; vertical-align: 4px; }
 .vsbox .vsleg i.b { border-top: 2px dashed var(--muted); }
 .vsbox .chart .lbl { font-size: 15px; }
+/* 機種ページ：今の家電から買い替えると（#mswap。form.mcalc を使い回す） */
+#mswap p.swr { margin: 6px 0 0; padding: 10px 12px; border-left: 4px solid var(--brand); background: #fff; font-size: 14px; line-height: 1.7; }
+#mswap p.swr:empty { display: none; }
