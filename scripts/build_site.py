@@ -1615,11 +1615,14 @@ def home_top_drops(pairs, n=HOME_DROPS, per_genre=HOME_DROPS_PER_GENRE):
 
 
 def contenders(genre, ranked, n):
-    """総額の上位n機種のほかに、単価・年数・使用回数・水道単価を変えると上位nに入りうる機種（総額の安い順）。
+    """総額の上位n機種のほかに、単価・年数・使用回数・水道単価（・kwh_alt の電力量）を変えると上位nに入りうる機種（総額の安い順）。
     本体価格・電力量・水量のどれも同じか良く、どれかは良い機種が n 以上ある機種は、どう変えても入らないので外す"""
     def key(m):
         if genre.get("usage"):
             return m["latest"]["price"], m["kwh_per_use"], m["water_per_use"] or 0
+        alt = genre.get("kwh_alt")  # 「冷房だけ」で計算したときに上位に入りうる機種も入れる（値のない機種は最も不利に）
+        if alt:
+            return m["latest"]["price"], m["annual_kwh"], m.get(alt["key"]) or float("inf")
         return m["latest"]["price"], m["annual_kwh"]
 
     keys = [key(m) for m in ranked]
@@ -1793,10 +1796,13 @@ def build(genres_dir=None, out=None, only=None):
                 "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
                 "usage": usage, "drop_days": DROP_DAYS, "drop_min_rate": DROP_MIN_RATE, "drop_min_yen": DROP_MIN_YEN}
         # ブラウザ側で単価・年数（使用回数・水道単価）を変えて再計算するためのデータ
+        # k2＝計算式の欄で選べる、もう1つの電力量（エアコンの「冷房だけ」。genre.json の kwh_alt）
+        alt = g.get("kwh_alt")
         js_rows = [
             {"slug": m["slug"], "kwh": m["annual_kwh"], "price": m["latest"]["price"] if m["latest"] else None,
              "c": m["cls"]["id"] if m["cls"] else None,
-             **({"kpu": m["kwh_per_use"], "wpu": m["water_per_use"]} if usage else {})}
+             **({"kpu": m["kwh_per_use"], "wpu": m["water_per_use"]} if usage else {}),
+             **({"k2": m.get(alt["key"])} if alt else {})}
             for m in models if m["latest"]
         ]
         js_data = json.dumps(js_rows)

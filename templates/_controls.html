@@ -10,12 +10,14 @@
     <span class="op">）×</span>
     <label class="term"><input type="number" id="uses" value="{{ usage.default_uses }}" min="0" max="5000" step="1" aria-label="{{ usage.uses_label }}"> 回/年</label><span class="op">×</span>
     {% else %}
-    <span class="term">{{ g.kwh_label }}</span><span class="op">×</span>
+    {% if g.kwh_alt %}<label class="term km"><select id="kmode" autocomplete="off" aria-label="計算に入れる電力量"><option value="">{{ g.kwh_label }}</option><option value="a">{{ g.kwh_alt.label }}</option></select></label>
+    {% else %}<span class="term">{{ g.kwh_label }}</span>{% endif %}<span class="op">×</span>
     <label class="term"><input type="number" id="rate" value="{{ rate }}" min="1" max="{{ en.rmax }}" step="0.1" data-key="{{ en.key }}" aria-label="{{ en.price_label }}"> {{ en.price_unit }}</label><span class="op">×</span>
     {% endif %}
     <label class="term"><input type="number" id="years" value="{{ years }}" min="1" max="{{ g.max_years or 20 }}" aria-label="使う年数"> 年</label><span class="op">＝</span>
     <span class="term res">トータルコスト</span>
   </form>
+  {% if g.kwh_alt %}<p class="saved" id="kmode-on" hidden>{{ g.kwh_alt.note }}</p>{% endif %}
   <p class="saved" id="saved" hidden>入力した値で計算中（ほかのページも同じ値）<button type="button" id="reset">初期値に戻す</button></p>
   <details class="foot"><summary>初期値の根拠と説明</summary><div class="in">{{ en.price_label }}の初期値{{ rate }}{{ en.price_unit }}は、{{ en.price_source }}です。<br>使用年数の初期値{{ g.default_years }}年：{% if g.years_short %}{{ g.years_short }}{% else %}{{ g.name }}の{{ g.years_basis or "目安" }}です。{% endif %}（<a href="{{ root }}about.html#years">詳しく</a>）{% if usage %}<br>{{ usage.uses_label }}の初期値{{ usage.default_uses }}回{% if usage.water_field %}・水道料金単価の初期値{{ usage.default_water_yen_per_m3 }}円/m³{% endif %}（<a href="{{ root }}about.html#usage">根拠</a>）{% endif %}<br>{% if usage %}どれも{% else %}どちらも{% endif %}自分の使い方に合わせて変えられます。{% if reversal %}<a href="{{ root }}{{ reversal }}">本体が安いのにトータルで高くなるのはなぜ？</a>{% endif %}</div></details>
 </div>

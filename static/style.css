@@ -934,7 +934,7 @@ table.rank td small.pdn { display: block; margin-top: 2px; font-size: 11px; font
 /* 機種ページの3つの数字：最新の価格が直近30日の最安のときの印と、価格のない機種の最後に取れた価格（model.html） */
 .keys .k .lo30 { display: inline-block; align-self: flex-start; margin: 2px 0 1px; padding: 1px 7px; border-radius: 9px; font-size: 11px; font-weight: 700; color: #fff; background: var(--down); }
 .keys .ks .lastp b { color: var(--ink); font-weight: 700; }
-.keys .ks .lastp i { font-style: normal; white-space: nowrap; }
+.keys .ks .lastp i, .keys .ks i.kd { font-style: normal; white-space: nowrap; }  /* 日付を途中で割らない */
 @media (max-width: 600px) { .lead nav.related.glinks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 12px -12px 0; padding: 0 12px 2px; } .lead nav.related.glinks::-webkit-scrollbar { display: none; } .lead nav.related.glinks > * { flex: none; } }
 /* 機種ページの総額の線のグラフ：PC では図が広がって目盛りの文字が本文より大きくなっていた */
 @media (min-width: 601px) { .vsbox .chart .lbl { font-size: 13px; } }
@@ -963,3 +963,7 @@ p.morerows { margin: 10px 0 0; text-align: center; }
 p.morerows button.mrbtn { font: inherit; font-size: 14px; font-weight: 700; width: 100%; max-width: 420px; padding: 10px 16px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; color: var(--brand); cursor: pointer; }
 p.morerows button.mrbtn small { margin-left: .6em; font-size: 12px; font-weight: 400; color: var(--muted); }
 p.morerows button.mrbtn:hover { background: var(--brand-50); }
+/* 計算式の欄の電力量の選択（エアコンの「冷房＋暖房／冷房だけ」。genre.json の kwh_alt） */
+.formula .km select { max-width: 100%; font: inherit; font-size: 14px; font-weight: 700; padding: 5px 26px 5px 9px; border: 1px solid var(--line2); background: #fff; border-radius: 8px; color: var(--ink); }
+.formula .km select:hover, .formula .km select:focus { border-color: var(--brand); }
+.formula .km select:focus { outline: 0; box-shadow: 0 0 0 3px var(--brand-100); }

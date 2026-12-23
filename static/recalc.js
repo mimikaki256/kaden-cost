@@ -30,6 +30,9 @@
   const yearsEl = document.getElementById('years');
   const usesEl = document.getElementById('uses');
   const waterEl = document.getElementById('water');
+  // 計算に入れる電力量（エアコンの「冷房だけ」＝DATA の k2。genre.json の kwh_alt）。同じジャンルの中だけで保つ（sessionStorage）。値のない機種は隠す
+  const kmodeEl = document.getElementById('kmode');
+  const kAlt = () => !!kmodeEl && kmodeEl.value === 'a';
   if (!rateEl || !yearsEl) return;
   const gid = document.getElementById('calc')?.dataset.g || '';
   const inputs = [[rateEl, rateEl.dataset.key || 'kc:rate'], [yearsEl, 'kc:years:' + gid], [usesEl, 'kc:uses:' + gid], [waterEl, 'kc:water']]
@@ -42,8 +45,8 @@
     return [...t.querySelectorAll('tr[data-slug]')].map(r => {
       const d = byslug[r.dataset.slug];
       const br = r.nextElementSibling;
-      if (!d) return { tot: Infinity, r, br };
-      const ac = cost(d);
+      const ac = d ? cost(d) : NaN;
+      if (!isFinite(ac)) return { tot: Infinity, r, br };
       return { tot: d.price + ac * years, r, br, d, ac, run: ac * years };
     });
   }
@@ -63,9 +66,10 @@
     const rate = parseFloat(rateEl.value) || 0;
     const uses = usesEl ? (parseInt(usesEl.value, 10) || 0) : 0;
     const water = waterEl ? (parseFloat(waterEl.value) || 0) : 0;
+    const alt = kAlt();
     return d => (usesEl && d.kpu != null)
       ? d.kpu * uses * rate + (d.wpu != null ? d.wpu * uses / 1000 * water : 0)
-      : d.kwh * rate;
+      : alt ? (d.k2 != null ? d.k2 * rate : NaN) : d.kwh * rate;
   }
   function recalc() {
     const years = parseInt(yearsEl.value) || 0;
@@ -88,7 +92,7 @@
     });
     // 人気の機種：並びは人気順のまま、同じ区分の総額1位との差を出し直す
     const best = {};
-    DATA.forEach(d => { if (d.c) best[d.c] = Math.min(best[d.c] ?? Infinity, d.price + cost(d) * years); });
+    DATA.forEach(d => { const v = d.price + cost(d) * years; if (d.c && isFinite(v)) best[d.c] = Math.min(best[d.c] ?? Infinity, v); });
     document.querySelectorAll('table.rank[data-pop]').forEach(t => {
       const rows = read(t, cost, years).filter(x => x.d);
       draw(rows);
@@ -111,7 +115,7 @@
       const a = r.querySelector('td.name a'), b = p.querySelector('.i-best');
       b.href = a.href;
       b.textContent = a.querySelector('.mk').textContent + ' ' + a.querySelector('b').textContent;
-      const cs = DATA.filter(d => d.c === p.dataset.cls).map(cost);
+      const cs = DATA.filter(d => d.c === p.dataset.cls).map(cost).filter(isFinite);
       p.querySelector('.i-gap').textContent = fmt(Math.max(...cs) - Math.min(...cs));
     });
     // となりの区分の総額1位
@@ -159,7 +163,7 @@
   function sortRows() {
     if (!sortEl) return;
     const by = sortEl.value, cost = costFn();
-    const key = r => { const d = byslug[r.dataset.slug]; return !by ? 0 : !d ? Infinity : by === 'price' ? d.price : cost(d); };
+    const key = r => { const d = byslug[r.dataset.slug]; return !by ? 0 : !d ? Infinity : by === 'price' ? d.price : (isFinite(cost(d)) ? cost(d) : Infinity); };
     ranks.forEach(t => {
       const rows = [...t.tBodies[0].querySelectorAll('tr[data-slug]')].map(r => ({ r, br: r.nextElementSibling, k: key(r), n: noOf(r) }));
       rows.sort((a, b) => (a.k === b.k ? 0 : a.k - b.k) || a.n - b.n);
@@ -196,9 +200,10 @@
     const sp = spEls.filter(e => e.value).map(e => ['data-f' + e.dataset.i, e.value]);
     const q = qEl ? norm(qEl.value) : '';
     const on = !!mk || max >= 0 || sp.length > 0 || !!q;
+    const alt = kAlt(); // 「冷房だけ」のとき、冷房の電力量のない機種は隠す（絞り込みの表示には数えない）
     let n = 0, all = 0;
-    const skip = !on && !fWas; // 絞り込みがなく、隠した行もない：行には触らない（区分ページは数百行あり、開いたときの処理を軽くする）
-    fWas = on;
+    const skip = !on && !alt && !fWas; // 絞り込みがなく、隠した行もない：行には触らない（区分ページは数百行あり、開いたときの処理を軽くする）
+    fWas = on || alt;
     if (on) ranks.forEach(t => unclip(t)); // 隠した行で数え方がずれないよう、絞り込むときは全部を見せる
     ranks.forEach(t => {
       let shown = 0;
@@ -206,7 +211,7 @@
       else [...t.tBodies].forEach((b, i) => b.querySelectorAll('tr[data-slug]').forEach(r => {
         const d = byslug[r.dataset.slug];
         const ok = i > 0 || ((!mk || mkOf(r) === mk) && !(max >= 0 && !(d && d.price <= max))
-          && sp.every(([k, v]) => r.getAttribute(k) === v) && (!q || qOf(r).includes(q)));
+          && sp.every(([k, v]) => r.getAttribute(k) === v) && (!q || qOf(r).includes(q))) && !(alt && d && d.k2 == null);
         if (r.hidden !== !ok) r.hidden = r.nextElementSibling.hidden = !ok; // 変わる行だけ書き換える
         if (i === 0) { all++; if (ok) shown++; }
       }));
@@ -280,6 +285,8 @@
     const n = num(k, e.value);
     if (/^kc:(years|uses):/.test(k) && isFinite(n) && String(n) !== e.value) e.value = n;
   }));
+  const kNote = () => { const e = document.getElementById('kmode-on'); if (e) e.hidden = !kAlt(); };
+  if (kmodeEl) kmodeEl.addEventListener('change', () => { put(ss, 'kc:kmode:' + gid, kAlt() ? 'a' : null); kNote(); update(); });
   if (savedEl) document.getElementById('reset').addEventListener('click', () => {
     inputs.forEach(([e, k]) => { e.value = e.defaultValue; put(ls, k, null); });
     showSaved(); update();
@@ -301,15 +308,16 @@
   function cmpTable() {
     const years = parseInt(yearsEl.value) || 0, cost = costFn();
     const rs = picks.map(x => { const d = byslug[x.s] || x.d, ac = cost(d); return { x, p: d.price, ac, tot: d.price + ac * years, y: yurl(x) }; });
-    const min = Math.min(...rs.map(r => r.tot));
+    const min = Math.min(...rs.map(r => r.tot).filter(isFinite));
+    const no = '<span class="muted">−</span>'; // 「冷房だけ」で冷房の電力量のない機種
     const row = (th, f) => '<tr><th>' + th + '</th>' + rs.map(r => '<td>' + f(r) + '</td>').join('') + '</tr>';
     cbar.querySelector('.cbt').innerHTML = '<tr><th></th>' + rs.map(r => '<th><a href="' + esc(r.x.h) + '"><span class="mk">' + esc(r.x.mk) + '</span>' + esc(r.x.md)
       + '</a><button type="button" class="cb-rm" data-s="' + esc(r.x.s) + '" aria-label="' + esc(r.x.md) + 'を外す">×</button></th>').join('') + '</tr>'
       + (rs.some(r => r.x.z) ? row(esc(head(2)), r => esc(r.x.z || '')) : '')
       + row('本体最安値', r => fmt(r.p) + '円')
-      + row(esc(head(4)), r => fmt(r.ac) + '円<small>月' + fmt(r.ac / 12) + '円</small>')
-      + row(years + '年総額', r => '<b>' + fmt(r.tot) + '円</b>')
-      + (rs.length > 1 ? row('総額の差', r => r.tot - min < 0.5 ? '<span class="cb-best">最安</span>' : '＋' + fmt(r.tot - min) + '円') : '')
+      + row(esc(head(4)), r => isFinite(r.ac) ? fmt(r.ac) + '円<small>月' + fmt(r.ac / 12) + '円</small>' : no)
+      + row(years + '年総額', r => isFinite(r.tot) ? '<b>' + fmt(r.tot) + '円</b>' : no)
+      + (rs.length > 1 ? row('総額の差', r => !isFinite(r.tot) ? no : r.tot - min < 0.5 ? '<span class="cb-best">最安</span>' : '＋' + fmt(r.tot - min) + '円') : '')
       + cmpBack(rs, row)
       + cmpSpecs()
       + (rs.some(r => r.y) ? row('店', r => r.y ? '<a class="cb-shop" aria-label="Yahoo!ショッピングで見る" href="' + esc(r.y) + '" rel="sponsored nofollow noopener" target="_blank">Yahoo!<span>で見る</span></a>' : '<span class="muted">−</span>') : '');
@@ -321,7 +329,7 @@
     if (rs.every(r => r.p === b.p)) return '';
     return row('差額が戻る年数<small>本体最安と比べ</small>', r => {
       if (r === b) return '<span class="muted">本体が最安</span>';
-      if (r.p === b.p) return '<span class="muted">−</span>';
+      if (r.p === b.p || !isFinite(r.ac) || !isFinite(b.ac)) return '<span class="muted">−</span>';
       if (r.ac >= b.ac) return '<span class="muted">戻らない</span>';
       const y = (r.p - b.p) / (b.ac - r.ac);
       return y >= FAR ? FAR + '年以上' : '約' + y.toFixed(1) + '年';
@@ -389,7 +397,7 @@
     const a = r.querySelector('td.name a'), d = byslug[s], z = r.cells[2];
     if (!a || !d) return;
     picks.push({ s, c: d.c, mk: a.querySelector('.mk').textContent, md: a.querySelector('b').textContent, h: a.href,
-      z: z && z.firstChild ? z.firstChild.textContent : '', y: yhref(r), d: { price: d.price, kwh: d.kwh, kpu: d.kpu, wpu: d.wpu } });
+      z: z && z.firstChild ? z.firstChild.textContent : '', y: yhref(r), d: { price: d.price, kwh: d.kwh, kpu: d.kpu, wpu: d.wpu, k2: d.k2 } });
     cmpSave();
   });
   copen.addEventListener('click', () => { cbody.hidden = !cbody.hidden; cmpDraw(); });
@@ -402,6 +410,7 @@
     const v = num(k, get(ls, k));
     if (valid(e, v) && v !== +e.value) { e.value = v; changed = true; }
   });
+  if (kmodeEl) { kmodeEl.value = get(ss, 'kc:kmode:' + gid) === 'a' ? 'a' : ''; if (kAlt()) changed = true; kNote(); }
   showSaved();
   filter();
   (changed ? update() : Promise.resolve()).then(jumpRow);
