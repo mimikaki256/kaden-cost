@@ -1,5 +1,6 @@
 """保存済みの価格の商品名に書かれた大きさ（kW・畳・L・V型・合・kg・W形と口金・L/日）や方式（便座の貯湯式・瞬間式、
-ガステーブルのグリル）が、登録データと合わない機種を一覧にする。
+ガステーブルのグリル、冷蔵庫・冷凍庫のドア数、エアコンの電源電圧、テレビの有機EL・液晶、電子レンジのオーブンの有無、
+炊飯器のIH、洗濯機のドラム式・縦型、除湿機の除湿方式）が、登録データと合わない機種を一覧にする。
 型番は合っていても中身が別の機種かもしれない出品を探すためのもの。APIは使わず、何も書き換えない。
 
   python scripts/check_sizes.py             … 直近の価格（機種ごとに最新の1件）
@@ -30,9 +31,52 @@ def near(values, target, tol):
     return not values or any(abs(v - target) <= tol for v in values)
 
 
+def kind_mismatch(genre_id, m, n):
+    """方式の食い違い（n は NFKC 済みの商品名）。ドア数は数え方が店で違うことがある"""
+    if genre_id in ("reizouko", "freezer") and m.get("doors"):
+        v = {int(x) for x in re.findall(r"(?<!\d)(\d)\s*(?:ドア|扉)", n)}
+        if v and int(float(m["doors"])) not in v:
+            return f"登録 {m['doors']}ドア／商品名 {sorted(v)}ドア"
+    elif genre_id == "aircon":
+        v = set(re.findall(r"(?<!\d)(100|200)\s*V", n, re.I))
+        if v and str(m["voltage"]) not in v:
+            return f"登録 {m['voltage']}V／商品名 {sorted(v)}V"
+    elif genre_id == "tv":
+        if m["oled"] == "有機EL" and "液晶" in n and "有機" not in n:
+            return "登録 有機EL／商品名 液晶"
+        if m["oled"] != "有機EL" and re.search(r"有機EL|OLED", n, re.I) and "液晶" not in n:
+            return "登録 液晶／商品名 有機EL"
+    elif genre_id == "microwave":
+        oven = float(m["oven_kwh"] or 0) > 0
+        if oven and "単機能" in n and "オーブン" not in n:
+            return "登録 オーブンあり／商品名 単機能"
+        # 「【電子レンジ・オーブンレンジ】」は店の売り場の名前
+        if not oven and re.search(r"(?<!電子レンジ・)オーブンレンジ|スチームオーブン", n) and "単機能" not in n:
+            return "登録 単機能／商品名 オーブンレンジ"
+    elif genre_id == "rice":
+        if m["heating"] == "IH式" and "マイコン" in n and "IH" not in n.upper():
+            return "登録 IH式／商品名 マイコン"
+        if m["heating"] != "IH式" and re.search(r"IH|圧力", n, re.I) and "マイコン" not in n:
+            return "登録 マイコン式など／商品名 IH"
+    elif genre_id == "washer":
+        drum = m["type_size"] == "ドラム式"
+        if drum and re.search(r"縦型|タテ型", n) and "ドラム" not in n:
+            return "登録 ドラム式／商品名 縦型"
+        if not drum and "ドラム" in n and not re.search(r"縦型|タテ型", n):
+            return "登録 縦型／商品名 ドラム式"
+    elif genre_id == "dehumidifier" and m.get("method"):
+        hit = {k for k in ("コンプレッサー", "デシカント", "ハイブリッド") if k in n}
+        if hit and m["method"] not in hit:
+            return f"登録 {m['method']}／商品名 {sorted(hit)}"
+    return None
+
+
 def mismatch(genre_id, m, name):
     """食い違いの説明を返す（なければ None）"""
     n = unicodedata.normalize("NFKC", name).replace(",", "")
+    why = kind_mismatch(genre_id, m, n)
+    if why:
+        return why
     # 「201〜300L」「〜2.8kw」「5.7kw〜」「5.0kw以上」は売り場の区分なので見ない（畳の「6〜9畳」は残す）
     unit = r"(?:kw|kg|L)"
     n = re.sub(rf"(?:[\d.]+\s*)?[〜~]\s*[\d.]+\s*{unit}|[\d.]+\s*{unit}\s*(?:[〜~]|以上)", " ", n, flags=re.I)
@@ -120,7 +164,7 @@ def main():
                 if why:
                     bad += 1
                     print(f"  {m['maker']} {m['model']}: {why}｜{e['date']} {e['price']:,}円 {e['name'][:110]}")
-        print(f"[{g.id}] {seen} 件中 {bad} 件で大きさが合わない")
+        print(f"[{g.id}] {seen} 件中 {bad} 件で大きさか方式が合わない")
 
 
 if __name__ == "__main__":
