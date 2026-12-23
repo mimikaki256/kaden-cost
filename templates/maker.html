@@ -32,6 +32,7 @@
   {% set chs = (mk.chigai or {}).get(c.id, [])[:chigai_n] %}{% if chs %}<nav class="related mkrs chgl" aria-label="{{ c.label }}の型番の違い"><span>型番の違い</span>{% for pr in chs %}<a href="{{ groot }}chigai/{{ pr.id }}.html">{{ pr.a.model }}と{{ pr.b.model }}</a>{% endfor %}</nav>{% endif %}
 </section>
 {% endfor %}
+{% if mk.vs %}<nav class="related mkrs" aria-label="ほかのメーカーとの比較"><span>ほかのメーカーと比較</span>{% for x, o in mk.vs %}<a href="{{ x.id }}.html">{{ mk.name }}と{{ o.name }}</a>{% endfor %}</nav>{% endif %}
 {% if brand %}<p class="guide-link"><a href="{{ root }}maker/{{ mk.slug }}.html">{{ mk.name }}のほかの家電（{{ brand["items"]|length }}種類）の総額 ›</a></p>{% endif %}
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
 {% endblock %}

@@ -192,6 +192,7 @@ FLIP_RATES = (25, DEFAULT_RATE, 40)  # 逆転のページの「単価で1位は�
 MAKER_TOP_RANK = 10  # メーカー比較：区分ごとの総額の上位この順位までに入る機種の数を数える
 MAKER_MIN = 5  # メーカー別のページ（<ジャンル>/maker/<メーカー>.html）：価格のある機種がこれ未満のメーカーは作らない
 BRAND_MIN = 2  # ジャンルをまたいだメーカーのページ（maker/<メーカー>.html）：メーカー別のページがこの数のジャンル以上にあるメーカーだけ
+VS_MAKERS = 3  # メーカーどうしの比較のページ（<ジャンル>/maker/<A>-vs-<B>.html）：価格のある機種の多い上位この数のメーカーの組だけ作る（ページを増やしすぎない）
 MAKER_TOP_N = 20  # メーカー別のページ：区分ごとに載せる機種の数（総額の安い順。残りは区分ページで）
 # メーカー別のページのURLに使う名前。英字のメーカー名は小文字にして記号をハイフンにする。
 # ここにない日本語のメーカー名はページを作らない（ビルドのログに出るので、出たら足す）
@@ -2260,6 +2261,34 @@ def maker_summary(makers):
     return rows
 
 
+def vs_pairs(mk_rows, n=VS_MAKERS):
+    """メーカーどうしの比較のページ（「ダイキン パナソニック エアコン 比較」で来る人向け）の中身。価格のある機種の多い上位 n 社
+    （検索で比べられることの多い大手。総額の上位の数で選ぶと安い機種の多いメーカーばかりになる）の組ごとに、
+    両方に価格のある機種がある区分で、それぞれの総額がいちばん上位の機種と、年間の費用の中央値。共通の区分がない組は作らない。
+    a は価格のある機種の多いほう。wa・wb＝区分の総額1番手がそのメーカーのほうが安い区分の数"""
+    out = []
+    top = sorted(mk_rows, key=lambda r: (-r["mk"]["n"], r["mk"]["name"]))[:n]
+    for i, ra in enumerate(top):
+        for rb in top[i + 1:]:
+            a, b = ra["mk"], rb["mk"]
+            bc = {id(c): xs for c, xs in b["classes"]}
+            rows = []
+            for c, xa in a["classes"]:
+                xb = bc.get(id(c))
+                if not xb:
+                    continue
+                rows.append({"c": c, "a": xa[0], "b": xb[0], "na": len(xa), "nb": len(xb),
+                             "ma": round(statistics.median(m["annual_cost"] for m in xa)),
+                             "mb": round(statistics.median(m["annual_cost"] for m in xb))})
+            if not rows:
+                continue
+            out.append({"a": ra, "b": rb, "rows": rows, "id": f"{a['slug']}-vs-{b['slug']}",
+                        "wa": sum(1 for r in rows if r["a"]["total"] < r["b"]["total"]),
+                        "wb": sum(1 for r in rows if r["b"]["total"] < r["a"]["total"]),
+                        "date": max(m["latest"]["date"] for r in rows for m in (r["a"], r["b"]))})
+    return out
+
+
 def popular_models(genre, models, classes, today):
     """人気順（popular.json）のうち、価格が取れている機種を人気順に並べ、同じ区分の総額1位との差 over_best を付ける。
     同じ出品を指す二重の機種（色違いの型番など）は1つにする"""
@@ -2693,7 +2722,7 @@ def build(genres_dir=None, out=None, only=None):
         mkcrumb = (f"{g['name']}のメーカー比較", f"{gid}/maker/index.html")
         mk_rows = maker_summary(makers)
         if makers:
-            write(f"{gid}/maker/index.html", "makers.html", **gctx, mk_rows=mk_rows, series=series, top_rank=MAKER_TOP_RANK, min_n=MAKER_MIN,
+            write(f"{gid}/maker/index.html", "makers.html", **gctx, mk_rows=mk_rows, series=series, vs=vs_pairs(mk_rows), top_rank=MAKER_TOP_RANK, min_n=MAKER_MIN,
                   n_all=len({maker_key(m["maker"]) for c in classes for m in c["ranked"]}),
                   root="../../", groot="../",
                   ld=[breadcrumb_ld(base, [top, gcrumb, mkcrumb]),
@@ -2702,6 +2731,19 @@ def build(genres_dir=None, out=None, only=None):
                        "itemListElement": [{"@type": "ListItem", "position": i, "name": r["mk"]["name"],
                                             "url": page_url(base, f"{gid}/maker/{r['mk']['slug']}.html")}
                                            for i, r in enumerate(mk_rows, 1)]}])
+        # メーカーどうしの比較（<ジャンル>/maker/<A>-vs-<B>.html）。メーカー比較の上位 VS_MAKERS 社の組だけ
+        vs = vs_pairs(mk_rows)
+        for r in mk_rows:
+            r["mk"]["vs"] = [(p, p["b"]["mk"] if p["a"] is r else p["a"]["mk"]) for p in vs if r in (p["a"], p["b"])]
+        for p in vs:
+            vpath = f"{gid}/maker/{p['id']}.html"
+            vname = f"{p['a']['mk']['name']}と{p['b']['mk']['name']}の{g['name']}の比較"
+            write(vpath, "maker_vs.html", **gctx, p=p, vs=vs, top_rank=MAKER_TOP_RANK, root="../../", groot="../",
+                  ld=[breadcrumb_ld(base, [top, gcrumb, mkcrumb, (vname, vpath)])])
+            urls.append(vpath)
+            lastmod[vpath] = p["date"]
+        if vs:
+            print(f"  メーカーどうしの比較のページ {len(vs)}")
         for r in mk_rows:
             mk = r["mk"]
             mkpath = f"{gid}/maker/{mk['slug']}.html"
