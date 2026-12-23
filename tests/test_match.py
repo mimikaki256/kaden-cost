@@ -1009,3 +1009,11 @@ for _n, _want in [("ダイキン [直送3]エコキュート Sシリーズ フ�
                   ("三菱 冷蔵庫 3ドア 272L MR-CX27M[W]マットホワイト[Aエリア限定配送]", False)]:
     assert _ir65(unicodedata.normalize("NFKC", _n)) is _want, _n
 print("OK65")
+
+# 同じシリーズの型番が3つ以上並ぶ選択式の商品も、並びの中に大きさ違いがあれば使わない（2026-12-23。5.5合と1升の JRI-H100K・JRI-H180K）
+_n66 = unicodedata.normalize("NFKC", "タイガー 炊飯器 圧力IH 5合 一升 IH 5合炊き 土鍋 5.5合 一升炊き タイガー魔法瓶 一人暮らし JRI-H100K JRI-H100TP JRI-H180K").upper()
+assert lists_sibling(_n66, ["JRI-H100K"])
+assert lists_sibling(_n66, ["JRI-H180K"])
+assert not lists_sibling("タイガー魔法瓶 圧力IH炊飯器 5.5合炊き JRI-H100K JRI-H100TP 炊飯機", ["JRI-H100K"])
+assert not lists_sibling("タイガー魔法瓶 圧力IH炊飯器 5.5合炊き JRI-H100K JRI-H100TP 炊飯機", ["JRI-H100TP"])
+print("OK66")

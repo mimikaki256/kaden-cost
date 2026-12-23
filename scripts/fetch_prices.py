@@ -139,17 +139,18 @@ def is_part_listing(name, models):
 
 def lists_sibling(name, models):
     """「NW-VJ10 NW-VJ18」のように、大きさ違いの同じシリーズの型番をすぐ隣に並べた商品か（name は NFKC・大文字）。
-    選択式の商品で、表示価格は安いほうの機種の値段のことが多いため、どちらの機種の価格にも使わない"""
+    選択式の商品で、表示価格は安いほうの機種の値段のことが多いため、どちらの機種の価格にも使わない。
+    「JRI-H100K JRI-H100TP JRI-H180K」のように3つ以上並ぶときも、並びの中に自分の型番と大きさ違いがあれば同じ扱い（2026-12-23）"""
     own = {normalize(x) for x in models}
     for x in models:
         prefix = re.match(r"[A-Z]{2,}(?:-[A-Z]+)?", unicodedata.normalize("NFKC", x).upper())
         if not prefix:
             continue
         tok = re.escape(prefix.group()) + r"-?\d[A-Z0-9\-]*"
-        for m in re.finditer(rf"(?<![A-Z0-9])(?=({tok})[\s,、/・]+({tok}))", name):
-            a, b = normalize(m.group(1)), normalize(m.group(2))
-            da, db = (re.search(r"\d+", t).group() for t in (a, b))
-            if da != db and any(a.startswith(o) or b.startswith(o) for o in own):
+        for run in re.finditer(rf"(?<![A-Z0-9]){tok}(?:[\s,、/・]+{tok})+", name):
+            toks = [normalize(t) for t in re.findall(rf"(?<![A-Z0-9]){tok}", run.group())]
+            if (len({re.search(r"\d+", t).group() for t in toks}) > 1
+                    and any(t.startswith(o) for t in toks for o in own)):
                 return True
     return False
 
