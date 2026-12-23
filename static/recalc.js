@@ -18,7 +18,7 @@
   // 年数・回数は整数（小数を入れても、保存・読み込み・計算のどこでも小数点以下を切り捨てて、全ページで同じ値にする）
   const num = (k, x) => (x == null || x === '') ? NaN : /^kc:(years|uses):/.test(k) ? parseInt(x, 10) : parseFloat(x);
   const put = (s, k, v) => { try { if (s) v == null ? s.removeItem(k) : s.setItem(k, v); } catch (e) { /* 保存できなくても計算は続ける */ } };
-  if (typeof MODEL !== 'undefined') { modelPage(MODEL); return; }
+  if (typeof MODEL !== 'undefined') { (MODEL.np ? noPrice : modelPage)(MODEL); return; }
   if (typeof DATA === 'undefined') { // サイトのトップ：一覧は初期値で計算。入力した値が保存されていれば、その旨を1行出す
     const e = document.getElementById('home-saved');
     let keys = [];
@@ -439,6 +439,84 @@
     unclip(r.closest('table'));
     r.classList.add('hit');
     r.scrollIntoView({ block: 'center' });
+  }
+
+  // 価格のない機種のページ：入力欄（#mcalc）か保存した値で、年間の費用・使う年数分の費用と、
+  // 「いま買える同じ区分の機種」（#alt。総額・年間の差・元が取れる年数・区分の中の順位・並び）を計算し直す。この機種の本体価格は0として扱う
+  function noPrice(M) {
+    const keys = { rate: [M.rk || 'kc:rate', 1, M.rmax || 100], years: ['kc:years:' + M.g, 1, M.ymax], uses: ['kc:uses:' + M.g, 0, 5000], water: ['kc:water', 0, 2000] };
+    const v = {};
+    const ok = (n, x) => isFinite(x) && x >= keys[n][1] && x <= keys[n][2];
+    Object.entries(keys).forEach(([n, [k]]) => {
+      if (M[n] == null) return;
+      const x = num(k, get(ls, k));
+      v[n] = ok(n, x) ? x : M[n];
+    });
+    const changed = () => Object.keys(v).some(n => v[n] !== M[n]);
+    const kEl = document.getElementById('m-kmode'), kk = 'kc:kmode:' + M.g;
+    let alt = !!kEl && get(ss, kk) === 'a';
+    const elec = t => (t.length > 2 && t[2] != null) ? t[2] * v.uses * v.rate : alt ? (t[4] != null ? t[4] * v.rate : NaN) : t[1] * v.rate;
+    const wat = t => (t.length > 2 && t[2] != null && t[3] != null && v.water != null) ? t[3] * v.uses / 1000 * v.water : 0;
+    const cost = t => elec(t) + wat(t);
+    const tot = t => t[0] + cost(t) * v.years;
+    const saved = document.getElementById('saved');
+    const fields = Object.keys(v).map(n => [n, document.getElementById('m-' + n)]).filter(([, e]) => e);
+    fields.forEach(([n, e]) => {
+      e.value = v[n];
+      e.addEventListener('input', () => {
+        const x = num(keys[n][0], e.value);
+        if (!ok(n, x)) return;
+        v[n] = x;
+        put(ls, keys[n][0], x === M[n] ? null : String(x));
+        apply();
+      });
+      e.addEventListener('change', () => { if (String(v[n]) !== e.value) e.value = v[n]; });
+    });
+    if (saved) document.getElementById('reset').addEventListener('click', () => {
+      Object.keys(v).forEach(n => { v[n] = M[n]; put(ls, keys[n][0], null); });
+      fields.forEach(([n, e]) => { e.value = v[n]; });
+      apply();
+    });
+    if (kEl) {
+      kEl.value = alt ? 'a' : '';
+      kEl.addEventListener('change', () => { alt = kEl.value === 'a'; put(ss, kk, alt ? 'a' : null); apply(); });
+    }
+    if (changed() || alt) apply();
+    function apply() {
+      if (saved) saved.hidden = !changed();
+      const me = M.m[M.me], cm = cost(me);
+      const set = (sel, txt) => document.querySelectorAll(sel).forEach(e => e.textContent = txt);
+      set('.yrs', v.years);
+      set('#t-run', fmt(cm * v.years));
+      set('.n-rate', v.rate); set('.n-uses', v.uses); set('.n-water', v.water);
+      set('.n-ac', fmt(cm)); set('.n-mo', fmt(cm / 12)); set('.n-el', fmt(elec(me))); set('.n-wc', fmt(wat(me)));
+      document.querySelectorAll('.n-ex').forEach(e => e.textContent = fmt(e.dataset.k * v.rate));
+      if (M.dry) set('.n-dry', fmt(M.dry * v.uses * v.rate));
+      if (kEl) {
+        const kn = document.getElementById('m-kmode-on'), kl = document.querySelector('.n-kl'), kw = document.querySelector('.n-kwh'), kr = document.querySelector('.k.run .kl');
+        if (kn) kn.hidden = !alt;
+        if (kr) { kr.dataset.o = kr.dataset.o || kr.textContent; kr.textContent = kr.dataset.o + (alt ? '（' + kEl.options[1].textContent + '）' : ''); }
+        if (kl) { kl.dataset.o = kl.dataset.o || kl.textContent; kl.textContent = alt ? kEl.dataset.l : kl.dataset.o; }
+        if (kw) { kw.dataset.o = kw.dataset.o || kw.textContent; kw.textContent = alt ? fmt(me[4]) : kw.dataset.o; }
+        document.querySelectorAll('[data-x="' + M.ka + '"]').forEach(e => { e.hidden = alt; });
+      }
+      // いま買える同じ区分の機種：年間の差は model.html と同じく、どちらも円に丸めてから引く
+      const all = M.cls.map(tot).filter(isFinite);
+      const rank = x => 1 + all.filter(y => y < x - 0.5).length;
+      const tb = document.querySelector('#alt tbody');
+      if (!tb) return;
+      const rows = [...tb.querySelectorAll('tr[data-slug]')].map(r => ({ r, t: M.m[r.dataset.slug] }));
+      rows.forEach(({ r, t }) => { r.hidden = !t || !isFinite(tot(t)); });
+      rows.filter(({ r }) => !r.hidden).sort((a, b) => tot(a.t) - tot(b.t)).forEach(({ r, t }) => {
+        const T = tot(t), no = r.querySelector('.no span'), d = rnd(cost(t)) - rnd(cm), df = r.querySelector('.df');
+        if (no) no.dataset.r = no.textContent = rank(T);
+        r.querySelector('.tot').innerHTML = '<b>' + fmt(T) + '円</b>';
+        let h = d === 0 ? '同じ' : (d > 0 ? '+' : '−') + Math.abs(d).toLocaleString('ja-JP') + '円';
+        if (d < 0) { const pb = t[0] / -d; h += '<small class="pb">' + (pb >= FAR ? '元が取れるのは' + FAR + '年以上' : '約' + pb.toFixed(1) + '年で元が取れる') + '</small>'; }
+        if (df) df.innerHTML = h;
+        tb.appendChild(r);
+      });
+    }
   }
 
   // 機種ページ：入力欄（#mcalc）か保存した値で、総額・内訳・順位・総額が近い機種を計算し直す。入力した値は保存し、ほかのページでも使う

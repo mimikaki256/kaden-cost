@@ -3055,7 +3055,14 @@ def build(genres_dir=None, out=None, only=None):
 
         def model_js(m):
             if not m["rank"]:
-                return None
+                # 価格のない機種：入力した単価・年数で、年間の費用と「いま買える同じ区分の機種」を計算し直す（recalc.js の noPrice）
+                if not (m.get("alt") and m["cls"]):
+                    return None
+                return json.dumps({**mdef, "np": 1, "me": m["slug"],
+                                   "m": {**{x["slug"]: cost_key(x) for x in m["alt"]}, m["slug"]: cost_key({**m, "latest": {"price": 0}})},
+                                   "cls": cls_keys[m["cls"]["id"]],
+                                   **({"dry": m[usage["dry_field"]]} if usage and usage.get("dry_field") and m.get(usage["dry_field"]) else {})},
+                                  separators=(",", ":"))
             xs = list(m["near"]) + ([m["vs"]["base"]] if m["vs"] else []) + (m["same"]["rows"] if m["same"] else [])
             return json.dumps({**mdef, "me": m["slug"], "c": m["cls"]["id"], "base": m["vs"]["base"]["slug"] if m["vs"] else None,
                                "m": {x["slug"]: cost_key(x) for x in xs + [m]}, "cls": cls_keys[m["cls"]["id"]],

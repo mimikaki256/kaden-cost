@@ -35,7 +35,7 @@
     <a class="buy amz" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank">Amazonで本体価格を比べる</a>
     <a class="buy amz" href="{{ m|rakuten }}" rel="sponsored nofollow noopener" referrerpolicy="no-referrer-when-downgrade" target="_blank">楽天市場で本体価格を比べる</a>
   </div>
-  {% if mjs %}<p class="mcmp" id="mcmp" hidden data-mk="{{ m.maker }}" data-md="{{ m.model }}" data-z="{% if m.cls and m.cls.short %}{{ m.cls.short }}{% else %}{{ m[g.class_field]|num }}{{ g.class_unit }}{% endif %}"><button type="button" aria-pressed="false">＋ 比べるリストに入れる</button><span class="mc-n" aria-live="polite"></span><a href="{{ groot }}class/{{ m.cls.id }}.html#cmp" hidden>並べて比べる ›</a></p>{% endif %}
+  {% if mjs and m.latest %}<p class="mcmp" id="mcmp" hidden data-mk="{{ m.maker }}" data-md="{{ m.model }}" data-z="{% if m.cls and m.cls.short %}{{ m.cls.short }}{% else %}{{ m[g.class_field]|num }}{{ g.class_unit }}{% endif %}"><button type="button" aria-pressed="false">＋ 比べるリストに入れる</button><span class="mc-n" aria-live="polite"></span><a href="{{ groot }}class/{{ m.cls.id }}.html#cmp" hidden>並べて比べる ›</a></p>{% endif %}
   <p class="note">{% if m.latest %}{% set other = m.latest.image and m.latest.image_shop and m.latest.image_shop != m.latest.shop %}上の最安値{% if m.latest.image and not other %}と写真{% endif %}は、Yahoo!ショッピングの出品（{{ m.latest.shop }}）のものです。{% if other %}写真は、同じ型番の別の出品（{{ m.latest.image_shop }}）のものです。{% endif %}{% if m.latest.image %}写真は色やセット内容が実際と違うことがあります。{% endif %}{% endif %}Amazonと楽天市場の価格は当サイトでは記録していません。ボタンから検索結果を開き、型番を確かめて比べてください。</p>
 </div>
 
@@ -43,7 +43,7 @@
 {% set ts = [] %}
 {% if m.alt %}{% set _ = ts.append(("alt", "いま買える機種")) %}{% endif %}
 {% set _ = ts.append(("total", "総額の計算")) %}
-{% if mjs and not usage and not en.gas %}{% set _ = ts.append(("mswap", "買い替えると")) %}{% endif %}
+{% if mjs and m.latest and not usage and not en.gas %}{% set _ = ts.append(("mswap", "買い替えると")) %}{% endif %}
 {% if m.near and m.near|length > 1 %}{% set _ = ts.append(("near", "総額が近い機種")) %}{% endif %}
 {% if m.same %}{% set _ = ts.append(("same", "同じ条件で安い機種")) %}{% endif %}
 {% if m.gens %}{% set _ = ts.append(("gen", "型番が近い機種")) %}{% endif %}
@@ -53,13 +53,13 @@
 {% if chart %}{% set _ = ts.append(("price", "価格推移")) %}{% endif %}
 {% if ts|length >= 4 %}<nav class="toc mtoc" aria-label="このページの目次">{% for id, lb in ts %}<a href="#{{ id }}">{{ lb }}</a>{% endfor %}</nav>{% endif %}
 
-{% if m.alt %}{# 価格のない機種のページ（recalc.js を読み込まない）なので、金額はいつも初期値の年数・単価 #}
+{% if m.alt %}{# 価格のない機種のページ。入力した単価・年数で recalc.js の noPrice が金額・並び・順位を計算し直す #}
 <section id="alt">
 <h2>いま買える同じ{{ g.class_name }}の機種</h2>
-<p class="note">{% if m.alt_rng %}{{ m.cls.label }}のうち{{ g.class_column_label }}が近い（{{ m.alt_rng[0]|num }}〜{{ m.alt_rng[1]|num }}{{ g.class_unit }}）機種を、{{ years }}年総額の安い順に（数字は{{ m.cls.label }}の中の順位）。{% else %}{{ m.cls.label }}で価格のある機種を、{{ years }}年総額の安い順に。{% endif %}右端は {{ m.model }} との年間の差（−は安い）と、買い替えたとき本体代をその差で取り戻す年数です。</p>
+<p class="note">{% if m.alt_rng %}{{ m.cls.label }}のうち{{ g.class_column_label }}が近い（{{ m.alt_rng[0]|num }}〜{{ m.alt_rng[1]|num }}{{ g.class_unit }}）機種を、<span class="yrs">{{ years }}</span>年総額の安い順に（数字は{{ m.cls.label }}の中の順位）。{% else %}{{ m.cls.label }}で価格のある機種を、<span class="yrs">{{ years }}</span>年総額の安い順に。{% endif %}右端は {{ m.model }} との年間の差（−は安い）と、買い替えたとき本体代をその差で取り戻す年数です。</p>
 <div class="tablewrap">
 <table class="rank near">
-  <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r">{{ years }}年総額</th><th class="r">年間{{ cw }}の差</th></tr></thead>
+  <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">年間{{ cw }}の差</th></tr></thead>
   <tbody>
   {% for x in m.alt %}{% set d = x.annual_cost|round|int - m.annual_cost|round|int %}
   <tr data-slug="{{ x.slug }}">
@@ -121,7 +121,7 @@
 </section>
 
 {% set aw = (g.catalog_csv or {}).annual_kwh_from_watts %}
-{% if mjs and not usage and not en.gas %}{# 今使っている家電の年間消費電力量（照明・電球は消費電力W）から、この機種に替えたときの電気代の差。recalc.js の oldSwap が計算し、値はジャンルごとに保存（kc:old:<ジャンル>） #}
+{% if mjs and m.latest and not usage and not en.gas %}{# 今使っている家電の年間消費電力量（照明・電球は消費電力W）から、この機種に替えたときの電気代の差。recalc.js の oldSwap が計算し、値はジャンルごとに保存（kc:old:<ジャンル>） #}
 <section id="mswap" hidden{% if aw %} data-h="{{ aw.hours }}"{% endif %}>
 <h2>今の{{ g.name }}から買い替えると</h2>
 <form class="mcalc" onsubmit="return false"><label>今の{{ g.name }}の{% if aw %}消費電力<input type="number" id="old-k" min="0.1" max="2000" step="0.1" inputmode="decimal">W{% else %}{% if g.id == "aircon" %}期間消費電力量{% else %}年間消費電力量{% endif %}<input type="number" id="old-k" min="1" max="20000" step="1" inputmode="decimal">kWh/年{% endif %}</label></form>
