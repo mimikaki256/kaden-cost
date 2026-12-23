@@ -72,7 +72,8 @@
       "label": "保温時の消費電力量",
       "unit": "Wh/h",
       "type": "float"
-    }
+    },
+    { "key": "achieve", "label": "省エネ基準達成率（2008年度目標）", "unit": "%", "type": "int" }
   ],
   "search": {
     "price_from": 3000,
@@ -143,6 +144,7 @@
       "keep_wh": "消費電力量・保温時(Wh/h)",
       "heating": "省エネ法区分"
     },
+    "fill_fields": { "achieve": "省エネラベリング制度・省エネ基準達成率(%)" },
     "value_map": { "heating": { "A": "IH式", "B": "IH式", "C": "IH式", "D": "IH式", "E": "マイコン式など", "F": "マイコン式など", "G": "マイコン式など", "H": "マイコン式など", "": null } }
   },
   "guide_table": {

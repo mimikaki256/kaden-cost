@@ -173,7 +173,8 @@
       "label": "色の再現性（Ra）",
       "unit": "",
       "type": "int"
-    }
+    },
+    { "key": "achieve", "label": "省エネ基準達成率（2027年度目標）", "unit": "%", "type": "int" }
   ],
   "search": {
     "price_from": 100,
@@ -280,7 +281,7 @@
       "life_h": "特性・定格寿命",
       "sealed": "特性・密閉対応"
     },
-    "fill_fields": {"shape": "使用ランプ・形状", "ra": "特性・Ra"},
+    "fill_fields": {"shape": "使用ランプ・形状", "ra": "特性・Ra", "achieve": "省エネラベリング制度・省エネ基準達成率(%)"},
     "value_map": {
       "shape": {
         "A形": "一般電球形", "A": "一般電球形", "A型": "一般電球形", "一般電球形": "一般電球形",

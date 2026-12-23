@@ -68,7 +68,8 @@
     { "key": "dryer", "label": "温風乾燥", "unit": "", "type": "str" },
     { "key": "lid", "label": "ふたの自動開閉", "unit": "", "type": "str" },
     { "key": "deodor", "label": "脱臭", "unit": "", "type": "str" },
-    { "key": "tank_l", "label": "貯湯量", "unit": "L", "type": "float" }
+    { "key": "tank_l", "label": "貯湯量", "unit": "L", "type": "float" },
+    { "key": "stars", "label": "多段階評価点", "unit": "", "type": "float" }
   ],
   "search": {
     "price_from": 12000,
