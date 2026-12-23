@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{% set t = g.name ~ ' ' ~ x.eg[:2]|join('・') ~ 'で総額が最も安いのは？ 予算別の' ~ x.cw ~ '込み比較｜' ~ site.site_name %}{% if t|length > 60 %}{% set t = g.name ~ ' ' ~ x.eg[0] ~ 'で総額が最も安いのは？ 予算別の' ~ x.cw ~ '込み比較｜' ~ site.site_name %}{% endif %}{{ t }}{% endblock %}
+{% block description %}{% set lb = x.main.c.label %}{% if lb|length > 20 %}{% set lb = lb.split('（')[0] %}{% endif %}{{ g.name }}の{{ g.class_name }}ごとに、本体の予算（{{ x.eg|join('・') }}など）までで本体＋{{ x.years }}年の{{ x.cw }}の総額が最も安い機種。{{ lb }}は{{ x.main.steps[-1].label }}以下の{{ x.main.steps[-1].m.model }}が総額1位（{{ updated }}時点の最安値）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › 予算別の総額1位</p>
+<section class="lead">
+  <h1>{{ icon(g.id) }}{{ g.name }}を予算で選ぶ：○円以下で総額1位はどれ？</h1>
+  <p>本体をその予算までに抑えたとき、本体＋{{ x.years }}年の{{ x.cw }}が最も安い機種です。総額1位が替わる予算だけを並べました（{{ updated }}時点）。</p>
+</section>
+
+<section class="yosan">
+  <h2>{{ g.class_name }}ごとの予算別<span class="count">年＝年間の{{ x.cw }}・総額は使用年数の目安 {{ x.years }}年</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>本体の予算</th><th>総額が最も安い機種</th><th class="r">総額（{{ x.years }}年）</th></tr></thead>
+    {% for r in x.rows %}
+    <tbody id="{{ r.c.id }}">
+    <tr class="ycls"><td class="name" colspan="3"><a href="class/{{ r.c.id }}.html"><b>{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</b></a> <span class="note">価格のある{{ r.n }}機種</span></td></tr>
+    {% for s in r.steps %}
+    <tr{% if loop.last %} class="ytop"{% endif %}>
+      <td data-l="本体の予算"><b>{{ s.label }}以下</b><br><span class="note">{{ s.n }}機種から</span></td>
+      <td data-l="機種"><a href="models/{{ s.m.slug }}.html">{{ s.m.model }}</a><br><span class="note">{{ s.m.maker }}・本体 {{ s.m.latest.price|yen }}円・年 {{ s.m.annual_cost|yen }}円</span></td>
+      <td class="r" data-l="総額">{{ s.m.total|yen }}円<br><span class="note">{% if loop.last %}総額1位{% else %}1位より{{ s.dt|yen }}円高い・{{ s.rk }}位{% endif %}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+<p class="note">本体価格は Yahoo!ショッピングの最安値（送料は含まない）、{{ en.price_label }}{{ rate }}{{ en.price_unit }}、使用年数も初期値（<a href="{{ root }}about.html">計算方法</a>）。単価や年数を変えた順位、本体○円以下の絞り込みは<a href="{{ groot }}index.html">{{ g.name }}のランキング</a>と各区分のページで。{% if yosan %}ほかの家電は<a href="{{ root }}{{ yosan }}">家電ごとの予算別の総額1位</a>。{% endif %}</p>
+{% endblock %}

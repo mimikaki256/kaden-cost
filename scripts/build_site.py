@@ -15,6 +15,7 @@
 """
 import argparse
 import datetime as dt
+import collections
 import hashlib
 import json
 import os
@@ -69,6 +70,7 @@ ECO = "denkidai-yasui.html"  # 区分ごとの「電気代が最も安い機種�
 ECO_TOP = 10  # 総額の上位この数の機種の中から、電気代などが最も安い機種を選ぶ（本体が飛び抜けて高い機種を外すため。ジャンルのトップの上位10機種と同じ）
 ECO_FAR = 30  # 差額を取り戻すのにこの年数以上かかるときは、年数を出さない（recalc.js の FAR と同じ値）
 YOSAN = "yosan-betsu.html"  # 本体の予算ごとの総額1位（予算を上げるごとに総額が下がる機種だけを並べる）のページ
+YOSAN_G = "yosan.html"  # ジャンル別の予算のページ（<ジャンル>/yosan.html。区切りのよい予算ごとの総額1位）
 # 型落ちと新しい機種の総額くらべ（省エネ型製品情報サイトへの掲載年で、最新の年・1年前・2年以上前に分ける）のページ。
 # models.csv に listed_on（本サイト掲載日）があるジャンルだけ（冷蔵庫・洗濯機・食洗機・除湿機は列がないので出ない）
 KATAOCHI = "kataochi.html"
@@ -633,6 +635,64 @@ def eco_data(per_genre):
             "med_pay": statistics.median(pays) if pays else None}
 
 
+YOSAN_LADDER = sorted(int(d * 10 ** k) for k in range(2, 7) for d in (1, 1.5, 2, 3, 5, 7))  # 予算の区切り（100円〜700万円の1・1.5・2・3・5・7）
+
+
+def yosan_steps(r):
+    """本体の安い順に見て、それまでのどの機種より総額（初期値の年数）が安い機種だけ（最後が区分の総額1位）。同じ本体価格なら総額の安いほう"""
+    steps, low = [], None
+    for m in sorted(r, key=lambda m: (m["latest"]["price"], m["total"])):
+        if low is None or m["total"] < low:
+            steps.append(m)
+            low = m["total"]
+    return steps
+
+
+def budget_label(b):
+    return f"{b / 10000:g}万円" if b >= 10000 else f"{b:,}円"
+
+
+def yosan_genre(g, classes, top_id=None):
+    """ジャンル別の予算のページ用（<ジャンル>/yosan.html。「冷蔵庫 5万円以下」で来る人向け）：価格のある機種が GUIDE_MIN 以上の区分ごとに、
+    区切りのよい予算（YOSAN_LADDER）で「○円以下なら総額1位はどれか」。総額1位の機種が替わる予算だけを並べる。載せる区分がなければ None"""
+    rows = []
+    for c in classes:
+        r = c["ranked"]
+        if len(r) < GUIDE_MIN:
+            continue
+        rank = {m["slug"]: i for i, m in enumerate(r, 1)}
+        steps = yosan_steps(r)
+        top = steps[-1]
+        prices = sorted(m["latest"]["price"] for m in r)
+        out = []
+        for i, m in enumerate(steps):
+            lo = m["latest"]["price"]
+            hi = steps[i + 1]["latest"]["price"] if i + 1 < len(steps) else None
+            b = next((b for b in YOSAN_LADDER if b >= lo and (hi is None or b < hi)), None)
+            if b is None:  # 次の機種までの間に区切りの予算がない（すぐ上の予算では次の機種が1位）
+                continue
+            out.append({"b": b, "label": budget_label(b), "m": m, "rk": rank[m["slug"]], "dt": m["total"] - top["total"],
+                        "n": sum(1 for p in prices if p <= b)})
+        if out:
+            rows.append({"c": c, "n": len(r), "steps": out})
+    if not rows:
+        return None
+    en, usage = energy_of(g), g.get("usage")
+    # title・description の例：選び方の目安の区分（top_id。なければ価格のある機種が最も多い区分）の予算に、
+    # ほかの区分で多い予算を足して3つまで（安い順）
+    main = next((x for x in rows if x["c"]["id"] == top_id), None) or max(rows, key=lambda x: x["n"])
+    bs = [s["b"] for s in main["steps"]][:3]
+    freq = collections.Counter(s["b"] for x in rows for s in x["steps"])
+    for b, _ in freq.most_common():
+        if len(bs) >= 3:
+            break
+        if b not in bs:
+            bs.append(b)
+    eg = [budget_label(b) + "以下" for b in sorted(bs)]
+    return {"g": g, "rows": rows, "years": g["default_years"], "main": main, "eg": eg,
+            "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")}
+
+
 def yosan_data(per_genre):
     """予算別のページ用：価格のある機種が GUIDE_MIN 以上の区分ごとに、本体の安い順に見て、それまでのどの機種より総額（初期値の年数）が
     安い機種だけを並べる（＝本体をその価格までに抑えたときの総額1位。最後が区分の総額1位）。同じ本体価格なら総額の安いほう"""
@@ -645,11 +705,7 @@ def yosan_data(per_genre):
                 continue
             n += 1
             rank = {m["slug"]: i for i, m in enumerate(r, 1)}
-            steps, low = [], None
-            for m in sorted(r, key=lambda m: (m["latest"]["price"], m["total"])):
-                if low is None or m["total"] < low:
-                    steps.append(m)
-                    low = m["total"]
+            steps = yosan_steps(r)
             top = steps[-1]
             steps_n.append(len(steps))
             if len(steps) > 1:
@@ -1116,6 +1172,16 @@ def build(genres_dir=None, out=None, only=None):
                   ld=[breadcrumb_ld(base, [top, gcrumb, ("型落ちと新しい機種", kpath)])])
             urls.append(kpath)
             lastmod[kpath] = max(s_["best"]["latest"]["date"] for r in ko_g["rows"] for s_ in r["grp"] if s_["best"])
+        # ジャンル別の予算のページ（<ジャンル>/yosan.html。「冷蔵庫 5万円以下」で来る人向け）
+        ys_g = yosan_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("yosan") else None
+        ys_url = None
+        if ys_g:
+            ys_url = YOSAN_G
+            ypath = f"{gid}/{YOSAN_G}"
+            write(ypath, "yosan_genre.html", **gctx, x=ys_g, root="../", groot="",
+                  ld=[breadcrumb_ld(base, [top, gcrumb, ("予算別の総額1位", ypath)])])
+            urls.append(ypath)
+            lastmod[ypath] = max(s_["m"]["latest"]["date"] for r in ys_g["rows"] for s_ in r["steps"])
         # 年数・単価を変えたときだけ要る隠しの行は別のファイルにする（ジャンルのトップを軽くするため。recalc.js が読み込む）
         has_more = any(c["ranked"] and c["more"] for c in classes)
         if has_more:
@@ -1124,7 +1190,7 @@ def build(genres_dir=None, out=None, only=None):
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
-              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url,
+              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, ys_url=ys_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -1134,7 +1200,7 @@ def build(genres_dir=None, out=None, only=None):
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
             # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
-            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url,
+            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, ys_url=ys_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):

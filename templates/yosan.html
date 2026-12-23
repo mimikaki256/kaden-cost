@@ -11,7 +11,7 @@
 
 {% for x in ys.genres %}
 <section class="yosan" id="{{ x.g.id }}">
-  <h2>{{ x.g.name }}<span class="count">年＝年間の{{ x.cw }}・総額は使用年数の目安 {{ x.years }}年</span></h2>
+  <h2><a href="{{ x.g.id }}/yosan.html">{{ x.g.name }}</a><span class="count">年＝年間の{{ x.cw }}・総額は使用年数の目安 {{ x.years }}年</span></h2>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>本体の予算</th><th>総額が最も安い機種</th><th class="r">総額（{{ x.years }}年）</th></tr></thead>
