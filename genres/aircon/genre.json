@@ -66,6 +66,7 @@
     }
   ],
   "spec_pages": [
+    {"id": "100v", "name": "100Vのエアコン", "filter": "voltage", "value": "100V"},
     {"id": "200v", "name": "200Vのエアコン", "filter": "voltage", "value": "200V"},
     {"id": "kanreichi", "name": "寒冷地エアコン", "filter": "cold_region", "value": "寒冷地仕様"}
   ],

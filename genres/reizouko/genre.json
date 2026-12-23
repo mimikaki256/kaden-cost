@@ -57,6 +57,12 @@
     }
   ],
   "spec_pages": [
+    {"id": "1door", "name": "1ドア冷蔵庫", "filter": "doors", "value": "1ドア"},
+    {"id": "2door", "name": "2ドア冷蔵庫", "filter": "doors", "value": "2ドア"},
+    {"id": "3door", "name": "3ドア冷蔵庫", "filter": "doors", "value": "3ドア"},
+    {"id": "4door", "name": "4ドア冷蔵庫", "filter": "doors", "value": "4ドア"},
+    {"id": "5door", "name": "5ドア冷蔵庫", "filter": "doors", "value": "5ドア"},
+    {"id": "6door", "name": "6ドア冷蔵庫", "filter": "doors", "value": "6ドア"},
     {"id": "jidou-seihyou", "name": "自動製氷つき冷蔵庫", "filter": "ice", "value": "自動製氷つき"},
     {"id": "kannon", "name": "観音開きの冷蔵庫", "filter": "french", "value": "観音開き"},
     {"id": "chokurei", "name": "直冷式の冷蔵庫", "filter": "cooling", "value": "直冷式"}
@@ -64,7 +70,8 @@
   "filters": [
     { "key": "ice", "all": "自動製氷の有無", "options": { "あり": "自動製氷つき", "なし": "自動製氷なし" } },
     { "key": "french", "all": "ドアの開き方", "options": { "あり": "観音開き" } },
-    { "key": "cooling", "all": "全冷却方式", "options": { "直冷式": "直冷式", "間冷式": "間冷式" } }
+    { "key": "cooling", "all": "全冷却方式", "options": { "直冷式": "直冷式", "間冷式": "間冷式" } },
+    { "key": "doors", "all": "全ドア数", "options": { "1": "1ドア", "2": "2ドア", "3": "3ドア", "4": "4ドア", "5": "5ドア", "6": "6ドア" } }
   ],
   "specs": [
     {
