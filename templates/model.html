@@ -9,7 +9,7 @@
 {% if m.rank %}
 <p class="rankline">
   <a class="rk" id="my-rk" data-r="{{ m.rank }}" href="{{ groot }}class/{{ m.cls.id }}.html#r-{{ m.slug }}" title="{{ m.cls.label }}のランキングでこの機種の行を見る">総額の安さ<b>{{ m.rank }}</b>位<i aria-hidden="true">›</i></a>
-  {% if m.kwh_rank %}<span class="rk ek" title="{% if en.gas %}年間のガス使用量{% else %}年間消費電力量{% endif %}が少ない順（単価・年数では変わりません）">{{ en.cost }}の少なさ<b>{{ m.kwh_rank }}</b>位</span>{% endif %}
+  {% if m.kwh_rank %}<span class="rk ek" id="my-ek" title="{% if en.gas %}年間のガス使用量{% else %}年間消費電力量{% endif %}が少ない順（単価・年数では変わりません）">{{ en.cost }}の少なさ<b>{{ m.kwh_rank }}</b>位</span>{% endif %}
   {% if m.pop_rank %}<span class="rk" data-r="{{ m.pop_rank }}">人気<b>{{ m.pop_rank }}</b>位</span>{% endif %}
   {% if m.pop_rank %}<span class="dup" id="my-dup"{% if m.rank > dup_n %} hidden{% endif %}>★ 人気も安さも上位</span>{% endif %}
   <small>{{ m.cls.label }}で価格のある{{ m.rank_of }}機種中（総額は<span class="yrs">{{ years }}</span>年使った場合）{% if m.pop_rank %}<span id="my-dupnote"{% if m.rank > dup_n %} hidden{% endif %}>。「人気も安さも上位」は、人気の上位5機種のうち、総額の安い順でも{{ dup_n }}位以内の機種です</span>{% endif %}</small>
@@ -89,7 +89,9 @@
   {% if usage %}<label>使う回数<input type="number" id="m-uses" value="{{ usage.default_uses }}" min="0" max="5000" step="1" inputmode="numeric">回/年</label>
   {% if m.annual_water_cost is not none %}<label>水道料金<input type="number" id="m-water" value="{{ usage.default_water_yen_per_m3 }}" min="0" max="2000" step="1" inputmode="numeric">円/m³</label>{% endif %}{% endif %}
   <label>使う年数<input type="number" id="m-years" value="{{ years }}" min="1" max="{{ g.max_years or 20 }}" step="1" inputmode="numeric">年</label>
+  {% if g.kwh_alt and not usage and m[g.kwh_alt.key] %}{# ランキングと同じ「冷房だけ」の選択（sessionStorage の kc:kmode:<ジャンル>） #}<label class="km"><select id="m-kmode" data-l="{{ g.kwh_alt.label }}" autocomplete="off" aria-label="計算に入れる電力量"><option value="">{{ g.kwh_alt.both or g.kwh_label }}</option><option value="a">{{ g.kwh_alt.short }}</option></select></label>{% endif %}
 </form>
+{% if g.kwh_alt and not usage and m[g.kwh_alt.key] %}<p class="saved" id="m-kmode-on" hidden>{{ g.kwh_alt.note }}</p>{% endif %}
 {% endif %}
 <p class="saved" id="saved" hidden>入力した値で計算中（ほかのページも同じ値）<button type="button" id="reset">初期値に戻す</button></p>
 <table class="spec">
@@ -97,12 +99,12 @@
   <tr><th>{% if m.annual_water_cost is not none %}{{ en.cost }}＋水道代{% else %}{{ en.cost }}{% endif %}（<span class="yrs">{{ years }}</span>年）</th><td><span id="t-run">{{ (m.annual_cost * years)|yen }}</span>円</td></tr>
   <tr class="sum"><th>合計</th><td>{% if m.total %}<span id="t-sum">{{ m.total|yen }}</span>円{% else %}—{% endif %}</td></tr>
 </table>
-<p class="note">{% if usage %}1回あたり {{ m.kwh_per_use|num }}kWh × <span class="n-rate">{{ rate }}</span>円/kWh{% if m.water_per_use is not none %} ＋ {{ m.water_per_use|num }}L × <span class="n-water">{{ usage.default_water_yen_per_m3 }}</span>円/m³{% endif %}、年<span class="n-uses">{{ usage.default_uses }}</span>回 ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円（電気代 <span class="n-el">{{ m.annual_elec|yen }}</span>円{% if m.annual_water_cost is not none %}・水道代 <span class="n-wc">{{ m.annual_water_cost|yen }}</span>円{% endif %}）で計算。{% else %}{{ g.kwh_label }} {{ m.annual_kwh|num }}{{ en.unit }} × <span class="n-rate">{{ rate }}</span>{{ en.price_unit }} ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円で計算。{% endif %}使用年数の初期値{{ years }}年は{{ g.name }}の{{ g.years_basis or "目安" }}です（<a href="{{ root }}about.html#years">根拠</a>）。</p>
+<p class="note">{% if usage %}1回あたり {{ m.kwh_per_use|num }}kWh × <span class="n-rate">{{ rate }}</span>円/kWh{% if m.water_per_use is not none %} ＋ {{ m.water_per_use|num }}L × <span class="n-water">{{ usage.default_water_yen_per_m3 }}</span>円/m³{% endif %}、年<span class="n-uses">{{ usage.default_uses }}</span>回 ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円（電気代 <span class="n-el">{{ m.annual_elec|yen }}</span>円{% if m.annual_water_cost is not none %}・水道代 <span class="n-wc">{{ m.annual_water_cost|yen }}</span>円{% endif %}）で計算。{% else %}<span class="n-kl">{{ g.kwh_label }}</span> <span class="n-kwh">{{ m.annual_kwh|num }}</span>{{ en.unit }} × <span class="n-rate">{{ rate }}</span>{{ en.price_unit }} ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円で計算。{% endif %}使用年数の初期値{{ years }}年は{{ g.name }}の{{ g.years_basis or "目安" }}です（<a href="{{ root }}about.html#years">根拠</a>）。</p>
 {% if usage and usage.dry_field and m[usage.dry_field] %}{% set dk = m[usage.dry_field] %}
 <p class="note">毎回、乾燥まで使うと、電気代は年<b><span class="n-dry">{{ (dk * usage.default_uses * rate)|yen }}</span>円</b>（1回 {{ dk|num }}kWh × <span class="n-rate">{{ rate }}</span>円/kWh × 年<span class="n-uses">{{ usage.default_uses }}</span>回。洗濯の分を含み、水道代は含まない）。上の総額には入っていません。</p>
 {% endif %}
 {% for x in g.extra_costs or [] %}{% set k = m[x.key] %}{% if k and k < m.annual_kwh %}
-<p class="note">{{ x.label }}、{{ en.cost }}は年<b><span class="n-ex" data-k="{{ k }}">{{ (k * rate)|yen }}</span>円</b>（{{ k|num }}{{ en.unit }} × <span class="n-rate">{{ rate }}</span>{{ en.price_unit }}）。{{ x.note }}</p>
+<p class="note" data-x="{{ x.key }}">{{ x.label }}、{{ en.cost }}は年<b><span class="n-ex" data-k="{{ k }}">{{ (k * rate)|yen }}</span>円</b>（{{ k|num }}{{ en.unit }} × <span class="n-rate">{{ rate }}</span>{{ en.price_unit }}）。{{ x.note }}</p>
 {% endif %}{% endfor %}
 
 {% if m.vs %}
@@ -164,7 +166,7 @@
   <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">年間{{ cw }}</th></tr></thead>
   <tbody>
   {% for x in rows %}{% set me = x is sameas m %}{% set lb = x.cls.label if by_cls else x.maker %}
-  <tr data-slug="{{ x.slug }}"{% if me %} class="me"{% endif %}{% if x.latest %} data-t='{{ ([x.latest.price, x.annual_kwh] + ([x.kwh_per_use, x.water_per_use] if usage else []))|tojson }}'{% endif %}>
+  <tr data-slug="{{ x.slug }}"{% if me %} class="me"{% endif %}{% if x.latest %} data-t='{{ ([x.latest.price, x.annual_kwh] + ([x.kwh_per_use, x.water_per_use] if usage else ([none, none, x.get(g.kwh_alt.key)] if g.kwh_alt else [])))|tojson }}'{% endif %}>
     <td class="no">{% if x.rank %}<span data-r="{{ x.rank }}">{{ x.rank }}</span>{% endif %}{{ photo(x, g.id, x.slug ~ ".html") if x.latest else "" }}</td>
     <td class="name">{% if me %}<span class="mk">{{ lb }}・この機種</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ lb }}</span><b>{{ x.model }}</b></a>{% endif %}</td>
     <td class="r hide-sp">{% if x.latest %}{{ x.latest.price|yen }}円{% else %}—{% endif %}</td>

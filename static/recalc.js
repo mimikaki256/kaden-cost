@@ -436,8 +436,11 @@
       v[n] = ok(n, x) ? x : M[n];
     });
     const changed = () => Object.keys(v).some(n => v[n] !== M[n]);
-    // t = [本体価格, 年間kWh, (1回のkWh, 1回のL)]
-    const elec = t => (t.length > 2 && t[2] != null) ? t[2] * v.uses * v.rate : t[1] * v.rate;
+    // 「冷房だけ」（エアコン。ランキングと同じ sessionStorage の kc:kmode:<ジャンル>）。冷房の値のない機種は NaN になり、順位・表から外す
+    const kEl = document.getElementById('m-kmode'), kk = 'kc:kmode:' + M.g;
+    let alt = !!kEl && get(ss, kk) === 'a';
+    // t = [本体価格, 年間kWh, (1回のkWh, 1回のL, 冷房だけのkWh)]
+    const elec = t => (t.length > 2 && t[2] != null) ? t[2] * v.uses * v.rate : alt ? (t[4] != null ? t[4] * v.rate : NaN) : t[1] * v.rate;
     const wat = t => (t.length > 2 && t[2] != null && t[3] != null && v.water != null) ? t[3] * v.uses / 1000 * v.water : 0;
     const cost = t => elec(t) + wat(t);
     const tot = t => t[0] + cost(t) * v.years;
@@ -460,7 +463,11 @@
       fields.forEach(([n, e]) => { e.value = v[n]; });
       apply();
     });
-    if (changed()) apply(); else vsChart();
+    if (kEl) {
+      kEl.value = alt ? 'a' : '';
+      kEl.addEventListener('change', () => { alt = kEl.value === 'a'; put(ss, kk, alt ? 'a' : null); apply(); });
+    }
+    if (changed() || alt) apply(); else vsChart();
     mcmp();
     oldSwap(true);
     // 今使っている家電から買い替えたときの電気代の差（年間消費電力量、照明・電球は消費電力W×年の点灯時間）。値はジャンルごとに保存
@@ -493,6 +500,7 @@
       const box = document.getElementById('vs-chart'), me = M.m[M.me], base = M.base && M.m[M.base];
       if (!box || !me || !base) return;
       const cm = cost(me), cb = cost(base), dp = me[0] - base[0], dc = cb - cm;
+      if (!isFinite(cb)) { box.hidden = true; return; }
       const pb = dc > 0 && dp > 0 ? dp / dc : null;
       const X = Math.max(1, Math.min(FAR, Math.max(v.years, pb && pb < FAR ? Math.ceil(pb * 1.25) : 0)));
       const at = (t, y) => t[0] + cost(t) * y;
@@ -540,7 +548,7 @@
         else {
           const y = document.querySelector('.ctas a.buy:not(.amz)');
           ps.push({ s: M.me, c: M.c, mk: box.dataset.mk, md: box.dataset.md, h: location.href.split('#')[0], z: box.dataset.z, y: y ? y.href : '',
-            d: { price: t[0], kwh: t[1], kpu: t[2], wpu: t[3] } });
+            d: { price: t[0], kwh: t[1], kpu: t[2], wpu: t[3], k2: t[4] } });
         }
         put(ls, k, ps.length ? JSON.stringify(ps) : null);
         draw();
@@ -551,7 +559,7 @@
     function apply() {
       if (saved) saved.hidden = !changed();
       refresh();
-      const all = M.cls.map(tot);
+      const all = M.cls.map(tot).filter(isFinite);
       const rank = x => 1 + all.filter(y => y < x - 0.5).length;
       const me = M.m[M.me], myTot = tot(me), myRank = rank(myTot);
       const set = (sel, txt) => document.querySelectorAll(sel).forEach(e => e.textContent = txt);
@@ -564,6 +572,16 @@
       set('.n-ac', fmt(cost(me))); set('.n-mo', fmt(cost(me) / 12)); set('.n-el', fmt(elec(me))); set('.n-wc', fmt(wat(me)));
       document.querySelectorAll('.n-ex').forEach(e => e.textContent = fmt(e.dataset.k * v.rate)); // 冷房だけ・節電機能を使った場合など
       if (M.dry) set('.n-dry', fmt(M.dry * v.uses * v.rate)); // 毎回、乾燥まで使った場合の電気代（洗濯機）
+      if (kEl) { // 「冷房だけ」：計算式の電力量・電気代の少なさの順位を書き換え、「冷房だけに使うと」の行は隠す
+        const kn = document.getElementById('m-kmode-on'), kl = document.querySelector('.n-kl'), kw = document.querySelector('.n-kwh'), ek = document.querySelector('#my-ek b');
+        if (kn) kn.hidden = !alt;
+        const kr = document.querySelector('.k.run .kl'); // 上の3つの数字の「年間電気代」にも冷房だけと書く
+        if (kr) { kr.dataset.o = kr.dataset.o || kr.textContent; kr.textContent = kr.dataset.o + (alt ? '（' + kEl.options[1].textContent + '）' : ''); }
+        if (kl) { kl.dataset.o = kl.dataset.o || kl.textContent; kl.textContent = alt ? kEl.dataset.l : kl.dataset.o; }
+        if (kw) { kw.dataset.o = kw.dataset.o || kw.textContent; kw.textContent = alt ? fmt(me[4]) : kw.dataset.o; }
+        if (ek) { ek.dataset.o = ek.dataset.o || ek.textContent; ek.textContent = alt ? 1 + M.cls.filter(t => t[4] != null && t[4] < me[4]).length : ek.dataset.o; }
+        document.querySelectorAll('[data-x="' + M.ka + '"]').forEach(e => { e.hidden = alt; });
+      }
       const rk = document.getElementById('my-rk');
       if (rk) { rk.dataset.r = myRank; rk.querySelector('b').textContent = myRank; }
       set('.me-rk', myRank);
@@ -572,7 +590,8 @@
       const dn = document.getElementById('my-dupnote');
       if (dn) dn.hidden = myRank > DUP_N;
       const vs = document.getElementById('vs-t'), base = M.base && M.m[M.base];
-      if (vs && base) {
+      if (vs && base && !isFinite(cost(base))) vs.textContent = (M.cw || '電気代') + 'は、本体最安の機種に冷房だけの値がなく比べられません。';
+      else if (vs && base) {
         const dc = cost(base) - cost(me), dp = me[0] - base[0];
         vs.innerHTML = (M.cw || '電気代') + 'は' + (Math.abs(dc) < 0.5 ? '同じ' : '年' + fmt(Math.abs(dc)) + '円' + (dc > 0 ? '安い' : '高い')) + 'です。'
           + (dc > 0 && dp / dc >= FAR ? '本体の差額を' + (M.cw || '電気代') + 'の差で取り戻すには、' + FAR + '年以上かかる計算です。'
@@ -583,14 +602,17 @@
       // 区分が違う機種（table.sib）：総額と年間の費用を計算し直す。順位はほかの区分の中の順位で、ここでは計算できないので、初期値でないときは隠す
       document.querySelectorAll('table.sib tr[data-t]').forEach(r => {
         const t = JSON.parse(r.dataset.t), b = r.querySelector('.no span[data-r]');
+        r.hidden = !isFinite(tot(t));
+        if (r.hidden) return;
         r.querySelector('.tot').innerHTML = '<b>' + fmt(tot(t)) + '円</b>';
         r.querySelector('.df').textContent = fmt(cost(t)) + '円';
-        if (b) b.hidden = changed();
+        if (b) b.hidden = changed() || alt;
       });
       const tb = document.querySelector('table.near:not(.sib) tbody');
       if (tb) {
         // 先頭に足した総額1位（data-top）は、保存した年数・単価でこの機種より安くなければ出さない
-        tb.querySelectorAll('tr[data-top]').forEach(r => { r.hidden = tot(M.m[r.dataset.slug]) >= myTot; });
+        tb.querySelectorAll('tr[data-slug]:not([data-top])').forEach(r => { r.hidden = !isFinite(tot(M.m[r.dataset.slug])); });
+        tb.querySelectorAll('tr[data-top]').forEach(r => { r.hidden = !(tot(M.m[r.dataset.slug]) < myTot); });
         const rows = [...tb.querySelectorAll('tr[data-slug]:not([hidden])')].map(r => ({ r, t: tot(M.m[r.dataset.slug]) })).sort((a, b) => a.t - b.t);
         rows.forEach(({ r, t }) => {
           const no = r.querySelector('.no span');
@@ -637,12 +659,12 @@
     }
     function order() { // 総額の安い順に並べ、選択欄の順位と「総額1位」「本体最安」のボタンを付け直す
       list.forEach(o => o.tot = tot(o.t));
-      list.sort((a, b) => a.tot - b.tot);
+      const ok = list.filter(o => isFinite(o.tot)).sort((a, b) => a.tot - b.tot); // 「冷房だけ」で冷房の値のない機種は外す
       const cur = sel.value;
       while (sel.options.length > 1) sel.remove(1);
-      list.forEach((o, i) => { if (o.slug !== M.me) sel.add(new Option((i + 1) + '位 ' + o.name, o.slug)); });
+      ok.forEach((o, i) => { if (o.slug !== M.me) sel.add(new Option((i + 1) + '位 ' + o.name, o.slug)); });
       sel.value = cur;
-      const best = list[0], body = list.reduce((a, b) => b.t[0] < a.t[0] ? b : a);
+      const best = ok[0], body = ok.reduce((a, b) => b.t[0] < a.t[0] ? b : a);
       qs.forEach(b => {
         const o = b.dataset.q === 'best' ? best : body;
         b.hidden = o.slug === M.me || (b.dataset.q === 'body' && body === best); // この機種自身・総額1位と同じなら出さない
@@ -681,6 +703,6 @@
       const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '400px' });
       io.observe(box);
     } else load();
-    return () => { if (list) { order(); if (sel.value) show(sel.value); } };
+    return () => { if (list) { order(); if (sel.value) show(sel.value); else out.innerHTML = ''; } };
   }
 })();

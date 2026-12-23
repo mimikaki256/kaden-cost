@@ -2111,12 +2111,17 @@ def build(genres_dir=None, out=None, only=None):
                    "gk_url": gk_url, "jm_url": jm_url, "cost": en["cost"],
                    "ec_cw": ec_g["cw"] if ec_g else None}
         # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
+        kalt = g.get("kwh_alt")
+
         def cost_key(x):
             k = [x["latest"]["price"], x["annual_kwh"]] + ([x["kwh_per_use"], x["water_per_use"]] if usage else [])
+            if kalt and not usage:  # 5番目＝もう1つの電力量（エアコンの「冷房だけ」。genre.json の kwh_alt）
+                k += [None, None, x.get(kalt["key"])]
             return [int(v) if isinstance(v, float) and v.is_integer() else v for v in k]
         cls_keys = {c["id"]: [cost_key(x) for x in c["ranked"]] for c in classes}
         mdef = {"g": gid, "rate": gctx["rate"], "rk": en["key"], "rmax": en["rmax"], "cw": en["cost"],
                 "years": gctx["years"], "ymax": g.get("max_years") or 20,
+                **({"ka": kalt["key"]} if kalt and not usage else {}),
                 **({"uses": usage["default_uses"], "water": usage.get("default_water_yen_per_m3")} if usage else {})}
 
         # 機種ページの「ほかの機種と比べる」用：区分ごとの機種名と計算用の値（総額の安い順）。機種ページが必要になったときに読み込む
