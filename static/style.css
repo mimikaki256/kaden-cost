@@ -826,3 +826,13 @@ table.rank td.name .nmp { display: none; }
 .nesagari table.drops tr.ntop td.name { box-shadow: inset 4px 0 0 var(--brand); }
 .lead p.ecojump a small { margin-left: 5px; font-size: 11px; color: var(--muted); }
 .hdrops p.more { margin: 10px 0 0; text-align: right; font-size: 13.5px; }
+/* 人気の機種と総額のページ（ninki-sougaku.html）：区分ごとの見出しの行、総額の上位の機種は行に色 */
+.ninki table.nk tr.grp th { padding: 10px 10px 6px; text-align: left; font-size: 14px; background: var(--bg, #f6f7f6); border-top: 1px solid var(--line2); }
+.ninki table.nk tr.grp th small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--ink2); }
+.ninki table.nk td small.nrk { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.ninki table.nk tr.ntop td { background: var(--brand-50); }
+.ninki table.nk tr.ntop td.name { box-shadow: inset 4px 0 0 var(--brand); }
+@media (max-width: 600px) {
+  .ninki table.nk td.name { width: 100%; max-width: 0; }
+  .ninki table.nk td.name .mk { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}

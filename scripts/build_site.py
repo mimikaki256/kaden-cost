@@ -75,6 +75,9 @@ KATAOCHI = "kataochi.html"
 # 全ジャンルの値下がりした機種（price_drop）を1ページに。ジャンルごとに下落率の大きい順、区分の総額の順位つき
 NESAGARI = "nesagari.html"
 NESAGARI_TOP = 10  # 区分の総額の順位がこれ以内の機種の行に色を付ける（ジャンルのトップの上位10機種と同じ）
+# 人気の機種（区分ページの「人気の機種」と同じ c["popular"]）が、同じ区分の総額で何位かを全ジャンル1ページに
+NINKI = "ninki-sougaku.html"
+NINKI_N = 3  # 区分ごとに載せる人気の上位の数（区分ページの表は POPULAR_N）
 # 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
 TOOLS = "kaisetsu.html"
@@ -681,6 +684,26 @@ def nesagari_data(pairs):
             "max_rate": max(m["drop"]["rate"] for m in allm)}
 
 
+def ninki_data(per_genre, pop_dates):
+    """人気の機種と総額のページ用：区分ごとに人気の上位 NINKI_N 機種の、同じ区分の総額の順位と総額1位との差。
+    人気の機種がある区分が2つ以上あるときだけ。要約は人気1位の機種が総額1位・NESAGARI_TOP 位以内の区分の数"""
+    out, firsts = [], []
+    for g, classes in per_genre:
+        rows = [{"c": c, "best": c["ranked"][0], "ms": c["popular"][:NINKI_N]}
+                for c in classes if c.get("popular")]
+        if not rows:
+            continue
+        firsts += [r["ms"][0] for r in rows]
+        out.append({"g": g, "rows": rows, "years": g["default_years"], "date": pop_dates.get(g.id),
+                    "n": sum(len(r["ms"]) for r in rows)})
+    if len(firsts) < 2:
+        return None
+    return {"genres": out, "n_cls": len(firsts), "n_same": sum(1 for m in firsts if m["rank"] == 1),
+            "n_top": sum(1 for m in firsts if m["rank"] <= NESAGARI_TOP),
+            "med_over": statistics.median(m["over_best"] for m in firsts),
+            "date": max((x["date"] for x in out if x["date"]), default=None, key=lambda d: d[1])}
+
+
 def kataochi_genre(g, classes):
     """型落ちのページ用（1ジャンル分）：価格のある機種が GUIDE_MIN 以上の区分ごとに、掲載年（listed_on の年）で
     ジャンルの最新の年・その1年前・それより前の3つに分け、機種数・本体と年間の費用の中央値・総額（初期値の年数）が最も上位の機種。
@@ -949,7 +972,7 @@ def popular_models(genre, models, classes, today):
         m["over_best"] = m["total"] - best[m["cls"]["id"]]
         items.append(m)
     d = dt.date.fromisoformat(data["ranking_date"])
-    return {"items": items, "date_jp": f"{d.year}年{d.month}月{d.day}日"}
+    return {"items": items, "date_jp": f"{d.year}年{d.month}月{d.day}日", "date": d}
 
 
 
@@ -1007,6 +1030,7 @@ def build(genres_dir=None, out=None, only=None):
                 "yosan": YOSAN if genres else None,
                 "kataochi": KATAOCHI if genres else None,
                 "nesagari": NESAGARI if genres else None,
+                "ninki": NINKI if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
                    for sp in SET_PAGES},
                 "tools": TOOLS,
@@ -1027,6 +1051,7 @@ def build(genres_dir=None, out=None, only=None):
     summary = []  # トップページ用：ジャンルごとの概要
     home_drops = []  # トップページ用：全ジャンルの値下がりした機種
     per_genre = []  # 解説ページ用
+    pop_dates = {}  # 人気の機種と総額のページ用：ジャンル → (人気順の日付の表示, 日付)
     find = []  # トップページの「型番で探す」用
     maker_warn = []  # メーカー別のページを作れなかったメーカー名（MAKER_SLUGS にない日本語の名前）
     mk_pages = []  # ジャンルごとのメーカー別のページ（ジャンルのループのあとに書く）
@@ -1057,6 +1082,8 @@ def build(genres_dir=None, out=None, only=None):
             for i, m in enumerate(c["popular"]):
                 m["pop_rank"] = i + 1  # 総額の表でも「人気も安さも上位」を出す
         pop_date = pop["date_jp"] if pop else None
+        if pop:
+            pop_dates[g.id] = (pop_date, pop["date"])
         gid = g.id
         top = ("トップ", "index.html")
         gcrumb = (g["name"], f"{gid}/index.html")
@@ -1370,6 +1397,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[NESAGARI] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["nesagari"] = None
+    # 人気の機種と総額の順位（人気の機種がある区分が2つ以上あるときだけ。人気順は毎日変わる）
+    nk = ninki_data(per_genre, pop_dates)
+    if nk:
+        write(NINKI, "ninki.html", root="", nk=nk, ntop=NESAGARI_TOP, nn=NINKI_N,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("人気の機種と総額", NINKI)])])
+        urls.append(NINKI)
+        lastmod[NINKI] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["ninki"] = None
     # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
     write(TOOLS, "tools.html", root="", tl=True,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_rows.html" import photo %}
+{% block title %}人気の家電は電気代込みの総額で何位？｜人気順と総額ランキングのくらべ｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ nk.genres|length }}種類の家電の大きさ別に、人気の上位{{ nn }}機種が本体＋電気代の総額で何位か、総額1位との差を一覧に。人気1位が総額1位の区分は{{ nk.n_cls }}区分中{{ nk.n_same }}（{{ updated }}時点、毎日更新）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 人気の機種と総額</p>
+<section class="lead">
+  <h1>人気の家電は、総額で何位？</h1>
+  <p>人気1位の機種が同じ大きさで総額1位なのは<strong>{{ nk.n_cls }}区分中{{ nk.n_same }}区分</strong>、総額{{ ntop }}位以内は{{ nk.n_top }}区分。総額1位との差は中央値で{{ nk.med_over|yen }}円です（{{ updated }}時点）。</p>
+  <p class="ecojump">{% for x in nk.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}<small>{{ x.rows|length }}</small></a>{% endfor %}</p>
+</section>
+
+{% for x in nk.genres %}
+<section class="cls ninki" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">{{ x.rows|length }}区分・総額は{{ x.years }}年</span></h2>
+  <div class="tablewrap">
+  <table class="rank nk">
+    <thead><tr><th>人気の機種</th><th class="r">総額の順位</th><th class="r">総額1位との差</th></tr></thead>
+    {% for r in x.rows %}
+    <tbody>
+    <tr class="grp"><th colspan="3">{% if (x.g.id ~ "/" ~ r.c.id) in priced_cls %}<a href="{{ x.g.id }}/class/{{ r.c.id }}.html">{{ r.c.label }}</a>{% else %}{{ r.c.label }}{% endif %}<small>総額1位 <a href="{{ x.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a> {{ r.best.total|yen }}円</small></th></tr>
+    {% for m in r.ms %}
+    <tr{% if m.rank <= ntop %} class="ntop"{% endif %}>
+      <td class="name wp">{{ photo(m, x.g.id, x.g.id ~ "/models/" ~ m.slug ~ ".html") }}<a href="{{ x.g.id }}/models/{{ m.slug }}.html"><span class="mk">人気{{ loop.index }}位・{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
+      <td class="r">{{ m.rank }}位<small class="nrk">／{{ m.rank_of }}機種</small></td>
+      <td class="r">{% if m.over_best %}+{{ m.over_best|yen }}円{% else %}<b>総額1位</b>{% endif %}<small class="nrk">総額 {{ m.total|yen }}円</small></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+  {% if x.date %}<p class="note">人気順は{{ x.date[0] }}時点。</p>{% endif %}
+</section>
+{% endfor %}
+<p class="note">人気順は、Yahoo!ショッピングの注文した人の数やレビュー評価などの順位をもとに、型番が一致し価格が取れた機種を大きさごとに集計（<a href="about.html#popular">調べ方</a>）。色の付いた行は同じ大きさで総額{{ ntop }}位以内。本体は Yahoo!ショッピングの最安値（送料は含まない）、電気料金単価・使用年数などは初期値（<a href="about.html">計算方法</a>）。</p>
+{% endblock %}
