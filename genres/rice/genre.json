@@ -4,6 +4,7 @@
   "name": "炊飯器",
   "guide_hint": "3合・5.5合・1升",
   "related": ["microwave", "gasstove"],
+  "maker_class_min": 10,
   "title": "炊飯器トータルコスト比較",
   "tagline": "本体価格＋電気代で、本当に安い炊飯器がわかる",
   "lead": "炊飯器は炊飯だけでなく保温や予約でも電気を使います。本体の最安値に、使う年数分の電気代を足した<strong>トータルコスト</strong>で比べると、安い機種が入れ替わることがあります。",
@@ -51,7 +52,12 @@
     {"id": "ih-55go", "name": "5.5合炊き前後のIH炊飯器", "filter": "heating", "value": "IH式", "classes": ["go55"]},
     {"id": "ih-1sho", "name": "1升炊き前後のIH炊飯器", "filter": "heating", "value": "IH式", "classes": ["sho1"]},
     {"id": "maicon-3go", "name": "3合炊き前後のマイコン式などの炊飯器", "filter": "heating", "value": "マイコン式など", "classes": ["go3"]},
-    {"id": "maicon-55go", "name": "5.5合炊き前後のマイコン式などの炊飯器", "filter": "heating", "value": "マイコン式など", "classes": ["go55"]}
+    {"id": "maicon-55go", "name": "5.5合炊き前後のマイコン式などの炊飯器", "filter": "heating", "value": "マイコン式など", "classes": ["go55"]},
+    {"id": "atsuryoku", "name": "圧力IH炊飯器", "filter": "pressure", "value": "圧力IH"},
+    {"id": "ih-atsuryokunashi", "name": "圧力なしのIH炊飯器", "filter": "pressure", "value": "圧力なしIH"},
+    {"id": "atsuryoku-3go", "name": "3合炊き前後の圧力IH炊飯器", "filter": "pressure", "value": "圧力IH", "classes": ["go3"]},
+    {"id": "atsuryoku-55go", "name": "5.5合炊き前後の圧力IH炊飯器", "filter": "pressure", "value": "圧力IH", "classes": ["go55"]},
+    {"id": "atsuryoku-1sho", "name": "1升炊き前後の圧力IH炊飯器", "filter": "pressure", "value": "圧力IH", "classes": ["sho1"]}
   ],
   "filters": [
     { "key": "heating", "all": "加熱方式", "options": { "IH式": "IH式", "マイコン式など": "マイコン式など" }, "nickname": { "IH": "IH式", "ＩＨ": "IH式", "マイコン": "マイコン式など" } },
