@@ -30,6 +30,8 @@
   "class_name": "食器点数",
   "class_field": "dishes",
   "place_filter": true,
+  "width_pages": [400, 500],
+  "width_note": "幅はメーカー公式の仕様表の本体の寸法です。",
   "class_unit": "点",
   "class_column_label": "食器点数",
   "classes": [

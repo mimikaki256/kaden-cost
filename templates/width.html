@@ -10,8 +10,8 @@
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="{{ groot }}haba.html">幅で選ぶ</a> › {{ h.label }}</p>
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ h.label }}の{{ g.name }} {{ en.cost }}比較ランキング</h1>
 <ul class="chips"><li>価格のある<b>{{ h.n|yen }}</b>機種</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
-<p class="muted">本体の幅（メーカー公式の寸法。放熱のすき間は含まない）を確かめた機種だけです。順位は同じ{{ g.class_name }}の全機種の中での総額の順位（単価{{ rate }}{{ en.price_unit }}・{{ years }}年で計算）。</p>
-<nav class="related mkrs" aria-label="ほかの幅"><span>ほかの幅</span>{% for x in habas %}{% if x is sameas h %}<a aria-current="page"><b>{{ x.label }}</b></a>{% else %}<a href="{{ x.id }}.html">{{ x.label }}<small>{{ x.n }}</small></a>{% endif %}{% endfor %}</nav>
+<p class="muted">{% if g.get("width_note") %}本体の幅を確かめた機種だけです。{{ g.get("width_note") }}{% else %}本体の幅（メーカー公式の寸法。放熱のすき間は含まない）を確かめた機種だけです。{% endif %}順位は同じ{{ g.class_name }}の全機種の中での総額の順位（単価{{ rate }}{{ en.price_unit }}・{{ years }}年で計算）。</p>
+{% if habas|length > 1 %}<nav class="related mkrs" aria-label="ほかの幅"><span>ほかの幅</span>{% for x in habas %}{% if x is sameas h %}<a aria-current="page"><b>{{ x.label }}</b></a>{% else %}<a href="{{ x.id }}.html">{{ x.label }}<small>{{ x.n }}</small></a>{% endif %}{% endfor %}</nav>{% endif %}
 {% for c, xs in h.classes %}
 <section class="cls" id="{{ c.id }}">
   <h2>{{ c.label }}{% if c.fit %} {{ c.fit }}{% endif %}<span class="count">{{ h.label }} {{ xs|length }}機種（全{{ c.ranked|length }}機種中）</span></h2>

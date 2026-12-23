@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
 {# 幅で選ぶの一覧（<ジャンル>/haba.html）。幅ごとのページ（haba/<id>.html）への入口と、幅ごと・区分ごとの総額1位 #}
-{% block title %}{{ g.name }}を幅で選ぶ｜幅{{ habas[0].cm }}〜{{ habas[-1].cm }}cm以下の{{ en.cost }}と総額｜{{ site.site_name }}{% endblock %}
+{% block title %}{{ g.name }}を幅で選ぶ｜幅{% if habas|length > 1 %}{{ habas[0].cm }}〜{% endif %}{{ habas[-1].cm }}cm以下の{{ en.cost }}と総額｜{{ site.site_name }}{% endblock %}
 {% block description %}{{ g.name }}を本体の幅（{{ habas|map(attribute="cm")|join("・") }}cm以下）で分け、{{ g.class_name }}ごとに本体最安値＋{{ years }}年分の{{ en.cost }}の総額が最も安い機種を比較。幅はメーカー公式の寸法で確かめた機種だけ。価格は毎日自動更新。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › 幅で選ぶ</p>
 <section class="lead">
   <h1>{{ icon(g.id) }}{{ g.name }}を幅で選ぶ</h1>
-  <p>置き場所の幅に入る{{ g.name }}の、{{ g.class_name }}ごとの総額1位（本体＋{{ years }}年の{{ cw }}）。幅はメーカー公式の本体の寸法で、放熱のすき間は含みません。</p>
+  <p>置き場所の幅に入る{{ g.name }}の、{{ g.class_name }}ごとの総額1位（本体＋{{ years }}年の{{ cw }}）。{% if g.get("width_note") %}{{ g.get("width_note") }}{% else %}幅はメーカー公式の本体の寸法で、放熱のすき間は含みません。{% endif %}</p>
 </section>
 <section class="yosan">
   <div class="scroll">
