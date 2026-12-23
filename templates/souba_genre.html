@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{% set tp = x.top %}{% set tl = tp.c.label ~ ('（' ~ tp.c.fit ~ '）' if tp.c.fit else '') %}{% set t = g.name ~ 'の値段の相場は？ ' ~ g.class_name ~ 'ごとの本体価格の中央値と総額1位｜' ~ site.site_name %}{% if t|length > 60 %}{% set t = g.name ~ 'の値段の相場｜' ~ g.class_name ~ 'ごとの本体価格｜' ~ site.site_name %}{% endif %}{{ t }}{% endblock %}
+{% block description %}{% set tp = x.top %}{% set tl = tp.c.label ~ ('（' ~ tp.c.fit ~ '）' if tp.c.fit else '') %}{{ g.name }}の本体価格の相場は、{{ tl }}で中央値{{ tp.med|round|int|yen }}円（まん中の半分は{{ tp.q1|round|int|yen }}〜{{ tp.q3|round|int|yen }}円、価格のある{{ tp.n }}機種）。{{ g.class_name }}ごとの相場と、{{ x.years }}年の総額1位の機種の本体価格を比較（{{ updated }}時点）。{% endblock %}
+{% block main %}{% set tp = x.top %}{% set tl = tp.c.label ~ ('（' ~ tp.c.fit ~ '）' if tp.c.fit else '') %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › 値段の相場</p>
+<section class="lead">
+  <h1>{{ icon(g.id) }}{{ g.name }}の値段の相場（{{ g.class_name }}ごと）</h1>
+  <p>{{ tl }}の本体最安値は、中央値<strong>{{ tp.med|round|int|yen }}円</strong>、まん中の半分が{{ tp.q1|round|int|yen }}〜{{ tp.q3|round|int|yen }}円。{{ x.rows|length }}区分中{{ x.n_below }}区分で、総額1位の機種の本体は中央値より安い価格です（{{ updated }}時点）。</p>
+</section>
+
+<section class="yosan saizu souba">
+  <h2>{{ g.class_name }}ごとの本体価格<span class="count">総額は使用年数の目安 {{ x.years }}年</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>{{ g.class_name }}</th><th class="r">相場（1/4〜3/4）</th><th class="r">中央値</th><th>総額1位の機種</th></tr></thead>
+    <tbody>
+    {% for r in x.rows %}
+    <tr id="{{ r.c.id }}"{% if r.body_rank == 1 %} class="ytop"{% endif %}>
+      <td class="name"><a href="class/{{ r.c.id }}.html"><b>{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</b></a> <span class="note">価格のある{{ r.n }}機種</span></td>
+      <td class="r" data-l="相場（1/4〜3/4）"><b>{{ r.q1|round|int|yen }}〜{{ r.q3|round|int|yen }}円</b><br><span class="note"><span>最安 {{ r.lo|yen }}円</span>・<span>最高 {{ r.hi|yen }}円</span></span></td>
+      <td class="r" data-l="中央値"><b>{{ r.med|round|int|yen }}円</b></td>
+      <td class="sbest" data-l="総額1位の機種"><a href="models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.best.latest.price|yen }}円</span>・<span>安いほうから{{ r.body_rank }}位</span>・<span>総額 {{ r.best.total|yen }}円</span></span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<p class="note">価格のある機種が{{ smin }}つ以上の{{ g.class_name }}だけ。本体価格は Yahoo!ショッピングの最安値（送料は含まない）。色付きの行は、総額1位の機種が本体も最も安い{{ g.class_name }}。総額は{{ en.price_label }}{{ rate }}{{ en.price_unit }}・使用年数などの初期値で計算（<a href="{{ root }}about.html">計算方法</a>）。単価や年数を変えた順位は<a href="{{ groot }}index.html">{{ g.name }}のランキング</a>で。{% if souba %}ほかの家電は<a href="{{ root }}{{ souba }}">家電の本体価格の相場</a>。{% endif %}</p>
+{% endblock %}

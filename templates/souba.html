@@ -11,7 +11,7 @@
 
 {% for x in sb.genres %}
 <section class="yosan saizu souba" id="{{ x.g.id }}">
-  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">総額は使用年数の目安 {{ x.years }}年</span></h2>
+  <h2><a href="{{ x.g.id }}/{{ souba_g }}">{{ x.g.name }}</a><span class="count">総額は使用年数の目安 {{ x.years }}年</span></h2>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>大きさ</th><th class="r">相場（1/4〜3/4）</th><th class="r">中央値</th><th>総額1位の機種</th></tr></thead>

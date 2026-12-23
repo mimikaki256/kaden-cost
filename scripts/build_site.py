@@ -97,6 +97,7 @@ SAIZU_G = "saizu.html"  # ジャンル別のサイズと総額（<ジャンル>/
 SAIZU_ORDER = {"washer": ("v7", "v9", "v10"), "light": ("small", "j8", "j10", "j12", "j14", "j16")}
 # 区分ごとの本体価格の相場（価格のある機種の本体最安値の 1/4・中央値・3/4）と、総額1位の本体が安いほうから何位かのページ
 SOUBA = "kakaku-souba.html"
+SOUBA_G = "souba.html"  # ジャンル別の本体価格の相場（<ジャンル>/souba.html。「冷蔵庫 値段 相場」で来る人向け）
 SOUBA_MIN = 5  # 価格のある機種がこれ未満の区分は載せない（四分位が意味を持たないため）
 # 使う年数（1〜NENBETSU_MAX 年）ごとの区分の総額1位のページ。年数で1位が入れ替わる区分だけを、年数の範囲ごとに並べる
 NENBETSU = "nensu-betsu.html"
@@ -1020,30 +1021,36 @@ def saizu_data(per_genre):
             "median": statistics.median(steps)}
 
 
+def souba_genre(g, classes, top_id=None, min_n=SOUBA_MIN):
+    """本体価格の相場のページ用（1ジャンル分）：価格のある機種が min_n 以上の区分ごとに、本体最安値の第1四分位・中央値・第3四分位
+    （statistics.quantiles の inclusive）と、総額1位の機種の本体が安いほうから何位か（同じ価格は上の順位）。
+    top は選び方の目安の区分（top_id）の行、なければ機種数の最も多い区分の行。載せる区分がなければ None"""
+    rows = []
+    for c in classes:
+        r = c["ranked"]
+        if len(r) < min_n:
+            continue
+        prices = sorted(m["latest"]["price"] for m in r)
+        q1, med, q3 = statistics.quantiles(prices, n=4, method="inclusive")
+        b = r[0]
+        bp = b["latest"]["price"]
+        rows.append({"c": c, "n": len(r), "lo": prices[0], "q1": q1, "med": med, "q3": q3, "hi": prices[-1],
+                     "best": b, "body_rank": 1 + sum(1 for x in prices if x < bp), "below": bp < med})
+    if not rows:
+        return None
+    top = next((r for r in rows if r["c"]["id"] == top_id), None) or max(rows, key=lambda r: r["n"])
+    return {"g": g, "rows": rows, "years": g["default_years"], "top": top,
+            "n_below": sum(1 for r in rows if r["below"]), "n_cheapest": sum(1 for r in rows if r["body_rank"] == 1)}
+
+
 def souba_data(per_genre, min_n=SOUBA_MIN):
-    """本体価格の相場のページ用：価格のある機種が min_n 以上の区分ごとに、本体最安値の第1四分位・中央値・第3四分位
-    （statistics.quantiles の inclusive）と、総額1位の機種の本体が安いほうから何位か（同じ価格は上の順位）。2区分以上あるときだけ"""
-    out, n, n_below = [], 0, 0
-    for g, classes in per_genre:
-        rows = []
-        for c in classes:
-            r = c["ranked"]
-            if len(r) < min_n:
-                continue
-            prices = sorted(m["latest"]["price"] for m in r)
-            q1, med, q3 = statistics.quantiles(prices, n=4, method="inclusive")
-            b = r[0]
-            bp = b["latest"]["price"]
-            rows.append({"c": c, "n": len(r), "lo": prices[0], "q1": q1, "med": med, "q3": q3, "hi": prices[-1],
-                         "best": b, "body_rank": 1 + sum(1 for x in prices if x < bp), "below": bp < med})
-            n += 1
-            n_below += bp < med
-        if rows:
-            out.append({"g": g, "rows": rows, "years": g["default_years"]})
+    """本体価格の相場のページ（全ジャンル）用：souba_genre をジャンルごとにまとめる。2区分以上あるときだけ"""
+    out = [x for x in (souba_genre(g, classes, min_n=min_n) for g, classes in per_genre) if x]
+    n = sum(len(x["rows"]) for x in out)
     if n < 2:
         return None
-    return {"genres": out, "n": n, "n_below": n_below,
-            "n_cheapest": sum(1 for x in out for r in x["rows"] if r["body_rank"] == 1)}
+    return {"genres": out, "n": n, "n_below": sum(x["n_below"] for x in out),
+            "n_cheapest": sum(x["n_cheapest"] for x in out)}
 
 
 def nenbetsu_data(per_genre, max_years=NENBETSU_MAX):
@@ -1607,6 +1614,16 @@ def build(genres_dir=None, out=None, only=None):
                   ld=[breadcrumb_ld(base, [top, gcrumb, ("サイズと総額", zpath)])])
             urls.append(zpath)
             lastmod[zpath] = max(r["best"]["latest"]["date"] for rows in sz_g["tables"] for r in rows)
+        # ジャンル別の本体価格の相場（<ジャンル>/souba.html。「冷蔵庫 値段 相場」で来る人向け）
+        sb_g = souba_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("souba") else None
+        sb_url = None
+        if sb_g:
+            sb_url = SOUBA_G
+            bpath = f"{gid}/{SOUBA_G}"
+            write(bpath, "souba_genre.html", **gctx, x=sb_g, smin=SOUBA_MIN, root="../", groot="",
+                  ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の値段の相場", bpath)])])
+            urls.append(bpath)
+            lastmod[bpath] = max(m["latest"]["date"] for c in classes for m in c["ranked"])
         # ジャンル別の予算のページ（<ジャンル>/yosan.html。「冷蔵庫 5万円以下」で来る人向け）
         ys_g = yosan_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("yosan") else None
         ys_url = None
@@ -1657,7 +1674,7 @@ def build(genres_dir=None, out=None, only=None):
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
-              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url,
+              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -1667,7 +1684,7 @@ def build(genres_dir=None, out=None, only=None):
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
             # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
-            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url,
+            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):
@@ -1970,7 +1987,7 @@ def build(genres_dir=None, out=None, only=None):
     # 本体価格の相場（価格のある機種が SOUBA_MIN 以上の区分が2つ以上あるときだけ）
     sb = souba_data(per_genre)
     if sb:
-        write(SOUBA, "souba.html", root="", sb=sb, rate=DEFAULT_RATE, smin=SOUBA_MIN,
+        write(SOUBA, "souba.html", root="", sb=sb, rate=DEFAULT_RATE, smin=SOUBA_MIN, souba_g=SOUBA_G,
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("本体価格の相場", SOUBA)])])
         urls.append(SOUBA)
         lastmod[SOUBA] = max(lastmod.values(), default=today.isoformat())
