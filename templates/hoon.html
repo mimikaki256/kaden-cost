@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{# ごはんの保温と電子レンジのあたため直しの電気代くらべ（build_site.py の hoon_data、static/hoon.js）。文章は表の上下に1〜2行だけ #}
+{% block title %}ごはんの保温とレンジのあたため直し、電気代はどっちが安い？｜{{ site.site_name }}{% endblock %}
+{% block description %}炊飯器の保温1時間と電子レンジのあたため1回の電気代を、{{ ho.n }}機種の登録データ（省エネ法の測定方法）の中央値から計算（単価{{ ho.rate }}円/kWh）。{{ ho.r0.c.label }}は保温約{{ ho.r0.even|round|int }}時間でレンジ1回分。保温の時間と回数を入れて比べられます（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › ごはんの保温とレンジのあたため直し</p>
+<section class="lead">
+  <h1>ごはんの保温とレンジのあたため直し、どっちが安い？</h1>
+  <p>{{ ho.r0.c.label }}の保温は1時間約{{ '%.2f'|format(ho.r0.kp_y) }}円、電子レンジ（{{ ho.lead.c.label }}）のあたため1回は約{{ '%.1f'|format(ho.lead.y) }}円。<strong>保温約{{ ho.r0.even|round|int }}時間でレンジ1回分</strong>です（中央値）。</p>
+</section>
+
+<section class="szk hoon" id="hoon">
+  <div class="sz-sel" hidden>
+    <label>炊飯器<select class="ho-r">{% for r in ho.rice %}<option value="{{ loop.index0 }}"{% if r is sameas ho.r0 %} selected{% endif %}>{{ r.c.label }}</option>{% endfor %}</select></label>
+    <label>電子レンジ<select class="ho-m">{% for r in ho.mw %}<option value="{{ loop.index0 }}"{% if r is sameas ho.lead %} selected{% endif %}>{{ r.c.label }}</option>{% endfor %}</select></label>
+    <label>保温する時間<input class="ho-h" type="number" min="0" max="48" step="1" value="{{ ho.h }}" inputmode="numeric" aria-label="保温する時間（時間）">時間</label>
+    <label>あたためる回数<input class="ho-n" type="number" min="0" max="10" step="1" value="{{ ho.nn }}" inputmode="numeric" aria-label="レンジであたためる回数">回</label>
+  </div>
+  <div class="scroll">
+  <table class="rank rv flip sz-t">
+    <thead><tr><th>くらべ方</th><th class="r">1回分の電気代</th><th class="r">毎日なら1年</th></tr></thead>
+    <tbody class="ho-out">
+      <tr><td class="name"><b class="ho-l1">保温 {{ ho.h }}時間</b></td><td class="r" data-l="1回分の電気代"><b class="ho-k">{{ '%.1f'|format(ho.keep0) }}円</b></td><td class="r ho-ky" data-l="毎日なら1年">{{ (ho.keep0 * 365)|yen }}円</td></tr>
+      <tr><td class="name"><b class="ho-l2">レンジ {{ ho.nn }}回</b></td><td class="r" data-l="1回分の電気代"><b class="ho-w">{{ '%.1f'|format(ho.mw0) }}円</b></td><td class="r ho-wy" data-l="毎日なら1年">{{ (ho.mw0 * 365)|yen }}円</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="sz-cap"><b class="ho-ans">{% if ho.keep0 > ho.mw0 %}レンジのほうが1回{{ '%.1f'|format(ho.keep0 - ho.mw0) }}円安い{% elif ho.keep0 < ho.mw0 %}保温のほうが1回{{ '%.1f'|format(ho.mw0 - ho.keep0) }}円安い{% else %}同じ{% endif %}</b>：<span class="ho-sub">保温{{ (ho.lead.wh * ho.nn / ho.r0.kp)|round(1) }}時間でレンジ{{ ho.nn }}回分</span></p>
+  <p class="note" id="ho-saved" hidden>保存した単価で計算しています（各ジャンルの計算式の欄で変えられます）。</p>
+  <noscript><p class="note">時間と回数を変えて計算するには JavaScript を有効にしてください。</p></noscript>
+</section>
+
+<section class="yosan saizu rzmonth" id="rice">
+  <h2><a href="{{ ho.g.id }}/index.html">{{ ho.g.name }}の保温</a><span class="count">中央値・単価{{ ho.rate }}円/kWh</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>炊飯容量</th><th class="r">保温1時間</th><th class="r">保温{{ ho.h }}時間</th><th class="r">炊飯1回</th><th class="r">レンジ1回分の保温</th></tr></thead>
+    <tbody>
+    {% for r in ho.rice %}
+    <tr>
+      <td class="name">{% if r.c.ranked %}<a href="{{ ho.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種</span>{% if r.best %}<br><span class="note">総額1位 <a href="{{ ho.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a></span>{% endif %}</td>
+      <td class="r" data-l="保温1時間"><b>{{ '%.2f'|format(r.kp_y) }}円</b><br><span class="note">{{ '%.1f'|format(r.kp) }}Wh</span></td>
+      <td class="r" data-l="保温{{ ho.h }}時間">{{ '%.1f'|format(r.kph_y) }}円</td>
+      <td class="r" data-l="炊飯1回">{{ '%.1f'|format(r.ck_y) }}円</td>
+      <td class="r" data-l="レンジ1回分の保温"><b>約{{ r.even|round(1) }}時間</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="yosan saizu rzmonth" id="microwave">
+  <h2><a href="{{ ho.gm.id }}/index.html">{{ ho.gm.name }}のあたため1回</a><span class="count">中央値・単価{{ ho.rate }}円/kWh</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>庫内容量</th><th class="r">あたため1回</th><th>総額1位の機種</th></tr></thead>
+    <tbody>
+    {% for r in ho.mw %}
+    <tr>
+      <td class="name">{% if r.c.ranked %}<a href="{{ ho.gm.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種</span></td>
+      <td class="r" data-l="あたため1回"><b>{{ '%.1f'|format(r.y) }}円</b><br><span class="note">約{{ r.wh|round|int }}Wh</span></td>
+      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ ho.gm.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<p class="note">保温・炊飯は登録データの保温時（Wh/h）・炊飯時（Wh/回）、あたため1回はレンジ部の年間消費電力量÷{{ '{:,}'.format(ho.uses) }}回（省エネ法の測定方法の年間加熱回数。冷蔵・冷凍食品、ごはんなどの平均。<a href="{{ ho.src }}" rel="noopener">資源エネルギー庁の資料</a>）の中央値で、価格のない機種も数えています。冷凍して保存する分の電気代は含みません。数値は省エネ型製品情報サイト（資源エネルギー庁）の登録データ。{% if suihan %}<a href="{{ suihan }}">炊飯器の電気代</a>{% endif %}{% if suihan and renji %}・{% endif %}{% if renji %}<a href="{{ renji }}">電子レンジの電気代</a>{% endif %}{% if suihan or renji %}も。{% endif %}</p>
+{% endblock %}
+{% block scripts %}
+<script>window.HOON = {{ ho.js|safe }};</script>
+<script src="{{ root }}static/hoon.js?v={{ asset_v }}"></script>
+{% endblock %}

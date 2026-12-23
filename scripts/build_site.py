@@ -151,6 +151,11 @@ RENJI = "denshirenji-denkidai.html"
 RENJI_USES = 1164
 RENJI_OVEN = 31
 RENJI_SRC = "https://seihinjyoho.go.jp/frontguide/pdf/guide_microwave_2025.pdf"
+# ごはんの保温と電子レンジのあたため直しの電気代くらべ（static/hoon.js）：炊飯器の区分ごとの保温時（Wh/h）・炊飯時（Wh/回）の中央値と、
+# 電子レンジの区分ごとのあたため1回（レンジ部の年間消費電力量÷RENJI_USES）の中央値から。保温の時間・あたためる回数は利用者が変えられる
+HOON = "hoon-renji.html"
+HOON_H = 8  # 初めに入れておく保温の時間
+HOON_N = 2  # 初めに入れておくあたためる回数
 # 温水洗浄便座の電気代のページ（貯湯式・瞬間式、節電機能を使わない・使う場合。登録データの年間消費電力量の2つの値）
 BENZA = "benza-denkidai.html"
 # 白熱電球からLED電球に替えたときの電気代のページ。白熱電球の消費電力はパナソニックの LED電球カタログ（2026年版）の
@@ -2085,6 +2090,8 @@ GENRE_EXPLAIN = (
     ("tere", "tv", "テレビの電気代は1時間いくら？｜画面サイズ別の1時間・1か月・1年"),
     ("renji", "microwave", "電子レンジの電気代は1回いくら？｜あたため1回・オーブン1回"),
     ("suihan", "rice", "炊飯器の電気代は1回いくら？｜炊飯1回・保温1時間"),
+    ("hoon", "rice", "ごはんは保温とレンジのあたため直し、どっちが安い？｜何時間で逆転するか"),
+    ("hoon", "microwave", "ごはんは保温とレンジのあたため直し、どっちが安い？｜何時間で逆転するか"),
     ("benza", "toilet", "温水洗浄便座の電気代は1か月いくら？｜貯湯式と瞬間式・節電機能"),
     ("led", "bulb", "LED電球に替えると電気代はいくら下がる？｜白熱電球と比べる"),
     ("jumyou_led", "bulb", "LED電球の寿命で費用はいくら変わる？｜定格寿命別の電気代と本体"),
@@ -2416,6 +2423,55 @@ def renji_data(per_genre):
         return {"g": g, "rows": rows, "rate": rate, "n": sum(r["n"] for r in rows), "lead": lead,
                 "uses": RENJI_USES, "oven": RENJI_OVEN, "src": RENJI_SRC}
     return None
+
+
+def hoon_data(per_genre):
+    """ごはんの保温と電子レンジのあたため直しのページ用：炊飯器・電子レンジとも載っている機種（価格のない機種も）が KEISAN_MIN 以上の区分ごとの
+    保温時 Wh/h・炊飯時 Wh/回、あたため1回の Wh（suihan_data・renji_data と同じ値）の中央値。初めの表は電子レンジの機種が最も多い区分のあたため1回で"""
+    gs = {g.id: (g, classes) for g, classes in per_genre}
+    if "rice" not in gs or "microwave" not in gs:
+        return None
+    def num(m, k):
+        try:
+            return float(m.get(k) or 0)
+        except (TypeError, ValueError):
+            return 0.0
+    g, classes = gs["rice"]
+    rate = energy_of(g)["price"]
+    rice = []
+    for c in classes:
+        ms = [m for m in c["ranked"] + c["unpriced"] if num(m, "cook_wh") > 0 and num(m, "keep_wh") > 0]
+        if len(ms) < KEISAN_MIN:
+            continue
+        rice.append({"c": c, "n": len(ms), "ck": statistics.median(num(m, "cook_wh") for m in ms),
+                     "kp": statistics.median(num(m, "keep_wh") for m in ms),
+                     "best": c["ranked"][0] if len(c["ranked"]) >= GUIDE_MIN else None})
+    gm, mclasses = gs["microwave"]
+    mw = []
+    for c in mclasses:
+        ms = [m for m in c["ranked"] + c["unpriced"] if num(m, "range_kwh") > 0]
+        if len(ms) < KEISAN_MIN:
+            continue
+        mw.append({"c": c, "n": len(ms), "wh": statistics.median(num(m, "range_kwh") for m in ms) / RENJI_USES * 1000,
+                   "best": c["ranked"][0] if len(c["ranked"]) >= GUIDE_MIN else None})
+    if len(rice) < 2 or not mw:
+        return None
+    lead = max(mw, key=lambda r: r["n"])
+    r0 = next((r for r in rice if r["c"]["id"] == "go55"), rice[0])
+    yen = lambda wh: wh / 1000 * rate
+    for r in rice:
+        r.update({"kp_y": yen(r["kp"]), "ck_y": yen(r["ck"]), "kph_y": yen(r["kp"] * HOON_H),
+                  "even": lead["wh"] / r["kp"]})
+    for r in mw:
+        r["y"] = yen(r["wh"])
+    rd = lambda v: round(v, 1)
+    js = {"r": rate, "h": HOON_H, "n": HOON_N,
+          "rice": [[r["c"]["id"], r["c"]["label"], rd(r["kp"]), rd(r["ck"])] for r in rice],
+          "mw": [[r["c"]["id"], r["c"]["label"], rd(r["wh"])] for r in mw]}
+    return {"g": g, "gm": gm, "rice": rice, "mw": mw, "lead": lead, "r0": r0, "rate": rate, "h": HOON_H, "nn": HOON_N,
+            "keep0": yen(r0["kp"] * HOON_H), "mw0": yen(lead["wh"] * HOON_N),
+            "n": sum(r["n"] for r in rice) + sum(r["n"] for r in mw), "uses": RENJI_USES, "src": RENJI_SRC,
+            "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
 
 
 def gasu_data(per_genre):
@@ -4126,6 +4182,7 @@ def build(genres_dir=None, out=None, only=None):
                 "tere": TERE if any(g.id == "tv" for g in genres) else None,
                 "suihan": SUIHAN if any(g.id == "rice" for g in genres) else None,
                 "renji": RENJI if any(g.id == "microwave" for g in genres) else None,
+                "hoon": HOON if {"rice", "microwave"} <= {g.id for g in genres} else None,
                 "benza": BENZA if any(g.id == "toilet" for g in genres) else None,
                 "kaden_month": KADEN_MONTH if genres else None,
                 "led": LED if any(g.id == "bulb" for g in genres) else None,
@@ -4994,6 +5051,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[RENJI] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["renji"] = None
+    # ごはんの保温と電子レンジのあたため直し（炊飯器・電子レンジの両方の区分が足りるときだけ）
+    ho = hoon_data(per_genre)
+    if ho:
+        write(HOON, "hoon.html", root="", ho=ho,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("ごはんの保温とレンジのあたため直し", HOON)])])
+        urls.append(HOON)
+        lastmod[HOON] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["hoon"] = None
     # 温水洗浄便座の電気代（貯湯式・瞬間式、節電機能）
     bz = benza_data(per_genre)
     if bz:
