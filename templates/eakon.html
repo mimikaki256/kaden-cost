@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% set r0 = ek.rows|selectattr('best')|first %}
+{% block title %}エアコンの電気代は1時間いくら？ 冷房・暖房の1時間・1か月の電気代（畳数別）｜{{ site.site_name }}{% endblock %}
+{% block description %}エアコンの1時間・1か月の電気代を、冷房能力（畳数）別に{{ ek.n }}機種の期間消費電力量の中央値から計算（単価{{ ek.rate }}円/kWh、JISの条件の期間の平均）。冷房と暖房に分け、総額1位の機種の1時間の電気代も（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › エアコンの1時間の電気代</p>
+<section class="lead">
+  <h1>エアコンの電気代は1時間いくら？</h1>
+  <p>JISの条件（東京、冷房{{ ek.cd }}日・暖房{{ ek.hd }}日、1日{{ ek.hours }}時間）の期間消費電力量を時間で割った平均です。{% if r0 %}{{ r0.c.label }}なら冷房は<strong>1時間 約{{ '%.1f'|format(r0.cool.h) }}円</strong>、暖房は<strong>約{{ '%.1f'|format(r0.heat.h) }}円</strong>（中央値）。{% endif %}</p>
+</section>
+
+<section class="yosan saizu eakon" id="aircon">
+  <h2><a href="{{ ek.g.id }}/index.html">{{ ek.g.name }}</a><span class="count">中央値と最も少ない機種・単価{{ ek.rate }}円/kWh</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>冷房能力</th><th class="r">冷房 1時間</th><th class="r">暖房 1時間</th><th class="r">冷房 1か月</th><th class="r">暖房 1か月</th><th>総額1位の機種</th></tr></thead>
+    <tbody>
+    {% for r in ek.rows %}
+    <tr>
+      <td class="name">{% if r.c.ranked %}<a href="{{ ek.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種</span></td>
+      <td class="r" data-l="冷房 1時間"><b>{{ '%.1f'|format(r.cool.h) }}円</b><br><span class="note">最少 {{ '%.1f'|format(r.cmin.h) }}円</span></td>
+      <td class="r" data-l="暖房 1時間"><b>{{ '%.1f'|format(r.heat.h) }}円</b><br><span class="note">最少 {{ '%.1f'|format(r.hmin.h) }}円</span></td>
+      <td class="r" data-l="冷房 1か月">{{ r.cool.m|yen }}円<br><span class="note">最少 {{ r.cmin.m|yen }}円</span></td>
+      <td class="r" data-l="暖房 1か月">{{ r.heat.m|yen }}円<br><span class="note">最少 {{ r.hmin.m|yen }}円</span></td>
+      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ ek.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>冷房 {{ '%.1f'|format(r.bcool.h) }}円/時</span>・<span>暖房 {{ '%.1f'|format(r.bheat.h) }}円/時</span></span>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<p class="note">1時間＝期間消費電力量÷日数÷{{ ek.hours }}時間×単価、1か月＝÷日数×30日×単価。期間消費電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（JIS C 9612、東京・木造住宅・機種に合った広さ。冷房27℃・暖房20℃）、日数と時間は<a href="{{ ek.src }}" rel="noopener">パナソニック公式の計算式</a>で確認。運転の入り切りを含む平均で、地域・部屋・使い方で変わります（<a href="about.html">計算方法</a>）。{% if reibou %}年間の冷房と暖房の比較は<a href="{{ root }}{{ reibou }}">冷房と暖房の電気代</a>、{% endif %}{% if keisan %}消費電力（W）からは<a href="{{ root }}{{ keisan }}">電気代の計算</a>で。{% endif %}</p>
+{% endblock %}

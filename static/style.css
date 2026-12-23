@@ -918,3 +918,10 @@ table.rank td small.pdn { display: block; margin-top: 2px; font-size: 11px; font
 .moto table.mt-tab { max-width: 560px; }
 .moto table.mt-tab tr.on td { background: var(--brand-50); }
 .moto table.mt-tab td .note { font-size: 11px; }
+/* エアコンの1時間の電気代のページ：スマホでは冷房・暖房を2列（1時間・1か月の2段）、総額1位の機種は幅いっぱいに */
+.eakon table.flip td .note span { white-space: nowrap; }
+@media (max-width: 600px) {
+  .eakon table.flip tr { grid-template-columns: 1fr 1fr; }
+  .eakon table.flip td.r { text-align: left; }
+  .eakon table.flip td.ebest { grid-column: 1 / -1; }
+}

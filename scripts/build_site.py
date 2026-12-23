@@ -110,6 +110,14 @@ KEISAN = "denkidai-keisan.html"
 # エアコンの冷房と暖房の電気代のページ（期間消費電力量の内訳 cool_kwh・heat_kwh から）。区分ごとの中央値と、
 # 冷房だけに使うとき（本体最安値＋冷房の電気代×使用年数）の総額1位
 REIBOU = "reibou-danbou.html"
+# エアコンの1時間・1か月の電気代のページ：区分ごとの冷房・暖房の期間消費電力量の中央値を、JIS C 9612 の期間（東京、冷房135日・暖房160日、
+# 6時〜24時の18時間）で割った期間の平均。日数・時間はパナソニック公式「エアコン1時間ごとの電気代はいくら？」の計算式で確認（2026-12-23。
+# 例 CS-X407D2 の冷房297kWh・暖房769kWh は登録データと一致）
+EAKON = "eakon-1jikan.html"
+EAKON_COOL_DAYS = 135
+EAKON_HEAT_DAYS = 160
+EAKON_HOURS = 18
+EAKON_SRC = "https://panasonic.jp/aircon/contents/cost_cooling.html"
 # 1回あたりの電気代・水道代のページ（回数で決まるジャンル＝genre.json の usage。洗濯機・食洗機・衣類乾燥除湿機）。
 # 載っている機種（価格のない機種も）が IKKAI_MIN 以上の区分ごとに、1回の電気代・水道代の最小・中央値・最大と、総額1位の1回の費用
 IKKAI = "ikkai-denkidai.html"
@@ -1230,6 +1238,39 @@ def reibou_data(per_genre):
     return None
 
 
+def eakon_data(per_genre):
+    """エアコンの1時間・1か月の電気代のページ用：内訳のある載っている機種（価格のない機種も）が KEISAN_MIN 以上の区分ごとに、
+    冷房・暖房の期間の平均の1時間・1か月（30日）の電気代の中央値。価格のある機種が GUIDE_MIN 以上なら総額1位の1時間の電気代も"""
+    for g, classes in per_genre:
+        if g.id != "aircon":
+            continue
+        rate = energy_of(g)["price"]
+
+        def per(kwh, days):
+            return {"h": kwh / days / EAKON_HOURS * rate, "m": kwh / days * 30 * rate}
+        rows = []
+        for c in classes:
+            ms = [m for m in c["ranked"] + c["unpriced"] if m.get("cool_kwh") and m.get("heat_kwh")]
+            if len(ms) < KEISAN_MIN:
+                continue
+            row = {"c": c, "n": len(ms),
+                   "cool": per(statistics.median(m["cool_kwh"] for m in ms), EAKON_COOL_DAYS),
+                   "heat": per(statistics.median(m["heat_kwh"] for m in ms), EAKON_HEAT_DAYS),
+                   "cmin": per(min(m["cool_kwh"] for m in ms), EAKON_COOL_DAYS),
+                   "hmin": per(min(m["heat_kwh"] for m in ms), EAKON_HEAT_DAYS), "best": None}
+            b = c["ranked"][0] if len(c["ranked"]) >= GUIDE_MIN else None
+            if b and b.get("cool_kwh") and b.get("heat_kwh"):
+                row["best"] = b
+                row["bcool"] = per(b["cool_kwh"], EAKON_COOL_DAYS)
+                row["bheat"] = per(b["heat_kwh"], EAKON_HEAT_DAYS)
+            rows.append(row)
+        if len(rows) < 2:
+            return None
+        return {"g": g, "rows": rows, "rate": rate, "n": sum(r["n"] for r in rows),
+                "cd": EAKON_COOL_DAYS, "hd": EAKON_HEAT_DAYS, "hours": EAKON_HOURS, "src": EAKON_SRC}
+    return None
+
+
 def ikkai_data(per_genre):
     """1回あたりの電気代・水道代のページ用（単価は初期値）。ジャンルごとに区分の行。洗濯機は洗濯乾燥1回の電気代（公表のある機種）も"""
     out = []
@@ -1709,6 +1750,7 @@ def build(genres_dir=None, out=None, only=None):
                 "nenbetsu": NENBETSU if genres else None,
                 "keisan": KEISAN if genres else None,
                 "reibou": REIBOU if any(g.id == "aircon" for g in genres) else None,
+                "eakon": EAKON if any(g.id == "aircon" for g in genres) else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
                 "moto": MOTO if genres else None,
@@ -2252,6 +2294,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[REIBOU] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["reibou"] = None
+    # エアコンの1時間・1か月の電気代
+    ek = eakon_data(per_genre)
+    if ek:
+        write(EAKON, "eakon.html", root="", ek=ek,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("エアコンの1時間の電気代", EAKON)])])
+        urls.append(EAKON)
+        lastmod[EAKON] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["eakon"] = None
     # 1回あたりの電気代・水道代（回数で決まるジャンルがあるときだけ）
     ik = ikkai_data(per_genre)
     if ik:
