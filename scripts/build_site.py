@@ -290,6 +290,10 @@ HEYA_J = "heya-joshitsuki.html"
 HEYA_J_T = 8  # 初めに入れておく畳数
 HEYA_J_KIND = 0  # 初めの建物（0＝木造・1＝鉄筋）
 HEYA_J_JOU = (6, 8, 10, 12, 14, 16, 18, 20, 22)  # 選べる畳数（木造の表の上限23畳未満まで）
+# 部屋の広さからシーリングライトを選ぶページ（static/heya_light.js）：畳数を選ぶと、genre.json の light の guide_table
+# （日本照明工業会の畳数の表示と明るさの範囲）の行の明るさの下限以上の機種を総額の安い順に並べる
+HEYA_L = "heya-shoumei.html"
+HEYA_L_T = 8  # 初めに入れておく畳数
 # 人数から電子レンジの庫内容量を選ぶページ（static/ninzu_renji.js）：人数を選ぶと、genre.json の microwave の guide_table
 # （アイリスオーヤマ公式の家族の人数と庫内容量のめやす）の行の容量の範囲に入る機種を総額の安い順に並べる
 NINZU_R = "ninzu-denshirenji.html"
@@ -1335,6 +1339,67 @@ def heya_j_data(per_genre):
     return None
 
 
+def heya_l_rows(g):
+    """light の guide_table の行から [(畳数, 明るさの下限 lm, 標準の明るさ lm, 表示の文字)]。読めなければ None"""
+    out = []
+    for r in (g.get("guide_table") or {}).get("rows") or []:
+        if len(r) < 3:
+            return None
+        t = re.match(r"[〜～~]([\d.]+)畳", r[0])
+        lo, st = re.match(r"([\d,]+)", r[1]), re.match(r"([\d,]+)", r[2])
+        if not t or not lo or not st:
+            return None
+        num = lambda v: int(v) if v.is_integer() else v
+        out.append((num(float(t.group(1))), int(lo.group(1).replace(",", "")), int(st.group(1).replace(",", "")),
+                    r[0].split("（")[0]))
+    ok = len(out) >= 3 and all(out[i][0] < out[i + 1][0] and out[i][1] < out[i + 1][1] for i in range(len(out) - 1))
+    return out if ok else None
+
+
+def heya_l_data(per_genre):
+    """部屋の広さからシーリングライトを選ぶページ用：価格のあるシーリングライト
+    [slug, メーカーの番号, 型番, 全光束 lm, 調色（1＝できる）, 本体価格, 年間消費電力量, 取り替えの目安]。
+    単価・年数によらず、明るさ・調色・本体価格・電力量のすべてで同じか上の機種が NINZU_ROWS 機種以上ある機種は入れない"""
+    for g, classes in per_genre:
+        if g.id != "light":
+            continue
+        rows = heya_l_rows(g)
+        if not rows or HEYA_L_T not in [r[0] for r in rows]:
+            return None
+        ms = []
+        for c in classes:
+            for m in c["ranked"]:
+                try:
+                    lm, kwh = int(float(m.get("lumen") or 0)), float(m["annual_kwh"])
+                except (TypeError, ValueError):
+                    continue
+                if lm >= rows[0][1]:
+                    ms.append({"m": m, "lm": lm, "tn": 1 if (m.get("toning") or "").strip() == "○" else 0, "kwh": kwh})
+        if not ms:
+            return None
+        keep = []
+        for x in ms:
+            p = x["m"]["latest"]["price"]
+            better = sum(1 for y in ms if y is not x and y["lm"] >= x["lm"] and y["tn"] >= x["tn"]
+                         and y["m"]["latest"]["price"] <= p and y["kwh"] <= x["kwh"])
+            if better < NINZU_ROWS:
+                keep.append(x)
+        mks = sorted({x["m"]["maker"] for x in keep})
+        num = lambda v: int(v) if isinstance(v, float) and v.is_integer() else v
+        data = [[x["m"]["slug"], mks.index(x["m"]["maker"]), x["m"]["model"], x["lm"], x["tn"], x["m"]["latest"]["price"],
+                 num(x["kwh"]), x["m"].get("tatami") or ""] for x in keep]
+        js = {"id": g.id, "y": g["default_years"], "r": DEFAULT_RATE, "mk": mks, "m": data,
+              "rows": [list(r) for r in rows]}
+        r0 = next(r for r in rows if r[0] == HEYA_L_T)
+        xs = sorted((x for x in ms if x["lm"] >= r0[1]), key=lambda x: x["m"]["total"])
+        gt = g.get("guide_table") or {}
+        return {"g": g, "n": len(ms), "t0": HEYA_L_T, "rows": rows, "need": r0[1], "std": r0[2], "cnt": len(xs),
+                "first": [x for x in xs[:NINZU_ROWS]], "head": gt.get("head") or [], "trows": gt.get("rows") or [],
+                "src": gt.get("source"),
+                "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
+    return None
+
+
 def tv_size_data(per_genre):
     """視聴距離からテレビのサイズを選ぶページ用：価格のあるテレビ（解像度が4K側・ハイビジョン側のどちらかの機種）
     [slug, メーカーの番号, 型番, 画面サイズ V型, 0＝4K・1＝ハイビジョン, 本体価格, 年間消費電力量, 区分の番号]"""
@@ -2010,6 +2075,7 @@ GENRE_EXPLAIN = (
     ("ninzu_w", "washer", "家族の人数から洗濯機の容量を選ぶ｜何人なら何kg？その容量以上の総額の安い順"),
     ("ninzu_e", "ecocute", "家族の人数からエコキュートのタンク容量を選ぶ｜何人なら何L？その容量以上の総額の安い順"),
     ("heya_j", "dehumidifier", "部屋の広さから除湿機を選ぶ｜何畳なら何L/日？その能力以上の総額の安い順"),
+    ("heya_l", "light", "部屋の広さからシーリングライトを選ぶ｜何畳なら何lm？その明るさ以上の総額の安い順"),
     ("ninzu_r", "microwave", "家族の人数から電子レンジの容量を選ぶ｜何人なら何L？その容量の総額の安い順"),
     ("reizo_month", "reizouko", "冷蔵庫の電気代は1か月いくら？｜容量別の1か月・1日・1年"),
     ("reitou", "reizouko", "冷凍室が大きい冷蔵庫の電気代は高い？｜冷凍室の容量別"),
@@ -4018,6 +4084,7 @@ def build(genres_dir=None, out=None, only=None):
                 "ninzu": NINZU if any(g.id == "reizouko" for g in genres) else None,
                 "ninzu_w": NINZU_W if any(g.id == "washer" for g in genres) else None,
                 "heya_j": HEYA_J if any(g.id == "dehumidifier" for g in genres) else None,
+                "heya_l": HEYA_L if any(g.id == "light" for g in genres) else None,
                 "ninzu_e": NINZU_E if any(g.id == "ecocute" for g in genres) else None,
                 "ninzu_r": NINZU_R if any(g.id == "microwave" for g in genres) else None,
                 "tanka": TANKA if genres else None,
@@ -5077,6 +5144,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[HEYA_J] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["heya_j"] = None
+    # 部屋の広さからシーリングライト（light の guide_table の目安が読めて、価格のある照明があるときだけ）
+    hl = heya_l_data(per_genre)
+    if hl:
+        write(HEYA_L, "heya_light.html", root="", hl=hl,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("部屋の広さからシーリングライト", HEYA_L)])])
+        urls.append(HEYA_L)
+        lastmod[HEYA_L] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["heya_l"] = None
     # 電気料金単価の計算（電気のジャンルが2つ以上あるときだけ）
     tk = tanka_data(per_genre)
     if tk:
