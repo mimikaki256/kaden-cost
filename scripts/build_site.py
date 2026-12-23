@@ -152,6 +152,16 @@ HOUSHIKI = "houshiki-denkidai.html"
 HOUSHIKI_FIELDS = (("freezer", "cooling"), ("reizouko", "cooling"), ("dehumidifier", "method"), ("tv", "oled"),
                    ("aircon", "voltage"), ("rice", "heating"), ("microwave", "oven_kwh"))
 HOUSHIKI_MIN = 3
+# 機能で変わる電気代のページ：（ジャンル id, models.csv の列, 名前, 登録データの値→表示名）。「あり・なし」が両方書かれている列だけ
+KINOU = "kinou-denkidai.html"
+KINOU_FIELDS = (("reizouko", "ice", "自動製氷", {"あり": "自動製氷つき", "なし": "自動製氷なし"}),
+                ("reizouko", "french", "観音開き", {"あり": "観音開き", "なし": "観音開きでない"}),
+                ("tv", "resolution", "解像度", {"2K未満": "2K未満", "2K": "2K", "4K": "4K", "8K": "8K"}),
+                ("tv", "speed", "倍速", {"倍速": "倍速", "ノーマル": "ノーマル"}),
+                ("microwave", "inverter", "インバーター", {"あり": "インバーターつき", "なし": "インバーターなし"}),
+                ("toilet", "dryer", "温風乾燥", {"あり": "温風乾燥つき", "なし": "温風乾燥なし"}),
+                ("toilet", "lid", "ふたの自動開閉", {"あり": "ふた自動開閉", "なし": "ふた自動開閉なし"}),
+                ("toilet", "deodor", "脱臭", {"あり": "脱臭つき", "なし": "脱臭なし"}))
 LED_INC = {"e26-40": (36, "JIS規格 一般照明用電球 40形"), "e26-60": (54, "JIS規格 一般照明用電球 60形"),
            "e26-100": (90, "JIS規格 一般照明用電球 100形"), "e17-60": (54, "ミニクリプトン電球 60形")}
 LED_SRC = "https://panasonic.jp/content/dam/panasonic/jp/ja/catalog/pdf/ledlamp.pdf"
@@ -1556,10 +1566,45 @@ def benza_data(per_genre):
     return None
 
 
+def method_groups(g, classes, label_of, labels):
+    """方式・機能で変わる電気代のページ用：区分ごとに、label_of(m) の値（labels の順）ごとの載っている機種（価格のない機種も）の
+    年間の費用の中央値・最も少ない機種、価格のある機種の本体最安値の中央値、その中の総額1位（区分の中の順位も）。
+    HOUSHIKI_MIN 機種以上の値が2つ以上そろう区分だけ。同じ区分で最も安い値との電気代の差"""
+    rate = energy_of(g)["price"]
+    uses = (g.get("usage") or {}).get("default_uses")
+    groups = []
+    for c in classes:
+        rows = []
+        for label in labels:
+            ms = [m for m in c["ranked"] + c["unpriced"] if label_of(m) == label and m.get("annual_kwh")]
+            if len(ms) < HOUSHIKI_MIN:
+                continue
+            kwh = statistics.median(float(m["annual_kwh"]) for m in ms)
+            lo = min(ms, key=lambda m: float(m["annual_kwh"]))
+            pr = [m for m in c["ranked"] if label_of(m) == label]
+            ps = [m["latest"]["price"] for m in pr]
+            rows.append({"label": label, "n": len(ms), "kwh": kwh, "y": kwh * rate,
+                         "lo": lo, "ly": float(lo["annual_kwh"]) * rate,
+                         "u": kwh * rate / uses if uses else None,
+                         "price": statistics.median(ps) if len(ps) >= HOUSHIKI_MIN else None, "np": len(ps),
+                         "best": pr[0] if pr else None,
+                         "rank": c["ranked"].index(pr[0]) + 1 if pr else None})
+        if len(rows) < 2:
+            continue
+        low = min(rows, key=lambda r: r["y"])
+        for r in rows:
+            r["diff"] = r["y"] - low["y"]
+        groups.append({"c": c, "rows": rows, "low": low, "high": max(rows, key=lambda r: r["y"])})
+    if not groups:
+        return None
+    # 最初の1行には、2方式の機種が最も多い区分を使う
+    top = max(groups, key=lambda x: sum(r["n"] for r in x["rows"]))
+    return {"g": g, "groups": groups, "rate": rate, "uses": uses, "years": g["default_years"],
+            "top": top, "min": HOUSHIKI_MIN, "n": sum(r["n"] for x in groups for r in x["rows"])}
+
+
 def houshiki_data(per_genre):
-    """方式で変わる電気代のページ用：HOUSHIKI_FIELDS のジャンルの区分ごとに、方式（冷却方式・除湿方式など）ごとの
-    載っている機種（価格のない機種も）の年間の費用の中央値・最も少ない機種、価格のある機種の本体最安値の中央値、
-    方式の中の総額1位（区分の中の順位も）。同じ区分で最も安い方式との電気代の差"""
+    """方式で変わる電気代のページ用：HOUSHIKI_FIELDS のジャンルの、genre.json の filters の方式（冷却方式・除湿方式など）ごと"""
     fields = dict(HOUSHIKI_FIELDS)
     out = []
     for g, classes in per_genre:
@@ -1572,38 +1617,26 @@ def houshiki_data(per_genre):
         flt = g["filters"][fi]
         # 選択肢は表示名でまとめる（電子レンジの「オーブンつき」のような other も1つの方式として）
         labels = [x for x in dict.fromkeys([*flt["options"].values(), flt.get("other")]) if x]
-        rate = energy_of(g)["price"]
-        uses = (g.get("usage") or {}).get("default_uses")
-        groups = []
-        for c in classes:
-            rows = []
-            for label in labels:
-                ms = [m for m in c["ranked"] + c["unpriced"] if m["flt"][fi] == label and m.get("annual_kwh")]
-                if len(ms) < HOUSHIKI_MIN:
-                    continue
-                kwh = statistics.median(float(m["annual_kwh"]) for m in ms)
-                lo = min(ms, key=lambda m: float(m["annual_kwh"]))
-                pr = [m for m in c["ranked"] if m["flt"][fi] == label]
-                ps = [m["latest"]["price"] for m in pr]
-                row = {"label": label, "n": len(ms), "kwh": kwh, "y": kwh * rate,
-                       "lo": lo, "ly": float(lo["annual_kwh"]) * rate,
-                       "u": kwh * rate / uses if uses else None,
-                       "price": statistics.median(ps) if len(ps) >= HOUSHIKI_MIN else None, "np": len(ps),
-                       "best": pr[0] if pr else None,
-                       "rank": c["ranked"].index(pr[0]) + 1 if pr else None}
-                rows.append(row)
-            if len(rows) < 2:
-                continue
-            low = min(rows, key=lambda r: r["y"])
-            for r in rows:
-                r["diff"] = r["y"] - low["y"]
-            groups.append({"c": c, "rows": rows, "low": low, "high": max(rows, key=lambda r: r["y"])})
-        if groups:
-            # 最初の1行には、2方式の機種が最も多い区分を使う
-            top = max(groups, key=lambda x: sum(r["n"] for r in x["rows"]))
-            out.append({"g": g, "groups": groups, "rate": rate, "uses": uses, "years": g["default_years"],
-                        "name": flt["all"].replace("全", ""), "top": top, "min": HOUSHIKI_MIN,
-                        "n": sum(r["n"] for x in groups for r in x["rows"])})
+        x = method_groups(g, classes, lambda m: m["flt"][fi], labels)
+        if x:
+            x["name"] = flt["all"].replace("全", "")
+            out.append(x)
+    return out
+
+
+def kinou_data(per_genre):
+    """機能で変わる電気代のページ用：KINOU_FIELDS の（ジャンル, models.csv の列, 名前, 値→表示名）ごとに method_groups。
+    登録データに「あり・なし」が両方書かれている列だけを使う（空欄は数えない）"""
+    by = dict((g.id, (g, classes)) for g, classes in per_genre)
+    out = []
+    for gid, col, name, vals in KINOU_FIELDS:
+        if gid not in by:
+            continue
+        g, classes = by[gid]
+        x = method_groups(g, classes, lambda m, col=col, vals=vals: vals.get(m.get(col) or ""), list(vals.values()))
+        if x:
+            x.update(name=name, id=f"{gid}-{col}")
+            out.append(x)
     return out
 
 
@@ -2386,6 +2419,7 @@ def build(genres_dir=None, out=None, only=None):
                 "kaden_month": KADEN_MONTH if genres else None,
                 "led": LED if any(g.id == "bulb" for g in genres) else None,
                 "houshiki": HOUSHIKI if any(g.id in dict(HOUSHIKI_FIELDS) for g in genres) else None,
+                "kinou": KINOU if any(g.id in {f[0] for f in KINOU_FIELDS} for g in genres) else None,
                 "ikkai": IKKAI if any(g.get("usage") for g in genres) else None,
                 "doramu": DORAMU if any(g.id == "washer" for g in genres) else None,
                 "ugoki": UGOKI if genres else None,
@@ -3149,6 +3183,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[HOUSHIKI] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["houshiki"] = None
+    # 機能で変わる電気代（自動製氷・解像度・温風乾燥など）
+    kn = kinou_data(per_genre)
+    if kn:
+        write(KINOU, "kinou.html", root="", hs=kn, names="・".join(dict.fromkeys(x["g"]["name"] for x in kn)),
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("機能で変わる電気代", KINOU)])])
+        urls.append(KINOU)
+        lastmod[KINOU] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["kinou"] = None
     # ほかの家電の1か月の電気代
     km = kaden_month_data(per_genre)
     if km:
