@@ -10,6 +10,8 @@
 - [x] 済（2026-12-23 05:00 auto-content）メニューの解説・計算のページ8つを「解説・計算ツール」の1項目にまとめ、一覧のページ `kaisetsu.html`（計算する4・データで見る4）を作る（ユーザーの指示「メニューの項目が増えすぎた」）
 - [x] 済（2026-12-23 05:50 auto-content）二人暮らし・4人家族の家電4点（一人暮らしのページと同じ作りで、選び方の表の2人・4人の行に合う区分。`SET_PAGES`）
 - [ ] ほかに必要なページを考えて末尾に足す（公的なデータとこのサイトの価格だけで作れるもの）
+  - 済（2026-12-24 06:30 auto-content）人数から電子レンジの庫内容量（`ninzu-denshirenji.html`、templates/ninzu_renji.html、static/ninzu_renji.js、build_site.py の `ninzu_r_data`・`NINZU_R*`）。1〜5人以上とオーブンの有無を選ぶと、電子レンジの guide_table（アイリスオーヤマ公式の人数と庫内容量のめやす）の行の容量の範囲（20L未満・20〜25L・25〜30L・30L以上）に入る機種を総額の安い順に5機種。解説・計算ツールの一覧と電子レンジの「解説・データ」に追加
+  - 案：電子レンジの選び方（家族の人数と庫内容量のめやすの表の下）・区分ページから `ninzu-denshirenji.html` へのリンク（「電子レンジ 何リットル 2人暮らし」で来る人向け）は使いやすさ・流入の担当で
   - 済（2026-12-24 06:07 auto-content）人数からエコキュートのタンク容量（`ninzu-ecocute.html`、templates/ninzu_eco.html、static/ninzu_eco.js、build_site.py の `ninzu_e_data`・`NINZU_E*`）。1〜7人と地域（一般地用・寒冷地用）・形（薄型）を選ぶと、エコキュートの guide_table（三菱電機公式の人数とタンク容量のめやす）の行（範囲の上限がその人数の行＝1日の湯量の行）の最小の容量以上（登録177Lの180L機種を含めるため97%以上）を総額の安い順に5機種。エコキュートの「解説・データ」と解説・計算ツールの一覧（計算する）に追加
   - 案：エコキュートの選び方（家族の人数とタンク容量のめやすの表の下）・区分ページから `ninzu-ecocute.html` へのリンク（「エコキュート 何リットル 4人家族」で来る人向け）は使いやすさ・流入の担当で
   - 済（2026-12-24 06:10 auto-content）部屋の広さから除湿機（`heya-joshitsuki.html`、templates/heya_joshitsu.html、static/heya_joshitsu.js、build_site.py の `heya_j_data`・`HEYA_J_*`）。畳数（6〜22畳）・木造/鉄筋・除湿方式を選ぶと、除湿機の guide_table（パナソニック公式の部屋の広さと除湿能力のめやす）の行の下限以上の定格除湿能力（60Hz）の機種を総額の安い順に5機種。除湿機の「解説・データ」と解説・計算ツールの一覧（計算する）に追加
@@ -118,6 +120,7 @@
 
 ## 記録
 
+- 2026-12-24 06:30 auto-content：人数から電子レンジの庫内容量のページ（`ninzu-denshirenji.html`）を追加（初期値2人＝20〜25L、価格のある227機種のうち57機種から）。test_match・make_sample・build_site OK、`check_site.py --genre microwave` で新しい問題0（既存の title 60字超5だけ）。幅375px（iframe）・1000pxで新ページと解説・計算ツールの一覧を見て崩れなし、5人以上・オーブンレンジに切り替えて表が作り直されることを確認
 - 2026-12-24 06:07 auto-content：人数からエコキュートのタンク容量のページ（`ninzu-ecocute.html`）を追加（初期値4人＝370L以上、一般地用の269機種から）。test_match・make_sample・build_site OK、check_site --genre ecocute で問題0件。幅375px（iframe）・1000px で新しいページと人数から洗濯機のページに崩れなし、人数・地域を変えたときの JS の再計算も Edge で確認
 - 2026-12-24 06:10 auto-content：部屋の広さから除湿機のページ（`heya-joshitsuki.html`）を追加。test_match・make_sample・build_site を通し、`check_site.py --genre dehumidifier` で問題0。幅375px（iframe）と1000pxで新ページ（初期・鉄筋20畳デシカントで0件の表示）と除湿機のトップを見て崩れなし（めやすの表の caption がスマホの縦並びで縦書きになったので見出しの行に変更）
 

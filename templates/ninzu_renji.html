@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% set g = nr.g %}{% set r0 = nr.r0 %}
+{% macro who(k) %}{{ k }}人{% if k == nr.hi %}以上{% endif %}{% endmacro %}
+{% block title %}電子レンジは何L？ 家族の人数から選ぶ｜人数別の総額の安い電子レンジ｜{{ site.site_name }}{% endblock %}
+{% block description %}家族の人数を選ぶと、庫内容量の目安（{% for x in nr.grows %}{{ x[0] }}{{ x[1] }}{% if not loop.last %}・{% endif %}{% endfor %}）に入る電子レンジを、本体最安値＋{{ g.default_years }}年の電気代の総額の安い順に並べます（価格のある{{ nr.n }}機種、{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 人数から電子レンジの容量</p>
+<section class="lead">
+  <h1>家族の人数から電子レンジの庫内容量を選ぶ</h1>
+  <p>{{ nr.n0 }}人なら<strong>{{ r0[5] }}</strong>が目安。{{ nr.lead }}</p>
+</section>
+
+<section class="szk" id="ninzu-r">
+  <div class="sz-sel" hidden>
+    <label>家族の人数<select class="nr-n">{% for k, r, c in nr.table %}<option value="{{ k }}"{% if k == nr.n0 %} selected{% endif %}>{{ who(k) }}（{{ r[5] }}）</option>{% endfor %}</select></label>
+    <label>種類<select class="nr-o"><option value="">すべて</option><option value="1">オーブンレンジ</option><option value="0">単機能レンジ</option></select></label>
+  </div>
+  <p class="sz-cap"><b class="nr-ans">{{ nr.n0 }}人なら{{ r0[5] }}</b>：<span class="nr-sub">この容量の価格のある{{ nr.cnt }}機種から、総額の安い順に</span></p>
+  <div class="scroll">
+  <table class="rank rv flip sz-t">
+    <thead><tr><th>機種</th><th class="r">本体最安値</th><th class="r">年間の電気代</th><th class="r">{{ g.default_years }}年総額</th></tr></thead>
+    <tbody class="nr-out">
+    {% for r in nr.first %}{% set m = r.m %}
+    <tr>
+      <td class="name"><a href="{{ g.id }}/models/{{ m.slug }}.html"><span class="mk"><span class="sz-no">{{ loop.index }}</span> {{ m.maker }}</span> {{ m.model }}</a> <span class="note">{{ r.v }}L・{{ "オーブン" if r.o else "単機能" }}</span></td>
+      <td class="r" data-l="本体最安値">{{ m.latest.price|yen }}円</td>
+      <td class="r" data-l="年間の電気代">{{ m.annual_cost|yen }}円<br><span class="note">月 {{ (m.annual_cost / 12)|yen }}円</span></td>
+      <td class="r" data-l="{{ g.default_years }}年総額"><b>{{ m.total|yen }}円</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note" id="nr-saved" hidden>保存した単価・年数で計算しています（<a href="{{ g.id }}/index.html">電子レンジのページ</a>の計算式の欄で変えられます）。</p>
+  <p class="note">出典：{{ nr.src }}。総額＝本体最安値＋年間消費電力量×電気料金単価×{{ g.default_years }}年（<a href="{{ g.id }}/erabikata.html">電子レンジの選び方</a>・<a href="about.html">計算方法</a>）。</p>
+  <noscript><p class="note">人数を変えて計算するには JavaScript を有効にしてください。容量別の一覧は<a href="{{ g.id }}/index.html">電子レンジのページ</a>にあります。</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.NINZU_R = {{ nr.js|safe }};</script>
+<script src="{{ root }}static/ninzu_renji.js?v={{ asset_v }}"></script>
+{% endblock %}

@@ -290,6 +290,10 @@ HEYA_J = "heya-joshitsuki.html"
 HEYA_J_T = 8  # 初めに入れておく畳数
 HEYA_J_KIND = 0  # 初めの建物（0＝木造・1＝鉄筋）
 HEYA_J_JOU = (6, 8, 10, 12, 14, 16, 18, 20, 22)  # 選べる畳数（木造の表の上限23畳未満まで）
+# 人数から電子レンジの庫内容量を選ぶページ（static/ninzu_renji.js）：人数を選ぶと、genre.json の microwave の guide_table
+# （アイリスオーヤマ公式の家族の人数と庫内容量のめやす）の行の容量の範囲に入る機種を総額の安い順に並べる
+NINZU_R = "ninzu-denshirenji.html"
+NINZU_R_N = 2  # 初めに入れておく人数
 # 今の家電の電気代を型番で調べるページ（static/kata.js）：data/kata.json（scripts/make_kata.py が一括CSVの全掲載分から作る）の型番を
 # 欄に触れたときに読み込み、見つかった機種の年間消費電力量と大きさを買い替えの計算欄（static/swap.js）に入れる
 KATA = "kata-denkidai.html"
@@ -1198,6 +1202,77 @@ def ninzu_e_data(per_genre):
     return None
 
 
+def ninzu_r_rows(g):
+    """microwave の guide_table の行を [(人数の下限, 上限（「以上」は None）, 容量の下限 L, 上限 L（「以上」は None）, 1＝上限を含まない（「未満」）, 容量の文字)]。
+    読めなければ None。容量の範囲は static/ninzu_renji.js の inR と同じ"""
+    out = []
+    for r in (g.get("guide_table") or {}).get("rows") or []:
+        if len(r) < 2:
+            return None
+        ps, vs = [int(x) for x in re.findall(r"\d+", r[0])], [float(x) for x in re.findall(r"[\d.]+", r[1])]
+        if not ps or not vs:
+            return None
+        p_hi = None if "以上" in r[0] else ps[-1]
+        if "未満" in r[1]:
+            out.append((ps[0], p_hi, 0, vs[0], 1, r[1]))
+        elif "以上" in r[1]:
+            out.append((ps[0], p_hi, vs[0], None, 0, r[1]))
+        elif len(vs) >= 2:
+            out.append((ps[0], p_hi, vs[0], vs[1], 0, r[1]))
+        else:
+            return None
+    ok = len(out) >= 2 and out[0][0] == 1 and all(out[i][1] is not None and out[i][1] + 1 == out[i + 1][0] for i in range(len(out) - 1))
+    return out if ok else None
+
+
+def ninzu_r_in(r, v):
+    """容量 v L が行 r の範囲に入るか（static/ninzu_renji.js の inR と同じ）"""
+    if v < r[2]:
+        return False
+    if r[3] is None:
+        return True
+    return v < r[3] if r[4] else v <= r[3]
+
+
+def ninzu_r_data(per_genre):
+    """人数から電子レンジの庫内容量を選ぶページ用：価格のある電子レンジ
+    [slug, メーカーの番号, 型番, 総庫内容量 L, 1＝オーブンつき, 本体価格, 年間消費電力量 kWh]"""
+    for g, classes in per_genre:
+        if g.id != "microwave":
+            continue
+        rows = ninzu_r_rows(g)
+        if not rows:
+            return None
+        ms = []
+        for c in classes:
+            for m in c["ranked"]:
+                try:
+                    v, ov = float(m.get("capacity_l") or 0), float(m.get("oven_kwh") or 0)
+                except ValueError:
+                    continue
+                if v > 0:
+                    ms.append({"m": m, "v": v, "o": 1 if ov > 0 else 0})
+        if not ms:
+            return None
+        mks = sorted({x["m"]["maker"] for x in ms})
+        num = lambda v: int(v) if isinstance(v, float) and v.is_integer() else v
+        data = [[x["m"]["slug"], mks.index(x["m"]["maker"]), x["m"]["model"], num(x["v"]), x["o"],
+                 x["m"]["latest"]["price"], num(float(x["m"]["annual_kwh"]))] for x in ms]
+        hi = rows[-1][0]  # 選べる人数の上限（最後の行の下限＝「○人以上」）
+        pick = lambda n: next(r for r in rows if r[0] <= n and (r[1] is None or n <= r[1]))
+        table = [(k, pick(k), sum(1 for x in ms if ninzu_r_in(pick(k), x["v"]))) for k in range(1, hi + 1)]
+        js = {"id": g.id, "y": g["default_years"], "r": DEFAULT_RATE, "mk": mks, "m": data, "hi": hi,
+              "rows": [list(r) for r in rows]}
+        r0 = pick(NINZU_R_N)
+        xs = sorted((x for x in ms if ninzu_r_in(r0, x["v"])), key=lambda x: x["m"]["total"])
+        gt = g.get("guide_table") or {}
+        return {"g": g, "n": len(ms), "n0": NINZU_R_N, "r0": r0, "cnt": len(xs), "table": table, "hi": hi,
+                "first": [{"m": x["m"], "v": num(x["v"]), "o": x["o"]} for x in xs[:NINZU_ROWS]],
+                "src": gt.get("source"), "lead": gt.get("lead"), "grows": gt.get("rows") or [],
+                "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
+    return None
+
+
 def heya_j_rows(g):
     """dehumidifier の guide_table の行から [(除湿能力の下限 L/日, (木造の下限, 上限), (鉄筋の下限, 上限), 表の能力の文字)]。読めなければ None"""
     out = []
@@ -1935,6 +2010,7 @@ GENRE_EXPLAIN = (
     ("ninzu_w", "washer", "家族の人数から洗濯機の容量を選ぶ｜何人なら何kg？その容量以上の総額の安い順"),
     ("ninzu_e", "ecocute", "家族の人数からエコキュートのタンク容量を選ぶ｜何人なら何L？その容量以上の総額の安い順"),
     ("heya_j", "dehumidifier", "部屋の広さから除湿機を選ぶ｜何畳なら何L/日？その能力以上の総額の安い順"),
+    ("ninzu_r", "microwave", "家族の人数から電子レンジの容量を選ぶ｜何人なら何L？その容量の総額の安い順"),
     ("reizo_month", "reizouko", "冷蔵庫の電気代は1か月いくら？｜容量別の1か月・1日・1年"),
     ("reitou", "reizouko", "冷凍室が大きい冷蔵庫の電気代は高い？｜冷凍室の容量別"),
     ("kaitashi", "reizouko", "冷凍庫を足す？大きい冷蔵庫にする？｜2台と1台の総額"),
@@ -3943,6 +4019,7 @@ def build(genres_dir=None, out=None, only=None):
                 "ninzu_w": NINZU_W if any(g.id == "washer" for g in genres) else None,
                 "heya_j": HEYA_J if any(g.id == "dehumidifier" for g in genres) else None,
                 "ninzu_e": NINZU_E if any(g.id == "ecocute" for g in genres) else None,
+                "ninzu_r": NINZU_R if any(g.id == "microwave" for g in genres) else None,
                 "tanka": TANKA if genres else None,
                 "kata": KATA if (ROOT / "data" / "kata.json").exists() else None,
                 "ugoki": UGOKI if genres else None,
@@ -4982,6 +5059,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[NINZU_E] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["ninzu_e"] = None
+    # 人数から電子レンジの庫内容量（microwave の guide_table の目安が読めて、価格のある電子レンジがあるときだけ）
+    nr = ninzu_r_data(per_genre)
+    if nr:
+        write(NINZU_R, "ninzu_renji.html", root="", nr=nr,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("人数から電子レンジの容量", NINZU_R)])])
+        urls.append(NINZU_R)
+        lastmod[NINZU_R] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["ninzu_r"] = None
     # 部屋の広さから除湿機（dehumidifier の guide_table の目安が読めて、価格のある除湿機があるときだけ）
     hj = heya_j_data(per_genre)
     if hj:
