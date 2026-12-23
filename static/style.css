@@ -994,6 +994,10 @@ table.rank td small.pdn.lo { color: var(--brand); }
 .vsbox .chart text.yl { stroke: #fff; stroke-dasharray: none; fill: var(--run); }
 .vsbox .chart .dot.x { stroke: var(--run); fill: var(--run); }
 .vsbox .chart .lbl.xl { fill: var(--ink); font-weight: 700; }
+.vsbox .chart .dot.v.m { stroke: var(--brand); fill: var(--brand); }
+.vsbox .chart .dot.v.b { stroke: var(--muted); fill: #fff; stroke-width: 2; }
+.vsbox .chart .lbl.v.m { fill: var(--brand); font-weight: 700; }
+.vsbox .chart .lbl.v.b { fill: var(--muted); }
 .vsbox .vsleg { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 4px; font-size: 13px; color: var(--muted); }
 .vsbox .vsleg i { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--brand); margin-right: 6px; vertical-align: 4px; }
 .vsbox .vsleg i.b { border-top: 2px dashed var(--muted); }

@@ -634,7 +634,7 @@
       const at = (t, y) => t[0] + cost(t) * y;
       const W = 400, H = 190, L = 6, R = 14, T = 10, B = 24;
       // 縦軸は0からでなく、本体価格の少し下から（線の差と交わる点を見やすく）
-      const top = Math.max(at(me, X), at(base, X)) * 1.04 || 1, lo0 = Math.min(me[0], base[0]) * 0.8;
+      const top = Math.max(at(me, X), at(base, X)) * 1.1 || 1, lo0 = Math.min(me[0], base[0]) * 0.8; // 上は線の端の金額の文字の分を空ける
       const st = (() => { const r = (top - lo0) / 3 || 1, p = Math.pow(10, Math.floor(Math.log10(r))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= r); })();
       const lo = Math.max(0, lo0);
       const x = y => L + (W - L - R) * y / X, yy = p => T + (H - T - B) * (1 - (p - lo) / (top - lo));
@@ -644,14 +644,37 @@
       for (let p = Math.ceil(lo / st) * st || st; p < top; p += st) { s += '<line x1="' + L + '" y1="' + yy(p).toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy(p).toFixed(1) + '" class="grid"/>'; gl += tx(L, yy(p) - 4, fmt(p) + '円'); }
       if (v.years < X) s += '<line x1="' + x(v.years).toFixed(1) + '" y1="' + T + '" x2="' + x(v.years).toFixed(1) + '" y2="' + (H - B) + '" class="yl"/>';
       s += ln(base, 'b') + ln(me, 'm') + gl;
+      // 使う年数（入力欄の値）の点と、そこまでの総額の金額：高いほうの線は点の上、安いほうは点の下に書く
+      const yv = Math.min(v.years, X), vx = x(yv), vs = [[me, 'm'], [base, 'b']].map(([t, c]) => ({ c, p: at(t, yv), y: yy(at(t, yv)), k: (yy(t[0]) - yy(at(t, X))) / (x(X) - x(0)) }));
+      vs.sort((a, b) => a.p - b.p || (a.c === 'm' ? -1 : 1)); // vs[0]＝安いほう（同じならこの機種を下）
+      const occ = [], va = vx > W - R - 44 ? 'end' : vx < L + 44 ? 'start' : 'middle'; // 文字の幅は約8文字×0.6em
+      vs.forEach((o, i) => {
+        o.t = fmt(o.p) + '円'; o.w = o.t.length * 9 + 4;
+        o.ty = i ? o.y - 9 : o.y + 16 + o.k * (va === 'middle' ? o.w / 2 : va === 'end' ? o.w : 0); // 下に書くときは、左へ下がる自分の線にかからない高さに
+        const x0 = va === 'end' ? vx + 4 - o.w : va === 'start' ? vx - 4 : vx - o.w / 2;
+        o.b = [x0, o.ty - 14, x0 + o.w, o.ty + 3];
+        o.ok = o.ty - 14 >= 0 && o.ty <= H - B - 2; // 下の年数の文字と重なるなら書かない
+      });
+      const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
       if (pb && pb <= X) {
         const px = x(pb), py = yy(at(me, pb));
-        // 文字は線のない側に置く：線は右上がりなので、点の右下か左上。左端の縦軸の金額・下端の年数と重ならない方を選ぶ（文字の幅は約100）
-        const lb = '約' + pb.toFixed(1) + '年で逆転', rd = px + 10 + 100 <= W - R && py + 20 <= H - B + 6;
-        s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" class="dot x"/>'
-          + (rd ? tx(px + 10, py + 20, lb, 'xl', 'start') : tx(Math.max(L + 106, px - 10), Math.max(T + 12, py - 12), lb, 'xl', 'end'));
+        // 文字は線のない側に置く：線は右上がりなので、点の右下か左上。左端の縦軸の金額・下端の年数・使う年数の金額と重ならない方を選ぶ（文字の幅は約100）
+        const lb = '約' + pb.toFixed(1) + '年で逆転';
+        const lux = Math.max(L + 106, px - 10), top2 = Math.min(...vs.filter(o => o.ok).map(o => o.b[1])) - 4;
+        const cand = [ // [文字の x, y, 揃え, 枠]：点の右下、左上、使う年数の金額より上の左上
+          px + 10 + 100 <= W - R && py + 20 <= H - B + 6 ? [px + 10, py + 20, 'start'] : null,
+          [lux, Math.max(T + 12, py - 12), 'end'],
+          top2 - 3 >= 14 && top2 - 3 < py - 12 ? [lux, top2 - 3, 'end'] : null,
+        ].filter(Boolean).map(c => c.concat([c[2] === 'start' ? [c[0], c[1] - 14, c[0] + 100, c[1] + 3] : [c[0] - 100, c[1] - 14, c[0], c[1] + 3]]));
+        const pick = cand.find(c => !vs.some(o => o.ok && hit(c[3], o.b))) || cand[0];
+        s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" class="dot x"/>' + tx(pick[0], pick[1], lb, 'xl', pick[2]);
+        occ.push(pick[3]);
       }
-      s += tx(L, H - 5, '0年') + (v.years < X ? tx(x(v.years), H - 5, v.years + '年', 'yl', 'middle') : '') + tx(W - R, H - 5, X + '年', '', 'end');
+      vs.forEach(o => {
+        s += '<circle cx="' + vx.toFixed(1) + '" cy="' + o.y.toFixed(1) + '" r="3.5" class="dot v ' + o.c + '"/>';
+        if (o.ok && !occ.some(b => hit(b, o.b))) s += tx(va === 'end' ? vx + 4 : va === 'start' ? vx - 4 : vx, o.ty, o.t, 'v ' + o.c, va);
+      });
+      s += tx(L, H - 5, '0年') + (v.years < X ? tx(x(v.years), H - 5, v.years + '年', 'yl', 'middle') : '') + (v.years < X && x(X) - x(v.years) < 40 ? '' : tx(W - R, H - 5, X + '年', '', 'end')); // 使う年数の文字と重なるときは右端の年数を省く
       const cw = box.dataset.cw || M.cw || '電気代';
       box.innerHTML = '<p class="vsleg"><span><i class="m"></i>この機種</span><span><i class="b"></i>本体最安の' + box.dataset.bm + '</span></p>'
         + '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="使った年数ごとの総額（本体＋' + cw + '）。' + (pb && pb <= X ? '約' + pb.toFixed(1) + '年でこの機種のほうが安くなります' : X + '年までこの機種のほうが高いままです') + '">' + s + '</svg>'
