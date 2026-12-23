@@ -19,7 +19,8 @@
 {% endmacro %}
 
 {# 値下がりの印（price_drop：同じ出品の直前7日の最高値から下がったときだけ）。ランキング・人気の表の本体の価格の下 #}
-{% macro pdn(m) %}{% if m.drop %}<small class="pdn" title="同じ出品の直前{{ drop_days }}日の最高値 {{ m.drop.prev|yen }}円から">▼{{ m.drop.drop|yen }}円 値下がり</small>{% endif %}{% endmacro %}
+{# 値下がりがなく、最新の価格が直近30日の最安（30日の中で価格が動いた機種だけ。機種ページの「30日で最安」と同じ条件）なら「30日で最安」 #}
+{% macro pdn(m) %}{% if m.drop %}<small class="pdn" title="同じ出品の直前{{ drop_days }}日の最高値 {{ m.drop.prev|yen }}円から">▼{{ m.drop.drop|yen }}円 値下がり</small>{% elif m.latest and m.low30 and m.high30 > m.low30 and m.latest.price == m.low30 %}<small class="pdn lo" title="直近30日の本体最安値 {{ m.low30|yen }}〜{{ m.high30|yen }}円のうち最も安い">30日で最安</small>{% endif %}{% endmacro %}
 
 {# 表の大きさの列。区分に short（LED電球の「60W形」など）があれば先に出し、数値は小さく添える #}
 {% macro size_cell(x, g) %}{% if x.cls and x.cls.short %}{{ x.cls.short }}<small class="sz">{{ x[g.class_field]|num }}{{ g.class_unit }}</small>{% else %}{{ x[g.class_field]|num }}{{ g.class_unit }}{% endif %}{% endmacro %}

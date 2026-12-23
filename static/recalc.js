@@ -534,7 +534,10 @@
       s += ln(base, 'b') + ln(me, 'm');
       if (pb && pb <= X) {
         const px = x(pb), py = yy(at(me, pb));
-        s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" class="dot x"/>' + tx(Math.max(L + 52, Math.min(px, W - R - 52)), py + 22, '約' + pb.toFixed(1) + '年で逆転', 'xl', 'middle');
+        // 文字は線のない側に置く：線は右上がりなので、点の右下か左上。左端の縦軸の金額・下端の年数と重ならない方を選ぶ（文字の幅は約100）
+        const lb = '約' + pb.toFixed(1) + '年で逆転', rd = px + 10 + 100 <= W - R && py + 20 <= H - B + 6;
+        s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" class="dot x"/>'
+          + (rd ? tx(px + 10, py + 20, lb, 'xl', 'start') : tx(Math.max(L + 106, px - 10), Math.max(T + 12, py - 12), lb, 'xl', 'end'));
       }
       s += tx(L, H - 5, '0年') + (v.years < X ? tx(x(v.years), H - 5, v.years + '年', 'yl', 'middle') : '') + tx(W - R, H - 5, X + '年', '', 'end');
       const cw = box.dataset.cw || M.cw || '電気代';
