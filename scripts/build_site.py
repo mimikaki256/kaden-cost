@@ -85,6 +85,10 @@ NESAGARI_TOP = 10  # 区分の総額の順位がこれ以内の機種の行に�
 # 人気の機種（区分ページの「人気の機種」と同じ c["popular"]）が、同じ区分の総額で何位かを全ジャンル1ページに
 NINKI = "ninki-sougaku.html"
 NINKI_N = 3  # 区分ごとに載せる人気の上位の数（区分ページの表は POPULAR_N）
+# 大きさの順に並ぶ区分ごとの総額1位と、ひとつ小さい区分の1位との総額の差（大きめを買うといくら増えるか）のページ
+SAIZU = "saizu-sougaku.html"
+# 数値の範囲（min）がない区分のジャンルで、大きさの順に並べる区分の id（照明の「小型」は〜8畳のうち暗いもの＝6畳用の下限未満）
+SAIZU_ORDER = {"washer": ("v7", "v9", "v10"), "light": ("small", "j8", "j10", "j12", "j14", "j16")}
 # 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
 TOOLS = "kaisetsu.html"
@@ -900,6 +904,49 @@ def hoshi_data(per_genre):
             "names": [n for _, n in HOSHI_GROUPS], "missing": missing}
 
 
+def saizu_data(per_genre):
+    """サイズと総額のページ用：大きさの順に並ぶ区分（min のある区分を where ごとに min の順、または SAIZU_ORDER）の
+    総額1位（価格のある機種が GUIDE_MIN 以上の区分だけ）と、すぐ小さい区分の1位との総額・年間の費用の差。
+    「すぐ小さい区分」が表にない（価格のある機種が少ない）ときは差を出さない。2区分以上が並ぶ組が2つ以上あるときだけ"""
+    out, steps = [], []
+    for g, classes in per_genre:
+        if g.id in SAIZU_ORDER:
+            by_id = {c["id"]: c for c in classes}
+            chains = [[by_id[i] for i in SAIZU_ORDER[g.id] if i in by_id]]
+        else:
+            groups = {}
+            for c in classes:
+                if isinstance(c.get("min"), (int, float)) and "value" not in c:
+                    groups.setdefault(json.dumps(c.get("where"), sort_keys=True, ensure_ascii=False), []).append(c)
+            chains = [sorted(v, key=lambda c: c["min"]) for v in groups.values()]
+        tables = []
+        for chain in chains:
+            rows, prev = [], None
+            for c in chain:
+                r = c["ranked"]
+                if len(r) < GUIDE_MIN:
+                    prev = None
+                    continue
+                b = r[0]
+                row = {"c": c, "n": len(r), "best": b, "d_total": None, "d_cost": None}
+                if prev:
+                    row["d_total"] = b["total"] - prev["total"]
+                    row["d_cost"] = b["annual_cost"] - prev["annual_cost"]
+                    steps.append(row["d_total"])
+                rows.append(row)
+                prev = b
+            if len(rows) >= 2:
+                tables.append(rows)
+        if tables:
+            en, usage = energy_of(g), g.get("usage")
+            out.append({"g": g, "tables": tables, "years": g["default_years"],
+                        "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+    if sum(len(x["tables"]) for x in out) < 2 or not steps:
+        return None
+    return {"genres": out, "n_steps": len(steps), "n_down": sum(1 for d in steps if d < 0),
+            "median": statistics.median(steps)}
+
+
 def set_data(per_genre, pairs):
     """一人暮らしの家電4点のページ（static/kaden_set.js）用：ジャンルごとの全区分の、単価・年数・回数を変えても
     総額1位・本体最安になりうる機種（本体価格・電力量・水量のどれかで勝る機種）だけ。初期値で計算した総額1位・本体最安も付ける"""
@@ -1215,6 +1262,7 @@ def build(genres_dir=None, out=None, only=None):
                 "nesagari": NESAGARI if genres else None,
                 "ninki": NINKI if genres else None,
                 "hoshi": HOSHI if genres else None,
+                "saizu": SAIZU if genres else None,
                 **{sp["key"]: sp["file"] if sum(1 for g in genres if g.id in dict(sp["pairs"])) >= 2 else None
                    for sp in SET_PAGES},
                 "tools": TOOLS,
@@ -1619,6 +1667,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[HOSHI] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["hoshi"] = None
+    # サイズと総額（大きさの順に並ぶ区分の組が2つ以上あるときだけ）
+    sz = saizu_data(per_genre)
+    if sz:
+        write(SAIZU, "saizu.html", root="", sz=sz, rate=DEFAULT_RATE,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("サイズと総額", SAIZU)])])
+        urls.append(SAIZU)
+        lastmod[SAIZU] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["saizu"] = None
     # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
     write(TOOLS, "tools.html", root="", tl=True,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])

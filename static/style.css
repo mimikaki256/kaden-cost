@@ -796,6 +796,8 @@ body.has-cmp { padding-bottom: 64px; }
   .yosan table.flip tr.ycls td { background: transparent; padding: 0; }
   .yosan table.flip tr.ytop { padding-left: 8px; padding-right: 8px; border-radius: 8px; }
 }
+/* サイズと総額のページ：本体・年の金額を途中で折り返さない */
+.saizu table.flip td .note span { white-space: nowrap; }
 /* スマホ：機種ページの「総額が近い機種」「いま買える同じ区分の機種」は、型番を1行の幅いっぱいに、総額と差はその下の段に（型番がハイフンで2行に割れないように） */
 @media (max-width: 600px) {
   table.rank.near, table.rank.near tbody { display: block; }

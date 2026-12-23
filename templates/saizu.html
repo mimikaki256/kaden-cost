@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}ひとつ大きいサイズにすると総額はいくら増える？ 大きさ別の総額1位くらべ｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ sz.genres|map(attribute='g')|map(attribute='name')|join('・') }}の大きさごとに、本体＋電気代の総額が最も安い機種と、ひとつ小さいサイズの1位との総額・年間の電気代の差を比較（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › サイズと総額</p>
+<section class="lead">
+  <h1>ひとつ大きいサイズにすると、総額はいくら増える？</h1>
+  <p>大きさごとの総額1位どうしを比べると、ひとつ大きくしたときの総額の差は中央値で<strong>{{ '+' if sz.median >= 0 else '−' }}{{ sz.median|abs|yen }}円</strong>。{{ sz.n_steps }}か所のうち<strong>{{ sz.n_down }}か所</strong>は大きいほうが安く、色を付けました（{{ updated }}時点）。</p>
+  <p class="ecojump">{% for x in sz.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}</a>{% endfor %}</p>
+</section>
+
+{% for x in sz.genres %}
+<section class="yosan saizu" id="{{ x.g.id }}">
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">年＝年間の{{ x.cw }}・総額は使用年数の目安 {{ x.years }}年</span></h2>
+  {% for rows in x.tables %}
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>大きさ</th><th>総額1位の機種</th><th class="r">総額</th><th class="r">ひとつ小さいサイズの1位との差</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr{% if r.d_total is not none and r.d_total < 0 %} class="ytop"{% endif %}>
+      <td class="name"><a href="{{ x.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</b></a> <span class="note">価格のある{{ r.n }}機種</span></td>
+      <td data-l="総額1位の機種"><a href="{{ x.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.best.latest.price|yen }}円</span>・<span>年 {{ r.best.annual_cost|yen }}円</span></span></td>
+      <td class="r" data-l="総額"><b>{{ r.best.total|yen }}円</b></td>
+      <td class="r" data-l="小さいサイズとの差">{% if r.d_total is none %}—{% else %}<b>{{ '+' if r.d_total >= 0 else '−' }}{{ r.d_total|abs|yen }}円</b><br><span class="note">年 {{ '+' if r.d_cost >= 0 else '−' }}{{ r.d_cost|abs|yen }}円</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+<p class="note">「ひとつ小さいサイズ」は、すぐ下の大きさの区分（価格のある機種が2つ以上のとき）。本体価格は Yahoo!ショッピングの最安値（送料は含まない）、電気料金単価{{ rate }}円/kWh、使用年数も初期値（<a href="about.html">計算方法</a>）。{% if scatter %}区分の中の機種は<a href="{{ root }}{{ scatter }}">価格と電気代の図</a>で。{% endif %}</p>
+{% endblock %}
