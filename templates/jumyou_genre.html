@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{# ジャンル別の使用年数の目安とその間の電気代（<ジャンル>/nensu.html）。数字は全ジャンルの nensu-denkidai.html と同じ求め方 #}
+{% block title %}{% set t = g.name ~ 'は何年使う？ 使用年数の目安' ~ x.years ~ '年の' ~ x.cw ~ 'と総額（' ~ g.class_name ~ '別）｜' ~ site.site_name %}{% if t|length > 60 %}{% set t = g.name ~ 'は何年使う？ 目安' ~ x.years ~ '年の' ~ x.cw ~ 'と総額｜' ~ site.site_name %}{% endif %}{{ t }}{% endblock %}
+{% block description %}{% set mn = x.main %}{% set lb = mn.c.label %}{% if lb|length > 20 %}{% set lb = lb.split('（')[0] %}{% endif %}{{ g.name }}の使用年数の目安は{{ x.years }}年（{{ g.years_basis }}）。{{ lb }}は年間の{{ x.cw }}が中央値{{ mn.cost|yen }}円で、{{ x.years }}年では{{ mn.life|yen }}円＝本体価格の中央値の{{ '%.1f'|format(mn.ratio) }}倍。{{ g.class_name }}ごとに本体・{{ x.cw }}・総額1位を比較。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {{ g.name }}は何年使う</p>
+<section class="lead">
+  <h1>{{ icon(g.id) }}{{ g.name }}は何年使う？ 目安の{{ x.years }}年でかかる{{ x.cw }}</h1>
+  <p>{{ g.years_short }}{{ x.main.c.label }}{% if x.main.c.fit %}（{{ x.main.c.fit }}）{% endif %}では、{{ x.years }}年分の{{ x.cw }}が<strong>{{ x.main.life|yen }}円</strong>（本体価格の中央値の{{ '%.1f'|format(x.main.ratio) }}倍）です。</p>
+</section>
+
+<section class="nensu">
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>{{ g.class_name }}</th><th class="r">本体（中央値）</th><th class="r">年間の{{ x.cw }}</th><th class="r">{{ x.years }}年分</th><th class="r">本体の何倍</th><th class="r">本体を超えるまで</th></tr></thead>
+    <tbody>
+    {% for r in x.rows %}
+    <tr id="{{ r.c.id }}">
+      <td class="name"><a href="class/{{ r.c.id }}.html"><b>{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</b></a><span class="note">価格のある{{ r.n|yen }}機種・総額1位 <a href="models/{{ r.best.slug }}.html">{{ r.best.maker }} {{ r.best.model }}</a>（{{ r.best.total|yen }}円）</span></td>
+      <td class="r" data-l="本体（中央値）">{{ r.price|round|int|yen }}円</td>
+      <td class="r" data-l="年間の{{ x.cw }}">{{ r.cost|round|int|yen }}円</td>
+      <td class="r" data-l="{{ x.years }}年分"><b>{{ r.life|round|int|yen }}円</b></td>
+      <td class="r" data-l="本体の何倍">{{ '%.1f'|format(r.ratio) }}倍</td>
+      <td class="r" data-l="本体を超えるまで">{% if r.cross is none %}―{% elif r.cross > 99 %}100年以上{% else %}約{{ '%.0f'|format(r.cross) if r.cross >= 1 else '%.1f'|format(r.cross) }}年{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">本体・年間の{{ x.cw }}は価格のある機種のそれぞれの中央値（{{ en.price_label }}{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}。<a href="{{ root }}about.html">計算方法・出典</a>）。使い方や置き場所で、実際の年数・費用は変わります。</p>
+</section>
+<p class="more-link"><a href="index.html">本体＋{{ x.years }}年の{{ x.cw }}の総額ランキング（{{ g.name }}） ›</a></p>
+{% if nensu %}<p class="more-link"><a href="{{ root }}{{ nensu }}">ほかの家電の使用年数の目安と{{ en.cost }} ›</a></p>{% endif %}
+{% if guide %}<p class="more-link"><a href="erabikata.html">{{ g.name }}の選び方 ›</a></p>{% endif %}
+{% endblock %}

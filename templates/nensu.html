@@ -16,7 +16,7 @@
     <tbody>
     {% for x in ny.rows %}
     <tr>
-      <td class="name"><a href="{{ x.g.id }}/class/{{ x.c.id }}.html"><span class="mk">{{ x.g.name }}</span><b>{{ x.c.label }}{% if x.c.fit %}（{{ x.c.fit }}）{% endif %}</b></a><span class="note">価格のある{{ x.n }}機種・{{ x.cw }}</span></td>
+      <td class="name"><a href="{{ x.g.id }}/class/{{ x.c.id }}.html"><span class="mk">{{ x.g.name }}</span><b>{{ x.c.label }}{% if x.c.fit %}（{{ x.c.fit }}）{% endif %}</b></a><span class="note">価格のある{{ x.n }}機種・{{ x.cw }}{% if jumyou_ids and x.g.id in jumyou_ids %}・<a href="{{ x.g.id }}/{{ jumyou }}">{{ x.g.class_name }}ごと</a>{% endif %}</span></td>
       <td class="r" data-l="使用年数の目安"><b>{{ x.years }}年</b><br><span class="note">{{ x.g.years_basis or "" }}</span></td>
       <td class="r" data-l="本体（中央値）">{{ x.price|yen }}円</td>
       <td class="r" data-l="年間の{{ x.cw }}">{{ x.cost|yen }}円</td>

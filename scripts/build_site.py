@@ -89,6 +89,8 @@ NINKI = "ninki-sougaku.html"
 NINKI_N = 3  # 区分ごとに載せる人気の上位の数（区分ページの表は POPULAR_N）
 GEKKAN = "denkidai.html"  # ジャンル別の1ヶ月の電気代（<ジャンル>/denkidai.html。「冷蔵庫 電気代 1ヶ月」で来る人向け）
 GEKKAN_MIN = 5  # 1ヶ月の電気代のページに載せる区分の最少の機種数（価格のない機種も数える）
+JUMYOU = "nensu.html"  # ジャンル別の使用年数の目安とその間の電気代（<ジャンル>/nensu.html。「冷蔵庫 何年使う」「冷蔵庫 寿命 電気代」で来る人向け）
+JUMYOU_MIN = 5  # 使用年数のページに載せる区分の、価格のある機種の最少の数（中央値が意味を持つように）
 NINKI_G = "ninki.html"  # ジャンル別の人気のページ（<ジャンル>/ninki.html。区分ごとに人気の上位 POPULAR_N 機種）
 # 大きさの順に並ぶ区分ごとの総額1位と、ひとつ小さい区分の1位との総額の差（大きめを買うといくら増えるか）のページ
 SAIZU = "saizu-sougaku.html"
@@ -893,6 +895,29 @@ def gekkan_genre(g, classes, top_id=None):
     return {"g": g, "rows": rows, "main": main, "n": sum(x["n"] for x in rows), "en": en, "pool": ECO_LOW_POOL,
             "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
             "date": max((r["low"]["latest"]["date"] for r in rows if r["low"]), default=None)}
+
+
+def jumyou_genre(g, classes, top_id=None):
+    """ジャンル別の使用年数の目安のページ用（<ジャンル>/nensu.html）：価格のある機種が JUMYOU_MIN 以上の区分ごとに、
+    本体最安値の中央値・年間の費用の中央値（全ジャンルの nensu_data と同じ求め方）、使用年数の初期値の分の費用と本体の何倍か、
+    費用が本体を超えるまでの年数、総額1位の機種。載せる区分がなければ None"""
+    years = g["default_years"]
+    rows = []
+    for c in classes:
+        r = c["ranked"]
+        if len(r) < JUMYOU_MIN:
+            continue
+        price = statistics.median(m["latest"]["price"] for m in r)
+        cost = statistics.median(m["annual_cost"] for m in r)
+        rows.append({"c": c, "n": len(r), "price": price, "cost": cost, "life": cost * years,
+                     "ratio": cost * years / price, "cross": price / cost if cost > 0 else None, "best": r[0]})
+    if not rows:
+        return None
+    en, usage = energy_of(g), g.get("usage")
+    main = next((x for x in rows if x["c"]["id"] == top_id), None) or max(rows, key=lambda x: x["n"])
+    return {"g": g, "rows": rows, "main": main, "years": years, "en": en,
+            "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
+            "date": max(x["best"]["latest"]["date"] for x in rows)}
 
 
 def ninki_data(per_genre, pop_dates):
@@ -1705,6 +1730,7 @@ def build(genres_dir=None, out=None, only=None):
     # 価格のある機種がある区分（"ジャンル/区分"）。ない区分のページは noindex なので、ほかのページからリンクしない
     priced_cls = base_ctx["priced_cls"] = set()
     gekkan_ids = set()  # 1ヶ月の電気代のページ（<ジャンル>/denkidai.html）があるジャンル
+    jumyou_ids = set()  # 使用年数の目安のページ（<ジャンル>/nensu.html）があるジャンル
     summary = []  # トップページ用：ジャンルごとの概要
     home_drops = []  # トップページ用：全ジャンルの値下がりした機種
     per_genre = []  # 解説ページ用
@@ -1846,6 +1872,17 @@ def build(genres_dir=None, out=None, only=None):
             urls.append(kpath_)
             if gk_g["date"]:
                 lastmod[kpath_] = gk_g["date"]
+        # ジャンル別の使用年数の目安とその間の電気代（<ジャンル>/nensu.html。「冷蔵庫 何年使う」で来る人向け）
+        jm_g = jumyou_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if priced else None
+        jm_url = None
+        if jm_g:
+            jm_url = JUMYOU
+            jumyou_ids.add(gid)
+            jpath = f"{gid}/{JUMYOU}"
+            write(jpath, "jumyou_genre.html", **gctx, x=jm_g, root="../", groot="",
+                  ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}は何年使う", jpath)])])
+            urls.append(jpath)
+            lastmod[jpath] = jm_g["date"]
         # 年数・単価を変えたときだけ要る隠しの行は別のファイルにする（ジャンルのトップを軽くするため。recalc.js が読み込む）
         has_more = any(c["ranked"] and c["more"] for c in classes)
         if has_more:
@@ -1854,7 +1891,7 @@ def build(genres_dir=None, out=None, only=None):
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
-              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url,
+              related=related, makers=makers, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -1864,7 +1901,7 @@ def build(genres_dir=None, out=None, only=None):
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
             # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
-            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url,
+            write(gpath, "guide.html", **gctx, root="../", groot="", ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):
@@ -2100,7 +2137,7 @@ def build(genres_dir=None, out=None, only=None):
     # 使用年数の目安と、その間の電気代（価格のある区分が2ジャンル以上あるときだけ）
     ny = nensu_data(per_genre)
     if ny:
-        write(NENSU, "nensu.html", root="", ny=ny, rate=DEFAULT_RATE,
+        write(NENSU, "nensu.html", root="", ny=ny, rate=DEFAULT_RATE, jumyou_ids=jumyou_ids, jumyou=JUMYOU,
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("使用年数と電気代", NENSU)])])
         urls.append(NENSU)
         lastmod[NENSU] = max(lastmod.values(), default=today.isoformat())
