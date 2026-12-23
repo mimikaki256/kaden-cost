@@ -173,6 +173,11 @@
         var p = el('p', '載っていない型番（古い機種など）は、本体のラベルの年間消費電力量から', 'fold'), a = el('a', '買い替えの電気代の差を計算 ›');
         a.href = ROOT + 'kaikae.html#swap';
         p.appendChild(a);
+        // 冷蔵庫・エアコンなど7家電は、省エネデータの古い掲載分（約1万7千機種）から型番で今の電気代を調べられる（kata.js が #型番 を読む）
+        var k = el('a', '型番で今の電気代を調べる（エアコン・冷蔵庫など7家電の古い機種も） ›');
+        k.href = ROOT + 'kata-denkidai.html#' + encodeURIComponent(q.trim());
+        p.appendChild(document.createElement('br'));
+        p.appendChild(k);
         list.parentNode.insertBefore(p, list.nextSibling);
       }
     }).catch(function () { msg.textContent = '読み込めませんでした。もう一度お試しください'; });

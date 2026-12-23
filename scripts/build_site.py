@@ -18,6 +18,7 @@ import datetime as dt
 import collections
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -3778,13 +3779,41 @@ def size_label(genre, m):
     return v, (f"{num(v)}{unit}" if genre.get("size_field") else class_size(v, genre))
 
 
-def page_sizes(models):
-    """区分ページで選べる大きさ（小さい順）。2つ以上 SIZE_MAX 以下のときだけ（それ以外は空）"""
+SIZE_STEPS = (10, 20, 25, 50, 100)  # 大きさが SIZE_MAX より多い区分は、この幅のどれかで区切って選ばせる（区切りが SIZE_BINS 以下になる最も細かい幅）
+SIZE_BINS = 5
+
+
+def page_sizes(models, cls=None, genre=None):
+    """区分ページで選べる大きさ（小さい順）。各機種の行の data-sz の値を m["szf"] に入れる。
+    2つ以上 SIZE_MAX 以下ならその値（「43V型」「6kg」）。それより多い区分（冷蔵庫・冷凍庫の容量など）は、
+    「201～250L」のような幅で区切る（区分の上下限で切る。区切りが1つになるなら出さない）"""
     d = {}
     for m in models:
+        m["szf"] = m["szl"]
         if m["szl"]:
             d.setdefault(m["szl"], m["szv"])
-    return sorted(d, key=d.get) if 2 <= len(d) <= SIZE_MAX else []
+    if 2 <= len(d) <= SIZE_MAX:
+        return sorted(d, key=d.get)
+    if len(d) <= SIZE_MAX or not cls or not genre or genre.get("size_field") or genre.get("class_go"):
+        return []
+    vs = [v for v in d.values() if isinstance(v, (int, float))]
+    unit = genre.get("class_unit") or ""
+    lo_c = cls.get("min", 0)
+    hi_c = cls.get("max")
+    for step in SIZE_STEPS:
+        keys = sorted({math.ceil(v / step) for v in vs})
+        if len(keys) <= SIZE_BINS:
+            break
+    if len(keys) < 2:
+        return []
+    labels = {}
+    for k in keys:
+        lo, hi = max((k - 1) * step + 1, lo_c), (k * step if hi_c is None else min(k * step, hi_c))
+        labels[k] = f"～{num(hi)}{unit}" if lo <= 1 else f"{num(lo)}{unit}" if lo >= hi else f"{num(lo)}～{num(hi)}{unit}"
+    for m in models:
+        if isinstance(m["szv"], (int, float)) and m["szl"]:
+            m["szf"] = labels[math.ceil(m["szv"] / step)]
+    return [labels[k] for k in keys]
 
 
 def page_filters(genre, models):
@@ -4601,7 +4630,7 @@ def build(genres_dir=None, out=None, only=None):
                   sc_url=f"{SCATTER}#{gid}/{c['id']}" if c["id"] in sc_cls else None,
                   js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
                   pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]), place=page_place(g, c["ranked"]),
-                  sizes=page_sizes(c["ranked"]), root="../../", groot="../", top_n=10**6, full=True, ld=ld)
+                  sizes=page_sizes(c["ranked"], c, g), root="../../", groot="../", top_n=10**6, full=True, ld=ld)
         # メーカー比較（<ジャンル>/maker/index.html）：メーカー別のページの一覧。総額の上位10位に入る機種の数と、いちばん上位の機種
         mkcrumb = (f"{g['name']}のメーカー比較", f"{gid}/maker/index.html")
         mk_rows = maker_summary(makers)
