@@ -3945,6 +3945,49 @@ def model_brief(genre, m):
     return out
 
 
+MODEL_TITLE_MAX = 60  # 機種ページの title の長さの上限（check_site.py の TITLE_MAX と同じ）
+
+
+def model_title_size(genre, m):
+    """機種ページの title の括弧に入れる大きさの言い方（「6畳用」「300L」「5.5合炊き」「E26 60W形相当」「縦型 10kg」）。
+    title に家電の名前も大きさもなく、「AC-22TFC 何畳」「型番 エアコン」で探す人に中身が伝わらなかったため"""
+    c = m.get("cls")
+    if not c:
+        return ""
+    head = re.sub(r"（.*", "", c["label"]).strip()
+    q = re.search(r"（([^）]+)）", c["label"])
+    v = m.get(genre["class_field"])
+    if isinstance(v, str):  # 文字の区分：洗濯機は種類＋洗濯容量、ほかは区分の名前（括弧の前）
+        sf = genre.get("size_field")
+        if sf and isinstance(m.get(sf), (int, float)):
+            return f"{v.split()[0]} {m[sf]:g}{genre.get('size_unit', '')}"
+        return "" if head.startswith("そのほか") else head
+    if c.get("short"):  # LED電球：口金＋明るさ
+        w = (c.get("where") or {}).get("value")
+        return f"{w} {c['short']}" if isinstance(w, str) else c["short"]
+    if not isinstance(v, (int, float)) or not genre.get("class_unit"):
+        return ""
+    if q and "畳" in q[1] and "以上" not in q[1]:  # エアコン：畳数の目安
+        return q[1].replace("おもに", "")
+    if q and genre["class_unit"] in q[1] and not genre.get("class_go"):  # 区分の括弧が範囲（除湿機「小型（〜8L/日）」・食洗機）なら区分の名前
+        return head
+    t = class_size(v, genre)
+    return t + "炊き" if t.endswith(("合", "升")) else t
+
+
+def model_title(genre, m, cw, years, site_name):
+    """機種ページの title。「メーカー 型番（6畳用エアコン）の電気代（年○円）と最安値・○年総額｜サイト名」。
+    MODEL_TITLE_MAX を超えるときは大きさを外し、それでも超えるときは括弧なし（もとの形）"""
+    base = f"{maker_label(m['maker'])} {m['model']}"
+    tail = f"の{cw}（年{yen(m['annual_cost'])}円）と最安値・{years}年総額｜{site_name}"
+    noun = genre.get("name_alt") or genre["name"]
+    sz = model_title_size(genre, m)
+    for t in ([f"{base}（{sz}{noun}）{tail}"] if sz else []) + [f"{base}（{noun}）{tail}"]:
+        if len(t) <= MODEL_TITLE_MAX:
+            return t
+    return f"{base} {tail}"
+
+
 def filter_label(f, m):
     """genre.json の filters の1項目について、その機種に当たる選択肢の名前（なければ空文字）"""
     v = m.get(f["key"])
@@ -4457,6 +4500,7 @@ def build(genres_dir=None, out=None, only=None):
     env.filters["csize"] = class_size  # 区分の値の表示（炊飯器は「5.5合」「1升」）
     env.filters["mlabel"] = maker_label  # 機種ページの title・description のメーカー名（「ZOJIRUSHI」→「象印」、「ＬＧ」→「LG」）
     env.globals["dup_n"] = DUP_N
+    env.globals["model_title"] = model_title  # 機種ページの title（大きさと家電の名前を括弧で）
     env.globals["cost_cmp"] = cost_cmp  # メーカー別・シリーズ別・仕様のページの区分ごとの「年間の費用の中央値と全メーカーの中央値」（_ccmp.html）
     env.globals["drop_days"] = DROP_DAYS  # 値下がりの印（_rows.html の pdn）
     # 表の小さい写真は146px（APIの image.medium と同じ大きさ）、機種ページは300px（exImage）
