@@ -1,29 +1,58 @@
 // 電気代だけの金額（本体価格・年数を含まない）を、ほかのページで保存した電気料金単価（recalc.js と同じキー kc:rate）で書き換える。
 // 金額は <span class="sr-v" data-v="初期値の単価での値" data-d="小数の桁">、単価の表示は <span class="sr-r">（build_site.py の ey・eyr）。
-// data-a は単価で変わらない足し算の分（本体価格など）、data-i="1" は単価に反比例する値（取り戻す年数など）。
-// 初期値の単価は <script data-r> に書く。data-n はお知らせの後ろに足す1文（初期値のままの表など）。保存した値がないか初期値と同じなら何もしない
+// data-a は単価で変わらない足し算の分（本体価格など）、data-i="1" は単価に反比例する値（取り戻す年数など）、
+// data-w は水道料金単価（kc:water）に比例する分。水道の単価の表示は <span class="sr-rw">（eyw）。
+// 機種ごとの電気代・水道代の並び（tr の data-te・data-tw）から出す中央値・最小・最大は <span class="sr-t" data-s="med|min|max">、
+// その中央値のセクションの中の最小は <span class="sr-m" data-g="セクションのid">（1回の電気代のページ）。
+// 初期値の単価は <script data-r>（水道は data-w）に書く。data-n はお知らせの後ろに足す1文（初期値のままの表など）。保存した値がないか初期値と同じなら何もしない
 (function () {
   var me = document.currentScript, r0 = me && parseFloat(me.getAttribute('data-r'));
   if (!(r0 > 0)) return;
+  var w0 = parseFloat(me.getAttribute('data-w'));
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  var v = read('kc:rate'), rate = v == null || v === '' ? NaN : parseFloat(v);
-  if (!(rate > 0 && rate <= 100) || rate === r0) return;
+  function saved(k, lo, hi) { var v = read(k), x = v == null || v === '' ? NaN : parseFloat(v); return x >= lo && x <= hi ? x : NaN; }
+  var rate = saved('kc:rate', 1e-9, 100), water = w0 > 0 ? saved('kc:water', 0, 2000) : NaN;
+  if (rate === r0) rate = NaN;
+  if (water === w0) water = NaN;
+  if (isNaN(rate) && isNaN(water)) return;
   // 丸めは Python の round と同じ（.5 は偶数へ。recalc.js の rnd と同じ）
   function rnd(n) { var f = Math.floor(n), d = n - f; return d > 0.5 || (d === 0.5 && f % 2) ? f + 1 : f; }
-  var k = rate / r0, i, e, list = document.querySelectorAll('.sr-v');
+  function fmt(x, d) { return d ? (rnd(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d) : rnd(x).toLocaleString('ja-JP'); }
+  var k = isNaN(rate) ? 1 : rate / r0, kw = isNaN(water) ? 1 : water / w0, i, e, list = document.querySelectorAll('.sr-v');
   for (i = 0; i < list.length; i++) {
     e = list[i];
     var v0 = parseFloat(e.getAttribute('data-v')), d = +e.getAttribute('data-d') || 0;
-    var x = e.getAttribute('data-i') ? v0 / k : v0 * k + (parseFloat(e.getAttribute('data-a')) || 0);
-    e.textContent = d ? (rnd(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d) : rnd(x).toLocaleString('ja-JP');
+    var x = e.getAttribute('data-i') ? v0 / k : v0 * k + (parseFloat(e.getAttribute('data-w')) || 0) * kw + (parseFloat(e.getAttribute('data-a')) || 0);
+    e.textContent = fmt(x, d);
   }
+  // 機種ごとの合計の中央値・最小・最大（statistics.median と同じ：偶数なら真ん中の2つの平均）
+  function nums(s) { return (s || '').split(' ').filter(Boolean).map(parseFloat); }
+  list = document.querySelectorAll('tr[data-te]');
+  for (i = 0; i < list.length; i++) {
+    var tr = list[i], te = nums(tr.getAttribute('data-te')), tw = nums(tr.getAttribute('data-tw'));
+    var t = te.map(function (a, j) { return a * k + (tw[j] || 0) * kw; }).sort(function (a, b) { return a - b; });
+    if (!t.length) continue;
+    var n = t.length, st = { min: t[0], max: t[n - 1], med: n % 2 ? t[(n - 1) / 2] : (t[n / 2 - 1] + t[n / 2]) / 2 };
+    tr.setAttribute('data-med', st.med);
+    tr.querySelectorAll('.sr-t').forEach(function (s) { s.textContent = fmt(st[s.getAttribute('data-s')], 1); });
+  }
+  document.querySelectorAll('.sr-m').forEach(function (s) {
+    var sec = document.getElementById(s.getAttribute('data-g')), m = Infinity;
+    if (sec) sec.querySelectorAll('tr[data-med]').forEach(function (r) { m = Math.min(m, +r.getAttribute('data-med')); });
+    if (isFinite(m)) s.textContent = fmt(m, 1);
+  });
   list = document.querySelectorAll('.sr-r');
-  for (i = 0; i < list.length; i++) list[i].textContent = String(rate);
-  var p = document.createElement('p'), b = document.createElement('button');
+  for (i = 0; i < list.length; i++) list[i].textContent = String(isNaN(rate) ? r0 : rate);
+  list = document.querySelectorAll('.sr-rw');
+  for (i = 0; i < list.length; i++) list[i].textContent = String(isNaN(water) ? w0 : water);
+  var p = document.createElement('p'), b = document.createElement('button'), msg = [];
+  if (!isNaN(rate)) msg.push('電気' + rate + '円/kWh（初期値は' + r0 + '円/kWh）');
+  if (!isNaN(water)) msg.push('水道' + water + '円/m³（初期値は' + w0 + '円/m³）');
   p.className = 'saved';
-  p.textContent = '保存した単価（' + rate + '円/kWh）で計算中（初期値は' + r0 + '円/kWh）' + (me.getAttribute('data-n') || '');
+  p.textContent = (isNaN(water) ? '保存した単価（' + rate + '円/kWh）で計算中（初期値は' + r0 + '円/kWh）'
+    : '保存した単価（' + msg.join('・') + '）で計算中') + (me.getAttribute('data-n') || '');
   b.type = 'button'; b.textContent = '初期値に戻す';
-  b.onclick = function () { try { localStorage.removeItem('kc:rate'); } catch (e) {} location.reload(); };
+  b.onclick = function () { try { localStorage.removeItem('kc:rate'); if (w0 > 0) localStorage.removeItem('kc:water'); } catch (e) {} location.reload(); };
   p.appendChild(b);
   var lead = document.querySelector('section.lead');
   if (lead) lead.appendChild(p);

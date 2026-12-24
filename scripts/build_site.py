@@ -436,15 +436,16 @@ def yen(n):
     return f"{int(round(n)):,}"
 
 
-def ey(v, d=0, a=0, inv=False):
+def ey(v, d=0, a=0, inv=False, w=0):
     """単価に比例する金額（電気代）。static/saved_rate.js が保存した単価で書き換える。
     d は小数の桁（0＝「1,234」）。data-v は初期値の単価での丸める前の値。
     a は単価で変わらない足し算の分（本体価格など。表示は v＋a、書き換えは v×比＋a）、
-    inv は単価に反比例する値（電気代の差で取り戻す年数・月数。書き換えは v÷比）"""
+    inv は単価に反比例する値（電気代の差で取り戻す年数・月数。書き換えは v÷比）、
+    w は水道料金単価に比例する分（初期値の水道単価での水道代。書き換えは保存した kc:water との比。script の data-w が要る）"""
     from markupsafe import Markup
-    x = v + a
+    x = v + a + w
     t = yen(x) if d == 0 else f"{x:.{d}f}"
-    extra = (f' data-a="{a:.6g}"' if a else "") + (' data-i="1"' if inv else "")
+    extra = (f' data-a="{a:.6g}"' if a else "") + (' data-i="1"' if inv else "") + (f' data-w="{w:.6g}"' if w else "")
     return Markup(f'<span class="sr-v" data-v="{v:.6g}" data-d="{d}"{extra}>{t}</span>')
 
 
@@ -452,6 +453,17 @@ def eyr(rate):
     """単価の表示（static/saved_rate.js が保存した単価に書き換える）"""
     from markupsafe import Markup
     return Markup(f'<span class="sr-r">{num(rate)}</span>')
+
+
+def eyw(rate):
+    """水道料金単価の表示（static/saved_rate.js が保存した kc:water に書き換える）"""
+    from markupsafe import Markup
+    return Markup(f'<span class="sr-rw">{num(rate)}</span>')
+
+
+def ey_list(xs):
+    """機種ごとの金額の並び（saved_rate.js が中央値・最小・最大を出し直す .sr-t の行の data-te・data-tw）"""
+    return " ".join(f"{x:.4g}" for x in xs)
 
 
 def num(n):
@@ -3444,6 +3456,8 @@ def ikkai_data(per_genre):
                 row["best"] = b
                 row["be"], row["bw"] = one(b)
                 row["bd"] = dry(b) * rate if dry(b) else None
+            ew = [one(m) for m in ms]
+            row["te"], row["tw"] = ey_list(e for e, _ in ew), ey_list(w for _, w in ew)
             rows.append(row)
         if rows:
             out.append({"g": g, "rows": rows, "rate": rate, "wrate": wrate, "water": bool(wrate),
@@ -4384,6 +4398,7 @@ def build(genres_dir=None, out=None, only=None):
     env.filters["num"] = num
     env.filters["ey"] = ey  # 保存した電気料金単価で書き換える金額（_saved_rate.html を読み込むページだけ）
     env.filters["eyr"] = eyr
+    env.filters["eyw"] = eyw
     env.filters["csize"] = class_size  # 区分の値の表示（炊飯器は「5.5合」「1升」）
     env.filters["mlabel"] = maker_label  # 機種ページの title・description のメーカー名（「ZOJIRUSHI」→「象印」、「ＬＧ」→「LG」）
     env.globals["dup_n"] = DUP_N

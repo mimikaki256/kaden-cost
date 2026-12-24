@@ -1,2 +1,2 @@
-{# 保存した電気料金単価で、ey・eyr の金額と単価を書き換える（static/saved_rate.js）。r は初期値の単価、sr_note はお知らせの後ろに足す1文（任意） #}
-<script src="{{ root }}static/saved_rate.js?v={{ asset_v }}" data-r="{{ r }}"{% if sr_note %} data-n="{{ sr_note }}"{% endif %}></script>
+{# 保存した電気料金単価で、ey・eyr の金額と単価を書き換える（static/saved_rate.js）。r は初期値の単価、rw は初期値の水道料金単価（任意。ey の w・eyw を使うページ）、sr_note はお知らせの後ろに足す1文（任意） #}
+<script src="{{ root }}static/saved_rate.js?v={{ asset_v }}" data-r="{{ r }}"{% if rw %} data-w="{{ rw }}"{% endif %}{% if sr_note %} data-n="{{ sr_note }}"{% endif %}></script>
