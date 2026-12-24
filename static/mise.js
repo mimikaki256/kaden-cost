@@ -176,7 +176,9 @@
   });
   box.hidden = false;
   if (any) document.getElementById('ms-saved').hidden = false;
-  var h = decodeURIComponent(location.hash.slice(1)).split('/');
+  // 型番に「/」を含む機種（LED電球 LDA4L-G/K40V1 など）は %2F で入っているので、分けてから戻す
+  var h = location.hash.slice(1).split('/').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } });
+  if (h.length > 1) h = /^\d+$/.test(h[h.length - 1]) ? [h.slice(0, -1).join('/'), h[h.length - 1]] : [h.join('/')];
   load().then(function () {
     if (h[0]) q.value = h[0];
     var hit = find(q.value);

@@ -690,7 +690,7 @@
         mapPick();
       });
     });
-    if (changed() || alt) apply(); else { vsChart(); costMap(); yRank(); }
+    if (changed() || alt) apply(); else { vsChart(); costMap(); yRank(); storeBox(); }
     mcmp();
     oldSwap(true);
     oldFind();
@@ -797,6 +797,33 @@
         + ys.map(y => { const r = rk(y); return '<button type="button" data-y="' + y + '" aria-pressed="' + (y === v.years) + '"><span>' + y + '年</span><b' + (r <= 3 ? ' class="t3"' : '') + '>' + r + '<small>位</small></b></button>'; }).join('') + '</p>'
         + (() => { const r0 = rk(ys[0]), r1 = rk(ys[ys.length - 1]);
           return '<p class="yrn">' + (r0 < r1 ? '短く使うほど順位が上がります（本体の安さが効く機種）。' : r0 > r1 ? '長く使うほど順位が上がります（' + (document.getElementById('cmap')?.dataset.cw || M.cw || '電気代') + 'の少なさが効く機種）。' : ys.every(y => rk(y) === r0) ? '使う年数を変えても順位は同じです。' : '') + '</p>'; })();
+      box.hidden = false;
+    }
+    // 店で見た本体価格（#m-store。保存しない）での総額と順位。空のときは、総額1位・3位以内・10位以内になる本体価格の上限を出す（今の最安値より安い必要があるものだけ）
+    function storeBox() {
+      const box = document.getElementById('mstore'), inp = document.getElementById('m-store'), out = document.getElementById('m-store-out'), me = M.m[M.me];
+      if (!box || !inp || !out || !me) return;
+      const c = cost(me);
+      // 同じ区分のほかの機種の総額（M.cls にはこの機種も入っているので1つだけ除く）
+      const all = M.cls.filter(t => isFinite(cost(t))), i = all.findIndex(t => t[0] === me[0] && t[1] === me[1] && t[2] === me[2] && t[4] === me[4]);
+      const others = all.filter((t, j) => j !== i).map(tot).sort((a, b) => a - b);
+      if (!isFinite(c) || others.length < 2) { box.hidden = true; return; }
+      if (!box.dataset.on) { box.dataset.on = '1'; inp.addEventListener('input', storeBox); }
+      const rank = p => 1 + others.filter(x => x < p + c * v.years - 0.5).length, n = others.length + 1;
+      const p = parseInt(inp.value, 10), cn = box.dataset.cn, yr = v.years + '年' + (alt ? '・冷房だけ' : '');
+      let h = '';
+      if (p > 0) {
+        const r = rank(p), r0 = rank(me[0]), d = p - me[0];
+        h = '<p class="msr">' + fmt(p) + '円なら' + yr + 'の総額 <b>' + fmt(p + c * v.years) + '円</b>・同じ' + cn + 'の' + n + '機種中 <b class="r">' + r + '位</b>'
+          + '<small>（' + (d === 0 ? '今の最安値と同じ' : '今の最安値より' + fmt(Math.abs(d)) + '円' + (d > 0 ? '高い' : '安い')) + (r !== r0 ? '。最安値なら' + r0 + '位' : '') + '）</small></p>';
+      }
+      // k位以内になる本体価格の上限：ほかの機種の k 番目に安い総額 − この機種の使う年数分の費用 より安い価格（static/mise.js と同じ）
+      const lim = [1, 3, 10].filter(k => k < n).map(k => [k, Math.ceil(others[k - 1] - c * v.years) - 1]).filter(([, x]) => x > 0);
+      const cur = p > 0 ? p : me[0], need = lim.filter(([, x]) => x < cur);
+      if (need.length) h += '<p class="msl">' + (p > 0 ? '' : '<span class="m0">今の最安値で' + rank(me[0]) + '位</span>') + need.map(([k, x]) => '<span>総額' + (k === 1 ? '1位' : k + '位以内') + 'は本体 <b>' + fmt(x) + '円</b>以下</span>').join('') + '</p>';
+      else if (lim.length) h += '<p class="msl"><span>' + (p > 0 ? 'この価格' : '今の最安値') + 'で総額1位です</span></p>';
+      if (box.dataset.href) h += '<p class="msm"><a href="' + box.dataset.href + '#' + encodeURIComponent(box.dataset.md) + (p > 0 ? '/' + p : '') + '">ほかの機種の店の価格も調べる ›</a></p>';
+      out.innerHTML = h;
       box.hidden = false;
     }
     // 本体最安の機種との総額の線（使った年数ごとの 本体＋それまでの費用）。線が交わる年が、本体の差額を取り戻す年
@@ -1016,6 +1043,7 @@
       vsChart();
       costMap();
       yRank();
+      storeBox();
       oldSwap();
       // 区分が違う機種（table.sib）：総額と年間の費用を計算し直す。順位はほかの区分の中の順位で、ここでは計算できないので、初期値でないときは隠す
       document.querySelectorAll('table.sib tr[data-t]').forEach(r => {

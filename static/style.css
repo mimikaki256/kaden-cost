@@ -1262,6 +1262,18 @@ table.spec td small.lsn { display: block; font-size: 11.5px; color: var(--muted)
 #total div.yrank p.yrt { display: flex; gap: 6px; margin: 0; max-width: 460px; }
 #total div.yrank p.yrn { margin: 5px 0 0; font-size: 12px; color: var(--muted); word-break: auto-phrase; }
 #total div.yrank p.yrn:empty { display: none; }
+/* 機種ページ：店で見た本体価格での総額と順位（recalc.js の storeBox） */
+#total div.mstore { margin: 12px 0 4px; }
+#total div.mstore form.mcalc { display: inline-flex; margin: 0 0 6px; }
+#total div.mstore form.mcalc input::placeholder { color: #b4bab6; font-weight: 400; }
+#total div.mstore div.mso p { margin: 0 0 4px; font-size: 13px; color: var(--ink2); word-break: auto-phrase; }
+#total div.mstore div.mso p.msr b { font-variant-numeric: tabular-nums; }
+#total div.mstore div.mso p.msr b.r { color: var(--brand); font-size: 15px; }
+#total div.mstore div.mso p.msr small { color: var(--muted); font-size: 12px; }
+#total div.mstore div.mso p.msl { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+#total div.mstore div.mso p.msl span { padding: 2px 8px; border-radius: 999px; background: var(--brand-50); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#total div.mstore div.mso p.msm { font-size: 12px; }
+#total div.mstore div.mso p.msl span.m0 { background: none; padding-left: 0; color: var(--muted); }
 #total div.yrank p.yrt button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; font: inherit; border: 1px solid var(--line2); border-radius: 10px; background: #fff; color: var(--ink2); cursor: pointer; font-variant-numeric: tabular-nums; }
 #total div.yrank p.yrt button span { font-size: 11.5px; color: var(--muted); }
 #total div.yrank p.yrt button b { font-size: 17px; line-height: 1.2; }
