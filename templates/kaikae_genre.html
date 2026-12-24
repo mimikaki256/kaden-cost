@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
 {% macro signed(v) %}{% if v|round >= 1 %}−{{ v|yen }}円{% elif v|round <= -1 %}＋{{ (-v)|yen }}円{% else %}ほぼ同じ{% endif %}{% endmacro %}
-{% set cat = x.cat %}{% set old = cat.old[0] ~ "〜" ~ cat.old[1] ~ "年" %}{% set new = x.new[0] ~ "〜" ~ x.new[1] ~ "年" %}{% set b = x.best %}
-{% block title %}{{ g.name }}を買い替えると電気代はいくら変わる？ {{ old }}の機種と比較｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ g.name }}の{{ g.class_name }}ごとに、{{ old }}と{{ new }}に掲載された機種の年間電気代の中央値を国の省エネデータで比較。{% if b %}差が最も大きい{{ b.x.label }}は年{{ b.diff|yen }}円、{{ years }}年で{{ (b.diff * years)|yen }}円。{% else %}どの{{ g.class_name }}も、最近の機種の中央値のほうが安くはなっていません。{% endif %}{% if js_swap %}今の{{ g.name }}の年間消費電力量から、いま買える機種との差も計算できます。{% endif %}{% endblock %}
+{% set cat = x.cat %}{% set old = cat.old[0] ~ "〜" ~ cat.old[1] ~ "年" %}{% set new = x.new[0] ~ "〜" ~ x.new[1] ~ "年" %}{% set b = x.best %}{% set yr = updated[:4]|int %}{% set ago = (yr - cat.old[1]) ~ "〜" ~ (yr - cat.old[0]) ~ "年前" %}
+{% block title %}{{ g.name }}を買い替えると電気代はいくら変わる？ {{ ago }}（{{ old }}）と比較｜{{ site.site_name }}{% endblock %}
+{% block description %}{{ g.name }}の{{ g.class_name }}ごとに、{{ ago }}（{{ old }}）と最近（{{ new }}）に掲載された機種の年間電気代の中央値を国の省エネデータで比較。{% if b %}差が最も大きい{{ b.x.label }}は年{{ b.diff|yen }}円、{{ years }}年で{{ (b.diff * years)|yen }}円。{% else %}どの{{ g.class_name }}も、最近の機種の中央値のほうが安くはなっていません。{% endif %}{% if js_swap %}今の{{ g.name }}の年間消費電力量から、いま買える機種との差も計算できます。{% endif %}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › 買い替えの電気代</p>
 <section class="lead">
   <h1>{{ icon(g.id) }}{{ g.name }}を買い替えると、電気代はいくら変わる？</h1>
-  <p>{{ old }}と最近（{{ new }}）に掲載された{{ g.name }}の年間電気代の中央値を、{{ g.class_name }}ごとに比べました（{{ rate }}円/kWh）。比べた{{ x.rows|length }}区分のうち、{{ x.min_rate }}%以上下がったのは<strong>{{ x.n_down }}区分</strong>です。</p>
+  <p>{{ ago }}（{{ old }}）と最近（{{ new }}）に掲載された{{ g.name }}の年間電気代の中央値を、{{ g.class_name }}ごとに比べました（{{ rate }}円/kWh）。比べた{{ x.rows|length }}区分のうち、{{ x.min_rate }}%以上下がったのは<strong>{{ x.n_down }}区分</strong>です。</p>
 </section>
 {% if js_swap %}
 <section class="swap" id="swap" data-root="{{ root }}" hidden>
@@ -28,7 +28,7 @@
   <h2>{{ g.class_name }}ごとの年間電気代の変化</h2>
   <div class="scroll">
   <table class="rank rv">
-    <thead><tr><th>{{ g.class_name }}</th><th class="r">{{ old }}の機種</th><th class="r">最近の機種</th><th class="r">年間の差</th></tr></thead>
+    <thead><tr><th>{{ g.class_name }}</th><th class="r">{{ ago }}の機種</th><th class="r">最近の機種</th><th class="r">年間の差</th></tr></thead>
     <tbody>
     {% for r in x.rows %}
     <tr>

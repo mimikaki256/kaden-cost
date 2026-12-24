@@ -30,7 +30,7 @@
 {% for u, t in kx %}<p class="guide-link"><a href="{{ root }}{{ u }}">{{ t }} ›</a></p>{% endfor %}
 {% for u, t in kcl.get(c.id) or () %}<p class="guide-link"><a href="{{ root }}{{ u }}">{{ t }} ›</a></p>{% endfor %}
 {% if oo_url %}<p class="guide-link"><a href="{{ root }}{{ oo_url }}">大きい{{ g.name }}ほど電気代は安い？｜容量50Lごとの電気代の中央値 ›</a></p>{% endif %}
-{% if kk_url and kk_row %}<p class="guide-link"><a href="{{ groot }}{{ kk_url }}">{{ c.label }}の{{ g.name }}を買い替えると？｜{% if kk_row.diff|round >= 1 %}数年前の機種より{{ en.cost }}が年{{ kk_row.diff|yen }}円安い（中央値）{% elif kk_row.kind == "up" %}数年前の機種と年間の{{ en.cost }}を比べる{% else %}{{ en.cost }}は数年前の機種とほぼ同じ（中央値）{% endif %} ›</a></p>{% endif %}
+{% if kk_url and kk_row %}<p class="guide-link"><a href="{{ groot }}{{ kk_url }}">{{ c.label }}の{{ g.name }}を買い替えると？｜{% if kk_row.diff|round >= 1 %}{{ kk_ago or "数年前" }}の機種より{{ en.cost }}が年{{ kk_row.diff|yen }}円安い（中央値）{% elif kk_row.kind == "up" %}{{ kk_ago or "数年前" }}の機種と年間の{{ en.cost }}を比べる{% else %}{{ en.cost }}は{{ kk_ago or "数年前" }}の機種とほぼ同じ（中央値）{% endif %} ›</a></p>{% endif %}
 </nav>{% endif %}
 {% if c_makers %}
 <nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span><a href="../maker/index.html"><b>メーカー比較</b></a>{% for x, n in c_makers %}<a href="../maker/{% if x.mc and x.mc.get(c.id) %}{{ x.mc[c.id] }}{% else %}{{ x.slug }}.html#{{ c.id }}{% endif %}">{{ x.name }}<small>{{ n }}</small></a>{% endfor %}</nav>

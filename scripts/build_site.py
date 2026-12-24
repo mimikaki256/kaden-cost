@@ -4989,9 +4989,11 @@ def build(genres_dir=None, out=None, only=None):
             lastmod[jpath] = jm_g["date"]
         # ジャンル別の買い替えの電気代（<ジャンル>/kaikae.html。「冷蔵庫 買い替え 電気代」で来る人向け）
         kk_g = kaikae_genre(g, classes, kk_raw, en["price"]) if priced and not en["gas"] else None
-        kk_url = None
+        kk_url = kk_ago = None
         if kk_g:
             kk_url = KAIKAE_G
+            # 「10年前の冷蔵庫 電気代」で来る人向けに、比べた古い掲載年が今年から何年前か（リンクの言葉に使う）
+            kk_ago = f'{today.year - kk_g["cat"]["old"][1]}〜{today.year - kk_g["cat"]["old"][0]}年前'
             kaikae_ids.add(gid)
             kkpath = f"{gid}/{KAIKAE_G}"
             sw = swap_data([(g, classes)])
@@ -5072,7 +5074,7 @@ def build(genres_dir=None, out=None, only=None):
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
               place=page_place(g, [m for c in classes for m in c["ranked"][:top_n]]),
-              related=related, makers=makers, vs_links=vs_links, series=series, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, ok_url=ok_url, tk_url=tk_url, sp_url=sp_url, kk_url=kk_url,
+              related=related, makers=makers, vs_links=vs_links, series=series, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, ok_url=ok_url, tk_url=tk_url, sp_url=sp_url, kk_url=kk_url, kk_ago=kk_ago,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -5082,7 +5084,7 @@ def build(genres_dir=None, out=None, only=None):
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
             # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
-            write(gpath, "guide.html", **gctx, root="../", groot="", kk_url=kk_url, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, ok_url=ok_url, tk_url=tk_url, sp_url=sp_url,
+            write(gpath, "guide.html", **gctx, root="../", groot="", kk_url=kk_url, kk_ago=kk_ago, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, ok_url=ok_url, tk_url=tk_url, sp_url=sp_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         for i, c in enumerate(classes):
@@ -5119,7 +5121,7 @@ def build(genres_dir=None, out=None, only=None):
                   # 使用年数の目安のページのこの区分の行（目安の年数分の費用をリンクの文に添える）
                   jm_url=jm_url, jm_row=next((r for r in jm_g["rows"] if r["c"] is c), None) if jm_g else None,
                   # 買い替えのページのこの区分の行（数年前の機種との年間電気代の差をリンクの文に添える）
-                  kk_url=kk_url, kk_row=next((r for r in kk_g["rows"] if r["c"] is c), None) if kk_g else None,
+                  kk_url=kk_url, kk_ago=kk_ago, kk_row=next((r for r in kk_g["rows"] if r["c"] is c), None) if kk_g else None,
                   sc_url=f"{SCATTER}#{gid}/{c['id']}" if c["id"] in sc_cls else None,
                   js_data=json.dumps([r for r in js_rows if r["c"] in near_ids]),
                   pop_date=pop_date, prev_c=prev_c, next_c=next_c, filters=page_filters(g, c["ranked"]), place=page_place(g, c["ranked"]),

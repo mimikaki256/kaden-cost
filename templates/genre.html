@@ -62,7 +62,7 @@
 {% if tk_url %}<p class="guide-link"><a href="{{ tk_url }}">{{ g.name }}を高さで選ぶ｜置き場所の高さに入る機種の総額が安い順 ›</a></p>{% endif %}
 {% if sp_url %}<p class="guide-link"><a href="{{ sp_url }}">{{ g.name }}を仕様で選ぶ｜仕様ごとの総額が安い順 ›</a></p>{% endif %}
 {% if ko_url %}<p class="guide-link"><a href="{{ ko_url }}">{{ g.name }}は型落ちと新型どっちが安い？｜掲載年別に総額で比べる ›</a></p>{% endif %}
-{% if kk_url %}<p class="guide-link"><a href="{{ kk_url }}">{{ g.name }}を買い替えると{{ en.cost }}はいくら変わる？｜数年前の機種と比べる ›</a></p>{% endif %}
+{% if kk_url %}<p class="guide-link"><a href="{{ kk_url }}">{{ g.name }}を買い替えると{{ en.cost }}はいくら変わる？｜{{ kk_ago or "数年前" }}の機種と比べる ›</a></p>{% endif %}
 {% if hs_url %}<p class="guide-link"><a href="{{ hs_url }}">{{ g.name }}は省エネの星が多いほど安い？｜星の数別に総額で比べる ›</a></p>{% endif %}
 {% if sz_url %}<p class="guide-link"><a href="{{ sz_url }}">{{ g.name }}はひとつ大きいサイズにすると総額いくら増える？｜{{ g.class_name }}ごとの総額1位 ›</a></p>{% endif %}
 </nav>{% endif %}

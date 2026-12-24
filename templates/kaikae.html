@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}家電を買い替えると電気代はいくら変わる？ 冷蔵庫・エアコン・テレビなどをデータで比較｜{{ site.site_name }}{% endblock %}
-{% block description %}数年前に登録された機種と最近の機種の年間消費電力量を、同じサイズどうしで比べました。買い替えで電気代が下がった家電と、ほとんど変わらない家電を、国の省エネデータの集計で示します。{% endblock %}
+{% set ago = updated[:4]|int - kk.oldest %}{% block title %}家電の買い替えで電気代はいくら変わる？ 冷蔵庫・エアコンなどを最大{{ ago }}年前の機種と比較｜{{ site.site_name }}{% endblock %}
+{% block description %}最大{{ ago }}年前（{{ kk.oldest }}年〜）に登録された機種と最近の機種の年間消費電力量を、同じサイズどうしで比べました。買い替えで電気代が下がった家電と、ほとんど変わらない家電を、国の省エネデータの集計で示します。{% endblock %}
 {% macro signed(v) %}{% if v|round >= 1 %}−{{ v|yen }}円{% elif v|round <= -1 %}＋{{ (-v)|yen }}円{% else %}ほぼ同じ{% endif %}{% endmacro %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 買い替えると電気代はいくら変わるか</p>
 <section class="lead">
   <h1>家電を買い替えると、電気代はいくら変わる？</h1>
-  <p>国の省エネデータに登録されている機種を、<strong>数年前に掲載された機種</strong>と<strong>最近（{{ kk.new[0] }}〜{{ kk.new[1] }}年）掲載された機種</strong>に分け、同じサイズどうしで年間電気代の中央値を比べました（電気料金単価{{ rate }}円/kWh）。</p>
+  <p>国の省エネデータに登録されている機種を、<strong>数年前（最大{{ ago }}年前）に掲載された機種</strong>と<strong>最近（{{ kk.new[0] }}〜{{ kk.new[1] }}年）掲載された機種</strong>に分け、同じサイズどうしで年間電気代の中央値を比べました（電気料金単価{{ rate }}円/kWh）。</p>
   <p>比べられた{{ kk.n_classes }}区分のうち、年間電気代が{{ kk.min_rate }}%以上下がっていたのは<strong>{{ kk.n_down }}区分</strong>、{{ kk.min_rate }}%以上上がっていたのは{{ kk.n_up }}区分、残りの<strong>{{ kk.n_flat }}区分はほとんど変わっていません</strong>。「新しい機種なら電気代が下がる」とは限らず、家電の種類によって違います。</p>
 </section>
 {% if kaikae_ids %}<nav class="related mkrs" aria-label="家電ごとの買い替えの電気代"><span>家電ごとに</span>{% for g in genres if g.id in kaikae_ids %}<a href="{{ g.id }}/{{ kaikae }}">{{ g.name }}</a>{% endfor %}</nav>{% endif %}
