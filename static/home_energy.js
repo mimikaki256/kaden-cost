@@ -32,8 +32,25 @@
     if (sub) { td.appendChild(document.createElement('br')); td.appendChild(el('span', sub, 'note')); }
   }
   var rows = box.querySelectorAll('tbody tr[data-i]');
+  // 電気代が多い家電の順（#ue-mix）：台数が1以上の家電を、今の機種の年間電気代の多い順に。棒の長さは最も多い家電を100%に
+  function share(list, sm) {
+    var mix = document.getElementById('ue-mix'), ol = mix && mix.querySelector('.ue-shr');
+    if (!ol) return;
+    list = list.filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; });
+    ol.textContent = '';
+    list.forEach(function (x) {
+      var li = el('li'), bar = el('span', '', 'ue-bar'), i = el('i'), sv = el('span', '', 'ue-sv');
+      i.style.width = (x.v / list[0].v * 100).toFixed(1) + '%';
+      bar.appendChild(i);
+      sv.appendChild(el('b', rnd(x.v / sm * 100) + '%'));
+      sv.appendChild(document.createTextNode(' 年' + yen(x.v)));
+      li.appendChild(el('span', x.n, 'ue-sn')); li.appendChild(bar); li.appendChild(sv);
+      ol.appendChild(li);
+    });
+    mix.hidden = !list.length;
+  }
   function draw() {
-    var sm = 0, sb = 0, own = false;
+    var sm = 0, sb = 0, own = false, mixl = [];
     rows.forEach(function (tr) {
       var g = D[tr.dataset.i], c = g.c[tr.querySelector('.ue-c').value], k = +tr.querySelector('.ue-k').value,
           o = tr._own, m = best(g, c), med = (o ? o.kwh : g.kwh(c.md)) * rate * k, bc = g.kwh(m[4]) * rate * k;
@@ -48,7 +65,9 @@
       else { md.textContent = ''; md.appendChild(el('span', '―', 'note')); dd.textContent = ''; dd.appendChild(el('span', '―', 'note')); }
       tr.classList.toggle('off', !k);
       sm += med; sb += bc;
+      if (k) mixl.push({ n: g.n, v: med });
     });
+    share(mixl, sm);
     money(box.querySelector('.ue-sm'), '年' + yen(sm), '月' + yen(sm / 12));
     money(box.querySelector('.ue-sb'), '年' + yen(sb), '月' + yen(sb / 12));
     money(box.querySelector('.ue-sd'), diff(sm - sb));

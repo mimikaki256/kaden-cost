@@ -37,6 +37,15 @@
     </tfoot>
   </table>
   </div>
+  {# 電気代の内訳：今の機種の年間電気代が多い順に、合計に占める割合の棒（home_energy.js の share が選び直すたびに描き直す） #}
+  {% set sh = ue.rows|selectattr('k')|sort(attribute='med', reverse=True)|list %}
+  <div class="ue-mix" id="ue-mix"{% if not sh %} hidden{% endif %}>
+    <h2>電気代が多い家電の順</h2>
+    <ol class="ue-shr">{% set top = sh[0].med if sh else 1 %}
+    {% for x in sh %}<li><span class="ue-sn">{{ x.g.name }}</span><span class="ue-bar"><i style="width:{{ (x.med / top * 100)|round(1) if top else 0 }}%"></i></span><span class="ue-sv"><b>{{ (x.med / ue.sum_med * 100)|round|int if ue.sum_med else 0 }}%</b> 年{{ x.med|yen }}円</span></li>
+    {% endfor %}</ol>
+    <p class="note">棒は上の表の「今の機種」の年間電気代、%は合計に占める割合です。</p>
+  </div>
   <p class="note" id="ue-saved" hidden>保存した単価・年数・回数で計算しています（各家電のページの計算式の欄で変えられます）。</p>
   <p class="note ue-cond">初めの大きさは価格のある機種が最も多い区分。今の機種＝同じ大きさで価格のある機種の、年間電気代の中央値{% if ksrc %}（型番を入れた家電はその機種の値）{% endif %}。総額1位＝本体最安値＋使用年数分の費用が最も安い機種。電気料金単価{{ rate }}円/kWh、照明・LED電球は年2,000時間{% for g in ue.uses %}、{{ g.name }}は年{{ g.usage.default_uses }}回{% endfor %}（水道代は含めません。<a href="about.html">計算方法</a>）。</p>
   <p class="note">電力量は国の省エネデータかメーカー公式の値で、測る条件は家電ごとに違います。実際の電気代は使い方で変わります。</p>
