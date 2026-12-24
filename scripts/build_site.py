@@ -4657,6 +4657,22 @@ def chigai_diffs(g, a, b):
     return out
 
 
+def maker_cost_pct(mk):
+    """メーカー比較の表の「年間の費用（全メーカーとの差）」。そのメーカーの機種が2つ以上ある区分ごとに、年間の費用の中央値を
+    区分の全メーカーの中央値と比べた差の割合を、そのメーカーの機種の数で平均した値（％、負＝安い）。cost_cmp と同じく、
+    区分の全機種がそのメーカーの区分は比べない。比べられる区分がなければ None"""
+    s = w = 0
+    for c, xs in mk["classes"]:
+        r = cost_cmp(xs, c["ranked"])
+        if not r or not r["all"]:
+            continue
+        s += (r["med"] / r["all"] - 1) * r["n"]
+        w += r["n"]
+    if not w:
+        return None
+    return {"pct": round(s / w * 100), "ncls": sum(1 for c, xs in mk["classes"] if cost_cmp(xs, c["ranked"]))}
+
+
 def maker_summary(makers):
     """メーカー比較の表の行。総額の上位 MAKER_TOP_RANK 位（同じ区分の全メーカーの中で）に入る機種の数の多い順、
     同じなら価格のある機種の多い順。best＝そのメーカーでいちばん順位の高い機種（同じ順位なら総額の安いほう）"""
@@ -4665,7 +4681,7 @@ def maker_summary(makers):
         ms = [m for _, xs in mk["classes"] for m in xs]
         rows.append({"mk": mk, "top": sum(1 for m in ms if m["rank"] <= MAKER_TOP_RANK),
                      "best": min(ms, key=lambda m: (m["rank"], m["total"])),
-                     "ncls": len(mk["classes"])})
+                     "ncls": len(mk["classes"]), "cp": maker_cost_pct(mk)})
     rows.sort(key=lambda r: (-r["top"], -r["mk"]["n"], r["mk"]["name"]))
     return rows
 
