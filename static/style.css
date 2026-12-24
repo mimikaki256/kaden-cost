@@ -721,6 +721,7 @@ main > section.hero { position: relative; padding: 0; margin-top: 18px; border-r
 .keys .kv.none { font-size: 15px; color: var(--muted); word-break: keep-all; }
 .keys .ks { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
 .keys .run .kv { color: var(--run-d, #9a5f0b); }
+.keys .ks .mper { white-space: nowrap; }  /* 「・冷房1時間 約5.6円」を途中で折り返さない（model.html、build_site.py の mper） */
 .keys .ks .vmed { display: block; margin: 1px 0; }  /* 区分の中央値との差（model.html。安いほうは緑） */
 .keys .ks .vmed[hidden] { display: none; }
 .keys .ks .vmed b { font-weight: 700; white-space: nowrap; }

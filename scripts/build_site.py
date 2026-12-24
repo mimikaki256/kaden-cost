@@ -604,6 +604,32 @@ def mhour(m, gid, rate, wh=None):
     return ""
 
 
+# 1日で費用を見せる、いつも電源の入っている家電（機種ページの年間の費用の下の「1日 約○円」）
+PER_DAY = {"reizouko", "freezer", "ecocute", "toilet"}
+
+
+def mper(m, gid, wh=None, usage=None):
+    """機種ページの年間の費用の下に出す、短い単位の費用の並び [(言葉, 電力量kWh, 水量L)]。エアコンは冷房・暖房の1時間（mhour と同じ JIS の期間）、
+    テレビは1時間（基準の視聴時間）、照明・LED電球は点灯1時間、回数のジャンルは1回（電気＋水道）、いつも電源の入っている家電は1日。
+    金額は電力量×単価（＋水量×水道単価）で、入力した単価では recalc.js が .n-per を書き直す"""
+    try:
+        if gid == "aircon":
+            c, h = float(m.get("cool_kwh") or 0), float(m.get("heat_kwh") or 0)
+            if c and h:
+                return [("冷房1時間", c / EAKON_COOL_DAYS / EAKON_HOURS, 0), ("暖房1時間", h / EAKON_HEAT_DAYS / EAKON_HOURS, 0)]
+        elif gid == "tv" and m.get("annual_kwh"):
+            return [("1時間", float(m["annual_kwh"]) / TERE_HOURS, 0)]
+        elif wh and m.get("annual_kwh"):
+            return [("点灯1時間", float(m["annual_kwh"]) / wh, 0)]
+        elif usage and m.get("kwh_per_use") is not None:
+            return [("1回", float(m["kwh_per_use"]), float(m.get("water_per_use") or 0))]
+        elif gid in PER_DAY and m.get("annual_kwh"):
+            return [("1日", float(m["annual_kwh"]) / 365, 0)]
+    except (TypeError, ValueError):
+        pass
+    return []
+
+
 def num(n):
     """整数なら小数点なしで表示（261.0 → 261）"""
     return f"{n:g}" if isinstance(n, float) else str(n)
@@ -4936,6 +4962,7 @@ def build(genres_dir=None, out=None, only=None):
     env.filters["num"] = num
     env.filters["sen"] = sen  # 1時間の電気代（照明・LED電球の 0.93円）
     env.filters["mhour"] = mhour  # 機種の1時間の電気代の文
+    env.filters["mper"] = mper  # 機種ページの「冷房1時間 約○円」「1日 約○円」など
     env.filters["ey"] = ey  # 保存した電気料金単価で書き換える金額（_saved_rate.html を読み込むページだけ）
     env.filters["eyr"] = eyr
     env.filters["eyw"] = eyw

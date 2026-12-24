@@ -586,6 +586,7 @@
       set('.n-ac', fmt(cm)); set('.n-mo', fmt(cm / 12)); set('.n-el', fmt(elec(me))); set('.n-wc', fmt(wat(me)));
       document.querySelectorAll('.n-ex').forEach(e => e.textContent = fmt(e.dataset.k * v.rate));
       if (M.dry) set('.n-dry', fmt(M.dry * v.uses * v.rate));
+      perLine(v);
       medLine(M, cost, me);
       if (kEl) {
         const kn = document.getElementById('m-kmode-on'), kl = document.querySelector('.n-kl'), kw = document.querySelector('.n-kwh'), kr = document.querySelector('.k.run .kl');
@@ -616,6 +617,13 @@
 
   // 機種ページ：入力欄（#mcalc）か保存した値で、総額・内訳・順位・総額が近い機種を計算し直す。入力した値は保存し、ほかのページでも使う
   // 機種ページの3つの数字の「同じ○○の中央値より年○円安い・高い」（model.html の .vmed）。区分の価格のある機種（M.cls）の年間の費用の中央値と比べる
+  // 機種ページの年間の費用の下の「冷房1時間 約○円」「1回 約○円」「1日 約○円」（build_site.py の mper・sen と同じ桁：1円未満は小数2桁、それ以上は1桁）
+  function perLine(v) {
+    document.querySelectorAll('.n-per').forEach(e => {
+      const y = e.dataset.k * v.rate + (+e.dataset.w || 0) / 1000 * (+v.water || 0);
+      if (isFinite(y)) e.textContent = y < 1 ? y.toFixed(2) : y.toLocaleString('ja-JP', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    });
+  }
   function medLine(M, cost, me) {
     const e = document.querySelector('.vmed');
     if (!e) return;
@@ -1038,6 +1046,7 @@
       set('.n-ac', fmt(cost(me))); set('.n-mo', fmt(cost(me) / 12)); set('.n-el', fmt(elec(me))); set('.n-wc', fmt(wat(me)));
       document.querySelectorAll('.n-ex').forEach(e => e.textContent = fmt(e.dataset.k * v.rate)); // 冷房だけ・節電機能を使った場合など
       if (M.dry) set('.n-dry', fmt(M.dry * v.uses * v.rate)); // 毎回、乾燥まで使った場合の電気代（洗濯機）
+      perLine(v); // 冷房1時間・1回・1日など（.n-per）
       medLine(M, cost, me);
       if (kEl) { // 「冷房だけ」：計算式の電力量・電気代の少なさの順位を書き換え、「冷房だけに使うと」の行は隠す
         const kn = document.getElementById('m-kmode-on'), kl = document.querySelector('.n-kl'), kw = document.querySelector('.n-kwh'), ek = document.querySelector('#my-ek b');
