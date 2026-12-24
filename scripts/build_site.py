@@ -436,12 +436,16 @@ def yen(n):
     return f"{int(round(n)):,}"
 
 
-def ey(v, d=0):
-    """単価に比例する金額（電気代だけ。本体価格・年数を含まない）。static/saved_rate.js が保存した単価で書き換える。
-    d は小数の桁（0＝「1,234」）。data-v は初期値の単価での丸める前の値"""
+def ey(v, d=0, a=0, inv=False):
+    """単価に比例する金額（電気代）。static/saved_rate.js が保存した単価で書き換える。
+    d は小数の桁（0＝「1,234」）。data-v は初期値の単価での丸める前の値。
+    a は単価で変わらない足し算の分（本体価格など。表示は v＋a、書き換えは v×比＋a）、
+    inv は単価に反比例する値（電気代の差で取り戻す年数・月数。書き換えは v÷比）"""
     from markupsafe import Markup
-    t = yen(v) if d == 0 else f"{v:.{d}f}"
-    return Markup(f'<span class="sr-v" data-v="{v:.6g}" data-d="{d}">{t}</span>')
+    x = v + a
+    t = yen(x) if d == 0 else f"{x:.{d}f}"
+    extra = (f' data-a="{a:.6g}"' if a else "") + (' data-i="1"' if inv else "")
+    return Markup(f'<span class="sr-v" data-v="{v:.6g}" data-d="{d}"{extra}>{t}</span>')
 
 
 def eyr(rate):
