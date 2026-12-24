@@ -1090,6 +1090,13 @@ def tool_shops(data, per_genre):
     return json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
+def best_shops(data, per_genre):
+    """1回・1か月の電気代のページの「総額1位の機種」の欄に「Yahoo!で見る」を付ける対応表（tool_shops と同じ形）。
+    data は ikkai_data・kaden_month_data の出力（ジャンルごとの rows の best）"""
+    slugs = [r["best"]["slug"] for x in data for r in x["rows"] if r.get("best")]
+    return tool_shops({"js": json.dumps(slugs)}, per_genre)
+
+
 def home_energy_data(per_genre, rate):
     """家じゅうの電気代のページ（static/home_energy.js）用：電気のジャンルの、価格のある機種が GUIDE_MIN 以上の区分ごとに、
     年間電気代の中央値（価格のある機種）と、総額1位になりうる機種。初めに選んでおく区分は選び方の表の目安と同じ
@@ -5925,7 +5932,7 @@ def build(genres_dir=None, out=None, only=None):
     # 家じゅうの電気代（電気のジャンルが2つ以上あるときだけ）
     ue = early["uchi"]
     if ue:
-        write(UCHI, "uchi.html", root="", ue=ue, rate=DEFAULT_RATE, ksrc=kata_src,
+        write(UCHI, "uchi.html", root="", ue=ue, rate=DEFAULT_RATE, ksrc=kata_src, shop=tool_shops(ue, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("家じゅうの電気代", UCHI)])])
         urls.append(UCHI)
         lastmod[UCHI] = max(lastmod.values(), default=today.isoformat())
@@ -6189,6 +6196,7 @@ def build(genres_dir=None, out=None, only=None):
     km = kaden_month_data(per_genre)
     if km:
         write(KADEN_MONTH, "kaden_month.html", root="", km=km, names="・".join(x["g"]["name"] for x in km),
+              shop=best_shops(km, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("家電の1か月の電気代", KADEN_MONTH)])])
         urls.append(KADEN_MONTH)
         lastmod[KADEN_MONTH] = max(lastmod.values(), default=today.isoformat())
@@ -6197,7 +6205,7 @@ def build(genres_dir=None, out=None, only=None):
     # 1回あたりの電気代・水道代（回数で決まるジャンルがあるときだけ）
     ik = ikkai_data(per_genre)
     if ik:
-        write(IKKAI, "ikkai.html", root="", ik=ik, names="・".join(x["g"]["name"] for x in ik),
+        write(IKKAI, "ikkai.html", root="", ik=ik, names="・".join(x["g"]["name"] for x in ik), shop=best_shops(ik, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("1回あたりの電気代・水道代", IKKAI)])])
         urls.append(IKKAI)
         lastmod[IKKAI] = max(lastmod.values(), default=today.isoformat())

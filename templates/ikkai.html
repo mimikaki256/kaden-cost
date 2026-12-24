@@ -27,7 +27,7 @@
       <td class="r" data-l="合計"><b><span class="sr-t" data-s="med">{{ '%.1f'|format(r.t) }}</span>円</b><br><span class="note"><span class="sr-t" data-s="min">{{ '%.1f'|format(r.tmin) }}</span>〜<span class="sr-t" data-s="max">{{ '%.1f'|format(r.tmax) }}</span>円</span></td>{% endif %}
       {% if x.dry %}<td class="r" data-l="乾燥まで（電気代）">{% if r.d is not none %}{{ r.d|ey(1) }}円<br><span class="note">{{ r.nd }}機種</span>{% else %}—{% endif %}</td>{% endif %}
       <td class="r" data-l="1か月"><b><span class="ik-m" data-s="med">{{ (r.t * x.uses / 12)|yen }}</span>円</b><br><span class="note">1年 <span class="ik-m" data-s="med" data-y="1">{{ (r.t * x.uses)|yen }}</span>円</span></td>
-      <td data-l="総額1位の1回">{% if r.best %}<a href="{{ x.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note">{{ r.be|ey(1, 0, false, r.bw) }}円{% if x.water %}（電気{{ r.be|ey(1) }}＋水道{{ 0|ey(1, 0, false, r.bw) }}）{% endif %}{% if r.bd %}・乾燥まで{{ r.bd|ey(1) }}円{% endif %}<br>1か月 <span class="ik-m" data-be="{{ r.be }}" data-bw="{{ r.bw }}">{{ ((r.be + r.bw) * x.uses / 12)|yen }}</span>円</span>{% else %}—{% endif %}</td>
+      <td class="shop" data-l="総額1位の1回">{% if r.best %}<a href="{{ x.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note">{{ r.be|ey(1, 0, false, r.bw) }}円{% if x.water %}（電気{{ r.be|ey(1) }}＋水道{{ 0|ey(1, 0, false, r.bw) }}）{% endif %}{% if r.bd %}・乾燥まで{{ r.bd|ey(1) }}円{% endif %}<br>1か月 <span class="ik-m" data-be="{{ r.be }}" data-bw="{{ r.bw }}">{{ ((r.be + r.bw) * x.uses / 12)|yen }}</span>円</span>{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
@@ -39,4 +39,5 @@
 {% set r = ik[0].rate %}{% set rw = (ik|selectattr('water')|first).wrate if ik|selectattr('water')|list else none %}{% include "_saved_rate.html" %}
 <script src="{{ root }}static/ikkai.js?v={{ asset_v }}" data-r="{{ ik[0].rate }}"{% if rw %} data-w="{{ rw }}"{% endif %}></script>
 <script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
+{% include "_shop.html" %}
 {% endblock %}

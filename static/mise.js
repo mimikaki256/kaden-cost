@@ -163,6 +163,12 @@
     });
     t.appendChild(tb);
     out.appendChild(t);
+    // 同じ大きさの機種を総額の順に見る（価格のある機種は区分ページのその行へ。recalc.js の jumpRow）
+    var more = el('p', null, 'ms-more'), ma = el('a');
+    ma.href = g.id + '/class/' + r.c.id + '.html' + (mine ? '#r-' + r.slug : '');
+    ma.textContent = r.cl + 'の' + g.n + 'の総額ランキング（' + (others.length + 1) + '機種）を見る →';
+    more.appendChild(ma);
+    out.appendChild(more);
     if (approx) out.appendChild(el('p', 'この機種はYahoo!に価格がないため、年間の費用は初期値の単価で計算しています。', 'note'));
   }
 

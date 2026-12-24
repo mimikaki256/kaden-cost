@@ -1438,6 +1438,7 @@ svg.chart[data-pts]:focus-visible { outline: 2px solid var(--brand); outline-off
 .msk table.ms-t thead th { font-size: 13px; color: var(--muted); font-weight: normal; }
 .msk table.ms-t td { text-align: right; }
 .msk table.ms-t td small { display: block; color: var(--muted); font-size: 12px; }
+.msk .ms-more { margin: 0 0 12px; font-weight: 700; overflow-wrap: anywhere; }
 .msk table.ms-t tr.ok th, .msk table.ms-t tr.ok td { background: var(--brand-100); }
 /* メーカー別・シリーズ別・仕様・型番のシリーズ・メーカー×区分・幅のページの計算の条件（form.mcalc を使い回す。static/rerank.js） */
 form.mcalc.rrk { align-items: center; }

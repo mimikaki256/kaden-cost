@@ -22,7 +22,7 @@
         <input type="search" class="ue-q" data-src="{{ x.g.id }}/{{ ks[0] }}" autocomplete="off" spellcheck="false" placeholder="今の型番（なくてもよい）" aria-label="今の{{ x.g.name }}の型番"></span>
         <span class="ue-qm" aria-live="polite"></span><ul class="ue-list"></ul>{% else %}</span>{% endif %}</td>
       <td class="r ue-m" data-l="今の機種">{% if x.k %}<b>年{{ x.med|yen }}円</b>{% else %}<span class="note">―</span>{% endif %}</td>
-      <td class="ue-b" data-l="総額1位の機種"><a href="{{ x.g.id }}/models/{{ c.best.slug }}.html"><span class="mk">{{ c.best.maker }}</span> {{ c.best.model }}</a><br>{% if x.k %}<span class="note">年{{ x.best|yen }}円</span>{% endif %}</td>
+      <td class="ue-b shop" data-l="総額1位の機種"><a href="{{ x.g.id }}/models/{{ c.best.slug }}.html"><span class="mk">{{ c.best.maker }}</span> {{ c.best.model }}</a><br>{% if x.k %}<span class="note">年{{ x.best|yen }}円</span>{% endif %}</td>
       <td class="r ue-d" data-l="総額1位にすると">{% if x.k %}{% set dd = x.med - x.best %}<b>{% if dd|round > 0 %}年{{ dd|yen }}円安い{% elif dd|round < 0 %}年{{ (-dd)|yen }}円高い{% else %}同じ{% endif %}</b>{% else %}<span class="note">―</span>{% endif %}</td>
     </tr>
     {% endfor %}
@@ -66,4 +66,5 @@
 <script>window.USET = {{ ue.js|safe }};</script>
 <script src="{{ root }}static/home_energy.js?v={{ asset_v }}"></script>
 <script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
+{% include "_shop.html" %}
 {% endblock %}
