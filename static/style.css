@@ -1074,6 +1074,9 @@ table.rank td small.pdn.old { font-weight: 400; color: var(--muted); }
 #mswap p.swr:empty { display: none; }
 #mswap form.mcalc label.oq { flex: 1 1 240px; }
 #mswap form.mcalc label.oq input { flex: 1; width: auto; min-width: 0; text-align: left; font-weight: 400; }
+#mswap form.mcalc label:not(.oq) { white-space: normal; }  /* 「今の温水洗浄便座の年間消費電力量」が幅375pxではみ出すため、見出しの文字だけ折り返す */
+#mswap form.mcalc label:not(.oq) input { flex: none; }
+#mswap form.mcalc label .u { white-space: nowrap; }
 #mswap p.oqm { margin: 0 0 4px; }
 #mswap p.oqm b { overflow-wrap: anywhere; }
 #mswap ul.kt-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
