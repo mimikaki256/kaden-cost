@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
 {% from "_rows.html" import photo, answer %}
-{% block title %}{{ g.name }}の{{ en.cost }}比較ランキング｜本体最安値＋{{ years }}年の{{ en.cost }}の総額が安い順｜{{ site.site_name }}{% endblock %}
+{% block title %}{{ g.name }}{% if g.name_alt %}（{{ g.name_alt }}）{% endif %}の{{ en.cost }}比較ランキング｜本体最安値＋{{ years }}年の{{ en.cost }}の総額が安い順｜{{ site.site_name }}{% endblock %}
 {% block description %}{% set np = classes|map(attribute="ranked")|map("length")|sum %}{{ g.tagline }}。本体の最安値と{% if usage and usage.water_field %}電気代・水道代{% else %}年間{{ en.cost }}{% endif %}を合算し、{{ g.class_name }}ごとにランキング。{% if gd %}{% set t = gd.top %}{{ t.c.label.split('（')[0] if t.c.label|length > 20 else t.c.label }}の{{ years }}年総額1位は{{ t.best.maker }} {{ t.best.model }}（{{ t.best.total|yen }}円）、年間{{ cw }}は{{ t.lo|yen }}〜{{ t.hi|yen }}円。{% endif %}{% if np %}{{ np|yen }}機種の価格を{% endif %}毎日自動更新。{% endblock %}
 {% block head %}{% if noindex %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › {{ g.name }}</p>
 <section class="lead">
   {% set np = classes|map(attribute="ranked")|map("length")|sum %}
-  <div class="phead">{{ icon(g.id) }}<div><h1>{{ g.name }}の{{ en.cost }}比較ランキング</h1>
+  <div class="phead">{{ icon(g.id) }}<div><h1>{{ g.name }}{% if g.name_alt %}（{{ g.name_alt }}）{% endif %}の{{ en.cost }}比較ランキング</h1>
   <ul class="chips">{% if np %}<li>価格のある<b>{{ np|yen }}</b>機種</li>{% endif %}<li>{{ g.class_name }}別<b>{{ classes|length }}</b>区分</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
   <p>{{ g.lead|safe }}</p>
   {% if gd %}{{ answer(g, gd, cw, years, rate, en, "erabikata.html") }}{% endif %}

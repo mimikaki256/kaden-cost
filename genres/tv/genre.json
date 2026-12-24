@@ -2,7 +2,7 @@
   "order": 3,
   "popular_category": 50533,
   "name": "テレビ",
-  "guide_hint": "24V型〜70V型以上",
+  "guide_hint": "24〜70インチ以上",
   "title": "テレビトータルコスト比較",
   "tagline": "本体価格＋電気代で、本当に安いテレビがわかる",
   "lead": "テレビは毎日つける家電です。本体の最安値に、使う年数分の電気代を足した<strong>トータルコスト</strong>で比べると、安い機種が入れ替わることがあります。",
@@ -26,42 +26,49 @@
     {
       "id": "v24",
       "label": "24V型以下",
+      "kw": "24インチ以下",
       "min": 0,
       "max": 29
     },
     {
       "id": "v32",
       "label": "32V型前後",
+      "kw": "32インチ前後",
       "min": 30,
       "max": 39
     },
     {
       "id": "v43",
       "label": "40〜45V型",
+      "kw": "40〜45インチ",
       "min": 40,
       "max": 45
     },
     {
       "id": "v50",
       "label": "48〜52V型",
+      "kw": "48〜52インチ",
       "min": 46,
       "max": 52
     },
     {
       "id": "v55",
       "label": "55V型前後",
+      "kw": "55インチ前後",
       "min": 53,
       "max": 59
     },
     {
       "id": "v65",
       "label": "65V型前後",
+      "kw": "65インチ前後",
       "min": 60,
       "max": 69
     },
     {
       "id": "v75",
       "label": "70V型以上",
+      "kw": "70インチ以上",
       "min": 70,
       "max": 999
     }
@@ -88,28 +95,28 @@
     {"id": "yuki-el-panasonic", "name": "パナソニックの有機ELテレビ", "filter": "oled", "value": "有機EL", "maker": "パナソニック"},
     {"id": "yuki-el-lg", "name": "LGの有機ELテレビ", "filter": "oled", "value": "有機EL", "maker": "ＬＧ"},
     {"id": "yuki-el-sony", "name": "ソニーの有機ELテレビ", "filter": "oled", "value": "有機EL", "maker": "ソニー"},
-    {"id": "yuki-el-48", "name": "48～52V型の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v50"]},
-    {"id": "yuki-el-55", "name": "55V型前後の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v55"]},
-    {"id": "yuki-el-65", "name": "65V型前後の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v65"]},
-    {"id": "yuki-el-70", "name": "70V型以上の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v75"]},
+    {"id": "yuki-el-48", "name": "48～52V型の有機ELテレビ", "kname": "48～52V型（48～52インチ）の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v50"]},
+    {"id": "yuki-el-55", "name": "55V型前後の有機ELテレビ", "kname": "55V型前後（55インチ前後）の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v55"]},
+    {"id": "yuki-el-65", "name": "65V型前後の有機ELテレビ", "kname": "65V型前後（65インチ前後）の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v65"]},
+    {"id": "yuki-el-70", "name": "70V型以上の有機ELテレビ", "kname": "70V型以上（70インチ以上）の有機ELテレビ", "filter": "oled", "value": "有機EL", "classes": ["v75"]},
     {"id": "ekisho", "name": "液晶テレビ", "filter": "oled", "value": "液晶"},
     {"id": "4k", "name": "4Kテレビ", "filter": "resolution", "value": "4K"},
     {"id": "8k", "name": "8Kテレビ", "filter": "resolution", "value": "8K"},
     {"id": "baisoku", "name": "倍速駆動のテレビ", "filter": "speed", "value": "倍速"},
-    {"id": "24v", "name": "24V型テレビ", "field": "size_v", "eq": 24},
-    {"id": "40v", "name": "40V型テレビ", "field": "size_v", "eq": 40},
-    {"id": "43v", "name": "43V型テレビ", "field": "size_v", "eq": 43},
-    {"id": "48v", "name": "48V型テレビ", "field": "size_v", "eq": 48},
-    {"id": "50v", "name": "50V型テレビ", "field": "size_v", "eq": 50},
-    {"id": "75v", "name": "75V型テレビ", "field": "size_v", "eq": 75},
-    {"id": "85v", "name": "85V型テレビ", "field": "size_v", "eq": 85},
-    {"id": "43v-4k", "name": "43V型の4Kテレビ", "field": "size_v", "eq": 43, "filter": "resolution", "value": "4K"},
-    {"id": "43v-baisoku", "name": "43V型の倍速駆動テレビ", "field": "size_v", "eq": 43, "filter": "speed", "value": "倍速"},
-    {"id": "2k-32", "name": "32V型前後の2Kテレビ", "filter": "resolution", "value": "2K", "classes": ["v32"]},
-    {"id": "baisoku-50", "name": "48～52V型の倍速駆動テレビ", "filter": "speed", "value": "倍速", "classes": ["v50"]},
-    {"id": "baisoku-55", "name": "55V型前後の倍速駆動テレビ", "filter": "speed", "value": "倍速", "classes": ["v55"]},
-    {"id": "baisoku-65", "name": "65V型前後の倍速駆動テレビ", "filter": "speed", "value": "倍速", "classes": ["v65"]},
-    {"id": "baisoku-70", "name": "70V型以上の倍速駆動テレビ", "filter": "speed", "value": "倍速", "classes": ["v75"]}
+    {"id": "24v", "name": "24V型テレビ", "kname": "24V型（24インチ）のテレビ", "field": "size_v", "eq": 24},
+    {"id": "40v", "name": "40V型テレビ", "kname": "40V型（40インチ）のテレビ", "field": "size_v", "eq": 40},
+    {"id": "43v", "name": "43V型テレビ", "kname": "43V型（43インチ）のテレビ", "field": "size_v", "eq": 43},
+    {"id": "48v", "name": "48V型テレビ", "kname": "48V型（48インチ）のテレビ", "field": "size_v", "eq": 48},
+    {"id": "50v", "name": "50V型テレビ", "kname": "50V型（50インチ）のテレビ", "field": "size_v", "eq": 50},
+    {"id": "75v", "name": "75V型テレビ", "kname": "75V型（75インチ）のテレビ", "field": "size_v", "eq": 75},
+    {"id": "85v", "name": "85V型テレビ", "kname": "85V型（85インチ）のテレビ", "field": "size_v", "eq": 85},
+    {"id": "43v-4k", "name": "43V型の4Kテレビ", "kname": "43V型（43インチ）の4Kテレビ", "field": "size_v", "eq": 43, "filter": "resolution", "value": "4K"},
+    {"id": "43v-baisoku", "name": "43V型の倍速駆動テレビ", "kname": "43V型（43インチ）の倍速駆動テレビ", "field": "size_v", "eq": 43, "filter": "speed", "value": "倍速"},
+    {"id": "2k-32", "name": "32V型前後の2Kテレビ", "kname": "32V型前後（32インチ前後）の2Kテレビ", "filter": "resolution", "value": "2K", "classes": ["v32"]},
+    {"id": "baisoku-50", "name": "48～52V型の倍速駆動テレビ", "kname": "48～52V型（48～52インチ）の倍速駆動テレビ", "filter": "speed", "value": "倍速", "classes": ["v50"]},
+    {"id": "baisoku-55", "name": "55V型前後の倍速駆動テレビ", "kname": "55V型前後（55インチ前後）の倍速駆動テレビ", "filter": "speed", "value": "倍速", "classes": ["v55"]},
+    {"id": "baisoku-65", "name": "65V型前後の倍速駆動テレビ", "kname": "65V型前後（65インチ前後）の倍速駆動テレビ", "filter": "speed", "value": "倍速", "classes": ["v65"]},
+    {"id": "baisoku-70", "name": "70V型以上の倍速駆動テレビ", "kname": "70V型以上（70インチ以上）の倍速駆動テレビ", "filter": "speed", "value": "倍速", "classes": ["v75"]}
   ],
   "filters": [
     {"key": "oled", "all": "液晶・有機EL", "options": {"": "液晶", "有機EL": "有機EL"}},
