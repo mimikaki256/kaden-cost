@@ -1346,3 +1346,16 @@ main > section.mtp.mtpon > h2 { display: none; }
   .ue-mix ol.ue-shr li { grid-template-columns: 6.2em minmax(0, 1fr) auto; font-size: 13px; }
   .ue-mix .ue-sv { font-size: 12px; }
 }
+
+/* 価格推移のグラフの、押した日の価格と店（static/seen.js。グラフのすぐ上の1行） */
+svg.chart[data-pts] { touch-action: pan-y; cursor: crosshair; }
+svg.chart[data-pts]:focus { outline: none; }
+svg.chart[data-pts]:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 4px; }
+.chart .cxh { pointer-events: none; }
+.chart .cxl { stroke: var(--ink2); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.chart .cxd { fill: #fff; stroke: var(--ink); stroke-width: 2.5; }
+#price p.cxhint { margin: 2px 0 6px; min-height: 44px; font-size: 12px; line-height: 1.5; color: var(--muted); display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+#price p.cxhint.on { color: var(--ink); font-size: 14px; }
+#price p.cxhint b { font-size: 16px; }
+#price p.cxhint small { color: var(--muted); font-size: 12px; }
+#price p.cxhint .cxsh { color: var(--muted); font-size: 12px; }

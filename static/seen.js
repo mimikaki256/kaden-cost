@@ -124,3 +124,59 @@
   show();
   window.addEventListener('pageshow', function (e) { if (e.persisted) show(); });  // 「戻る」で前の画面のまま出たとき
 })();
+
+// 価格推移のグラフ（機種ページ）：押す・指で横になぞる・マウスを載せると、近い日の価格と店をグラフのすぐ上の行に出す（指で隠れないように）
+// 点のデータは build_site.py の price_chart_svg が data-pts に入れる（[x, y, 日付, 価格, 店]）。左右の矢印キーでも動かせる
+(function () {
+  var NS = 'http://www.w3.org/2000/svg', HINT = 'グラフを押すと、その日の価格と店が出ます';
+  function mk(tag, at) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
+  function yen(n) { return String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  Array.prototype.forEach.call(document.querySelectorAll('svg.chart[data-pts]'), function (svg) {
+    var P, box = svg.parentNode;
+    try { P = JSON.parse(svg.getAttribute('data-pts')); } catch (e) { return; }
+    if (!Array.isArray(P) || P.length < 2 || !box || !box.parentNode) return;
+    var pb = (svg.getAttribute('data-pb') || '8,144').split(',').map(Number), cur = -1, last = P[P.length - 1][3];
+    var g = mk('g', { 'class': 'cxh' }), ln = mk('line', { y1: pb[0], y2: pb[1], 'class': 'cxl' }), dot = mk('circle', { r: 5, 'class': 'cxd' });
+    g.appendChild(ln); g.appendChild(dot);
+    g.style.display = 'none';
+    svg.appendChild(g);
+    var out = document.createElement('p');
+    out.className = 'cxhint';
+    out.setAttribute('aria-live', 'polite');
+    out.textContent = HINT;
+    box.parentNode.insertBefore(out, box);
+    function hide() { g.style.display = 'none'; cur = -1; out.textContent = HINT; out.classList.remove('on'); }
+    function show(i) {
+      if (i < 0 || i >= P.length) return;
+      cur = i;
+      var p = P[i], d = p[3] - last;
+      ln.setAttribute('x1', p[0]); ln.setAttribute('x2', p[0]);
+      dot.setAttribute('cx', p[0]); dot.setAttribute('cy', p[1]);
+      g.style.display = '';
+      out.textContent = '';
+      var a = document.createElement('span'); a.className = 'cxd8'; a.textContent = p[2];
+      var b = document.createElement('b'); b.textContent = yen(p[3]) + '円';
+      var c = document.createElement('small'); c.textContent = i === P.length - 1 ? '最新' : d === 0 ? '今と同じ' : '今より' + yen(d) + '円' + (d > 0 ? '高い' : '安い');
+      var e = document.createElement('span'); e.className = 'cxsh'; e.textContent = p[4] || '';
+      [a, b, c, e].forEach(function (x) { out.appendChild(x); });
+      out.classList.add('on');
+    }
+    function pick(ev) {
+      var r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+      if (!r.width) return;
+      var vx = vb.x + (ev.clientX - r.left) * vb.width / r.width, best = 0;
+      for (var i = 1; i < P.length; i++) if (Math.abs(P[i][0] - vx) < Math.abs(P[best][0] - vx)) best = i;
+      if (best !== cur) show(best);
+    }
+    svg.addEventListener('pointerdown', pick);
+    svg.addEventListener('pointermove', pick);
+    svg.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') hide(); });
+    svg.setAttribute('tabindex', '0');
+    svg.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+      ev.preventDefault();
+      show(cur < 0 ? P.length - 1 : Math.max(0, Math.min(P.length - 1, cur + (ev.key === 'ArrowLeft' ? -1 : 1))));
+    });
+    svg.addEventListener('blur', hide);
+  });
+})();

@@ -17,6 +17,7 @@ import argparse
 import datetime as dt
 import collections
 import hashlib
+from html import escape as html_escape
 import json
 import math
 import os
@@ -562,7 +563,8 @@ def price_chart_svg(history, w=400, h=170):
     """価格履歴から折れ線グラフ（SVG）を作る。2日分未満なら空文字。
     横軸は日付（取得していない日は間を空ける）、目盛りは最高値・最安値の点線と最初・最後の日付だけ。
     最安値（最後に付いた日）と最新値に点を打つ"""
-    pts = [(e["date"], e["price"]) for e in history if e.get("price")]
+    ents = [e for e in history if e.get("price")]
+    pts = [(e["date"], e["price"]) for e in ents]
     if len(pts) < 2:
         return ""
     days = [dt.date.fromisoformat(d).toordinal() for d, _ in pts]
@@ -584,7 +586,10 @@ def price_chart_svg(history, w=400, h=170):
     line = " ".join(f"{x(i):.1f},{y(p):.1f}" for i, p in enumerate(prices))
     i_lo = max(i for i, p in enumerate(prices) if p == lo)
     i_last = len(prices) - 1
-    out = [f'<svg viewBox="0 0 {w} {h}" class="chart" role="img" '
+    # 押す・指でなぞると、近い日の価格と店を出す（static/seen.js の chart。点の位置・日付・価格・店）
+    hov = json.dumps([[round(x(i), 1), round(y(p), 1), _md(pts[i][0]), p, ents[i].get("shop") or ""]
+                      for i, p in enumerate(prices)], ensure_ascii=False, separators=(",", ":"))
+    out = [f'<svg viewBox="0 0 {w} {h}" class="chart" role="img" data-pts="{html_escape(hov)}" data-pb="{T},{h - B}" '
            f'aria-label="本体最安値の推移（{_md(pts[0][0])}〜{_md(pts[-1][0])}）。最安 {yen(lo)}円、最新 {yen(prices[-1])}円">']
     for v, cls in ((hi, "hi"), (lo, "lo")) if hi != lo else ((lo, "lo"),):
         yy = y(v)
