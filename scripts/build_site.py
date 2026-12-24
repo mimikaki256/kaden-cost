@@ -399,6 +399,23 @@ MAKER_LABELS = {
 }
 
 
+# メーカー別・メーカー×区分・メーカーどうしの比較・ジャンルをまたいだメーカーのページの title・h1・description で、
+# メーカー名のあとに括弧で添える別の言い方（URL名 → 言い方）。英字のブランドは検索で打たれるカタカナの読み
+# （「アクア 冷蔵庫」「マクスゼン テレビ」）、社名が変わったメーカーは旧社名（2026-01-01 に富士通ゼネラル→ゼネラル）。
+# 読みは各社の社名・公式の表記で確かめたものだけ。機種ページの title には使わない（mlabel のまま）
+MAKER_ALT = {
+    "aqua": "アクア", "maxzen": "マクスゼン", "comfee": "コンフィー", "siroca": "シロカ", "lixil": "リクシル",
+    "orion": "オリオン", "yazawa": "ヤザワ", "swan": "スワン", "haier": "Haier", "hisense": "Hisense",
+    "fujitsu-general": "旧富士通ゼネラル",
+}
+
+
+def maker_full(mk):
+    """メーカーのページの title・h1 に出す名前（「AQUA（アクア）」。MAKER_ALT にないメーカーは名前のまま）"""
+    alt = MAKER_ALT.get(mk.get("slug") or "")
+    return f"{mk['name']}（{alt}）" if alt else mk["name"]
+
+
 def maker_label(name):
     """メーカー名 → ページの title・見出しに出す名前（MAKER_LABELS）"""
     return MAKER_LABELS.get(maker_slug(name) or "", maker_key(name))
@@ -4613,6 +4630,7 @@ def build(genres_dir=None, out=None, only=None):
     env.filters["eyr"] = eyr
     env.filters["eyw"] = eyw
     env.filters["csize"] = class_size  # 区分の値の表示（炊飯器は「5.5合」「1升」）
+    env.filters["mkfull"] = maker_full  # メーカーのページの title・h1 のメーカー名（「AQUA（アクア）」）
     env.filters["mlabel"] = maker_label  # 機種ページの title・description のメーカー名（「ZOJIRUSHI」→「象印」、「ＬＧ」→「LG」）
     env.globals["dup_n"] = DUP_N
     env.globals["model_title"] = model_title  # 機種ページの title（大きさと家電の名前を括弧で）

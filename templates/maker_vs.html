@@ -2,11 +2,11 @@
 {% from "_icons.html" import icon %}
 {# メーカーどうしの比較（<ジャンル>/maker/<A>-vs-<B>.html。build_site.py の vs_pairs）。両方に価格のある機種がある区分ごとに、
    それぞれの総額がいちばん上位の機種と年間の費用の中央値。順位は区分ページと同じ（初期値の単価・年数）。文章は1行だけ #}
-{% block title %}{% set a = p.a.mk %}{% set b = p.b.mk %}{% set t %}{{ a.name }}と{{ b.name }}の{{ g.name }}を比較｜{{ en.cost }}と{{ years }}年総額はどっちが安い？｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ a.name }}と{{ b.name }}の{{ g.name }}を比較｜{{ en.cost }}と総額｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
-{% block description %}{% set a = p.a.mk %}{% set b = p.b.mk %}{% set r0 = p.rows[0] %}{% set d %}{{ a.name }}と{{ b.name }}の{{ g.name }}を、{{ g.class_name }}ごとに本体最安値＋{{ years }}年分の{{ en.cost }}の総額で比較。{{ r0.c.label }}は{{ a.name }} {{ r0.a.model }}が{{ r0.a.total|yen }}円、{{ b.name }} {{ r0.b.model }}が{{ r0.b.total|yen }}円（{{ p.date }}時点）。{% endset %}{% if d|length <= 145 %}{{ d }}総額の上位{{ top_rank }}位の機種数も。{% else %}{{ d }}{% endif %}{% endblock %}
+{% block title %}{% set a = p.a.mk %}{% set b = p.b.mk %}{% set t %}{{ a|mkfull }}と{{ b|mkfull }}の{{ g.name }}を比較｜{{ en.cost }}と{{ years }}年総額はどっちが安い？｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ a|mkfull }}と{{ b|mkfull }}の{{ g.name }}を比較｜{{ en.cost }}と総額｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
+{% block description %}{% set a = p.a.mk %}{% set b = p.b.mk %}{% set r0 = p.rows[0] %}{% set d %}{{ a|mkfull }}と{{ b|mkfull }}の{{ g.name }}を、{{ g.class_name }}ごとに本体最安値＋{{ years }}年分の{{ en.cost }}の総額で比較。{{ r0.c.label }}は{{ a.name }} {{ r0.a.model }}が{{ r0.a.total|yen }}円、{{ b.name }} {{ r0.b.model }}が{{ r0.b.total|yen }}円（{{ p.date }}時点）。{% endset %}{% if d|length <= 145 %}{{ d }}総額の上位{{ top_rank }}位の機種数も。{% else %}{{ d }}{% endif %}{% endblock %}
 {% block main %}{% set a = p.a.mk %}{% set b = p.b.mk %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="index.html">メーカー比較</a> › {{ a.name }}と{{ b.name }}</p>
-<div class="phead">{{ icon(g.id) }}<div><h1>{{ a.name }}と{{ b.name }}の{{ g.name }}を比較｜{{ en.cost }}と総額</h1>
+<div class="phead">{{ icon(g.id) }}<div><h1>{{ a|mkfull }}と{{ b|mkfull }}の{{ g.name }}を比較｜{{ en.cost }}と総額</h1>
 <ul class="chips"><li>{{ a.name }} <b>{{ a.n|yen }}</b>機種</li><li>{{ b.name }} <b>{{ b.n|yen }}</b>機種</li><li>{{ p.date[5:7]|int }}月{{ p.date[8:]|int }}日の価格</li></ul></div></div>
 <p class="muted">{{ g.class_name }}ごとの総額1番手を比べると、{{ a.name }}が安いのは{{ p.wa }}{{ g.class_name }}、{{ b.name }}が安いのは{{ p.wb }}{{ g.class_name }}（単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}・{{ years }}年で計算）。総額の上位{{ top_rank }}位に入る機種は{{ a.name }} {{ p.a.top }}・{{ b.name }} {{ p.b.top }}機種。</p>
 <section>

@@ -3,11 +3,11 @@
 {# ジャンルをまたいだメーカーのページ（maker/<メーカー>.html）。各ジャンルのメーカー別のページへの入口。順位は同じ区分の全メーカーの中での総額の順位（初期値の単価・年数） #}
 {% set cost = "電気代・ガス代" if b.gas else "電気代" %}
 {% set gnames = b.gnames %}
-{% block title %}{% set t %}{{ b.name }}の家電 {{ cost }}比較｜{{ gnames[:3]|join("・") }}{% if gnames|length > 3 %}など{{ gnames|length }}種類{% endif %}の総額｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ b.name }}の家電 {{ cost }}比較｜{{ gnames|length }}種類の総額｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
-{% block description %}{% set x = b["items"][0] %}{{ b.name }}の{{ gnames[:4]|join("・") }}{% if gnames|length > 4 %}など{{ gnames|length }}種類{% endif %}の家電（価格のある{{ b.n|yen }}機種）を、本体最安値＋使用年数分の{{ cost }}の総額で比較。{{ x.g.name }}の{{ x.best.model }}は{{ x.best.cls.label }}で{{ x.years }}年総額{{ x.best.total|yen }}円（全メーカーで{{ x.best.rank }}位）。価格は毎日自動更新。{% endblock %}
+{% block title %}{% set t %}{{ b|mkfull }}の家電 {{ cost }}比較｜{{ gnames[:3]|join("・") }}{% if gnames|length > 3 %}など{{ gnames|length }}種類{% endif %}の総額｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ b|mkfull }}の家電 {{ cost }}比較｜{{ gnames|length }}種類の総額｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
+{% block description %}{% set x = b["items"][0] %}{{ b|mkfull }}の{{ gnames[:4]|join("・") }}{% if gnames|length > 4 %}など{{ gnames|length }}種類{% endif %}の家電（価格のある{{ b.n|yen }}機種）を、本体最安値＋使用年数分の{{ cost }}の総額で比較。{{ x.g.name }}の{{ x.best.model }}は{{ x.best.cls.label }}で{{ x.years }}年総額{{ x.best.total|yen }}円（全メーカーで{{ x.best.rank }}位）。価格は毎日自動更新。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="index.html">メーカー別</a> › {{ b.name }}</p>
-<h1>{{ b.name }}の家電 {{ cost }}比較｜{{ gnames|length }}種類の総額</h1>
+<h1>{{ b|mkfull }}の家電 {{ cost }}比較｜{{ gnames|length }}種類の総額</h1>
 <ul class="chips"><li><b>{{ gnames|length }}</b>種類</li><li>価格のある<b>{{ b.n|yen }}</b>機種</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul>
 <p class="muted">家電の種類ごとに、{{ b.name }}の機種でいちばん順位の高い機種です。順位は同じ大きさの区分の全メーカーの中での総額（本体最安値＋使用年数分の{{ cost }}）の順位です。</p>
 <section>
