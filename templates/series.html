@@ -10,8 +10,9 @@
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="{{ groot }}maker/index.html">メーカー比較</a>{% if mk_page %} › <a href="{{ groot }}maker/{{ s.mslug }}.html">{{ s.maker }}</a>{% endif %} › {{ s.name }}</p>
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ s.name }}（{{ g.name if s.name.startswith(s.maker) else s.maker ~ "の" ~ g.name }}）{{ en.cost }}比較ランキング</h1>
-<ul class="chips"><li>価格のある<b>{{ s.n|yen }}</b>機種</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
-<p class="muted">{% if s.note %}{{ s.note }}{% elif s.prefix %}登録データの愛称が「{{ s.match|join("」「") }}」で始まる機種です。{% else %}登録データの愛称に「{{ s.name }}」とある機種です。{% endif %}順位は同じ{{ g.class_name }}の全メーカーの中での総額の順位（単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}・{{ years }}年で計算。条件を変えるときは{{ g.class_name }}のランキングで）。</p>
+<ul class="chips"><li>価格のある<b>{{ s.n|yen }}</b>機種</li><li>使用年数<b class="yrs">{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
+<p class="muted">{% if s.note %}{{ s.note }}{% elif s.prefix %}登録データの愛称が「{{ s.match|join("」「") }}」で始まる機種です。{% else %}登録データの愛称に「{{ s.name }}」とある機種です。{% endif %}順位は同じ{{ g.class_name }}の全メーカーの中での総額の順位<span class="rrd">（単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}・{{ years }}年で計算。条件を変えるときは{{ g.class_name }}のランキングで）</span>。</p>
+{% include "_rerank.html" %}
 {% set cost_word = en.cost ~ "＋水道代" if usage and usage.water_field else en.cost %}
 {% for c, xs in s.classes %}
 <section class="cls" id="{{ c.id }}">
@@ -21,8 +22,8 @@
   {% set shown = xs[:top_n] %}
   {% set bar_max = shown|map(attribute="total")|max %}
   <div class="tablewrap">
-  <table class="rank">
-    <thead><tr><th>総額の順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r">{{ years }}年総額</th></tr></thead>
+  <table class="rank" data-cs="{{ c.id }}">
+    <thead><tr><th>総額の順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
     <tbody>
     {% for m in shown %}
     {{- rank_row(m, m.rank, bar_max, cost_word, loop.first and c is sameas s.classes[0][0]) }}

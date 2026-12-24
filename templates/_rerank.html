@@ -1,0 +1,12 @@
+{# 計算の条件の欄（メーカー別・シリーズ別・仕様で選ぶ・型番のシリーズ・メーカー×区分・幅で選ぶページ）。static/rerank.js が出して、
+   入れた値と保存した値で、表の金額と同じ区分の全機種の中での順位を計算し直す（class/<区分>.json を読む）。JS がなければ出さない（説明文の「（単価…で計算）」＝.rrd が代わり） #}
+<form class="mcalc rrk" id="rrk" onsubmit="return false" hidden data-g="{{ g.id }}" data-rk="{{ en.key }}" data-groot="{{ groot }}" data-cn="{{ g.class_name }}">
+  <label>{{ en.price_label }}<input type="number" id="rr-rate"{% if rate|string|length > 3 %} class="wide"{% endif %} value="{{ rate }}" min="1" max="{{ en.rmax }}" step="0.1" inputmode="decimal">{{ en.price_unit }}</label>
+  {% if usage %}<label>使う回数<input type="number" id="rr-uses" value="{{ usage.default_uses }}" min="0" max="5000" step="1" inputmode="numeric">回/年</label>
+  {% if usage.water_field %}<label>水道料金<input type="number" id="rr-water" value="{{ usage.default_water_yen_per_m3 }}" min="0" max="2000" step="1" inputmode="numeric">円/m³</label>{% endif %}{% endif %}
+  <label>使う年数<input type="number" id="rr-years" value="{{ years }}" min="1" max="{{ g.max_years or 20 }}" step="1" inputmode="numeric">年</label>
+  <button type="button" class="rrx" id="rr-reset" hidden>初期値に戻す</button>
+  {% with tid="rr-years", cls="m" %}{% include "_ychips.html" %}{% endwith %}
+  <small class="rrm" id="rr-msg" aria-live="polite"></small>
+</form>
+<script src="{{ root }}static/rerank.js?v={{ asset_v }}" defer></script>

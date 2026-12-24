@@ -12,13 +12,14 @@
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="{{ groot }}maker/index.html">メーカー比較</a>{% if mk_page %} › <a href="{{ groot }}maker/{{ ln.mslug }}.html">{{ ln.maker }}</a>{% endif %}{% if ln.ser %} › <a href="{{ groot }}series/{{ ln.ser.id }}.html">{{ ln.ser.name }}</a>{% endif %} › {{ ln.code }}</p>
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ ln.name }}（{{ rng }}）の{{ en.cost }}と{{ ln.dim }}別の総額</h1>
 <ul class="chips"><li>価格のある<b>{{ ln.xs|length }}</b>機種</li><li>年間{{ cost_word }}<b>{{ ln.xs|map(attribute="annual_cost")|min|yen }}〜{{ ln.xs|map(attribute="annual_cost")|max|yen }}</b>円</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
-<p class="muted">型番の{{ ln.dim }}の数字だけが違う{{ ln.maker }}の機種を{{ ln.dim }}の順に。順位は同じ{{ g.class_name }}の全メーカーの中での総額の順位です（単価{{ rate }}{{ en.price_unit }}・{{ years }}年で計算）。</p>
+<p class="muted">型番の{{ ln.dim }}の数字だけが違う{{ ln.maker }}の機種を{{ ln.dim }}の順に。順位は同じ{{ g.class_name }}の全メーカーの中での総額の順位です<span class="rrd">（単価{{ rate }}{{ en.price_unit }}・{{ years }}年で計算）</span>。</p>
+{% include "_rerank.html" %}
 <section class="cls" id="line">
   {{ legend(cost_word, years, ln.xs|selectattr("pop_rank")|list) }}
   {% set bar_max = ln.xs|map(attribute="total")|max %}
   <div class="tablewrap">
-  <table class="rank">
-    <thead><tr><th>総額の順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r">{{ years }}年総額</th></tr></thead>
+  <table class="rank" data-cs="{{ ln.xs|map(attribute='cls')|map(attribute='id')|unique|join(' ') }}" data-keep>
+    <thead><tr><th>総額の順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r hide-sp">年間{{ cost_word }}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
     <tbody>
     {% for m in ln.xs %}
     {{- rank_row(m, m.rank, bar_max, cost_word, loop.first, sz=True) }}

@@ -1,0 +1,112 @@
+// メーカー別・シリーズ別・仕様で選ぶ・型番のシリーズ・メーカー×区分・幅で選ぶページの「計算の条件」の欄（templates/_rerank.html の #rrk）。
+// 入れた単価・年数（回数のジャンルは回数・水道料金も）と、ほかのページで保存した値で、表の年間の費用・総額・内訳の棒と、
+// 同じ区分の全機種の中での総額の順位を計算し直す。区分の全機種の値は class/<区分>.json（機種ページの「ほかの機種と比べる」と同じ）を、
+// 値が初期値と違うときだけ読む。保存のキーは recalc.js と同じ（電気・ガス・水道の単価はサイト共通、年数・回数はジャンルごと。初期値なら消す）
+(function () {
+  const f = document.getElementById('rrk');
+  if (!f || !window.fetch) return;
+  const DUP_N = 5; // build_site.py・recalc.js の DUP_N と同じ値
+  const rnd = n => { const q = Math.floor(n), d = n - q; return d > 0.5 || (d === 0.5 && q % 2) ? q + 1 : q; };
+  const fmt = n => rnd(n).toLocaleString('ja-JP');
+  const ls = (() => { try { const s = localStorage, k = 'kc:t'; s.setItem(k, '1'); s.removeItem(k); return s; } catch (e) { return null; } })();
+  const get = k => { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } };
+  const put = (k, v) => { try { if (ls) v == null ? ls.removeItem(k) : ls.setItem(k, v); } catch (e) { /* 保存できなくても計算は続ける */ } };
+  const g = f.dataset.g, root = f.dataset.groot;
+  const el = id => document.getElementById(id);
+  const ins = [[el('rr-rate'), f.dataset.rk || 'kc:rate'], [el('rr-years'), 'kc:years:' + g], [el('rr-uses'), 'kc:uses:' + g], [el('rr-water'), 'kc:water']].filter(([e]) => e);
+  const num = (k, x) => (x == null || x === '') ? NaN : /^kc:(years|uses):/.test(k) ? parseInt(x, 10) : parseFloat(x);
+  const valid = (e, v) => isFinite(v) && v >= +e.min && v <= +e.max;
+  const tables = [...document.querySelectorAll('table.rank[data-cs]')];
+  const note = document.querySelector('.rrd'), reset = el('rr-reset'), msg = el('rr-msg');
+  // 区分の一覧：{ slug: [本体, 電力量, 1回の電力量, 1回の水量] }。区分ごとに1回だけ読む
+  const cache = {};
+  const load = c => cache[c] || (cache[c] = fetch(root + 'class/' + encodeURIComponent(c) + '.json')
+    .then(r => r.ok ? r.json() : { m: [] }).then(j => (j.m || []).map(m => [m[0], m[3], m[4], m[5], m[6]])).catch(() => []));
+  // 初期値の表（HTML のまま）に戻すため、行の並びと書き換える所を最初に覚えておく
+  const orig = tables.map(t => ({ t, rows: [...t.querySelectorAll('tr[data-slug]')].map(r => ({ r, br: r.nextElementSibling, html: r.innerHTML, bhtml: r.nextElementSibling.innerHTML, both: r.classList.contains('both') })) }));
+  const isDef = () => ins.every(([e, k]) => { const x = num(k, e.value); return !valid(e, x) || x === num(k, e.defaultValue); });
+  function vals() {
+    const v = {};
+    ins.forEach(([e, k]) => { const x = num(k, e.value); v[e.id.slice(3)] = valid(e, x) ? x : num(k, e.defaultValue); });
+    return v;
+  }
+  let seq = 0, dirty = false;
+  function apply() {
+    const def = isDef(), my = ++seq;
+    if (reset) reset.hidden = def;
+    if (note) note.hidden = true; // 条件はこの欄に出ているので、説明文の「（単価…で計算）」は隠す
+    document.querySelectorAll('.ccmp').forEach(p => { p.hidden = !def; }); // 中央値の1行は初期値のときだけ（このページの全機種の値はないため）
+    const v = vals();
+    document.querySelectorAll('.yrs').forEach(e => { e.textContent = v.years; });
+    if (def) { // 初期値：ページの HTML のまま（Python で計算した金額と1円もずれないように）
+      if (dirty) orig.forEach(({ t, rows }) => rows.forEach(x => { x.r.innerHTML = x.html; x.br.innerHTML = x.bhtml; x.r.classList.toggle('both', x.both); t.tBodies[0].append(x.r, x.br); }));
+      dirty = false;
+      if (msg) msg.textContent = '';
+      return;
+    }
+    const cost = d => (d[3] != null && v.uses != null) ? d[3] * v.uses * v.rate + (d[4] != null ? d[4] * v.uses / 1000 * (v.water || 0) : 0) : d[2] * v.rate;
+    const cs = [...new Set(tables.flatMap(t => t.dataset.cs.split(' ')).filter(Boolean))];
+    if (msg) msg.textContent = '計算しています…';
+    Promise.all(cs.map(load)).then(lists => {
+      if (my !== seq) return; // 続けて入れたときは最後の値だけ
+      const info = {};
+      dirty = true;
+      lists.forEach(ms => {
+        const tot = ms.map(d => ({ s: d[0], p: d[1], ac: cost(d) })).filter(x => isFinite(x.ac)).map(x => Object.assign(x, { t: x.p + x.ac * v.years }));
+        tot.sort((a, b) => a.t - b.t).forEach((x, i) => { x.rk = i + 1; info[x.s] = x; });
+      });
+      orig.forEach(({ t, rows }) => {
+        const xs = rows.map(x => Object.assign({}, x, { d: info[x.r.dataset.slug] }));
+        const max = Math.max(1, ...xs.filter(x => x.d).map(x => x.d.t));
+        xs.forEach(({ r, br, d }) => {
+          if (!d) return;
+          const no = r.querySelector('.no span'), ac = r.querySelector('.ac'), tb = r.querySelector('.tot b'), gap = r.querySelector('.tot .t1d');
+          if (no) no.dataset.r = no.textContent = d.rk;
+          if (ac) ac.innerHTML = fmt(d.ac) + '円<small class="mo">月' + fmt(d.ac / 12) + '円</small>';
+          if (tb) tb.textContent = fmt(d.t) + '円';
+          if (gap) gap.textContent = '';
+          r.classList.toggle('both', !!r.dataset.poprank && d.rk <= DUP_N);
+          const bar = br.querySelector('.cbar');
+          if (bar) {
+            bar.classList.remove('ov');
+            bar.querySelector('.p').style.width = d.p / max * 100 + '%';
+            bar.querySelector('.e').style.width = d.ac * v.years / max * 100 + '%';
+          }
+          const acy = br.querySelector('.acy'), acm = br.querySelector('.acm');
+          if (acy) acy.textContent = fmt(d.ac * v.years);
+          if (acm) acm.textContent = '（月' + fmt(d.ac / 12) + '円）';
+          br.querySelectorAll('.yrs').forEach(e => { e.textContent = v.years; });
+        });
+        // 総額の安い順に並べ直す（型番のシリーズのページは大きさの順のまま）
+        if (!t.hasAttribute('data-keep')) xs.slice().sort((a, b) => (a.d ? a.d.rk : 1e9) - (b.d ? b.d.rk : 1e9)).forEach(x => t.tBodies[0].append(x.r, x.br));
+      });
+      if (msg) msg.textContent = '順位は同じ' + (f.dataset.cn || '区分') + 'の全機種の中で計算し直しました';
+    });
+  }
+  ins.forEach(([e, k]) => {
+    const x = num(k, get(k));
+    if (valid(e, x)) e.value = x;
+    e.addEventListener('input', () => {
+      const n = num(k, e.value);
+      if (!valid(e, n)) return;
+      put(k, n === num(k, e.defaultValue) ? null : String(n));
+      apply();
+    });
+    e.addEventListener('change', () => { const n = num(k, e.value); e.value = valid(e, n) ? n : num(k, e.defaultValue); });
+  });
+  if (reset) reset.addEventListener('click', () => {
+    ins.forEach(([e, k]) => { e.value = e.defaultValue; put(k, null); e.dispatchEvent(new Event('change', { bubbles: true })); });
+    apply();
+  });
+  f.hidden = false;
+  apply();
+  // 使う年数のボタン（_ychips.html）
+  document.querySelectorAll('.ychips[data-for="rr-years"]').forEach(box => {
+    const t = el('rr-years'), bs = [...box.querySelectorAll('button[data-y]')];
+    const sync = () => { const y = String(parseInt(t.value, 10)); bs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.y === y))); };
+    bs.forEach(b => b.addEventListener('click', () => { t.value = b.dataset.y; t.dispatchEvent(new Event('input')); sync(); }));
+    t.addEventListener('input', sync); t.addEventListener('change', sync);
+    if (reset) reset.addEventListener('click', () => setTimeout(sync));
+    box.hidden = false; sync();
+  });
+})();

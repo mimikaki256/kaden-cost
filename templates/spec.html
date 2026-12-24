@@ -10,8 +10,9 @@
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="{{ groot }}shiyou.html">仕様で選ぶ</a> › {{ h.name }}{% if h.maker_page %}<a class="crumb-side" href="{{ groot }}{{ h.maker_page }}">{{ h.mname }}の{{ g.name }}をすべて ›</a>{% endif %}</p>
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ h.kname or h.name }} {{ en.cost }}比較ランキング</h1>
-<ul class="chips"><li>価格のある<b>{{ h.n|yen }}</b>機種</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
-<p class="muted">{% if h.classes|length > 1 %}{{ g.class_name }}ごとに、{% endif %}本体最安値＋{{ years }}年分の{{ cw }}の総額が安い順。仕様は{% if g.get("source_is_maker") %}メーカー公式の仕様表{% else %}省エネ型製品情報サイトの登録データ{% endif %}によります。順位は同じ{{ g.class_name }}の全機種の中での順位（単価{{ rate }}{{ en.price_unit }}で計算）。</p>
+<ul class="chips"><li>価格のある<b>{{ h.n|yen }}</b>機種</li><li>使用年数<b class="yrs">{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
+<p class="muted">{% if h.classes|length > 1 %}{{ g.class_name }}ごとに、{% endif %}本体最安値＋<span class="yrs">{{ years }}</span>年分の{{ cw }}の総額が安い順。仕様は{% if g.get("source_is_maker") %}メーカー公式の仕様表{% else %}省エネ型製品情報サイトの登録データ{% endif %}によります。順位は同じ{{ g.class_name }}の全機種の中での順位<span class="rrd">（単価{{ rate }}{{ en.price_unit }}で計算）</span>。</p>
+{% include "_rerank.html" %}
 {% if h.note %}<p class="muted">{{ h.note }}</p>{% endif %}
 {% if specs_p|length > 1 %}<nav class="related mkrs" aria-label="ほかの仕様"><span>ほかの仕様</span>{% for x in specs_p %}{% if x is sameas h %}<a aria-current="page"><b>{{ x.name }}</b></a>{% else %}<a href="{{ x.id }}.html">{{ x.name }}<small>{{ x.n }}</small></a>{% endif %}{% endfor %}</nav>{% endif %}
 {% for c, xs in h.classes %}
@@ -22,8 +23,8 @@
   {% set shown = xs[:top_n] %}
   {% set bar_max = shown|map(attribute="total")|max %}
   <div class="tablewrap">
-  <table class="rank">
-    <thead><tr><th>総額の順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r hide-sp">年間{{ cw }}</th><th class="r">{{ years }}年総額</th></tr></thead>
+  <table class="rank" data-cs="{{ c.id }}">
+    <thead><tr><th>総額の順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r hide-sp">年間{{ cw }}</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th></tr></thead>
     <tbody>
     {% for m in shown %}
     {{- rank_row(m, m.rank, bar_max, cw, loop.first and c is sameas h.classes[0][0]) }}
