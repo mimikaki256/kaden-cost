@@ -113,6 +113,8 @@
         if (p) br.querySelector('.dup i').textContent = p;
       });
     });
+    // 凡例の「★ 人気も安さも上位」は、その区分に当たる行があるときだけ（_rows.html の legend の on と同じ）
+    document.querySelectorAll('section.cls .legend .bk[data-dup]').forEach(b => { b.hidden = !b.closest('section.cls').querySelector('tr.both'); });
     // 区分の説明文：総額1位が本体最安と同じか、年間の電気代（＋水道代）の差
     document.querySelectorAll('.insight[data-cls]').forEach(p => {
       const t = document.querySelector('table.rank[data-cls="' + p.dataset.cls + '"]');

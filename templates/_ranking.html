@@ -7,7 +7,7 @@
   {% set cost_word = en.cost ~ "＋水道代" if usage and usage.water_field else en.cost %}
   {% set szv = c.ranked and (g.size_unit or g.class_unit) and (c.ranked|map(attribute=g.size_field or g.class_field)|unique|list|length > 1) %}{# 区分の中で大きさが違うときだけ、スマホの行に大きさを出す（PC は列。エアコン2.2kW のように全機種同じなら出さない）。rank_more.html も同じ #}
   {% if c.ranked|length >= 2 %}{{ top_cards(c, g, groot, years, c is sameas classes[0], sz=szv) }}{% endif %}
-  {% if c.ranked %}{{ legend(cost_word, years, c.popular) }}{% endif %}
+  {% if c.ranked %}{{ legend(cost_word, years, c.popular, c.popular and (c.popular|selectattr("rank")|selectattr("rank", "le", dup_n)|list|length > 0)) }}{% endif %}
   {% if c.popular %}
   {% include "_popular.html" %}
   <h3><span class="srt">総額の安い順</span><span class="count"><span class="yrs">{{ years }}</span>年使った場合</span></h3>
