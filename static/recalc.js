@@ -627,7 +627,38 @@
     e.innerHTML = e.dataset.p + (d === 0 ? 'と同じ' : 'より<i class="vd">年<b>' + Math.abs(d).toLocaleString('ja-JP') + '円</b>' + (d < 0 ? '安い' : '高い') + '</i>');
   }
 
+  // 機種ページの店の札：最初の画面の店へのボタン（.ctas）が画面の上に流れたあと、左下に小さく「最安値 69,800円｜Yahoo!で見る ›」を出す
+  // 長いページを下まで読んだあと、店へ進むのに上まで戻らなくてよいように。ページの最後の店へのリンク（.endbuy）が見えるとき・入力欄に触れているとき（スマホのキーボード）・× を押したあと（このタブのあいだ）は出さない
+  function shopPill() {
+    const ctas = document.querySelector('.pricebox .ctas'), buy = ctas && ctas.querySelector('a.buy:not(.amz)');
+    const pv = document.querySelector('.pricebox .keys .k .kv'), foot = document.querySelector('section.endbuy') || document.querySelector('footer.site');
+    if (!buy || !pv || get(ss, 'kc:noshop')) return;
+    const box = document.createElement('div');
+    box.className = 'mshop'; box.hidden = true;
+    const a = document.createElement('a');
+    a.href = buy.href; a.rel = buy.rel; a.target = '_blank';
+    a.innerHTML = '<span>最安値 <b>' + pv.textContent.trim() + '</b></span><i>Yahoo!で見る ›</i>';
+    const x = document.createElement('button');
+    x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'この札を閉じる');
+    box.append(a, x);
+    document.body.append(box);
+    let tick = 0, off = false;
+    const place = () => {
+      tick = 0;
+      const vh = window.innerHeight, ae = document.activeElement;
+      const typing = ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName);
+      const on = !off && !typing && ctas.getBoundingClientRect().bottom < 0 && (!foot || foot.getBoundingClientRect().top > vh);
+      if (box.hidden === on) box.hidden = !on;
+    };
+    const later = () => { if (!tick) tick = requestAnimationFrame(place); };
+    window.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later);
+    document.addEventListener('focusin', later);
+    document.addEventListener('focusout', () => setTimeout(later, 0));
+    x.addEventListener('click', () => { off = true; put(ss, 'kc:noshop', '1'); box.hidden = true; });
+  }
   function modelPage(M) {
+    shopPill();
     const keys = { rate: [M.rk || 'kc:rate', 1, M.rmax || 100], years: ['kc:years:' + M.g, 1, M.ymax], uses: ['kc:uses:' + M.g, 0, 5000], water: ['kc:water', 0, 2000] };
     const v = {};
     const ok = (n, x) => isFinite(x) && x >= keys[n][1] && x <= keys[n][2];

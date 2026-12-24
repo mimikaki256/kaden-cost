@@ -847,6 +847,16 @@ body > button.cond[hidden], body.has-cmp > button.cond { display: none; }
 .formula.flash { animation: fflash 1.4s ease-out; }
 @keyframes fflash { 0%, 30% { box-shadow: 0 0 0 3px var(--brand-100); } 100% { box-shadow: var(--shadow); } }
 @media print { body > button.cond { display: none; } }
+/* 機種ページの店の札（最初の画面の店へのボタンが上に流れたあと左下に出る。右端の「先頭へ」と重ならないように。recalc.js の shopPill）。店へのボタンより控えめに白地・細い枠 */
+body > div.mshop { position: fixed; left: 12px; bottom: 12px; z-index: 40; display: flex; align-items: stretch; max-width: calc(100% - 48px); border: 1px solid var(--line2); border-radius: 999px; background: #fff; box-shadow: 0 4px 16px rgba(16, 32, 28, .16); font-size: 13px; line-height: 1.4; }
+body > div.mshop[hidden] { display: none; }
+body > div.mshop > a { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 4px 8px 14px; color: var(--ink2); text-decoration: none; white-space: nowrap; }
+body > div.mshop > a b { color: var(--ink); }
+body > div.mshop > a i { font-style: normal; color: var(--brand); font-weight: 700; }
+body > div.mshop > a:hover i { text-decoration: underline; }
+body > div.mshop > button { flex: none; width: 36px; border: 0; border-radius: 0 999px 999px 0; background: none; color: var(--muted); font: inherit; font-size: 16px; cursor: pointer; }
+body > div.mshop > button:hover { color: var(--ink); }
+@media print { body > div.mshop { display: none; } }
 .cmpbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #fff; border-top: 1px solid var(--line2); box-shadow: 0 -4px 16px rgba(0, 0, 0, .08); }
 .cmpbar .cb-row { display: flex; align-items: center; gap: 8px; max-width: 980px; margin: 0 auto; padding: 8px 20px; }
 .cmpbar .cb-n { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--ink2); }
