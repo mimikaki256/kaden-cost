@@ -549,6 +549,8 @@ table.guide th small { display: block; font-size: 11px; font-weight: normal; }
 table.guide td small { display: block; font-size: 11px; color: var(--muted); }
 table.guide td.tot a { display: block; font-size: 13px; font-weight: normal; white-space: normal; min-width: 7em; }
 table.guide td.tot .mk { color: var(--muted); }
+table.rank.guide td.name a.gcl, table.rank.guide td.name a.gcl b { color: var(--brand); }
+table.rank.guide td.name a.gcl span { font-weight: 700; }
 table.guide .rng { position: relative; display: block; height: 6px; margin: 5px 0 2px; min-width: 96px; background: var(--line); border-radius: 3px; }
 table.guide .rng i { position: absolute; top: 0; bottom: 0; min-width: 3px; background: var(--run); border-radius: 3px; }
 table.guide .rng b { position: absolute; top: -2px; width: 2px; height: 10px; margin-left: -1px; background: var(--ink); }
