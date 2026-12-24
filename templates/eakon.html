@@ -11,6 +11,7 @@
 
 <section class="yosan saizu eakon" id="aircon">
   <h2><a href="{{ ek.g.id }}/index.html">{{ ek.g.name }}</a><span class="count">中央値と最も少ない機種・単価{{ ek.rate|eyr }}円/kWh</span></h2>
+  <div class="szk"><div class="sz-sel" hidden><label>1日の使用時間<select class="sr-h" data-h data-h0="{{ ek.hours }}">{% for v in [4, 6, 8, 12, ek.hours, 24] %}<option value="{{ v }}"{% if v == ek.hours %} selected{% endif %}>{{ v }}時間{% if v == ek.hours %}（JISの条件）{% endif %}</option>{% endfor %}</select></label></div></div>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>冷房能力</th><th class="r">冷房 1時間</th><th class="r">暖房 1時間</th><th class="r">冷房 1か月</th><th class="r">暖房 1か月</th><th>総額1位の機種</th></tr></thead>
@@ -20,8 +21,8 @@
       <td class="name">{% if r.c.ranked %}<a href="{{ ek.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種</span></td>
       <td class="r" data-l="冷房 1時間"><b>{{ r.cool.h|ey(1) }}円</b><br><span class="note">最少 {{ r.cmin.h|ey(1) }}円</span></td>
       <td class="r" data-l="暖房 1時間"><b>{{ r.heat.h|ey(1) }}円</b><br><span class="note">最少 {{ r.hmin.h|ey(1) }}円</span></td>
-      <td class="r" data-l="冷房 1か月">{{ r.cool.m|ey }}円<br><span class="note">最少 {{ r.cmin.m|ey }}円</span></td>
-      <td class="r" data-l="暖房 1か月">{{ r.heat.m|ey }}円<br><span class="note">最少 {{ r.hmin.m|ey }}円</span></td>
+      <td class="r" data-l="冷房 1か月">{{ r.cool.m|ey(hs=true) }}円<br><span class="note">最少 {{ r.cmin.m|ey(hs=true) }}円</span></td>
+      <td class="r" data-l="暖房 1か月">{{ r.heat.m|ey(hs=true) }}円<br><span class="note">最少 {{ r.hmin.m|ey(hs=true) }}円</span></td>
       <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ ek.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>冷房 {{ r.bcool.h|ey(1) }}円/時</span>・<span>暖房 {{ r.bheat.h|ey(1) }}円/時</span></span>{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
@@ -29,6 +30,7 @@
   </table>
   </div>
 </section>
-<p class="note">1時間＝期間消費電力量÷日数÷{{ ek.hours }}時間×単価、1か月＝÷日数×30日×単価。期間消費電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（JIS C 9612、東京・木造住宅・機種に合った広さ。冷房27℃・暖房20℃）、日数と時間は<a href="{{ ek.src }}" rel="noopener">パナソニック公式の計算式</a>で確認。運転の入り切りを含む平均で、地域・部屋・使い方で変わります（<a href="about.html">計算方法</a>）。{% if reibou %}年間の冷房と暖房の比較は<a href="{{ root }}{{ reibou }}">冷房と暖房の電気代</a>、{% endif %}{% if heya %}部屋に合う能力は<a href="{{ root }}{{ heya }}">部屋の広さからエアコン</a>、{% endif %}{% if keisan %}消費電力（W）からは<a href="{{ root }}{{ keisan }}">電気代の計算</a>で。{% endif %}</p>
+<p class="note">1時間＝期間消費電力量÷日数÷{{ ek.hours }}時間×単価、1か月＝1時間の電気代×1日の使用時間（初期値{{ ek.hours }}時間）×30日。期間消費電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（JIS C 9612、東京・木造住宅・機種に合った広さ。冷房27℃・暖房20℃）、日数と時間は<a href="{{ ek.src }}" rel="noopener">パナソニック公式の計算式</a>で確認。運転の入り切りを含む平均で、地域・部屋・使い方で変わります（<a href="about.html">計算方法</a>）。{% if reibou %}年間の冷房と暖房の比較は<a href="{{ root }}{{ reibou }}">冷房と暖房の電気代</a>、{% endif %}{% if heya %}部屋に合う能力は<a href="{{ root }}{{ heya }}">部屋の広さからエアコン</a>、{% endif %}{% if keisan %}消費電力（W）からは<a href="{{ root }}{{ keisan }}">電気代の計算</a>で。{% endif %}</p>
 {% set r = ek.rate %}{% include "_saved_rate.html" %}
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% endblock %}

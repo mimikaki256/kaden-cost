@@ -491,16 +491,17 @@ def cost_cmp(xs, ranked):
     return {"n": len(xs), "med": med, "all": allm, "diff": round(allm) - round(med)}
 
 
-def ey(v, d=0, a=0, inv=False, w=0):
+def ey(v, d=0, a=0, inv=False, w=0, hs=False, nr=False):
     """単価に比例する金額（電気代）。static/saved_rate.js が保存した単価で書き換える。
     d は小数の桁（0＝「1,234」）。data-v は初期値の単価での丸める前の値。
     a は単価で変わらない足し算の分（本体価格など。表示は v＋a、書き換えは v×比＋a）、
     inv は単価に反比例する値（電気代の差で取り戻す年数・月数。書き換えは v÷比）、
-    w は水道料金単価に比例する分（初期値の水道単価での水道代。書き換えは保存した kc:water との比。script の data-w が要る）"""
+    w は水道料金単価に比例する分（初期値の水道単価での水道代。書き換えは保存した kc:water との比。script の data-w が要る）
+    hs は1日の使用時間に比例する値（ページの select.sr-h の時間÷初期値の時間を掛ける）、nr は単価で変わらない値（kWh など。hs と組で使う）"""
     from markupsafe import Markup
     x = v + a + w
     t = yen(x) if d == 0 else f"{x:.{d}f}"
-    extra = (f' data-a="{a:.6g}"' if a else "") + (' data-i="1"' if inv else "") + (f' data-w="{w:.6g}"' if w else "")
+    extra = (f' data-a="{a:.6g}"' if a else "") + (' data-i="1"' if inv else "") + (f' data-w="{w:.6g}"' if w else "") + (' data-hs="1"' if hs else "") + (' data-nr="1"' if nr else "")
     return Markup(f'<span class="sr-v" data-v="{v:.6g}" data-d="{d}"{extra}>{t}</span>')
 
 

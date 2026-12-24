@@ -15,17 +15,37 @@
   var rate = saved('kc:rate', 1e-9, 100), water = w0 > 0 ? saved('kc:water', 0, 2000) : NaN;
   if (rate === r0) rate = NaN;
   if (water === w0) water = NaN;
-  if (isNaN(rate) && isNaN(water)) return;
+  // 1日の使用時間の欄（select.sr-h、data-h0 は初期値の時間）があれば、data-hs の金額をその時間の比で書き換える（保存した単価がなくても）
+  var hs = document.querySelector('select.sr-h'), none = isNaN(rate) && isNaN(water);
+  if (none && !hs) return;
   // 丸めは Python の round と同じ（.5 は偶数へ。recalc.js の rnd と同じ）
   function rnd(n) { var f = Math.floor(n), d = n - f; return d > 0.5 || (d === 0.5 && f % 2) ? f + 1 : f; }
   function fmt(x, d) { return d ? (rnd(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d) : rnd(x).toLocaleString('ja-JP'); }
-  var k = isNaN(rate) ? 1 : rate / r0, kw = isNaN(water) ? 1 : water / w0, i, e, list = document.querySelectorAll('.sr-v');
-  for (i = 0; i < list.length; i++) {
-    e = list[i];
-    var v0 = parseFloat(e.getAttribute('data-v')), d = +e.getAttribute('data-d') || 0;
-    var x = e.getAttribute('data-i') ? v0 / k : v0 * k + (parseFloat(e.getAttribute('data-w')) || 0) * kw + (parseFloat(e.getAttribute('data-a')) || 0);
-    e.textContent = fmt(x, d);
+  var k = isNaN(rate) ? 1 : rate / r0, kw = isNaN(water) ? 1 : water / w0, i, e, list;
+  function hk() {
+    var h0 = hs && parseFloat(hs.getAttribute('data-h0')), h = hs && parseFloat(hs.value);
+    return h > 0 && h0 > 0 ? h / h0 : 1;
   }
+  function paint() {
+    var f = hk(), all = document.querySelectorAll('.sr-v'), j, el;
+    for (j = 0; j < all.length; j++) {
+      el = all[j];
+      var hm = el.getAttribute('data-hs') ? f : 1;
+      if (none && hm === 1 && !el.hasAttribute('data-sp')) continue; // 初期値のままの金額は書いたときの文字のまま
+      var v0 = parseFloat(el.getAttribute('data-v')), d = +el.getAttribute('data-d') || 0;
+      var x = el.getAttribute('data-i') ? v0 / k
+        : v0 * (el.getAttribute('data-nr') ? 1 : k) * hm + (parseFloat(el.getAttribute('data-w')) || 0) * kw + (parseFloat(el.getAttribute('data-a')) || 0);
+      el.setAttribute('data-sp', '1');
+      el.textContent = fmt(x, d);
+    }
+  }
+  paint();
+  if (hs) {
+    hs.addEventListener('change', paint);
+    var box = hs.closest('[hidden]');
+    if (box) box.hidden = false;
+  }
+  if (none) return;
   // 機種ごとの合計の中央値・最小・最大（statistics.median と同じ：偶数なら真ん中の2つの平均）
   function nums(s) { return (s || '').split(' ').filter(Boolean).map(parseFloat); }
   list = document.querySelectorAll('tr[data-te]');
