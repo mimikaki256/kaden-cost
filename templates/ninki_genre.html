@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_rows.html" import photo %}
 {% from "_icons.html" import icon %}
-{% block title %}{% set t = g.name ~ 'の人気ランキング｜人気の上位は' ~ x.cw ~ '込みの' ~ x.years ~ '年総額で何位？｜' ~ site.site_name %}{% if t|length > 60 %}{% set t = g.name ~ 'の人気ランキング｜人気の上位は総額で何位？｜' ~ site.site_name %}{% endif %}{{ t }}{% endblock %}
+{% block title %}{% set a = g.name ~ 'の人気ランキング' %}{% set y = '【' ~ ym ~ '】' %}{% set z1 = '｜人気の上位は' ~ x.cw ~ '込みの' ~ x.years ~ '年総額で何位？｜' ~ site.site_name %}{% set z2 = '｜人気の上位は総額で何位？｜' ~ site.site_name %}{{ fit60(a ~ y ~ z1, a ~ y ~ z2, a ~ z1, a ~ z2) }}{% endblock %}
 {% block description %}{% set lb = x.main.c.label %}{% if lb|length > 20 %}{% set lb = lb.split('（')[0] %}{% endif %}{% set m0 = x.main.ms[0] %}{{ g.name }}の{{ g.class_name }}ごとに、人気の上位{{ x.main.ms|length }}機種が本体＋{{ x.years }}年の{{ x.cw }}の総額で何位かを一覧に。{{ lb }}の人気1位は{{ m0.model }}（総額{{ m0.rank }}位{% if m0.over_best %}、総額1位との差{{ m0.over_best|yen }}円{% endif %}）。{{ pop_date }}時点の人気順。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {{ g.name }}の人気ランキング</p>

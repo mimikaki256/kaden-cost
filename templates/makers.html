@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
 {# メーカー比較（<ジャンル>/maker/index.html）。順位は区分ページと同じ（同じ区分の全メーカーの中での総額の順位、初期値の単価・年数） #}
-{% block title %}{{ g.name }}のメーカー比較｜{{ cw }}と{{ years }}年総額で{{ mk_rows|length }}社を比べる｜{{ site.site_name }}{% endblock %}
+{% block title %}{% set a = g.name ~ 'のメーカー比較' %}{% set z = '｜' ~ cw ~ 'と' ~ years ~ '年総額で' ~ mk_rows|length ~ '社を比べる｜' ~ site.site_name %}{{ fit60(a ~ '【' ~ ym ~ '】' ~ z, a ~ '【' ~ ym ~ '】｜' ~ mk_rows|length ~ '社の' ~ years ~ '年総額｜' ~ site.site_name, a ~ z) }}{% endblock %}
 {% block description %}{{ g.name }}の{{ mk_rows|length }}メーカーを、本体最安値＋{{ years }}年分の{{ cw }}の総額で比較。{% if mk_rows[0].top %}{{ g.class_name }}ごとの総額の上位{{ top_rank }}位に入る機種が多いのは{{ mk_rows[0].mk.name }}（{{ mk_rows[0].top }}機種）。{% endif %}{# 2つ以上の区分で比べられたメーカーだけ（1つの区分の小さい機種だけのメーカーが、大きさの違いで安く見えるため） #}{% set lo = mk_rows|selectattr("cp")|selectattr("cp.ncls", "ge", 2)|sort(attribute="cp.pct")|first %}{% if lo and lo.cp.pct <= -1 %}同じ{{ g.class_name }}の全メーカーより{{ cw }}が安いのは{{ lo.mk.name }}（中央値で{{ -lo.cp.pct }}%安い）。{% endif %}各メーカーの総額がいちばん上位の機種と金額を毎日自動更新。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › メーカー比較</p>
