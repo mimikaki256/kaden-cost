@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}方式で変わる電気代｜直冷式と間冷式・有機ELと液晶・IHとマイコンなど｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ names }}の電気代を、冷却方式・液晶と有機EL・IHとマイコン・光の色などの方式別に、区分ごとの中央値で比べます（{{ hs|sum(attribute='n') }}機種）。方式ごとの総額1位も（{{ updated }}時点）。{% endblock %}
+{% block description %}{{ desc }}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 方式で変わる電気代</p>
 <section class="lead">
@@ -13,6 +13,7 @@
 {% for x in hs %}
 <section class="yosan saizu rzmonth benza" id="{{ x.g.id }}">
   <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}の{{ x.name }}</a><span class="count">中央値・単価{{ x.rate|eyr }}円/kWh</span></h2>
+  {% include "_hsans.html" %}
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>{{ x.g.class_name }}・{{ x.name }}</th><th class="r">電気代</th><th class="r">いちばん安い方式との差</th><th class="r">本体価格</th><th>方式の中の総額1位</th></tr></thead>

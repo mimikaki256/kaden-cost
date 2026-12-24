@@ -1,0 +1,2 @@
+{# 方式・機能で変わる電気代の節の答えの1行（x.ans：機種の最も多い区分で、電気代が最も高い値と最も安い値の差） #}{% set a = x.ans %}
+<p class="hsans">{{ a.c.label }}では、{% if a.d < 100 %}{{ a.hi }}と{{ a.lo }}の電気代は<strong>ほぼ同じ</strong>（差は年約{{ a.d|ey }}円。中央値）{% else %}{{ a.hi }}の電気代は{{ a.lo }}より<strong>年約{{ a.d|ey }}円高い</strong>（月約{{ (a.d / 12)|ey }}円・{{ x.years }}年で{{ (a.d * x.years)|ey }}円。中央値）{% endif %}{% if a.dp is not none and a.dp|abs >= 100 %}。本体価格の中央値は{{ a.hi }}が{{ a.dp|abs|yen }}円{{ '高い' if a.dp > 0 else '安い' }}{% endif %}。</p>

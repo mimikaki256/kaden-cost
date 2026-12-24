@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}機能で変わる電気代｜自動製氷・インバーター・4Kと2K・倍速・圧力IH・温風乾燥など｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ names }}の電気代を、自動製氷・観音開き・インバーター・解像度（4K・2K）・倍速・ダブルチューナー・圧力IH・温風乾燥・ふたの自動開閉・脱臭のあり・なしで、大きさの区分ごとの中央値で比べます。本体価格の中央値と機能ごとの総額1位も（{{ updated }}時点）。{% endblock %}
+{% block description %}{{ desc }}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 機能で変わる電気代</p>
 <section class="lead">
@@ -13,6 +13,7 @@
 {% for x in hs %}
 <section class="yosan saizu rzmonth benza" id="{{ x.id }}">
   <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}の{{ x.name }}</a><span class="count">中央値・単価{{ x.rate|eyr }}円/kWh</span></h2>
+  {% include "_hsans.html" %}
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>{{ x.g.class_name }}・{{ x.name }}</th><th class="r">電気代</th><th class="r">いちばん安いほうとの差</th><th class="r">本体価格</th><th>その中の総額1位</th></tr></thead>

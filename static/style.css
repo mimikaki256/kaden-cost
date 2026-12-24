@@ -1451,3 +1451,5 @@ div.sdsum[hidden] { display: none; }
 div.sdsum b.sdv { font-size: 20px; color: var(--brand-d); }
 div.sdsum .sdm { color: var(--muted); font-size: 13px; }
 div.sdsum button.sdx { margin-left: auto; font: inherit; font-size: 12px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; }
+/* 方式・機能で変わる電気代の節の答えの1行（templates/_hsans.html） */
+.rzmonth p.hsans { margin: 4px 0 10px; font-size: 14px; line-height: 1.6; }

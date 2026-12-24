@@ -3180,8 +3180,38 @@ def method_groups(g, classes, label_of, labels):
         return None
     # 最初の1行には、2方式の機種が最も多い区分を使う
     top = max(groups, key=lambda x: sum(r["n"] for r in x["rows"]))
+    # 答えの1行（節の見出しの下・description）：機種の最も多い区分で、電気代が最も高い値と最も安い値の差と本体の中央値の差
+    hi, lo = top["high"], top["low"]
+    if hi is lo:  # 電気代が同じ（max と min が同じ行を返す）ときは、もう一方の値と比べる
+        hi = next(r for r in top["rows"] if r is not lo)
+    ans = {"c": top["c"], "cl": top["c"]["label"].split("（")[0], "hi": hi["label"], "lo": lo["label"],
+           "d": hi["diff"], "dp": hi["price"] - lo["price"] if hi["price"] and lo["price"] else None}
     return {"g": g, "groups": groups, "rate": rate, "uses": uses, "years": g["default_years"],
-            "top": top, "min": HOUSHIKI_MIN, "n": sum(r["n"] for x in groups for r in x["rows"])}
+            "top": top, "ans": ans, "min": HOUSHIKI_MIN, "n": sum(r["n"] for x in groups for r in x["rows"])}
+
+
+# 方式・機能で変わる電気代のページの description に答えを並べる順（検索の多い問いから。ないものは後ろ）
+METHOD_DESC_ORDER = ("tv", "reizouko", "rice", "aircon", "reizouko-ice", "tv-resolution", "rice-pressure", "toilet-dryer",
+                     "freezer", "microwave", "tv-speed", "freezer-inverter", "microwave-inverter", "reizouko-french")
+
+
+def method_desc(hs, tail, limit=160):
+    """方式・機能で変わる電気代のページの description：区分ごとの答え（「テレビ（55V型）は有機ELが液晶より年1,234円高い」）を
+    検索の多い順に、tail と合わせて limit 字に収まるだけ並べる。差が年100円未満は「ほぼ同じ」"""
+    key = lambda x: x.get("id") or x["g"].id
+    order = sorted(hs, key=lambda x: METHOD_DESC_ORDER.index(key(x)) if key(x) in METHOD_DESC_ORDER else 99)
+    parts = []
+    for x in order:
+        a = x["ans"]
+        if a["d"] < 100:
+            t = f"{x['g']['name']}（{a['cl']}）の{x['name']}は電気代がほぼ同じ"
+        else:
+            t = f"{x['g']['name']}（{a['cl']}）は{a['hi']}が{a['lo']}より年{yen(a['d'])}円高い"
+        head = "同じ大きさの中央値で、" + "、".join(parts + [t]) + "。"
+        if len(head) + len(tail) > limit:
+            break
+        parts.append(t)
+    return ("同じ大きさの中央値で、" + "、".join(parts) + "。" if parts else "") + tail
 
 
 def houshiki_data(per_genre):
@@ -5971,6 +6001,7 @@ def build(genres_dir=None, out=None, only=None):
     hs = houshiki_data(per_genre)
     if hs:
         write(HOUSHIKI, "houshiki.html", root="", hs=hs, names="・".join(x["g"]["name"] for x in hs),
+              desc=method_desc(hs, f"冷却方式・有機ELと液晶・IHとマイコンなどの方式別に、電気代・本体価格・総額1位を比較（{today.isoformat()}時点）。"),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("方式で変わる電気代", HOUSHIKI)])])
         urls.append(HOUSHIKI)
         lastmod[HOUSHIKI] = max(lastmod.values(), default=today.isoformat())
@@ -5980,6 +6011,7 @@ def build(genres_dir=None, out=None, only=None):
     kn = kinou_data(per_genre)
     if kn:
         write(KINOU, "kinou.html", root="", hs=kn, names="・".join(dict.fromkeys(x["g"]["name"] for x in kn)),
+              desc=method_desc(kn, f"自動製氷・4Kと2K・圧力IH・温風乾燥などのあり・なしで、電気代・本体価格・総額1位を比較（{today.isoformat()}時点）。"),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("機能で変わる電気代", KINOU)])])
         urls.append(KINOU)
         lastmod[KINOU] = max(lastmod.values(), default=today.isoformat())
