@@ -11,8 +11,8 @@
 
 <section class="szk" id="ninzu-w">
   <div class="sz-sel" hidden>
-    <label>家族の人数<select class="nw-n">{% for k, v in nw.table %}<option value="{{ k }}"{% if k == nw.n0 %} selected{% endif %}>{{ k }}人（{{ v }}kg以上）</option>{% endfor %}</select></label>
-    <label>形<select class="nw-t"><option value="">すべて</option><option value="0">縦型</option><option value="1">ドラム式</option></select></label>
+    <label>家族の人数<select class="nw-n" data-h>{% for k, v in nw.table %}<option value="{{ k }}"{% if k == nw.n0 %} selected{% endif %}>{{ k }}人（{{ v }}kg以上）</option>{% endfor %}</select></label>
+    <label>形<select class="nw-t" data-h><option value="">すべて</option><option value="0">縦型</option><option value="1">ドラム式</option></select></label>
   </div>
   <p class="sz-cap"><b class="nw-ans">{{ nw.n0 }}人なら{{ nw.need }}kg以上</b>：<span class="nw-sub">この容量以上の価格のある{{ nw.cnt }}機種から、総額の安い順に</span></p>
   <div class="scroll">
@@ -38,5 +38,6 @@
 {% block scripts %}
 <script>window.NINZU_W = {{ nw.js|safe }};</script>
 <script src="{{ root }}static/ninzu_sentaku.js?v={{ asset_v }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% include "_shop.html" %}
 {% endblock %}

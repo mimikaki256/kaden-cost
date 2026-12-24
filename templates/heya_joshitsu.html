@@ -11,9 +11,9 @@
 
 <section class="szk" id="heya-j">
   <div class="sz-sel" hidden>
-    <label>部屋の広さ<select class="hj-t">{% for t in hj.jou %}<option value="{{ t }}"{% if t == hj.t0 %} selected{% endif %}>{{ t }}畳</option>{% endfor %}</select></label>
-    <label>建物<select class="hj-k"><option value="0"{% if hj.k0 == 0 %} selected{% endif %}>木造</option><option value="1"{% if hj.k0 == 1 %} selected{% endif %}>鉄筋</option></select></label>
-    {% if hj.kinds|length > 1 %}<label>除湿方式<select class="hj-m"><option value="">すべて</option>{% for k in hj.kinds %}<option value="{{ k }}">{{ k }}</option>{% endfor %}</select></label>{% endif %}
+    <label>部屋の広さ<select class="hj-t" data-h>{% for t in hj.jou %}<option value="{{ t }}"{% if t == hj.t0 %} selected{% endif %}>{{ t }}畳</option>{% endfor %}</select></label>
+    <label>建物<select class="hj-k" data-h><option value="0"{% if hj.k0 == 0 %} selected{% endif %}>木造</option><option value="1"{% if hj.k0 == 1 %} selected{% endif %}>鉄筋</option></select></label>
+    {% if hj.kinds|length > 1 %}<label>除湿方式<select class="hj-m" data-h><option value="">すべて</option>{% for k in hj.kinds %}<option value="{{ k }}">{{ k }}</option>{% endfor %}</select></label>{% endif %}
   </div>
   <p class="sz-cap"><b class="hj-ans">木造{{ hj.t0 }}畳なら{{ hj.need }}L/日以上</b>：<span class="hj-sub">この能力以上の価格のある{{ hj.cnt }}機種から、総額の安い順に</span></p>
   <div class="scroll">
@@ -48,5 +48,6 @@
 {% block scripts %}
 <script>window.HEYA_J = {{ hj.js|safe }};</script>
 <script src="{{ root }}static/heya_joshitsu.js?v={{ asset_v }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% include "_shop.html" %}
 {% endblock %}

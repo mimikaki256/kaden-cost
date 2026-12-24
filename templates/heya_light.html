@@ -11,8 +11,8 @@
 
 <section class="szk" id="heya-l">
   <div class="sz-sel" hidden>
-    <label>部屋の広さ<select class="hl-t">{% for r in hl.rows %}<option value="{{ r[0] }}"{% if r[0] == hl.t0 %} selected{% endif %}>{{ r[0] }}畳</option>{% endfor %}</select></label>
-    <label>調色<select class="hl-c"><option value="0">どちらでも</option><option value="1">調色できる</option></select></label>
+    <label>部屋の広さ<select class="hl-t" data-h>{% for r in hl.rows %}<option value="{{ r[0] }}"{% if r[0] == hl.t0 %} selected{% endif %}>{{ r[0] }}畳</option>{% endfor %}</select></label>
+    <label>調色<select class="hl-c" data-h><option value="0">どちらでも</option><option value="1">調色できる</option></select></label>
   </div>
   <p class="sz-cap"><b class="hl-ans">{{ hl.t0 }}畳なら{{ "{:,}".format(hl.need) }}lm以上</b>：<span class="hl-sub">この明るさ以上の価格のある{{ hl.cnt }}機種から、総額の安い順に</span></p>
   <div class="scroll">
@@ -47,5 +47,6 @@
 {% block scripts %}
 <script>window.HEYA_L = {{ hl.js|safe }};</script>
 <script src="{{ root }}static/heya_light.js?v={{ asset_v }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% include "_shop.html" %}
 {% endblock %}

@@ -12,8 +12,8 @@
 
 <section class="szk" id="ninzu-r">
   <div class="sz-sel" hidden>
-    <label>家族の人数<select class="nr-n">{% for k, r, c in nr.table %}<option value="{{ k }}"{% if k == nr.n0 %} selected{% endif %}>{{ who(k) }}（{{ r[5] }}）</option>{% endfor %}</select></label>
-    <label>種類<select class="nr-o"><option value="">すべて</option><option value="1">オーブンレンジ</option><option value="0">単機能レンジ</option></select></label>
+    <label>家族の人数<select class="nr-n" data-h>{% for k, r, c in nr.table %}<option value="{{ k }}"{% if k == nr.n0 %} selected{% endif %}>{{ who(k) }}（{{ r[5] }}）</option>{% endfor %}</select></label>
+    <label>種類<select class="nr-o" data-h><option value="">すべて</option><option value="1">オーブンレンジ</option><option value="0">単機能レンジ</option></select></label>
   </div>
   <p class="sz-cap"><b class="nr-ans">{{ nr.n0 }}人なら{{ r0[5] }}</b>：<span class="nr-sub">この容量の価格のある{{ nr.cnt }}機種から、総額の安い順に</span></p>
   <div class="scroll">
@@ -39,5 +39,6 @@
 {% block scripts %}
 <script>window.NINZU_R = {{ nr.js|safe }};</script>
 <script src="{{ root }}static/ninzu_renji.js?v={{ asset_v }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% include "_shop.html" %}
 {% endblock %}

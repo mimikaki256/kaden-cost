@@ -12,9 +12,9 @@
 <section class="szk" id="heya">
   <div class="sz-sel" hidden>
     <div class="sz-dims">
-      <label><span>部屋の広さ（畳）</span><input class="hy-t" type="number" inputmode="decimal" min="1" max="60" step="0.5" value="{{ hy.t }}"></label>
+      <label><span>部屋の広さ（畳）</span><input class="hy-t" data-h type="number" inputmode="decimal" min="1" max="60" step="0.5" value="{{ hy.t }}"></label>
     </div>
-    {% if hy.alt %}<label>電気代<select class="hy-k"><option value="0">{{ hy.alt.both }}</option><option value="1">{{ hy.alt.short }}</option></select></label>{% endif %}
+    {% if hy.alt %}<label>電気代<select class="hy-k" data-h><option value="0">{{ hy.alt.both }}</option><option value="1">{{ hy.alt.short }}</option></select></label>{% endif %}
   </div>
   <p class="sz-cap"><b class="hy-ans">{{ hy.t }}畳なら{{ r0.kw }}から</b>：<span class="hy-sub">足りる冷房能力の小さい順に、価格のある機種の総額1位</span></p>
   <div class="scroll">
@@ -40,5 +40,6 @@
 {% block scripts %}
 <script>window.HEYA = {{ hy.js|safe }};</script>
 <script src="{{ root }}static/heya.js?v={{ asset_v }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% include "_shop.html" %}
 {% endblock %}

@@ -12,8 +12,8 @@
 
 <section class="szk" id="ninzu-rice">
   <div class="sz-sel" hidden>
-    <label>1回に炊く量<select class="nc-h">{% for k in nrc.hai %}<option value="{{ k }}"{% if k == nrc.h0 %} selected{% endif %}>お茶碗{{ k }}杯（{{ gou(k) }}）</option>{% endfor %}</select></label>
-    <label>加熱方式<select class="nc-o"><option value="">すべて</option><option value="1">IH式</option><option value="0">マイコン式など</option></select></label>
+    <label>1回に炊く量<select class="nc-h" data-h>{% for k in nrc.hai %}<option value="{{ k }}"{% if k == nrc.h0 %} selected{% endif %}>お茶碗{{ k }}杯（{{ gou(k) }}）</option>{% endfor %}</select></label>
+    <label>加熱方式<select class="nc-o" data-h><option value="">すべて</option><option value="1">IH式</option><option value="0">マイコン式など</option></select></label>
   </div>
   <p class="sz-cap"><b class="nc-ans">{{ nrc.h0 }}杯なら{{ nrc.g0 }}合以上</b>：<span class="nc-sub">{{ nrc.g0 }}合以上炊ける価格のある{{ nrc.cnt }}機種から、総額の安い順に</span></p>
   <div class="scroll">
@@ -39,5 +39,6 @@
 {% block scripts %}
 <script>window.NINZU_RICE = {{ nrc.js|safe }};</script>
 <script src="{{ root }}static/ninzu_rice.js?v={{ asset_v }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% include "_shop.html" %}
 {% endblock %}

@@ -12,9 +12,9 @@
 <section class="szk" id="tvsz">
   <div class="sz-sel" hidden>
     <div class="sz-dims">
-      <label><span>見る距離（m）</span><input class="tz-d" type="number" inputmode="decimal" min="0.3" max="10" step="0.1" value="{{ tz.d }}"></label>
+      <label><span>見る距離（m）</span><input class="tz-d" data-h type="number" inputmode="decimal" min="0.3" max="10" step="0.1" value="{{ tz.d }}"></label>
     </div>
-    <label>画質<select class="tz-k"><option value="0">4K（高さの{{ tz.k[0] }}倍）</option><option value="1">ハイビジョン・フルHD（{{ tz.k[1]|int }}倍）</option></select></label>
+    <label>画質<select class="tz-k" data-h><option value="0">4K（高さの{{ tz.k[0] }}倍）</option><option value="1">ハイビジョン・フルHD（{{ tz.k[1]|int }}倍）</option></select></label>
   </div>
   <p class="sz-cap"><b class="tz-ans">{{ tz.d }}m・4Kなら{{ f.lim }}V型まで</b>：<span class="tz-sub">収まる画面サイズの大きい順に、価格のある機種の総額1位</span></p>
   <div class="scroll">
@@ -40,5 +40,6 @@
 {% block scripts %}
 <script>window.TVSIZE = {{ tz.js|safe }};</script>
 <script src="{{ root }}static/tv_size.js?v={{ asset_v }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% include "_shop.html" %}
 {% endblock %}

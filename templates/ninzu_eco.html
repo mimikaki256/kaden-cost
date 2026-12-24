@@ -11,9 +11,9 @@
 
 <section class="szk" id="ninzu-e">
   <div class="sz-sel" hidden>
-    <label>家族の人数<select class="ne-n">{% for k, r in ne.table %}<option value="{{ k }}"{% if k == ne.n0 %} selected{% endif %}>{{ k }}人（{{ r[4] }}）</option>{% endfor %}</select></label>
-    <label>地域<select class="ne-c"><option value="0">一般地用</option><option value="1">寒冷地用</option></select></label>
-    <label>形<select class="ne-t"><option value="">すべて</option><option value="1">薄型（多缶式）</option></select></label>
+    <label>家族の人数<select class="ne-n" data-h>{% for k, r in ne.table %}<option value="{{ k }}"{% if k == ne.n0 %} selected{% endif %}>{{ k }}人（{{ r[4] }}）</option>{% endfor %}</select></label>
+    <label>地域<select class="ne-c" data-h><option value="0">一般地用</option><option value="1">寒冷地用</option></select></label>
+    <label>形<select class="ne-t" data-h><option value="">すべて</option><option value="1">薄型（多缶式）</option></select></label>
   </div>
   <p class="sz-cap"><b class="ne-ans">{{ ne.n0 }}人なら{{ r0[3] }}L以上</b>：<span class="ne-sub">この容量以上の一般地用の価格のある{{ ne.cnt }}機種から、総額の安い順に</span></p>
   <div class="scroll">
@@ -39,5 +39,6 @@
 {% block scripts %}
 <script>window.NINZU_E = {{ ne.js|safe }};</script>
 <script src="{{ root }}static/ninzu_eco.js?v={{ asset_v }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% include "_shop.html" %}
 {% endblock %}
