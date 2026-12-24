@@ -813,7 +813,7 @@ def priced_neighbors(classes, i):
 
 
 def price_drop(history, latest):
-    """最新価格が、同じ出品の直前 DROP_DAYS 日の最高値より下がっていれば {prev, drop, rate} を返す。
+    """最新価格が、同じ出品の直前 DROP_DAYS 日の最高値より下がっていれば {prev, drop, rate} を返す（前回の最安値より上がったものは除く）。
     最安値の出品が別の店に替わっただけのものは数えない。照合ルールや相場外れの判定を直したときに、
     前は外していた安い出品や、前は拾っていた高い出品と入れ替わり、値下がりのように見えるため（2026-12-18 確認）"""
     if not latest or not latest.get("url"):
@@ -826,6 +826,12 @@ def price_drop(history, latest):
     if not prev:
         return None
     hi = max(prev)
+    # 前回調べた最安値（店を問わない）より上がっていれば数えない。前回は別の店が安く、今回はそれより
+    # 高いのに、同じ出品の前の高い価格と比べて「値下がり」と出ていたため
+    # （GR-Y550FZ：12-21 は248,800円、12-24 は279,534円なのに「−117,219円」。2026-12-25）
+    before = [e for e in history if e.get("price") and e["date"] < latest["date"]]
+    if before and latest["price"] > before[-1]["price"]:
+        return None
     drop = hi - latest["price"]
     if drop < DROP_MIN_YEN or drop < hi * DROP_MIN_RATE:
         return None

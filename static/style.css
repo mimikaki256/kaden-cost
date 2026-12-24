@@ -1069,6 +1069,8 @@ table.rank td small.pdn.old { font-weight: 400; color: var(--muted); }
 #mswap ul.kt-list .note { display: block; margin: 0; overflow-wrap: anywhere; }
 /* 機種ページの3つの数字：最新の価格が直近30日の最安のときの印と、価格のない機種の最後に取れた価格（model.html） */
 .keys .k .lo30 { display: inline-block; align-self: flex-start; margin: 2px 0 1px; padding: 1px 7px; border-radius: 9px; font-size: 11px; font-weight: 700; color: #fff; background: var(--down); }
+.keys .k .lo30 { white-space: nowrap; }
+@media (max-width: 420px) { .keys .k .lo30 .hs { display: none; } }  /* 値下がりの額が大きいと2行に折れるため、スマホは「▼282,409円」だけ（model.html） */
 /* 機種ページ：前に見たときの本体最安値との差（static/seen.js の note。localStorage の kc:seen） */
 .keys .k .kseen { display: block; margin: 3px 0 1px; font-size: 12.5px; line-height: 1.45; color: var(--ink2); }
 .keys .k .kseen small { display: block; font-size: 11px; color: var(--muted); }
