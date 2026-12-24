@@ -904,14 +904,20 @@
         const ps = load(), i = ps.findIndex(x => x.s === M.me);
         if (i >= 0) ps.splice(i, 1);
         else if (ps.length >= N) { draw(N + '機種まで。並べる欄で外してから入れてください'); return; }
-        else {
-          const y = document.querySelector('.ctas a.buy:not(.amz)');
-          ps.push({ s: M.me, c: M.c, mk: box.dataset.mk, md: box.dataset.md, h: location.href.split('#')[0], z: box.dataset.z, y: y ? y.href : '',
-            d: { price: t[0], kwh: t[1], kpu: t[2], wpu: t[3], k2: t[4] } });
-        }
+        else ps.push(ent());
         put(ls, k, ps.length ? JSON.stringify(ps) : null);
         draw();
       });
+      const ent = () => {
+        const y = document.querySelector('.ctas a.buy:not(.amz)');
+        return { s: M.me, c: M.c, mk: box.dataset.mk, md: box.dataset.md, h: location.href.split('#')[0], z: box.dataset.z, y: y ? y.href : '',
+          d: { price: t[0], kwh: t[1], kpu: t[2], wpu: t[3], k2: t[4] } };
+      };
+      // 「最近見た機種」（seen.js が先に記録した kc:seen のこの機種）にも同じ値を残し、見た機種をまとめて並べられるようにする（seen.js の seenCmp）
+      try {
+        const sv = JSON.parse(get(ls, 'kc:seen') || '[]'), me = Array.isArray(sv) && sv.find(x => x && x.g === M.g && x.s === M.me);
+        if (me) { me.x = ent(); put(ls, 'kc:seen', JSON.stringify(sv)); }
+      } catch (e) { /* 履歴が壊れていても計算は続ける */ }
       box.hidden = false;
       draw();
     }

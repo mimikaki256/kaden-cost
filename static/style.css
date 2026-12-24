@@ -803,6 +803,10 @@ td.wp a:not(.ph), table.rank td.wp b { white-space: normal; overflow-wrap: anywh
 .seen li a { display: block; height: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-s); background: #fff; text-decoration: none; line-height: 1.5; overflow-wrap: anywhere; }
 .seen li a:hover { border-color: var(--brand); }
 .seen li small { display: block; font-size: 12px; color: var(--muted); }
+/* 最近見た機種をまとめて並べるボタン（static/seen.js の seenCmp） */
+.seen p.seen-cmp { margin: 10px 0 0; }
+.seen p.seen-cmp button { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 14px; border: 1px solid var(--brand); border-radius: 999px; background: #fff; color: var(--brand); cursor: pointer; }
+.seen p.seen-cmp button:hover { background: var(--brand); color: #fff; }
 
 /* 一人暮らしの家電4点のページ（static/kaden_set.js） */
 .hset td.name select { display: block; margin-top: 6px; font: inherit; font-size: 14px; height: 36px; padding: 2px 8px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); max-width: 100%; }

@@ -40,11 +40,41 @@
       a.href = d.root + x.g + '/models/' + x.s + '.html';
       a.appendChild(el('small', x.c));
       a.appendChild(el('b', (x.mk ? x.mk + ' ' : '') + x.m));
+      if (x.x && x.x.d && x.x.d.price > 0) a.appendChild(el('small', '本体 ' + Math.round(x.x.d.price).toLocaleString('ja-JP') + '円（見たとき）'));
       li.appendChild(a);
       list.appendChild(li);
     });
     box.hidden = !rows.length;
+    seenCmp();
     mark();
+  }
+
+  // 見た機種をまとめて並べる：同じジャンルで、機種ページを開いたときに比べるための値（x。recalc.js の mcmp が残す）がある機種を、新しい順に3機種まで
+  // 比べるリスト（kc:cmp:<ジャンル>）をその機種に入れ替え、1機種目の区分ページの画面の下の欄（#cmp）を開く。機種ページでは開いている機種が1機種目
+  var CMP_N = 3, cbtn = null;
+  function picks() {
+    var g = d.only || d.g;
+    return g ? read().filter(function (x) { return x.g === g && x.x && x.x.s === x.s && x.x.d && x.x.h && ID.test(x.x.c || ''); }).slice(0, CMP_N) : [];
+  }
+  function seenCmp() {
+    var n = picks().length + (d.s && d.p && !picks().some(function (x) { return x.s === d.s; }) ? 1 : 0); // 開いている機種の値は recalc.js があとで残す
+    if (!cbtn) {
+      var p = el('p'); p.className = 'seen-cmp';
+      cbtn = el('button'); cbtn.type = 'button';
+      p.appendChild(cbtn);
+      list.parentNode.insertBefore(p, list.nextSibling);
+      cbtn.addEventListener('click', function () {
+        var ps = picks();
+        if (ps.length < 2) return;
+        try { localStorage.setItem('kc:cmp:' + ps[0].g, JSON.stringify(ps.map(function (x) { return x.x; }))); } catch (e) { return; }
+        var u = new URL('../class/' + ps[0].x.c + '.html#cmp', ps[0].x.h);
+        if (u.pathname === location.pathname) { location.hash = 'cmp'; location.reload(); } // 同じ区分ページでは読み直して欄を開く
+        else location.href = u.href;
+      });
+    }
+    cbtn.parentNode.hidden = n < 2;
+    cbtn.textContent = '最近見た' + Math.min(n, CMP_N) + '機種を並べて比べる ›';
+    cbtn.title = '比べるリストを、最近見た' + Math.min(n, CMP_N) + '機種に入れ替えます';
   }
 
   // 表（ランキング・人気・総額が近い機種など）で、前に機種ページを開いた機種のメーカー名の横に「見た」。
@@ -80,6 +110,7 @@
       return true;
     });
     var me = { g: d.g, s: d.s, mk: d.mk, m: d.m, c: d.c }, P = parseInt(d.p, 10);
+    if (old && old.x) me.x = old.x; // 比べるための値（recalc.js がこのあと新しい値に書き直す）
     if (old && old.p > 0 && DAY.test(old.pd)) { me.p = old.p; me.pd = old.pd; }
     else if (P > 0 && DAY.test(d.pd)) { me.p = P; me.pd = d.pd; }
     if (P > 0 && DAY.test(d.pd) && me.p) note(me.p, me.pd, P, d.pd);
