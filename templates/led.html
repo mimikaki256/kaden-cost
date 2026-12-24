@@ -5,11 +5,12 @@
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › LED電球に替えると</p>
 <section class="lead">
   <h1>LED電球に替えると電気代はいくら下がる？</h1>
-  <p>{% for r in le.rows if r.c.id == 'e26-60' %}60W形の白熱電球（{{ r.w }}W）は年約{{ r.iy|ey }}円、同じ明るさのLED電球は年約{{ r.md|ey }}円（中央値）で、<strong>年約{{ r.save|ey }}円（月約{{ (r.save / 12)|ey }}円）下がります</strong>。{% endfor %}</p>
+  <p>{% for r in le.rows if r.c.id == 'e26-60' %}60W形の白熱電球（{{ r.w }}W）は年約{{ r.iy|ey(hs=true) }}円、同じ明るさのLED電球は年約{{ r.md|ey(hs=true) }}円（中央値）で、<strong>年約{{ r.save|ey(hs=true) }}円（月約{{ (r.save / 12)|ey(hs=true) }}円）下がります</strong>。{% endfor %}</p>
 </section>
 
 <section class="yosan saizu rzmonth led" id="bulb">
-  <h2><a href="{{ le.g.id }}/index.html">{{ le.g.name }}</a><span class="count">年{{ le.hours|yen }}時間・単価{{ le.rate|eyr }}円/kWh</span></h2>
+  <h2><a href="{{ le.g.id }}/index.html">{{ le.g.name }}</a><span class="count">1個あたり・単価{{ le.rate|eyr }}円/kWh</span></h2>
+  <div class="szk"><div class="sz-sel" hidden><label>1日の点灯時間<select class="sr-h" data-h data-h0="{{ le.hours }}">{% for v, t in le.hopt %}<option value="{{ v }}"{% if v == le.hours %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label></div></div>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>明るさ</th><th class="r">白熱電球 1年</th><th class="r">LED電球 1年</th><th class="r">1年で下がる</th><th>総額1位の機種</th></tr></thead>
@@ -17,16 +18,17 @@
     {% for r in le.rows %}
     <tr>
       <td class="name">{% if r.c.ranked %}<a href="{{ le.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.where.value }} {{ r.c.short }}</b></a>{% else %}<b>{{ r.c.where.value }} {{ r.c.short }}</b>{% endif %} <span class="note">LED {{ r.n }}機種</span></td>
-      <td class="r" data-l="白熱電球 1年"><b>{{ r.iy|ey }}円</b><br><span class="note">{{ r.w }}W</span></td>
-      <td class="r" data-l="LED電球 1年"><b>{{ r.md|ey }}円</b><br><span class="note"><span>中央値 {{ '%g'|format(r.mw) }}W</span><br><span>最少 {{ r.ly|ey }}円</span></span></td>
-      <td class="r" data-l="1年で下がる"><b>{{ r.save|ey }}円</b><br><span class="note">月 {{ (r.save / 12)|ey }}円</span></td>
-      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ le.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.bb.price|yen }}円</span>・<span>年 {{ r.bb.y|ey }}円</span>{% if r.bb.months %}・<span>{% if r.bb.months < 1 %}1か月以内{% else %}約{{ r.bb.months|ey(0, 0, true) }}か月{% endif %}で本体代を取り戻す</span>{% endif %}・<span>{{ le.years }}年で {{ (r.bb.gain * le.years)|ey(0, -r.bb.price) }}円浮く</span></span>{% else %}—{% endif %}</td>
+      <td class="r" data-l="白熱電球 1年"><b>{{ r.iy|ey(hs=true) }}円</b><br><span class="note">{{ r.w }}W</span></td>
+      <td class="r" data-l="LED電球 1年"><b>{{ r.md|ey(hs=true) }}円</b><br><span class="note"><span>中央値 {{ '%g'|format(r.mw) }}W</span><br><span>最少 {{ r.ly|ey(hs=true) }}円</span></span></td>
+      <td class="r" data-l="1年で下がる"><b>{{ r.save|ey(hs=true) }}円</b><br><span class="note">月 {{ (r.save / 12)|ey(hs=true) }}円</span></td>
+      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ le.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.bb.price|yen }}円</span>・<span>年 {{ r.bb.y|ey(hs=true) }}円</span>{% if r.bb.months %}・<span>約{{ r.bb.months|ey(1, 0, true, hs=true) }}か月で本体代を取り戻す</span>{% endif %}・<span>{{ le.years }}年で {{ (r.bb.gain * le.years)|ey(0, -r.bb.price, hs=true) }}円浮く</span></span>{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
   </table>
   </div>
 </section>
-<p class="note">白熱電球の消費電力は、パナソニックのLED電球カタログの比較の値（E26はJIS規格 一般照明用電球、E17は同社ミニクリプトン電球。<a href="{{ le.src }}" rel="noopener">PDF</a>）。100W形相当の区分には、より明るい機種も含みます。電気代＝消費電力（W）×年{{ le.hours|yen }}時間÷1,000×単価で、LED電球は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（<a href="about.html">計算方法</a>）。浮く額＝下がる電気代×{{ le.years }}年−本体価格（送料は含みません）。{% if keisan %}ほかのWの電球は<a href="{{ root }}{{ keisan }}">電気代の計算</a>で。{% endif %}</p>
+<p class="note">白熱電球の消費電力は、パナソニックのLED電球カタログの比較の値（E26はJIS規格 一般照明用電球、E17は同社ミニクリプトン電球。<a href="{{ le.src }}" rel="noopener">PDF</a>）。100W形相当の区分には、より明るい機種も含みます。電気代＝消費電力（W）×年間の点灯時間（初期値{{ le.hours|yen }}時間＝1日約{{ "%.1f"|format(le.hours / 365) }}時間。登録データの年間電気代と同じ条件）÷1,000×単価で、LED電球は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（<a href="about.html">計算方法</a>）。浮く額＝下がる電気代×{{ le.years }}年−本体価格（送料は含みません）。{% if keisan %}ほかのWの電球は<a href="{{ root }}{{ keisan }}">電気代の計算</a>で。{% endif %}</p>
 {% set r = le.rate %}{% include "_saved_rate.html" %}
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% endblock %}

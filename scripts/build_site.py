@@ -3124,6 +3124,10 @@ def gasu_data(per_genre):
     return None
 
 
+# LED電球のページの「1日の点灯時間」の選択肢（時間。初期値の年間点灯時間÷365 も足す。saved_rate.js が金額を時間の比で書き換える）
+LED_HOURS = (1, 2, 3, 4, 8, 12, 24)
+
+
 def led_data(per_genre):
     """白熱電球からLED電球に替えたときの電気代のページ用：LED_INC の区分ごとに、白熱電球の年間電気代（W×点灯時間×単価）と、
     載っている機種（価格のない機種も）の年間電気代の中央値・最も少ない機種、その差（1年・1か月）。
@@ -3161,7 +3165,9 @@ def led_data(per_genre):
             rows.append(row)
         if len(rows) < 2:
             return None
-        return {"g": g, "rows": rows, "rate": rate, "hours": hours, "years": years,
+        hopt = sorted([(h * 365, f"{h}時間") for h in LED_HOURS]
+                      + [(hours, f"約{hours / 365:.1f}時間（初期値）")])
+        return {"g": g, "rows": rows, "rate": rate, "hours": hours, "years": years, "hopt": hopt,
                 "n": sum(r["n"] for r in rows), "src": LED_SRC}
     return None
 

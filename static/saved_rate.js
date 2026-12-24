@@ -1,6 +1,6 @@
 // 電気代だけの金額（本体価格・年数を含まない）を、ほかのページで保存した電気料金単価（recalc.js と同じキー kc:rate）で書き換える。
 // 金額は <span class="sr-v" data-v="初期値の単価での値" data-d="小数の桁">、単価の表示は <span class="sr-r">（build_site.py の ey・eyr）。
-// data-a は単価で変わらない足し算の分（本体価格など）、data-i="1" は単価に反比例する値（取り戻す年数など）、
+// data-a は単価で変わらない足し算の分（本体価格など）、data-i="1" は単価に反比例する値（取り戻す年数など。data-hs も付けば時間にも反比例）、
 // data-w は水道料金単価（kc:water）に比例する分。水道の単価の表示は <span class="sr-rw">（eyw）。
 // 機種ごとの電気代・水道代の並び（tr の data-te・data-tw）から出す中央値・最小・最大は <span class="sr-t" data-s="med|min|max">、
 // .sr-t の data-x は掛ける数（年間の回数など）、data-d は小数の桁（なしは1）。差と取り戻す年数は .sr-c・.sr-y（下の説明）。
@@ -33,7 +33,7 @@
       var hm = el.getAttribute('data-hs') ? f : 1;
       if (none && hm === 1 && !el.hasAttribute('data-sp')) continue; // 初期値のままの金額は書いたときの文字のまま
       var v0 = parseFloat(el.getAttribute('data-v')), d = +el.getAttribute('data-d') || 0;
-      var x = el.getAttribute('data-i') ? v0 / k
+      var x = el.getAttribute('data-i') ? v0 / k / hm
         : v0 * (el.getAttribute('data-nr') ? 1 : k) * hm + (parseFloat(el.getAttribute('data-w')) || 0) * kw + (parseFloat(el.getAttribute('data-a')) || 0);
       el.setAttribute('data-sp', '1');
       el.textContent = fmt(x, d);
