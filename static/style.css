@@ -1460,3 +1460,15 @@ div.sdsum .sdm { color: var(--muted); font-size: 13px; }
 div.sdsum button.sdx { margin-left: auto; font: inherit; font-size: 12px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; }
 /* 方式・機能で変わる電気代の節の答えの1行（templates/_hsans.html） */
 .rzmonth p.hsans { margin: 4px 0 10px; font-size: 14px; line-height: 1.6; }
+
+/* 予算別の総額1位のページの予算の欄（static/yosan.js）。.ysb と組で書く（.yosan はほかのページでも使う） */
+.ysb table.flip tr.ysel > td { background: var(--both-bg); }
+.ysb table.flip tr.ysel > td:first-child { box-shadow: inset 4px 0 0 var(--both); }
+.ysb table.flip tr.yover { opacity: .45; }
+.ysb .ys-tag { display: inline-block; white-space: nowrap; margin: 0 6px 2px 0; padding: 1px 8px; border-radius: 999px; background: var(--both); color: #fff; font-size: 12px; font-weight: 700; }
+.ysb .ys-tag.ys-no { white-space: normal; background: var(--line2, #ccc); color: var(--ink); font-weight: 400; margin: 2px 0 0 6px; }
+.ysb .ys-m { margin: 0 0 8px; }
+@media (max-width: 600px) {
+  .ysb table.flip tr.ysel { background: var(--both-bg); padding-left: 8px; padding-right: 8px; border-radius: 8px; box-shadow: inset 4px 0 0 var(--both); }
+  .ysb table.flip tr.ysel > td:first-child { box-shadow: none; }
+}
