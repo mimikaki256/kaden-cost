@@ -2,10 +2,11 @@
 {% from "_icons.html" import icon %}
 {% from "_rows.html" import legend %}
 {% from "_rankrow.html" import rank_row with context %}
+{% from "_ccmp.html" import ccmp, dcmp %}
 {# シリーズ別のページ（<ジャンル>/series/<id>.html。genre.json の series）。機種は登録データの愛称にシリーズ名を含むものだけ（愛称の列がないジャンルは models.csv の nickname 列に、メーカー公式で確かめた機種だけ書き、note に出典）。
    順位は同じ区分の全メーカーの中での総額の順位（区分ページと同じ）。金額は初期値の単価・年数のまま（recalc.js は読み込まない） #}
 {% block title %}{% set h %}{{ s.name }}（{{ g.name if s.name.startswith(s.maker) else s.maker ~ "の" ~ g.name }}）の{{ en.cost }}比較{% endset %}{% set t %}{{ h }}｜本体＋{{ years }}年の{{ en.cost }}の総額が安い順｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ h }}｜{{ years }}年総額が安い順｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
-{% block description %}{% set b = s.classes|map(attribute=1)|map("first")|sort(attribute="rank")|first %}{% if s.name.startswith(s.maker) %}{{ g.name }}「{{ s.name }}」{% else %}{{ s.maker }}の{{ g.name }}「{{ s.name }}」{% endif %}{{ s.n|yen }}機種の{{ en.cost }}と、本体最安値＋{{ years }}年分の{{ en.cost }}{% if usage and usage.water_field %}・水道代{% endif %}の総額を{{ g.class_name }}ごとに比較。{{ b.cls.label }}の{{ b.model }}は年間{{ en.cost }}{% if usage and usage.water_field %}＋水道代{% endif %}{{ b.annual_cost|yen }}円、{{ years }}年総額{{ b.total|yen }}円（全メーカーで{{ b.rank }}位）。価格は毎日自動更新。{% endblock %}
+{% block description %}{% set b = s.classes|map(attribute=1)|map("first")|sort(attribute="rank")|first %}{% set cw_ = en.cost ~ ("＋水道代" if usage and usage.water_field else "") %}{% set dx %}{% for c, xs in s.classes if c.id == b.cls.id %}{{ dcmp(xs, c, cw_, g.class_name) }}{% endfor %}{% endset %}{% set d %}{% if s.name.startswith(s.maker) %}{{ g.name }}「{{ s.name }}」{% else %}{{ s.maker }}の{{ g.name }}「{{ s.name }}」{% endif %}{{ s.n|yen }}機種の{{ en.cost }}と、本体最安値＋{{ years }}年分の{{ en.cost }}{% if usage and usage.water_field %}・水道代{% endif %}の総額を{{ g.class_name }}ごとに比較。{{ b.cls.label }}の{{ b.model }}は年間{{ en.cost }}{% if usage and usage.water_field %}＋水道代{% endif %}{{ b.annual_cost|yen }}円、{{ years }}年総額{{ b.total|yen }}円（全メーカーで{{ b.rank }}位）。{% endset %}{% if (d ~ dx ~ "価格は毎日自動更新。")|length <= 160 %}{{ d }}{{ dx }}{% else %}{{ d }}{% endif %}価格は毎日自動更新。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="{{ groot }}maker/index.html">メーカー比較</a>{% if mk_page %} › <a href="{{ groot }}maker/{{ s.mslug }}.html">{{ s.maker }}</a>{% endif %} › {{ s.name }}</p>
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ s.name }}（{{ g.name if s.name.startswith(s.maker) else s.maker ~ "の" ~ g.name }}）{{ en.cost }}比較ランキング</h1>
@@ -15,6 +16,7 @@
 {% for c, xs in s.classes %}
 <section class="cls" id="{{ c.id }}">
   <h2>{{ c.label }}{% if c.fit %} {{ c.fit }}{% endif %}<span class="count">{{ s.name }} {{ xs|length }}機種（全{{ c.ranked|length }}機種中）</span></h2>
+  {{ ccmp(xs, c, cost_word, s.name) }}
   {% if loop.first %}{{ legend(cost_word, years, s.classes|map(attribute=1)|sum(start=[])|selectattr("pop_rank")|list) }}{% endif %}
   {% set shown = xs[:top_n] %}
   {% set bar_max = shown|map(attribute="total")|max %}

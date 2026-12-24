@@ -1,0 +1,5 @@
+{# 区分ごとの「このページの機種の年間の費用の中央値」と「区分の全機種の中央値」の1行（メーカー別・シリーズ別・仕様・メーカー×区分のページ）。
+   build_site.py の cost_cmp。金額は表と同じ初期値の単価・年数のまま #}
+{% macro ccmp(xs, c, cw, who, alln="全メーカー") %}{% set x = cost_cmp(xs, c.ranked) %}{% if x %}<p class="ccmp">{{ who }}の年間{{ cw }}（中央値）<b>{{ x.med|yen }}円</b>（月{{ (x.med / 12)|yen }}円）<span>{{ c.label }}の{{ alln }}{{ c.ranked|length }}機種では{{ x.all|yen }}円{% if x.diff > 0 %}で、<b>{{ x.diff|yen }}円安い</b>{% elif x.diff < 0 %}で、<b>{{ (-x.diff)|yen }}円高い</b>{% else %}で同じ{% endif %}</span></p>{% endif %}{% endmacro %}
+{# description に足す1文（区分の全機種と比べられるときだけ） #}
+{% macro dcmp(xs, c, cw, cname, alln="全メーカー") %}{% set x = cost_cmp(xs, c.ranked) %}{% if x %}同じ{{ cname }}の{{ cw }}は中央値で年{{ x.med|yen }}円（{{ alln }}{{ x.all|yen }}円）。{% endif %}{% endmacro %}

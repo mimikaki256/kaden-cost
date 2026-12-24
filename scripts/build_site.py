@@ -444,6 +444,16 @@ def yen(n):
     return f"{int(round(n)):,}"
 
 
+def cost_cmp(xs, ranked):
+    """そのページの機種（xs）と区分の全機種（ranked）の年間の費用の中央値。
+    2機種未満か、区分の全機種と同じ並び（比べる意味がない）なら None"""
+    if len(xs) < 2 or len(xs) >= len(ranked):
+        return None
+    med = statistics.median(m["annual_cost"] for m in xs)
+    allm = statistics.median(m["annual_cost"] for m in ranked)
+    return {"n": len(xs), "med": med, "all": allm, "diff": round(allm) - round(med)}
+
+
 def ey(v, d=0, a=0, inv=False, w=0):
     """単価に比例する金額（電気代）。static/saved_rate.js が保存した単価で書き換える。
     d は小数の桁（0＝「1,234」）。data-v は初期値の単価での丸める前の値。
@@ -4414,6 +4424,7 @@ def build(genres_dir=None, out=None, only=None):
     env.filters["csize"] = class_size  # 区分の値の表示（炊飯器は「5.5合」「1升」）
     env.filters["mlabel"] = maker_label  # 機種ページの title・description のメーカー名（「ZOJIRUSHI」→「象印」、「ＬＧ」→「LG」）
     env.globals["dup_n"] = DUP_N
+    env.globals["cost_cmp"] = cost_cmp  # メーカー別・シリーズ別・仕様のページの区分ごとの「年間の費用の中央値と全メーカーの中央値」（_ccmp.html）
     env.globals["drop_days"] = DROP_DAYS  # 値下がりの印（_rows.html の pdn）
     # 表の小さい写真は146px（APIの image.medium と同じ大きさ）、機種ページは300px（exImage）
     env.filters["thumb"] = lambda u: u.replace("item-shopping.c.yimg.jp/i/j/", "item-shopping.c.yimg.jp/i/g/")

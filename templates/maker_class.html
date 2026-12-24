@@ -2,10 +2,11 @@
 {% from "_icons.html" import icon %}
 {% from "_rows.html" import legend %}
 {% from "_rankrow.html" import rank_row with context %}
+{% from "_ccmp.html" import ccmp, dcmp %}
 {# メーカー×区分のページ（<ジャンル>/maker/<メーカー>-<区分>.html。genre.json の maker_class_min）。「ダイキン 6畳 エアコン」で来る人向け。
    順位は同じ区分の全メーカーの中での総額の順位（区分ページと同じ）。金額は初期値の単価・年数のまま（recalc.js は読み込まない） #}
 {% block title %}{% set hk %}{{ mk.name }}の{{ cl }}{% if c.kw %}（{{ c.kw }}）{% endif %}の{{ g.name }}{% if c.fit %}（{{ c.fit }}）{% endif %} {{ en.cost }}比較｜本体＋{{ years }}年の総額が安い順｜{{ site.site_name }}{% endset %}{% set hk2 %}{{ mk.name }}の{{ cl }}{% if c.kw %}（{{ c.kw }}）{% endif %}の{{ g.name }} {{ en.cost }}比較｜{{ site.site_name }}{% endset %}{% set hd %}{{ mk.name }}の{{ cl }}の{{ g.name }}{% endset %}{% set hf %}{{ hd }}{% if c.fit %}（{{ c.fit }}）{% endif %}{% endset %}{% set t %}{{ hf }} {{ en.cost }}比較｜本体＋{{ years }}年の総額が安い順｜{{ site.site_name }}{% endset %}{% set t2 %}{{ hf }} {{ en.cost }}比較｜{{ years }}年総額の順｜{{ site.site_name }}{% endset %}{% set t3 %}{{ hf }} {{ en.cost }}比較｜{{ site.site_name }}{% endset %}{% set t4 %}{{ hd }} {{ en.cost }}比較｜{{ site.site_name }}{% endset %}{% if c.kw and hk|length <= 60 %}{{ hk }}{% elif c.kw and hk2|length <= 60 %}{{ hk2 }}{% elif t|length <= 60 %}{{ t }}{% elif t2|length <= 60 %}{{ t2 }}{% elif t3|length <= 60 %}{{ t3 }}{% elif t4|length <= 60 %}{{ t4 }}{% else %}{{ hd }} {{ en.cost }}比較{% endif %}{% endblock %}
-{% block description %}{% set hd %}{{ mk.name }}の{{ cl }}{% if c.kw %}（{{ c.kw }}）{% endif %}の{{ g.name }}{% if c.fit %}（{{ c.fit }}）{% endif %}{% endset %}{% set b = xs|first %}{{ hd }}{{ xs|length }}機種を、本体最安値＋{{ years }}年分の{{ en.cost }}{% if usage and usage.water_field %}・水道代{% endif %}の総額で比較。1位は{{ b.model }}で{{ years }}年総額{{ b.total|yen }}円（本体{{ b.latest.price|yen }}円、全メーカー{{ c.ranked|length }}機種中{{ b.rank }}位）。価格は毎日自動更新。{% endblock %}
+{% block description %}{% set hd %}{{ mk.name }}の{{ cl }}{% if c.kw %}（{{ c.kw }}）{% endif %}の{{ g.name }}{% if c.fit %}（{{ c.fit }}）{% endif %}{% endset %}{% set b = xs|first %}{% set d %}{{ hd }}{{ xs|length }}機種を、本体最安値＋{{ years }}年分の{{ en.cost }}{% if usage and usage.water_field %}・水道代{% endif %}の総額で比較。1位は{{ b.model }}で{{ years }}年総額{{ b.total|yen }}円（本体{{ b.latest.price|yen }}円、全メーカー{{ c.ranked|length }}機種中{{ b.rank }}位）。{% endset %}{% set dx = dcmp(xs, c, en.cost ~ ("＋水道代" if usage and usage.water_field else ""), g.class_name) %}{% if (d ~ dx ~ "価格は毎日自動更新。")|length <= 160 %}{{ d }}{{ dx }}{% else %}{{ d }}{% endif %}価格は毎日自動更新。{% endblock %}
 {% block main %}
 {% set hd %}{{ mk.name }}の{{ cl }}の{{ g.name }}{% endset %}
 {% set cost_word = en.cost ~ "＋水道代" if usage and usage.water_field else en.cost %}
@@ -14,6 +15,7 @@
 <ul class="chips"><li>価格のある<b>{{ xs|length }}</b>機種</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
 <p class="muted">本体最安値＋{{ years }}年分の{{ cost_word }}の総額が安い順。順位は{{ cl }}の全メーカー{{ c.ranked|length }}機種の中での順位です（単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}で計算。条件を変えるときは{{ g.class_name }}のランキングで）。</p>
 <section class="cls" id="{{ c.id }}">
+  {{ ccmp(xs, c, cost_word, mk.name) }}
   {{ legend(cost_word, years, xs|selectattr("pop_rank")|list) }}
   {% set bar_max = xs|map(attribute="total")|max %}
   <div class="tablewrap">

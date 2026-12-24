@@ -2,10 +2,11 @@
 {% from "_icons.html" import icon %}
 {% from "_rows.html" import legend %}
 {% from "_rankrow.html" import rank_row with context %}
+{% from "_ccmp.html" import ccmp, dcmp %}
 {# 仕様で選ぶページ（<ジャンル>/spec/<id>.html。genre.json の spec_pages）。機種はランキングの絞り込み（filters）と同じ判定で当たるものだけ。
    順位は同じ区分の全機種の中での総額の順位（区分ページと同じ）。金額は初期値の単価・年数のまま（recalc.js は読み込まない） #}
 {% block title %}{% set hd %}{{ h.kname or h.name }}の{{ en.cost }}比較{% endset %}{% set t %}{{ hd }}｜{% if h.classes|length > 1 %}{{ g.class_name }}別の{% endif %}本体＋{{ years }}年の総額が安い順｜{{ site.site_name }}{% endset %}{% set hd0 %}{{ h.name }}の{{ en.cost }}比較{% endset %}{% set t2 %}{{ hd }}｜{{ years }}年総額が安い順｜{{ site.site_name }}{% endset %}{% if t|length <= 60 %}{{ t }}{% elif t2|length <= 60 or not h.kname %}{{ t2 }}{% else %}{{ hd0 }}｜{{ years }}年総額が安い順｜{{ site.site_name }}{% endif %}{% endblock %}
-{% block description %}{% set b = h.classes|map(attribute=1)|map("first")|sort(attribute="rank")|first %}{{ h.kname or h.name }}{{ h.n|yen }}機種を、本体最安値＋{{ years }}年分の{{ en.cost }}の総額で{% if h.classes|length > 1 %}{{ g.class_name }}ごとに{% endif %}比較。{{ b.cls.label }}の1位は{{ b.maker }} {{ b.model }}で{{ years }}年総額{{ b.total|yen }}円（本体{{ b.latest.price|yen }}円）。価格は毎日自動更新。{% endblock %}
+{% block description %}{% set b = h.classes|map(attribute=1)|map("first")|sort(attribute="rank")|first %}{% set dx %}{% for c, xs in h.classes if c.id == b.cls.id %}{{ dcmp(xs, c, cw, g.class_name, "全機種") }}{% endfor %}{% endset %}{% set d %}{{ h.kname or h.name }}{{ h.n|yen }}機種を、本体最安値＋{{ years }}年分の{{ en.cost }}の総額で{% if h.classes|length > 1 %}{{ g.class_name }}ごとに{% endif %}比較。{{ b.cls.label }}の1位は{{ b.maker }} {{ b.model }}で{{ years }}年総額{{ b.total|yen }}円（本体{{ b.latest.price|yen }}円）。{% endset %}{% if (d ~ dx ~ "価格は毎日自動更新。")|length <= 160 %}{{ d }}{{ dx }}{% else %}{{ d }}{% endif %}価格は毎日自動更新。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="{{ groot }}shiyou.html">仕様で選ぶ</a> › {{ h.name }}{% if h.maker_page %}<a class="crumb-side" href="{{ groot }}{{ h.maker_page }}">{{ h.mname }}の{{ g.name }}をすべて ›</a>{% endif %}</p>
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ h.kname or h.name }} {{ en.cost }}比較ランキング</h1>
@@ -16,6 +17,7 @@
 {% for c, xs in h.classes %}
 <section class="cls" id="{{ c.id }}">
   <h2>{{ c.label }}{% if c.fit %} {{ c.fit }}{% endif %}<span class="count">{{ xs|length }}機種（全{{ c.ranked|length }}機種中）</span></h2>
+  {{ ccmp(xs, c, cw, h.name, "全") }}
   {% if loop.first %}{{ legend(cw, years, h.classes|map(attribute=1)|sum(start=[])|selectattr("pop_rank")|list) }}{% endif %}
   {% set shown = xs[:top_n] %}
   {% set bar_max = shown|map(attribute="total")|max %}
