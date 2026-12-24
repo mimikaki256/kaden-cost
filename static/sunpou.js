@@ -81,14 +81,34 @@
     });
   }
   box.querySelector('.sz-sel').hidden = false;
-  // sunpou-sagasu.html#washer のようにジャンルの id が付いていれば、そのジャンルを選んでおく（ジャンルのページからのリンク）
-  var gi0 = 0;
-  D.forEach(function (g, i) { if (location.hash === '#' + g.id) gi0 = i; });
-  gs.value = gi0;
-  fillClasses(gi0);
-  gs.addEventListener('change', function () { fillClasses(+gs.value); draw(); });
-  cs.addEventListener('change', draw);
-  ins.forEach(function (i) { i.addEventListener('input', draw); });
+  // 条件をURLの # に残す：#<ジャンル>/<区分の id か all>/<幅>,<奥行>,<高さ>（cm。空欄は省く。例 #reizouko/all/60,65,180）。
+  // ジャンルのページからの sunpou-sagasu.html#washer のようにジャンルの id だけでもよい。開く・ブックマーク・共有で同じ表になる。値は保存しない
+  function apply() {
+    var h, p, gi = -1;
+    try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = ''; }
+    p = h.split('/');
+    D.forEach(function (g, i) { if (g.id === p[0]) gi = i; });
+    if (gi < 0) return false;
+    var g = D[gi], ci = g.d, vs = (p[2] || '').split(',');
+    if (p[1] === 'all') ci = -1;
+    else g.ci.forEach(function (id, i) { if (id === p[1]) ci = i; });
+    gs.value = gi; fillClasses(gi); cs.value = ci;
+    ins.forEach(function (inp, i) { var v = parseFloat(vs[i]); inp.value = isFinite(v) && v > 0 && v <= 300 ? String(v) : ''; });
+    return true;
+  }
+  function save() {
+    var gi = +gs.value, g = D[gi], ci = +cs.value, L = ins.map(function (i) { var v = parseFloat(i.value); return isFinite(v) && v > 0 ? String(v) : ''; });
+    while (L.length && !L[L.length - 1]) L.pop();
+    var tail = L.length ? '/' + (ci < 0 ? 'all' : g.ci[ci]) + '/' + L.join(',') : ci !== g.d ? '/' + (ci < 0 ? 'all' : g.ci[ci]) : '';
+    var hs = gi || tail ? '#' + g.id + tail : '';
+    try { history.replaceState(history.state, '', location.pathname + location.search + hs); } catch (e) { /* 書けなくても表は出す */ }
+  }
+  var shown = apply();
+  if (!shown) { gs.value = 0; fillClasses(0); }
+  gs.addEventListener('change', function () { fillClasses(+gs.value); draw(); save(); });
+  cs.addEventListener('change', function () { draw(); save(); });
+  ins.forEach(function (i) { i.addEventListener('input', function () { draw(); save(); }); });
+  window.addEventListener('hashchange', function () { if (apply()) draw(); });
   if (any) { var s = document.getElementById('sz-saved'); if (s) s.hidden = false; }
-  if (any || gi0) draw();
+  if (any || shown) draw();
 })();

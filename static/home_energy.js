@@ -115,7 +115,10 @@
     if (k.value === '0') k.value = 1;
     tr._own = r;
     msg.textContent = label(r) + (j < 0 ? '。この大きさは価格のある機種が少ないため、総額1位は選んだ大きさで出しています' : '');
-    draw();
+    // 選び直した大きさ・台数を change で知らせる（draw と、URLの # に条件を残す hash_state.js が受け取る）
+    var ev;
+    try { ev = new Event('change', { bubbles: true }); } catch (x) { ev = document.createEvent('Event'); ev.initEvent('change', true, false); }
+    sel.dispatchEvent(ev);
   }
   rows.forEach(function (tr) {
     tr.querySelector('td.name .note').hidden = true;

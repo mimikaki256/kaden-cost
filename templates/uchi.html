@@ -16,8 +16,8 @@
     {% for x in ue.rows %}{% set c = x.cs[x.d] %}
     <tr data-i="{{ loop.index0 }}">
       <td class="name"><b><a href="{{ x.g.id }}/">{{ x.g.name }}</a></b><span class="note">{{ c.l }}・{{ x.k }}台</span>
-        <span class="ue-in" hidden><select class="ue-c" aria-label="{{ x.g.name }}の大きさ">{% for y in x.cs %}<option value="{{ loop.index0 }}"{% if loop.index0 == x.d %} selected{% endif %}>{{ y.l }}</option>{% endfor %}</select>
-        <select class="ue-k" aria-label="{{ x.g.name }}の台数">{% for n in range(0, 11) %}<option value="{{ n }}"{% if n == x.k %} selected{% endif %}>{{ n }}台</option>{% endfor %}</select>
+        <span class="ue-in" hidden><select class="ue-c" data-h aria-label="{{ x.g.name }}の大きさ">{% for y in x.cs %}<option value="{{ loop.index0 }}"{% if loop.index0 == x.d %} selected{% endif %}>{{ y.l }}</option>{% endfor %}</select>
+        <select class="ue-k" data-h aria-label="{{ x.g.name }}の台数">{% for n in range(0, 11) %}<option value="{{ n }}"{% if n == x.k %} selected{% endif %}>{{ n }}台</option>{% endfor %}</select>
         {%- set ks = ksrc.get(x.g.id) if ksrc else None %}{% if ks %}{# 今の型番を入れると、その機種の登録値（<ジャンル>/kata.json）で「今の機種」を計算する。home_energy.js の find #}
         <input type="search" class="ue-q" data-src="{{ x.g.id }}/{{ ks[0] }}" autocomplete="off" spellcheck="false" placeholder="今の型番（なくてもよい）" aria-label="今の{{ x.g.name }}の型番"></span>
         <span class="ue-qm" aria-live="polite"></span><ul class="ue-list"></ul>{% else %}</span>{% endif %}</td>
@@ -46,4 +46,5 @@
 {% block scripts %}
 <script>window.USET = {{ ue.js|safe }};</script>
 <script src="{{ root }}static/home_energy.js?v={{ asset_v }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% endblock %}

@@ -1059,7 +1059,7 @@ def sunpou_data(per_genre):
                     "js": {"id": g.id, "n": g["name"], "y": g["default_years"], "d": d, "rk": en["key"], "r": en["price"],
                            "ru": en["price_unit"], "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
                            **({"u": usage["default_uses"], "w": usage.get("default_water_yen_per_m3")} if usage else {}),
-                           "c": [c["label"] + (f"（{c['fit']}）" if c.get("fit") else "") for c in cs], "mk": mks, "m": rows,
+                           "c": [c["label"] + (f"（{c['fit']}）" if c.get("fit") else "") for c in cs], "ci": [c["id"] for c in cs], "mk": mks, "m": rows,
                            **({"sn": g["sunpou_size"]} if g.get("sunpou_size") else {})}})
     if not out:
         return None
