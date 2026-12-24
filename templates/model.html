@@ -123,7 +123,12 @@
 <p class="note" data-x="{{ x.key }}">{{ x.label }}、{{ en.cost }}は年<b><span class="n-ex" data-k="{{ k }}">{{ (k * rate)|yen }}</span>円</b>（{{ k|num }}{{ en.unit }} × <span class="n-rate">{{ rate }}</span>{{ en.price_unit }}）。{{ x.note }}</p>
 {% endif %}{% endfor %}
 
+{% set gmap = mjs and m.rank_of and m.rank_of >= 5 %}
+{% if m.vs or gmap %}{# グラフ2つ（本体最安との線・同じ区分の中での位置）。広い画面は2列、幅759px以下は recalc.js がタブにまとめて1つずつ見せる #}
+<div class="gpair" id="gpair">
+{% endif %}
 {% if m.vs %}
+<div class="gp" id="gp-vs" data-tl="本体最安と比べる">
 <h2 class="sub">同じ{{ g.class_name }}の本体最安モデルとの比較</h2>
 <p>
   本体最安の<a href="{{ m.vs.base.slug }}.html">{{ m.vs.base.maker }} {{ m.vs.base.model }}</a>と比べると、本体は{{ m.vs.diff_price|yen }}円高く、<span id="vs-t">{{ en.cost }}は{% if m.vs.diff_cost|abs < 0.5 %}同じ{% else %}年{{ m.vs.diff_cost|abs|yen }}円{% if m.vs.diff_cost > 0 %}安い{% else %}高い{% endif %}{% endif %}です。
@@ -132,11 +137,15 @@
 {% if mjs %}{# 使った年数ごとの総額（本体＋それまでの費用）の線。recalc.js の vsChart が描く（入力した単価・年数でも描き直す） #}
 <div class="chartbox vsbox" id="vs-chart" data-bm="{{ m.vs.base.model }}" data-cw="{{ en.cost }}{% if m.annual_water_cost is not none %}＋水道代{% endif %}" hidden></div>
 {% endif %}
+</div>
 {% endif %}
-{% if mjs and m.rank_of and m.rank_of >= 5 %}{# 同じ区分の機種の本体価格と年間の費用の散らばり（recalc.js の costMap が描く。入力した単価・年数でも描き直す） #}
+{% if gmap %}{# 同じ区分の機種の本体価格と年間の費用の散らばり（recalc.js の costMap が描く。入力した単価・年数でも描き直す） #}
+<div class="gp" id="gp-map" data-tl="{{ m.rank_of }}機種の中での位置">
 <h2 class="sub">同じ{{ g.class_name }}の{{ m.rank_of }}機種の中での位置</h2>
 <div class="chartbox vsbox mapbox" id="cmap" data-cn="{{ g.class_name }}" data-cw="{{ en.cost }}{% if m.annual_water_cost is not none %}＋水道代{% endif %}" hidden></div>
+</div>
 {% endif %}
+{% if m.vs or gmap %}</div>{% endif %}
 </section>
 
 {% set aw = (g.catalog_csv or {}).annual_kwh_from_watts %}

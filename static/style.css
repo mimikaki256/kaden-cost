@@ -1305,6 +1305,23 @@ main > section.mtp.mtpon > h2 { display: none; }
   .mthd .mtbar::-webkit-scrollbar { display: none; }
   .mthd .mtbar button { flex: none; padding: 6px 14px; }
 }
+/* 機種ページの「○年トータルコスト」のグラフ2つ（#total .gpair > .gp。recalc.js の末尾が、散布図が描けたときだけ .two を付ける）。
+   広い画面は2列、幅759px以下はタブ（.gthd .mtbar。見た目は上の .mthd .mtbar と同じ）で1つずつ */
+#total .gpair .gthd { display: none; }
+#total .gpair .gthd .mtbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+#total .gpair .gthd .mtbar button { font: inherit; font-size: 13px; line-height: 1.5; padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line2); color: var(--ink2); cursor: pointer; white-space: nowrap; }
+#total .gpair .gthd .mtbar button:hover { border-color: var(--brand); color: var(--brand); }
+#total .gpair .gthd .mtbar button[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+@media (min-width: 760px) {
+  #total .gpair.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: start; }
+  #total .gpair.two .vsbox { max-width: none; }
+}
+@media (max-width: 759px) {
+  #total .gpair.two { margin-top: 24px; }
+  #total .gpair.two .gthd { display: block; }
+  #total .gpair.two .gp.toff { display: none; }
+  #total .gpair.two .gp > h2.sub { display: none; }
+}
 /* 機種ページのスペックの表：行を詰め、関係するページへのリンクは表の下に札で（#spec の中だけ。templates/model.html） */
 #spec table.spec th, #spec table.spec td { padding-top: 7px; padding-bottom: 7px; line-height: 1.5; }
 #spec .sprel { margin: 12px 0 0; }

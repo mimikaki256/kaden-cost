@@ -1285,3 +1285,58 @@
   sync();
   if (h0) setTimeout(() => h0.scrollIntoView({ block: 'start' }));
 })();
+// 機種ページの「○年トータルコスト」のグラフ2つ（本体最安との線 #gp-vs・同じ区分の中での位置 #gp-map）。幅759px以下はタブで1つずつ、
+// 広い画面は2列に並べる（どちらも CSS の #total .gpair.two）。散布図は機種が少ないなどで描かない（#cmap の hidden）ことがあり、
+// そのときは見出しだけ残らないよう #gp-map を隠し、タブも出さない。タブで隠すのは class の toff
+(function () {
+  const w = document.getElementById('gpair'), ps = w ? [...w.querySelectorAll(':scope > .gp[data-tl]')] : [];
+  const cm = document.getElementById('cmap'), pm = document.getElementById('gp-map');
+  if (pm && cm) {
+    const hm = () => { pm.hidden = cm.hidden; };
+    new MutationObserver(hm).observe(cm, { attributes: true, attributeFilter: ['hidden'] });
+    hm();
+  }
+  if (ps.length < 2 || !cm) return;
+  const hd = document.createElement('div');
+  hd.className = 'gthd';
+  hd.innerHTML = '<div class="mtbar" role="tablist" aria-label="グラフ"></div>';
+  const bar = hd.firstChild;
+  let cur = ps[0];
+  const bs = ps.map(p => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'tb-' + p.id;
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-controls', p.id);
+    b.textContent = p.dataset.tl;
+    b.addEventListener('click', () => show(p));
+    bar.append(b);
+    return b;
+  });
+  w.prepend(hd);
+  function show(p) {
+    cur = p;
+    ps.forEach((x, i) => {
+      const on = x === p;
+      x.classList.toggle('toff', !on);
+      bs[i].setAttribute('aria-selected', String(on));
+      bs[i].tabIndex = on ? 0 : -1;
+    });
+  }
+  function sync() {
+    const two = !cm.hidden;
+    w.classList.toggle('two', two);
+    ps.forEach(p => {
+      if (two) { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'tb-' + p.id); }
+      else { p.removeAttribute('role'); p.removeAttribute('aria-labelledby'); p.classList.remove('toff'); }
+    });
+    if (two) show(cur);
+  }
+  bar.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const n = ps[(ps.indexOf(cur) + 1) % ps.length];
+    show(n); bs[ps.indexOf(n)].focus(); e.preventDefault();
+  });
+  new MutationObserver(sync).observe(cm, { attributes: true, attributeFilter: ['hidden'] });
+  sync();
+})();
