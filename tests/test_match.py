@@ -271,6 +271,10 @@ for model, name, want in [
     # 「（旧型番） 推奨」は旧型番の代わりにすすめる新型番の商品
     ("LGC31134K", "LGC31234 パナソニック シーリングライト 模様入り LED 調色 調光 ～8畳 (LGC31134K 推奨)", False),
     ("LGC31234", "LGC31234 パナソニック シーリングライト 模様入り LED 調色 調光 ～8畳 (LGC31134K 推奨)", True),
+    # 「（型番）に仕様変更・追加したオリジナルモデル」は元の型番の説明
+    ("NLEH12002E", "東芝 -12畳用 LEDシーリングライト オリジナル NLEH1239E-LC-E4 (納期目安1-2週間) NLEH1239ELCE4(NLEH12002E-LC) に仕様変更・追加したオリジナルモデル!", False),
+    ("NLEH12002E-LC", "東芝 -12畳用 LEDシーリングライト オリジナル NLEH1239E-LC-E4 (納期目安1-2週間) NLEH1239ELCE4(NLEH12002E-LC) に仕様変更・追加したオリジナルモデル!", False),
+    ("NLEH1239E-LC-E4", "東芝 -12畳用 LEDシーリングライト オリジナル NLEH1239E-LC-E4 (納期目安1-2週間) NLEH1239ELCE4(NLEH12002E-LC) に仕様変更・追加したオリジナルモデル!", True),
 ]:
     assert mentions_model(model_pattern(model), name) == want, (model, name)
 # 「（型番）対応」で終わる交換用リモコンは部品。「4K対応」など型番の後ろでないものは本体のまま
