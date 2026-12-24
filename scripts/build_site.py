@@ -3719,6 +3719,7 @@ def prepare_genre(genre, today, models_path=None):
         for i, m in enumerate(priced):  # 総額の順位が近い機種（この機種を真ん中に NEAR_N 機種。上位・下位の端では、その側に寄せて数をそろえる）
             m["rank"] = i + 1
             m["rank_of"] = len(priced)
+            m["best1"] = priced[0]  # 最初の画面の「総額1位の○○なら○円安い」（model.html の a.m1st、recalc.js）
             start = max(0, min(i - NEAR_N // 2, len(priced) - NEAR_N))
             # 上位から離れた機種では、総額1位も先頭に足す（あいだは「⋮」の行。model.html・recalc.js）
             m["near"] = ([priced[0]] if start > 0 else []) + priced[start: start + NEAR_N]
@@ -5026,7 +5027,7 @@ def build(genres_dir=None, out=None, only=None):
                                    "cls": cls_keys[m["cls"]["id"]],
                                    **({"dry": m[usage["dry_field"]]} if usage and usage.get("dry_field") and m.get(usage["dry_field"]) else {})},
                                   separators=(",", ":"))
-            xs = list(m["near"]) + ([m["vs"]["base"]] if m["vs"] else []) + (m["same"]["rows"] if m["same"] else [])
+            xs = list(m["near"]) + ([m["vs"]["base"]] if m["vs"] else []) + (m["same"]["rows"] if m["same"] else []) + [m["best1"]]
             return json.dumps({**mdef, "me": m["slug"], "c": m["cls"]["id"], "base": m["vs"]["base"]["slug"] if m["vs"] else None,
                                "m": {x["slug"]: cost_key(x) for x in xs + [m]}, "cls": cls_keys[m["cls"]["id"]],
                                **({"dry": m[usage["dry_field"]]} if usage and usage.get("dry_field") and m.get(usage["dry_field"]) else {})},

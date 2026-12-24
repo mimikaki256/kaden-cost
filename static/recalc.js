@@ -887,6 +887,12 @@
       }
       const rk = document.getElementById('my-rk');
       if (rk) { rk.dataset.r = myRank; rk.querySelector('b').textContent = myRank; }
+      const m1 = document.getElementById('m1st'); // 最初の画面の「総額1位の○○なら○円安い」：その機種がいまも1位で、この機種より安いときだけ
+      if (m1) {
+        const b1 = M.m[m1.dataset.s], bt = b1 ? tot(b1) : NaN;
+        m1.hidden = !(isFinite(bt) && bt <= Math.min(...all) + 0.5 && bt < myTot - 0.5);
+        if (!m1.hidden) m1.querySelector('.d1').textContent = fmt(myTot - bt);
+      }
       set('.me-rk', myRank);
       const dup = document.getElementById('my-dup');
       if (dup) dup.hidden = myRank > DUP_N;
