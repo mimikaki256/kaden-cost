@@ -1552,6 +1552,10 @@ def heya_l_rows(g):
     return out if ok else None
 
 
+# 部屋の広さから照明：1日の点灯時間の選択肢（時間）。初期値は年間の点灯時間（genre.json）÷365 の選択肢として別に出す
+HEYA_L_HOURS = (2, 3, 4, 8, 10, 12)
+
+
 def heya_l_data(per_genre):
     """部屋の広さからシーリングライトを選ぶページ用：価格のあるシーリングライト
     [slug, メーカーの番号, 型番, 全光束 lm, 調色（1＝できる）, 本体価格, 年間消費電力量, 取り替えの目安]。
@@ -1584,14 +1588,18 @@ def heya_l_data(per_genre):
         num = lambda v: int(v) if isinstance(v, float) and v.is_integer() else v
         data = [[x["m"]["slug"], mks.index(x["m"]["maker"]), x["m"]["model"], x["lm"], x["tn"], x["m"]["latest"]["price"],
                  num(x["kwh"]), x["m"].get("tatami") or ""] for x in keep]
+        # 年間消費電力量は W×年間の点灯時間（genre.json の annual_kwh_from_watts）。点灯時間の欄はこの時間との比で電力量を変える
+        hours = ((g.get("catalog_csv") or {}).get("annual_kwh_from_watts") or {}).get("hours")
         js = {"id": g.id, "y": g["default_years"], "r": DEFAULT_RATE, "mk": mks, "m": data,
-              "rows": [list(r) for r in rows]}
+              "rows": [list(r) for r in rows], "h0": hours}
         r0 = next(r for r in rows if r[0] == HEYA_L_T)
         xs = sorted((x for x in ms if x["lm"] >= r0[1]), key=lambda x: x["m"]["total"])
         gt = g.get("guide_table") or {}
         return {"g": g, "n": len(ms), "t0": HEYA_L_T, "rows": rows, "need": r0[1], "std": r0[2], "cnt": len(xs),
                 "first": [x for x in xs[:NINZU_ROWS]], "head": gt.get("head") or [], "trows": gt.get("rows") or [],
-                "src": gt.get("source"),
+                "src": gt.get("source"), "h0": hours,
+                "hopt": sorted([(h * 365, f"{h}時間") for h in HEYA_L_HOURS]
+                               + [(hours, f"約{hours / 365:.1f}時間（年{hours:,}時間）")]) if hours else [],
                 "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
     return None
 

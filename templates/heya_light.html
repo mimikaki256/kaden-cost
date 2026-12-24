@@ -13,6 +13,7 @@
   <div class="sz-sel" hidden>
     <label>部屋の広さ<select class="hl-t" data-h>{% for r in hl.rows %}<option value="{{ r[0] }}"{% if r[0] == hl.t0 %} selected{% endif %}>{{ r[0] }}畳</option>{% endfor %}</select></label>
     <label>調色<select class="hl-c" data-h><option value="0">どちらでも</option><option value="1">調色できる</option></select></label>
+    {% if hl.hopt %}<label>1日の点灯<select class="hl-h" data-h>{% for v, t in hl.hopt %}<option value="{{ v }}"{% if v == hl.h0 %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>{% endif %}
   </div>
   <p class="sz-cap"><b class="hl-ans">{{ hl.t0 }}畳なら{{ "{:,}".format(hl.need) }}lm以上</b>：<span class="hl-sub">この明るさ以上の価格のある{{ hl.cnt }}機種から、総額の安い順に</span></p>
   <div class="scroll">
@@ -31,7 +32,7 @@
   </table>
   </div>
   <p class="note" id="hl-saved" hidden>保存した単価・年数で計算しています（<a href="{{ g.id }}/index.html">シーリングライトのページ</a>の計算式の欄で変えられます）。</p>
-  <p class="note">目安は{{ hl.src }}。明るさは各機種の全光束で比べ、表示の畳数がもっと広い機種も入れています。総額＝本体最安値＋年間消費電力量（年2,000時間点灯）×単価×{{ g.default_years }}年（<a href="about.html">計算方法</a>）。</p>
+  <p class="note">目安は{{ hl.src }}。明るさは各機種の全光束で比べ、表示の畳数がもっと広い機種も入れています。総額＝本体最安値＋年間消費電力量（年{{ "{:,}".format(hl.h0) }}時間点灯。点灯時間を変えると時間に比例して計算）×単価×{{ g.default_years }}年（<a href="about.html">計算方法</a>）。</p>
   {% if hl.trows %}
   <p class="sz-cap"><b>畳数の表示と明るさのめやす</b></p>
   <div class="scroll">
