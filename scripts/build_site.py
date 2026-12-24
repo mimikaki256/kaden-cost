@@ -176,6 +176,51 @@ TEARAI_HAND = ((6, "食器6点・小物4点", 20, 16.2, 1.4), (18, "食器18点�
 TEARAI_PW, TEARAI_PG, TEARAI_DET = 137 + 125, 222, 160 / 315  # 試算の水道料金＋下水道使用料・都市ガス（円/m³）・洗剤（円/mL）
 TEARAI_SRC = "https://panasonic.jp/dish/simulation.html"
 TEARAI_FAR = 30  # 本体を取り戻す年数がこれ以上なら「30年以上」（model.html・recalc.js の FAR と同じ）
+# 節電の工夫で下がる電気代のページ：東京都環境局「家庭の省エネハンドブック」（2025年版・2026年版で同じ数値。数値の出典は
+# 「省エネ性能カタログ2015年夏版」（資源エネルギー庁）と「家庭の省エネ大事典2012年版」（省エネルギーセンター））の年間の省エネ効果（kWh・水道 m³）を、
+# このサイトの単価で金額にする（冊子の金額は冊子の単価なので使わない）。ジャンルの節には、同じ大きさの総額1位の機種に替えたときの差も
+# （区分の価格のある機種の年間の費用の中央値と総額1位の機種）。(ジャンル id か None, 節の名前, 区分 id, ((工夫, 条件, kWh, 水道 m³), ...))
+SETSUDEN = "setsuden-kouka.html"
+SETSUDEN_SRC = "https://www.kankyo.metro.tokyo.lg.jp/documents/d/kankyo/2025_handbook_web"
+SETSUDEN_TIPS = (
+    ("aircon", "エアコン", "k22", (
+        ("フィルターをこまめに掃除する（月2回程度）", "目詰まりした2.2kWのエアコンと、掃除したものの比較", 32.0, 0),
+        ("冷房の設定温度を27℃から28℃に", "外気温31℃、2.2kW、1日9時間", 30.2, 0),
+        ("冷房の時間を1日1時間減らす", "設定温度28℃", 18.8, 0),
+        ("暖房の設定温度を21℃から20℃に", "外気温6℃、2.2kW、1日9時間", 53.1, 0),
+        ("暖房の時間を1日1時間減らす", "設定温度20℃", 40.7, 0))),
+    ("reizouko", "冷蔵庫", "m450", (
+        ("設定温度を「強」から「中」に", "周囲の温度22℃（食品の傷みに注意）", 61.7, 0),
+        ("壁から間隔をあけて置く", "上と両側が壁に接している場合と、片側だけの場合の比較", 45.1, 0),
+        ("ものを詰め込みすぎない", "詰め込んだ場合と、半分にした場合の比較", 43.8, 0),
+        ("無駄に開け閉めしない", "旧JISの開閉試験の回数と、その2倍の比較", 10.4, 0),
+        ("開けている時間を短くする", "20秒と10秒の比較", 6.1, 0))),
+    ("tv", "テレビ", "v50", (
+        ("見る時間を1日1時間減らす", "液晶50V型", 28.9, 0),
+        ("画面を明るくしすぎない", "液晶50V型の輝度を1割下げた場合", 18.7, 0))),
+    ("light", "シーリングライト", "j8", (
+        ("蛍光灯の器具をLEDの器具に替える", "68W→34W、年2,000時間", 68.0, 0),
+        ("点ける時間を1日1時間減らす", "34WのLEDの器具", 12.4, 0))),
+    ("bulb", "LED電球", "e26-60", (
+        ("白熱電球をLED電球に替える", "54W→7.5W、年2,000時間", 93.0, 0),)),
+    ("rice", "炊飯器", "go55", (
+        ("長い時間保温しない", "残った1.5合を4時間保温する場合と、電子レンジで温める場合の比較", 31.0, 0),)),
+    ("washer", "洗濯機", "v7", (
+        ("まとめて洗う", "定格6kgの洗濯機で、4割ずつ洗う場合と8割で回数を半分にする場合の比較", 5.9, 16.8),)),
+    ("toilet", "温水洗浄便座", "storage", (
+        ("使わないときはふたを閉める", "貯湯式、冷房の期間は便座の暖房を切る", 34.9, 0),
+        ("便座の温度を「中」から「弱」に", "貯湯式、冷房の期間は切る", 26.4, 0),
+        ("洗浄水の温度を「中」から「弱」に", "貯湯式", 13.8, 0))),
+    (None, "そのほかの家電", None, (
+        ("電気カーペットの設定を「強」から「中」に", "3畳用、1日5時間", 186.0, 0),
+        ("電気ポットで長い時間保温しない", "2.2L沸かして1.2L使い、6時間保温する場合と、使うときに沸かし直す場合の比較", 107.5, 0),
+        ("電気カーペットを部屋に合う大きさに", "3畳用と2畳用の比較（設定「中」、1日5時間）", 89.9, 0),
+        ("こたつの設定を「強」から「中」に", "1日5時間", 49.0, 0),
+        ("こたつ布団に上掛けと敷き布団を使う", "こたつ布団だけの場合との比較（1日5時間）", 32.5, 0),
+        ("デスクトップのパソコンを使う時間を1日1時間減らす", "ノートパソコンでは5.5kWh", 31.6, 0),
+        ("ドライヤーを使う時間を1日1分減らす", "1,200W", 7.3, 0),
+        ("掃除機をかける時間を1日1分減らす", "", 5.5, 0))),
+)
 # 温水洗浄便座の電気代のページ（貯湯式・瞬間式、節電機能を使わない・使う場合。登録データの年間消費電力量の2つの値）
 BENZA = "benza-denkidai.html"
 # 白熱電球からLED電球に替えたときの電気代のページ。白熱電球の消費電力はパナソニックの LED電球カタログ（2026年版）の
@@ -376,7 +421,7 @@ TOOL_CALC = ("keisan", "tanka", "kurabe", "mise", "sunpou", "heya", "ninzu", "ni
 TOOL_DATA = ("reversal", "scatter", "nensu", "nenbetsu", "eco", "yosan", "souba", "haba", "kataochi", "shin", "hoshi", "kijun",
              "co2", "saizu", "ookisa", "reitou", "kaitashi", "ninki", "nesagari", "ugoki", "irekawari", "reibou", "teion",
              "eakon", "reizo_month", "tere", "suihan", "renji", "benza", "gasu", "led", "jumyou_led", "houshiki", "kinou",
-             "apf", "kaden_month", "ikkai", "doramu", "cost_ranking")
+             "apf", "kaden_month", "ikkai", "doramu", "setsuden", "cost_ranking")
 # 解説・計算のページの下の「関係する計算・データ」：入口の数と、関係するジャンルがこれより多い入口は「全体の入口」とみなす
 REL_TOOLS_N = 6
 REL_TOOLS_BROAD = 4
@@ -2355,6 +2400,9 @@ GENRE_CROSS = (
     ("kinou", "rice", "rice-pressure", "圧力IHの炊飯器は電気代が高い？｜炊飯容量別"),
     ("kinou", "microwave", "microwave-inverter", "インバーターの電子レンジは電気代が安い？｜庫内容量別"),
     ("kinou", "toilet", "toilet-dryer", "温風乾燥・ふたの自動開閉・脱臭で、便座の電気代はいくら違う？"),
+    ("setsuden", "aircon", "aircon", "エアコンの節電、設定温度1℃・フィルター掃除で電気代は年いくら下がる？"),
+    ("setsuden", "reizouko", "reizouko", "冷蔵庫の節電、設定温度・置き方で電気代は年いくら下がる？"),
+    ("setsuden", "toilet", "toilet", "温水洗浄便座の節電、ふたを閉める・温度を下げると年いくら下がる？"),
     ("apf", "aircon", "aircon", "APFが高いエアコンは電気代がいくら安い？｜APF別"),
     ("apf", "ecocute", "ecocute", "年間給湯保温効率で、エコキュートの電気代はいくら違う？｜効率別"),
     ("apf", "light", "light", "効率（lm/W）の高いシーリングライトは電気代がいくら安い？"),
@@ -2378,6 +2426,7 @@ def feature_genres(genres, base_ctx):
     fg["ikkai"] = {g.id for g in genres if g.get("usage")}
     fg["ookisa"] = {gid for gid, _ in OOKISA_GENRES}
     fg["heating"] = {"aircon"}
+    fg["setsuden"] = {gid for gid, *_ in SETSUDEN_TIPS if gid}
     fg["kaden_month"] = {i for i in ids if i not in KADEN_MONTH_SKIP}
     fg["co2"] = fg["uchi"] = {g.id for g in genres if not energy_of(g).get("gas")}
     fg["cost_ranking"] = set(_data_genres("cost_ranking.json"))
@@ -2842,6 +2891,50 @@ def tearai_data(per_genre):
     return {"g": g, "groups": groups, "first": first, "rate": rate, "wrate": wrate, "gprice": gprice, "uses": uses, "far": TEARAI_FAR,
             "src": TEARAI_SRC, "n": sum(len(x["rows"]) for x in groups),
             "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
+
+
+def setsuden_data(per_genre):
+    """節電の工夫で下がる電気代のページ用：SETSUDEN_TIPS の工夫ごとの年間の電気代（＋水道代）を、ジャンルの初期値の単価で。
+    ジャンルの節は、そのジャンルがあるときだけ。指定の区分に価格のある機種が GUIDE_MIN 以上あれば、年間の費用（電気代＋水道代）の
+    中央値と総額1位の機種の差（買い替えた場合。総額1位のほうが高ければ出さない）も。工夫は金額の大きい順"""
+    gs = {g.id: (g, classes) for g, classes in per_genre}
+    elec = [g for g, _ in per_genre if not energy_of(g).get("gas")]
+    if not elec:
+        return None
+    rate = energy_of(elec[0])["price"]
+    wg = next((g for g in elec if (g.get("usage") or {}).get("default_water_yen_per_m3")), None)
+    wrate = wg["usage"]["default_water_yen_per_m3"] if wg else 0
+    secs = []
+    for gid, name, cid, tips in SETSUDEN_TIPS:
+        g = None
+        if gid:
+            if gid not in gs:
+                continue
+            g, classes = gs[gid]
+        rows = [{"t": t, "cond": cond, "kwh": kwh, "m3": m3, "e": kwh * rate, "w": m3 * wrate if wrate else 0}
+                for t, cond, kwh, m3 in tips if not m3 or wrate]
+        if not rows:
+            continue
+        rows.sort(key=lambda r: -(r["e"] + r["w"]))
+        swap = None
+        if g:
+            c = next((c for c in classes if c["id"] == cid), None)
+            ms = [m for m in (c["ranked"] if c else []) if m.get("annual_elec") is not None]
+            if len(ms) >= GUIDE_MIN:
+                lo = ms[0]  # 総額1位（本体＋年間の費用×使用年数の初期値）
+                me = statistics.median(m["annual_elec"] for m in ms)
+                mw = statistics.median((m.get("annual_water_cost") or 0) for m in ms)
+                de, dw = me - lo["annual_elec"], mw - (lo.get("annual_water_cost") or 0)
+                if de + dw > 0:
+                    swap = {"c": c, "n": len(ms), "m": lo, "e": de, "w": dw, "kwh": de / rate if rate else 0}
+        secs.append({"id": gid or "other", "g": g, "name": name, "rows": rows, "swap": swap})
+    if not secs:
+        return None
+    # 初めの1行は、このサイトのジャンルの工夫の中で電気代（水道代は除く）が最も下がるもの（ジャンルの節がないときは全部の中で）
+    top = max(({**r, "name": s["name"]} for s in secs if s["g"] or len(secs) == 1 for r in s["rows"]),
+              key=lambda r: r["e"])
+    return {"secs": secs, "rate": rate, "wrate": wrate, "top": top, "src": SETSUDEN_SRC,
+            "n": sum(len(s["rows"]) for s in secs), "gids": [s["g"].id for s in secs if s["g"]]}
 
 
 def gasu_data(per_genre):
@@ -4819,6 +4912,7 @@ def build(genres_dir=None, out=None, only=None):
                 "renji": RENJI if any(g.id == "microwave" for g in genres) else None,
                 "hoon": HOON if {"rice", "microwave"} <= {g.id for g in genres} else None,
                 "tearai": TEARAI if any(g.id == "dishwasher" for g in genres) else None,
+                "setsuden": SETSUDEN if genres else None,
                 "benza": BENZA if any(g.id == "toilet" for g in genres) else None,
                 "kaden_month": KADEN_MONTH if genres else None,
                 "led": LED if any(g.id == "bulb" for g in genres) else None,
@@ -5793,6 +5887,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[TEARAI] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["tearai"] = None
+    # 節電の工夫で下がる電気代（東京都の家庭の省エネハンドブックの数値と、同じ大きさで電気代の安い機種に替えた場合）
+    sd = setsuden_data(per_genre)
+    if sd:
+        write(SETSUDEN, "setsuden.html", root="", sd=sd,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("節電の工夫で下がる電気代", SETSUDEN)])])
+        urls.append(SETSUDEN)
+        lastmod[SETSUDEN] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["setsuden"] = None
     # 温水洗浄便座の電気代（貯湯式・瞬間式、節電機能）
     bz = benza_data(per_genre)
     if bz:

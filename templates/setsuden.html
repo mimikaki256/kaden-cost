@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{# 節電の工夫で下がる電気代（build_site.py の setsuden_data）。数値は東京都環境局「家庭の省エネハンドブック」、金額はこのサイトの単価。文章は表の上下に1〜2行だけ #}
+{% set t = sd.top %}
+{% block title %}節電の工夫で電気代は年いくら下がる？ エアコン・冷蔵庫・テレビなど{{ sd.n }}の方法｜{{ site.site_name }}{% endblock %}
+{% block description %}エアコンの設定温度を1℃、冷蔵庫を「強」から「中」に、便座のふたを閉める…東京都の省エネハンドブックの{{ sd.n }}の節電の工夫で下がる電気代を1年・1か月に（単価{{ sd.rate|num }}円/kWh）。同じ大きさの総額1位の機種に替えた場合の差も（{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 節電の工夫で下がる電気代</p>
+<section class="lead">
+  <h1>節電の工夫で、電気代は年いくら下がる？</h1>
+  <p>東京都「家庭の省エネハンドブック」の試算（1年に減る電力量）を、単価{{ sd.rate|eyr }}円/kWhで金額にしました。このサイトの家電でいちばん大きいのは<strong>{{ t.name }}の「{{ t.t }}」で年{{ t.e|ey }}円</strong>。色の行は、同じ大きさの総額1位の機種に替えた場合の差です。</p>
+  <p class="ecojump">{% for s in sd.secs %}<a href="#{{ s.id }}">{{ s.name }}</a>{% endfor %}</p>
+</section>
+
+{% for s in sd.secs %}
+<section class="yosan saizu setsuden" id="{{ s.id }}">
+  <h2>{% if s.g %}<a href="{{ s.g.id }}/index.html">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}<span class="count">単価{{ sd.rate|eyr }}円/kWh{% if s.rows|selectattr('m3')|list %}・水道{{ sd.wrate|eyw }}円/m³{% endif %}</span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>節電の工夫</th><th class="r">1年</th><th class="r">1か月</th><th class="r">減る電力量</th></tr></thead>
+    <tbody>
+    {% for r in s.rows %}
+    <tr>
+      <td class="name"><b>{{ r.t }}</b>{% if r.cond %}<br><span class="note">{{ r.cond }}</span>{% endif %}</td>
+      <td class="r" data-l="1年"><b>{{ r.e|ey(w=r.w) }}円</b></td>
+      <td class="r" data-l="1か月">{{ (r.e / 12)|ey(w=r.w / 12) }}円</td>
+      <td class="r" data-l="減る電力量">{{ r.kwh }}kWh{% if r.m3 %}<br><span class="note">水{{ r.m3 }}m³</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    {% if s.swap %}{% set w = s.swap %}
+    <tr class="ytop">
+      <td class="name"><b>総額1位の機種に替える</b><br><span class="note"><a href="{{ s.g.id }}/class/{{ w.c.id }}.html">{{ w.c.label }}</a>の価格のある{{ w.n }}機種の中央値と、総額1位の<a href="{{ s.g.id }}/models/{{ w.m.slug }}.html">{{ w.m.maker }} {{ w.m.model }}</a>（本体 {{ w.m.latest.price|yen }}円）の差</span></td>
+      <td class="r" data-l="1年"><b>{{ w.e|ey(w=w.w) }}円</b></td>
+      <td class="r" data-l="1か月">{{ (w.e / 12)|ey(w=w.w / 12) }}円</td>
+      <td class="r" data-l="減る電力量">{{ w.kwh|round(1) }}kWh</td>
+    </tr>
+    {% endif %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+<p class="note">減る電力量は東京都環境局「<a href="{{ sd.src }}" rel="noopener">家庭の省エネハンドブック</a>」（2025年版・2026年版。数値は資源エネルギー庁「省エネ性能カタログ2015年夏版」と省エネルギーセンター「家庭の省エネ大事典2012年版」から）の条件での1年の値で、機種・使い方で変わります。金額＝電力量×単価（水道は×水道料金単価。冊子の金額とは単価が違います）。替える場合の差は、登録データの年間消費電力量から出した年間の費用（<a href="about.html">計算方法</a>）で、本体代は含みません{% if moto %}（取り戻す年数は<a href="{{ root }}{{ moto }}">元が取れる年数</a>で）{% endif %}。</p>
+{% set r = sd.rate %}{% set rw = sd.wrate %}{% include "_saved_rate.html" %}
+{% endblock %}
