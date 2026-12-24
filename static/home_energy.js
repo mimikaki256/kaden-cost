@@ -49,8 +49,30 @@
     });
     mix.hidden = !list.length;
   }
+  // まだ使える家電を買い替えるなら（#ue-pay）：総額1位の本体最安値 ÷ 1台あたりの年間電気代の差の短い順。
+  // 差がない家電は最後に「取り戻せない」。30年は model.html・recalc.js の FAR と同じ値
+  var FAR = 30;
+  function pay(list) {
+    var box2 = document.getElementById('ue-pay'), ol = box2 && box2.querySelector('.ue-pl');
+    if (!ol) return;
+    list.forEach(function (x) { x.y = x.s > 0 ? x.p / x.s : null; });
+    list.sort(function (a, b) { return (a.y == null) - (b.y == null) || (a.y || 0) - (b.y || 0); });
+    ol.textContent = '';
+    list.forEach(function (x) {
+      var li = el('li'), v = el('span', '', 'ue-pv');
+      if (x.y == null) { v.appendChild(el('b', '取り戻せない')); v.appendChild(el('small', '電気代が下がらない')); }
+      else {
+        v.appendChild(el('b', x.y >= FAR ? FAR + '年以上' : '約' + x.y.toFixed(1) + '年'));
+        v.appendChild(el('small', '本体' + yen(x.p) + '÷年' + yen(x.s) + (x.y > x.yy ? '・使用年数' + x.yy + '年より長い' : '')));
+      }
+      if (x.y == null || x.y > x.yy) li.className = 'far';
+      li.appendChild(el('span', x.n, 'ue-pn')); li.appendChild(v);
+      ol.appendChild(li);
+    });
+    box2.hidden = !list.length;
+  }
   function draw() {
-    var sm = 0, sb = 0, own = false, mixl = [];
+    var sm = 0, sb = 0, own = false, mixl = [], payl = [];
     rows.forEach(function (tr) {
       var g = D[tr.dataset.i], c = g.c[tr.querySelector('.ue-c').value], k = +tr.querySelector('.ue-k').value,
           o = tr._own, m = best(g, c), med = (o ? o.kwh : g.kwh(c.md)) * rate * k, bc = g.kwh(m[4]) * rate * k;
@@ -65,9 +87,13 @@
       else { md.textContent = ''; md.appendChild(el('span', '―', 'note')); dd.textContent = ''; dd.appendChild(el('span', '―', 'note')); }
       tr.classList.toggle('off', !k);
       sm += med; sb += bc;
-      if (k) mixl.push({ n: g.n, v: med });
+      if (k) {
+        mixl.push({ n: g.n, v: med });
+        payl.push({ n: g.n, p: m[3], s: (med - bc) / k, yy: g.yy });
+      }
     });
     share(mixl, sm);
+    pay(payl);
     money(box.querySelector('.ue-sm'), '年' + yen(sm), '月' + yen(sm / 12));
     money(box.querySelector('.ue-sb'), '年' + yen(sb), '月' + yen(sb / 12));
     money(box.querySelector('.ue-sd'), diff(sm - sb));

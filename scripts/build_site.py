@@ -1024,6 +1024,11 @@ def home_energy_data(per_genre, rate):
         u = x["g"].get("usage")
         x["med"] = (c["md"] * u["default_uses"] if u else c["md"]) * rate * x["k"]  # 計算の順番は home_energy.js と同じ
         x["best"] = c["best"]["annual_kwh"] * rate * x["k"]
+        # 買い替えで本体代を取り戻す年数：総額1位の本体最安値 ÷ 1台あたりの年間電気代の差（差がなければ None）
+        sv = (c["md"] * u["default_uses"] if u else c["md"]) * rate - c["best"]["annual_kwh"] * rate
+        x["price"] = c["best"]["latest"]["price"]
+        x["pay"] = x["price"] / sv if sv > 0 else None
+        x["sv"] = sv
     return {"rows": out, "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
             "sum_med": sum(x["med"] for x in out), "sum_best": sum(x["best"] for x in out),
             "uses": [x["g"] for x in out if x["g"].get("usage")]}

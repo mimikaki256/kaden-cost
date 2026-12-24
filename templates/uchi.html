@@ -46,6 +46,16 @@
     {% endfor %}</ol>
     <p class="note">棒は上の表の「今の機種」の年間電気代、%は合計に占める割合です。</p>
   </div>
+  {# 買い替えで本体代を取り戻す年数：台数が1以上の家電を、総額1位の本体最安値 ÷ 1台あたりの年間電気代の差の短い順に
+     （home_energy.js の pay が選び直すたびに描き直す。30年は model.html・recalc.js の FAR と同じ値） #}
+  {% set pk = ue.rows|selectattr('k')|list %}{% set py = pk|selectattr('pay')|sort(attribute='pay')|list + pk|rejectattr('pay')|list %}
+  <div class="ue-pay" id="ue-pay"{% if not py %} hidden{% endif %}>
+    <h2>まだ使える家電を買い替えるなら</h2>
+    <p class="note">総額1位の機種の本体代を、今の機種との電気代の差で取り戻すのにかかる年数です（短い順）。</p>
+    <ol class="ue-pl">
+    {% for x in py %}<li{% if not x.pay or x.pay > x.g.default_years %} class="far"{% endif %}><span class="ue-pn">{{ x.g.name }}</span><span class="ue-pv">{% if not x.pay %}<b>取り戻せない</b><small>電気代が下がらない</small>{% else %}<b>{% if x.pay >= 30 %}30年以上{% else %}約{{ "%.1f"|format(x.pay) }}年{% endif %}</b><small>本体{{ x.price|yen }}円÷年{{ x.sv|yen }}円{% if x.pay > x.g.default_years %}・使用年数{{ x.g.default_years }}年より長い{% endif %}</small>{% endif %}</span></li>
+    {% endfor %}</ol>
+  </div>
   <p class="note" id="ue-saved" hidden>保存した単価・年数・回数で計算しています（各家電のページの計算式の欄で変えられます）。</p>
   <p class="note ue-cond">初めの大きさは価格のある機種が最も多い区分。今の機種＝同じ大きさで価格のある機種の、年間電気代の中央値{% if ksrc %}（型番を入れた家電はその機種の値）{% endif %}。総額1位＝本体最安値＋使用年数分の費用が最も安い機種。電気料金単価{{ rate }}円/kWh、照明・LED電球は年2,000時間{% for g in ue.uses %}、{{ g.name }}は年{{ g.usage.default_uses }}回{% endfor %}（水道代は含めません。<a href="about.html">計算方法</a>）。</p>
   <p class="note">電力量は国の省エネデータかメーカー公式の値で、測る条件は家電ごとに違います。実際の電気代は使い方で変わります。</p>
