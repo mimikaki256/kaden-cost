@@ -473,6 +473,42 @@
         history.replaceState(null, '', location.pathname + location.search + '#cmp');
       });
   }
+  // 計算の条件の札：計算式の欄が画面の上に流れ、ランキングの表が見えているあいだだけ、左下に「13年・31円/kWh 変える ↑」を出す
+  // 押すと計算式の欄へ戻る（入力欄にはフォーカスしない＝スマホでキーボードを出さない）。比べる欄が出ているときは CSS で隠す
+  const fbox = document.getElementById('calc')?.closest('.formula');
+  if (fbox && ranks.length) {
+    const cond = document.createElement('button');
+    cond.type = 'button'; cond.className = 'cond'; cond.hidden = true;
+    cond.setAttribute('aria-label', '計算の条件（使う年数・単価）を変える');
+    document.body.append(cond);
+    const unit = rateEl.parentNode.textContent.trim();
+    const condTxt = () => {
+      const y = num('kc:years:', yearsEl.value), r = parseFloat(rateEl.value);
+      let t = (isFinite(y) ? y : '－') + '年・' + (isFinite(r) ? r : '－') + unit;
+      if (usesEl) t += '・' + usesEl.value + '回/年';
+      if (kAlt()) t += '・冷房だけ';
+      const st = document.getElementById('f-st');
+      if (st && !st.hidden) t += '・絞り込み中';
+      return t;
+    };
+    let tick = 0;
+    const place = () => {
+      tick = 0;
+      const vh = window.innerHeight, on = fbox.getBoundingClientRect().bottom < 0
+        && ranks.some(t => { const b = t.getBoundingClientRect(); return b.top < vh && b.bottom > 0; });
+      if (on) { const h = esc(condTxt()) + '<b>変える ↑</b>'; if (cond.innerHTML !== h) cond.innerHTML = h; }
+      if (cond.hidden === on) cond.hidden = !on;
+    };
+    const later = () => { if (!tick) tick = requestAnimationFrame(place); };
+    window.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later);
+    document.addEventListener('input', later);
+    document.addEventListener('change', later);
+    cond.addEventListener('click', () => {
+      fbox.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      fbox.classList.remove('flash'); void fbox.offsetWidth; fbox.classList.add('flash');
+    });
+  }
   // ページを開いたとき：保存した値があれば入れて計算し直す
   let changed = false;
   inputs.forEach(([e, k]) => {
