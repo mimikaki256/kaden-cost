@@ -1288,3 +1288,11 @@ main > section.mtp.mtpon > h2 { display: none; }
   .mthd .mtbar::-webkit-scrollbar { display: none; }
   .mthd .mtbar button { flex: none; padding: 6px 14px; }
 }
+/* 機種ページのスペックの表：行を詰め、関係するページへのリンクは表の下に札で（#spec の中だけ。templates/model.html） */
+#spec table.spec th, #spec table.spec td { padding-top: 7px; padding-bottom: 7px; line-height: 1.5; }
+#spec .sprel { margin: 12px 0 0; }
+#spec .sprel p { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+#spec .sprel p:last-child { margin-bottom: 0; }
+#spec .sprel span { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+#spec .sprel a { display: inline-block; padding: 4px 11px; font-size: 13px; line-height: 1.5; color: var(--ink2); text-decoration: none; border: 1px solid var(--line2); border-radius: 999px; background: var(--surface); }
+#spec .sprel a:hover { border-color: var(--brand); color: var(--brand); }

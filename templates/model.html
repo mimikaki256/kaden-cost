@@ -292,17 +292,22 @@
 <section id="spec">
 <h2>スペック</h2>
 <table class="spec">
-  <tr><th>メーカー</th><td>{% if m.maker_page %}{{ m.maker }}（<a href="../{{ m.maker_page }}">{{ m.maker }}の{{ g.name }}一覧</a>{% if m.series %}・<a href="../series/{{ m.series.id }}.html">{{ m.series.name }}</a>{% endif %}{% if brand %}・<a href="{{ root }}maker/{{ brand.slug }}.html">ほかの家電</a>{% endif %}{% for vid, o in m.mkvs or [] %}・<a href="../maker/{{ vid }}.html">{{ o.name }}と比較</a>{% endfor %}）{% else %}{{ m.maker }}{% endif %}</td></tr>
+  <tr><th>メーカー</th><td>{{ m.maker }}</td></tr>
   <tr><th>型番</th><td>{{ m.model }}</td></tr>
   {% if m.listed_on %}<tr><th>省エネデータの掲載日</th><td>{{ m.listed_on[:4] }}年{{ m.listed_on[5:7]|int }}月{{ m.listed_on[8:10]|int }}日<small class="lsn">省エネ型製品情報サイトに載った日（発売日とは限りません）</small></td></tr>{% endif %}
   {% for sp in g.specs %}{% if m[sp.key] is not none and m[sp.key] != "" %}
   <tr><th>{{ sp.label }}</th><td>{{ m[sp.key]|num }}{{ sp.unit }}{% if sp.key == g.class_field and m.cls and m.cls.short %}（{{ m.cls.short }}）{% endif %}</td></tr>
   {% endif %}{% endfor %}
-  {% if m.spec_links or m.haba_link or m.oku_link or m.taka_link %}<tr><th>同じ仕様で選ぶ</th><td>{% for h in m.spec_links %}<a href="../spec/{{ h.id }}.html">{{ h.name }}</a>{% if not loop.last or m.haba_link or m.oku_link or m.taka_link %}・{% endif %}{% endfor %}{% if m.haba_link %}<a href="../haba/{{ m.haba_link.id }}.html">{{ m.haba_link.label }}の{{ g.name }}</a>{% if m.oku_link or m.taka_link %}・{% endif %}{% endif %}{% if m.oku_link %}<a href="../okuyuki/{{ m.oku_link.id }}.html">{{ m.oku_link.label }}の{{ g.name }}</a>{% if m.taka_link %}・{% endif %}{% endif %}{% if m.taka_link %}<a href="../takasa/{{ m.taka_link.id }}.html">{{ m.taka_link.label }}の{{ g.name }}</a>{% endif %}</td></tr>{% endif %}
-  {% if m.chigai %}<tr><th>型番の違い</th><td>{% for pr, o in m.chigai %}<a href="../chigai/{{ pr.id }}.html">{{ o.model }}との違い</a>{% if not loop.last %}・{% endif %}{% endfor %}</td></tr>{% endif %}
   {% if m.variants and m.variants != m.model %}<tr><th>色・ドアの開きなどが違う型番</th><td>{{ m.variants }}</td></tr>{% endif %}
   {% if m.checked_on %}<tr><th>省エネデータの出典</th><td>{{ m.checked_on }}</td></tr>{% endif %}
 </table>
+{# スペックに関係するページへのリンク。表の中の文中のリンクはスマホで押しにくく表も長くなるので、表の下に札で並べる #}
+{% set mkl = m.maker_page %}{% set spl = m.spec_links or m.haba_link or m.oku_link or m.taka_link %}
+{% if mkl or spl or m.chigai %}<div class="sprel">
+{% if mkl %}<p><span>{{ m.maker }}</span><a href="../{{ m.maker_page }}">{{ m.maker }}の{{ g.name }}一覧</a>{% if m.series %}<a href="../series/{{ m.series.id }}.html">{{ m.series.name }}</a>{% endif %}{% if brand %}<a href="{{ root }}maker/{{ brand.slug }}.html">{{ m.maker }}のほかの家電</a>{% endif %}{% for vid, o in m.mkvs or [] %}<a href="../maker/{{ vid }}.html">{{ o.name }}と比較</a>{% endfor %}</p>{% endif %}
+{% if spl %}<p><span>同じ仕様で選ぶ</span>{% for h in m.spec_links %}<a href="../spec/{{ h.id }}.html">{{ h.name }}</a>{% endfor %}{% if m.haba_link %}<a href="../haba/{{ m.haba_link.id }}.html">{{ m.haba_link.label }}の{{ g.name }}</a>{% endif %}{% if m.oku_link %}<a href="../okuyuki/{{ m.oku_link.id }}.html">{{ m.oku_link.label }}の{{ g.name }}</a>{% endif %}{% if m.taka_link %}<a href="../takasa/{{ m.taka_link.id }}.html">{{ m.taka_link.label }}の{{ g.name }}</a>{% endif %}</p>{% endif %}
+{% if m.chigai %}<p><span>型番の違い</span>{% for pr, o in m.chigai %}<a href="../chigai/{{ pr.id }}.html">{{ o.model }}との違い</a>{% endfor %}</p>{% endif %}
+</div>{% endif %}
 </section>
 
 {% if chart %}
