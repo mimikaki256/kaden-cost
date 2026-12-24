@@ -6,13 +6,13 @@
 <section class="lead">
   <h1>方式で電気代はいくら違う？</h1>
   {% set bx = hs|sort(attribute='top.high.diff')|last %}{% set big = bx.top %}
-  <p>同じ大きさの区分の中で、方式ごとに年間の電気代の中央値を比べました。差が大きいのは{{ big.c.label }}の{{ bx.g.name }}で、{{ big.low.label }}が{{ big.high.label }}より<strong>年約{{ big.high.diff|yen }}円安い</strong>（中央値）。</p>
+  <p>同じ大きさの区分の中で、方式ごとに年間の電気代の中央値を比べました。差が大きいのは{{ big.c.label }}の{{ bx.g.name }}で、{{ big.low.label }}が{{ big.high.label }}より<strong>年約{{ big.high.diff|ey }}円安い</strong>（中央値）。</p>
   <p class="ecojump">{% for x in hs %}<a href="#{{ x.g.id }}">{{ x.g.name }}<small>{{ x.name }}</small></a>{% endfor %}</p>
 </section>
 
 {% for x in hs %}
 <section class="yosan saizu rzmonth benza" id="{{ x.g.id }}">
-  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}の{{ x.name }}</a><span class="count">中央値・単価{{ x.rate }}円/kWh</span></h2>
+  <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}の{{ x.name }}</a><span class="count">中央値・単価{{ x.rate|eyr }}円/kWh</span></h2>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>{{ x.g.class_name }}・{{ x.name }}</th><th class="r">電気代</th><th class="r">いちばん安い方式との差</th><th class="r">本体価格</th><th>方式の中の総額1位</th></tr></thead>
@@ -21,10 +21,10 @@
     {% for r in grp.rows %}
     <tr>
       <td class="name">{% if grp.c.ranked %}<a href="{{ x.g.id }}/class/{{ grp.c.id }}.html"><b>{{ grp.c.label }}</b></a>{% else %}<b>{{ grp.c.label }}</b>{% endif %}・<b>{{ r.label }}</b> <span class="note">{{ r.n }}機種</span></td>
-      <td class="r" data-l="電気代"><b>月{{ (r.y / 12)|yen }}円</b><br><span class="note">年{{ r.y|yen }}円</span>{% if r.u is not none %}<br><span class="note">1回 {{ '%.1f'|format(r.u) }}円</span>{% else %}<br><span class="note">{{ r.kwh|round|int }}kWh/年</span>{% endif %}<br><span class="note">最少 年{{ r.ly|yen }}円</span></td>
-      <td class="r" data-l="いちばん安い方式との差">{% if r.diff > 0 %}<b>年{{ r.diff|yen }}円高い</b><br><span class="note">{{ x.years }}年で{{ (r.diff * x.years)|yen }}円</span>{% else %}<b>いちばん安い</b>{% endif %}</td>
+      <td class="r" data-l="電気代"><b>月{{ (r.y / 12)|ey }}円</b><br><span class="note">年{{ r.y|ey }}円</span>{% if r.u is not none %}<br><span class="note">1回 {{ r.u|ey(1) }}円</span>{% else %}<br><span class="note">{{ r.kwh|round|int }}kWh/年</span>{% endif %}<br><span class="note">最少 年{{ r.ly|ey }}円</span></td>
+      <td class="r" data-l="いちばん安い方式との差">{% if r.diff > 0 %}<b>年{{ r.diff|ey }}円高い</b><br><span class="note">{{ x.years }}年で{{ (r.diff * x.years)|ey }}円</span>{% else %}<b>いちばん安い</b>{% endif %}</td>
       <td class="r" data-l="本体価格">{% if r.price %}{{ r.price|yen }}円<br><span class="note">中央値</span><br><span class="note">{{ r.np }}機種</span>{% else %}—{% if r.np %}<br><span class="note">価格のある機種{{ r.np }}</span>{% endif %}{% endif %}</td>
-      <td class="ebest" data-l="方式の中の総額1位">{% if r.best %}<a href="{{ x.g.id }}/models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.maker }}</span> {{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.best.latest.price|yen }}円</span>・<span>電気代 年{{ r.best.annual_cost|yen }}円</span>・<span>{{ x.years }}年総額 {{ r.best.total|yen }}円</span>・<span>区分の{{ r.rank }}位</span></span>{% else %}—{% endif %}</td>
+      <td class="ebest" data-l="方式の中の総額1位">{% if r.best %}<a href="{{ x.g.id }}/models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.maker }}</span> {{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.best.latest.price|yen }}円</span>・<span>電気代 年{{ r.best.annual_cost|ey }}円</span>・<span>{{ x.years }}年総額 {{ (r.best.annual_cost * x.years)|ey(0, r.best.total - r.best.annual_cost * x.years) }}円</span>・<span>区分の{{ r.rank }}位</span></span>{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
@@ -34,4 +34,5 @@
 </section>
 {% endfor %}
 <p class="note">電気代＝年間消費電力量×単価の、方式ごとの中央値（価格のない機種も含む。方式ごとに{{ hs[0].min }}機種以上の区分だけ）。方式は省エネ型製品情報サイト（資源エネルギー庁）の登録データ{% for x in hs if x.uses %}、{{ x.g.name }}はメーカー公式の製品ページ（1回の電力量×年{{ x.uses }}回）{% endfor %}によるもので、使い方で変わります（<a href="about.html">計算方法</a>）。本体価格は価格のある機種の本体最安値の中央値、総額は本体＋電気代の初期値の年数分。方式で絞り込んだランキングは各区分のページで。{% if hs|selectattr('g.id', 'equalto', 'ecocute')|list %}エコキュートは夜間の割安な単価の契約なら、それに合わせて下がります。{% endif %}{% if kinou %}自動製氷・4K・温風乾燥などの機能の違いは<a href="{{ root }}{{ kinou }}">機能で変わる電気代</a>で。{% endif %}{% if apf %}エアコンのAPF・エコキュートや照明の効率の違いは<a href="{{ root }}{{ apf }}">APFで変わる電気代</a>で。{% endif %}</p>
+{% set r = hs[0].rate %}{% set sr_note = '。総額1位と区分の順位は初期値の単価で選んでいます' %}{% include "_saved_rate.html" %}
 {% endblock %}
