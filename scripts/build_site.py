@@ -4865,7 +4865,12 @@ def spec_groups(g, classes):
             continue  # メーカー別のページと同じ機種の並びになるページは作らない
         if sp.get("maker") and {m["slug"] for _, xs in groups for m in xs} in ser_sets:
             continue  # シリーズ別のページと同じ機種の並びになるページ（日立のオーブンレンジ＝ヘルシーシェフなど）は作らない
-        out.append({**sp, "hit": hit, "n": n, "classes": groups, "limited": bool(sp.get("classes")),
+        # 区分ページの絞り込みで同じ条件にできるページ（filter・value と maker だけ）は、区分ページを絞り込んで開く # を作る（recalc.js が読む）
+        fhash = None
+        if "filter" in sp and not ("field" in sp or "suffix" in sp):
+            parts = ([("mk", groups[0][1][0]["maker"])] if sp.get("maker") else []) + [(f"f{keys.index(sp['filter'])}", sp["value"])]
+            fhash = "#" + "&".join(f"{k}={urllib.parse.quote(str(v), safe='')}" for k, v in parts)
+        out.append({**sp, "hit": hit, "n": n, "classes": groups, "limited": bool(sp.get("classes")), "fhash": fhash,
                     "mslug": maker_slug(sp["maker"]) if sp.get("maker") else None, "mname": maker_label(sp["maker"]) if sp.get("maker") else None,
                     "date": max(m["latest"]["date"] for _, xs in groups for m in xs)})
     return out

@@ -32,7 +32,7 @@
     </tbody>
   </table>
   </div>
-  <p class="more-link"><a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}の全{{ c.ranked|length }}機種のランキング（仕様で絞り込み）→</a>{% if xs|length > top_n %}<br><small class="muted">{{ h.name }}のほか{{ xs|length - top_n }}機種も載っています</small>{% endif %}</p>
+  <p class="more-link">{% if xs|length > top_n and h.fhash %}<a href="{{ groot }}class/{{ c.id }}.html{{ h.fhash }}" class="fall">{{ h.name }}の{{ xs|length }}機種をすべて見る →</a><br>{% endif %}<a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}の全{{ c.ranked|length }}機種のランキング →</a>{% if xs|length > top_n and not h.fhash %}<br><small class="muted">{{ h.name }}のほか{{ xs|length - top_n }}機種も載っています</small>{% endif %}</p>
 </section>
 {% endfor %}
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}

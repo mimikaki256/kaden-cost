@@ -30,7 +30,7 @@
     </tbody>
   </table>
   </div>
-  <p class="more-link"><a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}の全{{ c.ranked|length }}機種のランキング（置き場所の幅・奥行で絞り込み）→</a>{% if xs|length > top_n %}<br><small class="muted">{{ h.label }}のほか{{ xs|length - top_n }}機種も載っています</small>{% endif %}</p>
+  {% set fk = ("w", "d", "")[dim.idx] %}<p class="more-link">{% if xs|length > top_n and fk and g.get("place_filter") %}<a href="{{ groot }}class/{{ c.id }}.html#{{ fk }}={{ h.cm }}" class="fall">{{ h.label }}の{{ xs|length }}機種をすべて見る →</a><br>{% endif %}<a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}の全{{ c.ranked|length }}機種のランキング →</a>{% if xs|length > top_n and not (fk and g.get("place_filter")) %}<br><small class="muted">{{ h.label }}のほか{{ xs|length - top_n }}機種も載っています</small>{% endif %}</p>
 </section>
 {% endfor %}
 {% if sunpou and g.get("place_filter") %}<p class="guide-link"><a href="{{ root }}{{ sunpou }}#{{ g.id }}">幅・奥行・高さ（cm）をまとめて入れて、置き場所に入る{{ g.name }}を探す ›</a></p>{% endif %}

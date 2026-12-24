@@ -251,6 +251,7 @@ table.rv td .note { font-size: 11px; }
 .more-link a { text-decoration: none; font-weight: 700; }
 .more-link a:hover { text-decoration: underline; }
 .more-link + .more-link { margin-top: 6px; }
+.more-link a.fall { display: inline-block; margin-bottom: 8px; } /* メーカー別・仕様・幅のページの「○機種をすべて見る」（区分ページを絞り込んで開く）。下の全機種のリンクと離す */
 
 /* 機種ページ */
 /* 機種ページの上部の順位と、比較表の「この機種」の行 */

@@ -270,6 +270,14 @@
     cards();
   }
   // メーカーの選択肢：表にある機種のメーカー（隠しの行を読み込んだら足す）
+  // メーカー別・仕様で選ぶ・幅で選ぶページの「○機種をすべて見る」から来たとき（#mk=…&f0=…&w=…）：その条件だけで絞り込む（ほかの絞り込みは外す）。読んだら # は消す
+  const fh = fm && /^#((?:mk|f\d+|w|d)=[^#]*)$/.exec(location.hash);
+  if (fh) {
+    const q = new URLSearchParams(fh[1]), sp0 = {};
+    q.forEach((v, k) => { if (/^f\d+$/.test(k)) sp0[k.slice(1)] = v; });
+    put(ss, 'kc:filter:' + gid, JSON.stringify({ mk: q.get('mk') || '', max: '', sp: sp0, pw: +q.get('w') || '', pd: +q.get('d') || '' }));
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 消せなくても絞り込みは使える */ }
+  }
   let f = {};
   try { f = JSON.parse(get(ss, 'kc:filter:' + gid)) || {}; } catch (e) { /* 壊れた値は使わない */ }
   const keep = { ...f.sp };
@@ -525,7 +533,11 @@
   if (kmodeEl) { kmodeEl.value = get(ss, 'kc:kmode:' + gid) === 'a' ? 'a' : ''; if (kAlt()) changed = true; kNote(); }
   showSaved();
   filter();
-  (changed ? update() : Promise.resolve()).then(jumpRow);
+  (changed ? update() : Promise.resolve()).then(() => {
+    jumpRow();
+    // 「○機種をすべて見る」から来たとき：絞り込みの欄と結果の1行（と上位3機種のカード）から見せる。区分の総額1位の欄は絞り込む前のままのため
+    if (fh && !document.getElementById('f-st').hidden) window.scrollTo(0, fm.getBoundingClientRect().top + window.scrollY - 12);
+  });
   // 機種ページの「総額の安さ○位」から来たとき（#r-<slug>）：その機種の行に色を付けて画面の中ほどへ。絞り込みで隠れていれば解除する
   function jumpRow() {
     const m = /^#r-([a-z0-9-]+)$/.exec(location.hash);
