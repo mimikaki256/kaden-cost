@@ -8,22 +8,22 @@
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 冷凍庫の買い足しと大きい冷蔵庫</p>
 <section class="lead">
   <h1>冷凍庫を買い足す？大きい冷蔵庫にする？</h1>
-  <p>冷蔵庫＋冷凍庫の2台と、合わせた容量以上の冷蔵庫1台を{{ ka.years }}年の総額で比べると、{{ ka.rows|length }}通り中<strong>{{ ka.n_one }}通りで1台のほうが安い</strong>{% if t.d > 0 %}（差が最も大きいのは冷蔵庫{{ lb(t.rc) }}＋冷凍庫{{ lb(t.fc) }}で{{ t.d|yen }}円）{% endif %}。</p>
+  <p>冷蔵庫＋冷凍庫の2台と、合わせた容量以上の冷蔵庫1台を{{ ka.years }}年の総額で比べると、{{ ka.rows|length }}通り中<strong><span class="ka-n">{{ ka.n_one }}</span>通りで1台のほうが安い</strong><span class="ka-top"{% if t.d <= 0 %} hidden{% endif %}>（差が最も大きいのは<span class="ka-tl">冷蔵庫{{ lb(t.rc) }}＋冷凍庫{{ lb(t.fc) }}</span>で<span class="ka-td">{{ t.d|yen }}</span>円）</span>。</p>
 </section>
 
 <section class="yosan saizu rzmonth benza">
-  <h2>2台と1台の総額<span class="count">単価{{ ka.rate }}円/kWh・{{ ka.years }}年</span></h2>
+  <h2>2台と1台の総額<span class="count">単価{{ ka.rate|eyr }}円/kWh・{{ ka.years }}年</span></h2>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>組み合わせ</th><th>2台</th><th>1台（合わせた容量以上）</th><th class="r">年間電気代</th><th class="r">{{ ka.years }}年総額</th></tr></thead>
     <tbody>
     {% for r in ka.rows %}
-    <tr{% if r.d > 0 %} class="ytop"{% endif %}>
+    <tr{% if r.d > 0 %} class="ytop"{% endif %} data-ka="{{ "%.6g"|format(r.two_y - r.c_y) }} {{ "%.6g"|format(r.two_p - r.c_p) }}" data-lb="冷蔵庫{{ lb(r.rc) }}＋冷凍庫{{ lb(r.fc) }}">
       <td class="name">{% if r.rc.ranked %}<a href="{{ ka.rg.id }}/class/{{ r.rc.id }}.html"><b>冷蔵庫{{ lb(r.rc) }}</b></a>{% endif %}＋{% if r.fc.ranked %}<a href="{{ ka.fg.id }}/class/{{ r.fc.id }}.html"><b>冷凍庫{{ lb(r.fc) }}</b></a>{% endif %}<br><span class="note">合わせて{{ r.need|round|int }}L</span></td>
       <td class="ebest" data-l="2台">{{ mlink(ka.rg.id, r.a, ka.rg.class_field) }}<br>{{ mlink(ka.fg.id, r.b, ka.fg.class_field) }}<br><span class="note">本体 計{{ r.two_p|yen }}円</span></td>
       <td class="ebest" data-l="1台">{{ mlink(ka.rg.id, r.c, ka.rg.class_field) }}<br><span class="note">{{ lb(r.c_rank[0]) }}の{{ r.c_rank[1] }}位</span><br><span class="note">本体 {{ r.c_p|yen }}円</span></td>
-      <td class="r" data-l="年間電気代">2台 {{ r.two_y|yen }}円<br>1台 {{ r.c_y|yen }}円</td>
-      <td class="r" data-l="{{ ka.years }}年総額">2台 {{ r.two_t|yen }}円<br>1台 {{ r.c_t|yen }}円<br><b>{% if r.d > 0 %}1台が{{ r.d|yen }}円安い{% elif r.d < 0 %}2台が{{ (-r.d)|yen }}円安い{% else %}同じ{% endif %}</b></td>
+      <td class="r" data-l="年間電気代">2台 {{ r.two_y|ey }}円<br>1台 {{ r.c_y|ey }}円</td>
+      <td class="r" data-l="{{ ka.years }}年総額">2台 {{ (r.two_y * ka.years)|ey(0, r.two_p) }}円<br>1台 {{ (r.c_y * ka.years)|ey(0, r.c_t - r.c_y * ka.years) }}円<br><b class="ka-d">{% if r.d > 0 %}1台が{{ r.d|yen }}円安い{% elif r.d < 0 %}2台が{{ (-r.d)|yen }}円安い{% else %}同じ{% endif %}</b></td>
     </tr>
     {% endfor %}
     </tbody>
@@ -31,4 +31,24 @@
   </div>
 </section>
 <p class="note">2台は冷蔵庫・冷凍庫の各区分（上限のある区分）で、容量が区分の中央値以上の機種の総額1位。1台は合わせた容量から+{{ ka.slack }}Lまでの冷蔵庫で総額が最も安い機種（区分は問わない）。冷凍庫も冷蔵庫と同じ{{ ka.years }}年で計算しています（冷凍庫だけの使用年数の目安は{{ ka.fyears }}年）。年間消費電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データ、本体は Yahoo!ショッピングの最安値（送料は含まない。<a href="about.html">計算方法</a>）。置き場所の広さは比べていません。{% if ookisa %}容量と電気代の関係は<a href="{{ root }}{{ ookisa }}">大きさと電気代</a>、{% endif %}{% if reitou %}冷凍室の大きさは<a href="{{ root }}{{ reitou }}">冷凍室の大きさと電気代</a>へ。{% endif %}</p>
+{% set r = ka.rate %}{% set sr_note = '。2台・1台の機種は初期値の単価で選んでいます' %}{% include "_saved_rate.html" %}
+<script>
+/* 保存した電気料金単価で、各行の総額の差・1台のほうが安い数・差が最も大きい組み合わせを出し直す（tr の data-ka＝年間電気代の差（2台−1台）と本体の差） */
+(function () {
+  var r0 = {{ ka.rate }}, y = {{ ka.years }}, v; try { v = parseFloat(localStorage.getItem('kc:rate')); } catch (e) {}
+  if (!(v > 0 && v <= 100) || v === r0) return;
+  var n = 0, top = null;
+  document.querySelectorAll('tr[data-ka]').forEach(function (tr) {
+    var x = tr.getAttribute('data-ka').split(' ').map(parseFloat), d = Math.round(x[0] * v / r0 * y + x[1]), b = tr.querySelector('.ka-d');
+    b.textContent = d > 0 ? '1台が' + d.toLocaleString('ja-JP') + '円安い' : d < 0 ? '2台が' + (-d).toLocaleString('ja-JP') + '円安い' : '同じ';
+    tr.classList.toggle('ytop', d > 0);
+    if (d > 0) n++;
+    if (!top || d > top[0]) top = [d, tr.getAttribute('data-lb')];
+  });
+  document.querySelector('.ka-n').textContent = n;
+  var t = document.querySelector('.ka-top');
+  t.hidden = !(top && top[0] > 0);
+  if (top) { document.querySelector('.ka-tl').textContent = top[1]; document.querySelector('.ka-td').textContent = top[0].toLocaleString('ja-JP'); }
+})();
+</script>
 {% endblock %}

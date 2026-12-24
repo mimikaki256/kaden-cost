@@ -46,4 +46,20 @@
     document.querySelectorAll(".js-days").forEach(function (e) { e.textContent = days; });
   }
   document.querySelectorAll(".heat-inputs input").forEach(function (el) { el.addEventListener("input", update); });
+  // ほかのページで保存した電気料金単価（kc:rate）・ガス料金単価（kc:gas、ガステーブルと同じ都市ガスの円/m³）を初めの値にする。保存はしない
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  var used = [];
+  [["kc:rate", "p-elec", "電気", "円/kWh", 100], ["kc:gas", "p-citygas", "都市ガス", "円/m³", 2000]].forEach(function (x) {
+    var inp = document.getElementById(x[1]), v = parseFloat(read(x[0]));
+    if (!inp || !(v > 0 && v <= x[4]) || v === parseFloat(inp.value)) return;
+    used.push(x[2] + v + x[3] + "（初期値は" + inp.value + x[3] + "）");
+    inp.value = v;
+  });
+  if (used.length) {
+    var p = document.createElement("p"), lead = document.querySelector("section.lead");
+    p.className = "saved";
+    p.textContent = "ほかのページで保存した単価（" + used.join("・") + "）で計算中。下の欄で変えられます";
+    if (lead) lead.appendChild(p);
+    update();
+  }
 })();
