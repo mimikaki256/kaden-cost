@@ -2,12 +2,12 @@
 {% from "_rows.html" import photo %}
 {% from "_icons.html" import icon %}
 {% block title %}{% set t = g.name ~ 'の' ~ x.cw ~ 'は1ヶ月いくら？ ' ~ g.class_name ~ 'ごとの月額と年額（' ~ (x.n|yen) ~ '機種）｜' ~ site.site_name %}{% if t|length > 60 %}{% set t = g.name ~ 'の' ~ x.cw ~ 'は1ヶ月いくら？ ' ~ g.class_name ~ 'ごとの月額｜' ~ site.site_name %}{% endif %}{{ t }}{% endblock %}
-{% block description %}{% set mn = x.main %}{% set lb = mn.c.label %}{% if lb|length > 20 %}{% set lb = lb.split('（')[0] %}{% endif %}{{ g.name }}の1ヶ月の{{ x.cw }}を{{ g.class_name }}ごとに。{{ lb }}は中央値で月{{ (mn.med / 12)|yen }}円（年{{ mn.med|yen }}円）、少ない機種で月{{ (mn.lo / 12)|yen }}円・多い機種で月{{ (mn.hi / 12)|yen }}円。{{ x.n|yen }}機種の公表値から単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}で計算。{% endblock %}
+{% block description %}{% set mn = x.main %}{% set lb = mn.c.label %}{% if lb|length > 20 %}{% set lb = lb.split('（')[0] %}{% endif %}{% set ms = x.rows|map(attribute='med')|list %}{% set rg %}{% if ms|length > 1 %}{{ g.name }}の1ヶ月の{{ x.cw }}は、{{ g.class_name }}ごとの中央値で月{{ ((ms|min) / 12)|yen }}〜{{ ((ms|max) / 12)|yen }}円。{% else %}{{ g.name }}の1ヶ月の{{ x.cw }}を{{ g.class_name }}ごとに。{% endif %}{% endset %}{% set d1 %}{{ rg }}{{ lb }}は中央値で月{{ (mn.med / 12)|yen }}円（年{{ mn.med|yen }}円）、少ない機種で月{{ (mn.lo / 12)|yen }}円・多い機種で月{{ (mn.hi / 12)|yen }}円。{{ x.n|yen }}機種の公表値から単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}で計算。{% endset %}{% set d2 %}{{ rg }}{{ lb }}は中央値で月{{ (mn.med / 12)|yen }}円（年{{ mn.med|yen }}円）。{{ x.n|yen }}機種の公表値から単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}で計算。{% endset %}{{ d1 if d1|length <= 160 else d2 }}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {{ g.name }}の{{ x.cw }}は1ヶ月いくら</p>
 <section class="lead">
   <h1>{{ icon(g.id) }}{{ g.name }}の{{ x.cw }}は1ヶ月いくら？</h1>
-  <p>{{ x.main.c.label }}{% if x.main.c.fit %}（{{ x.main.c.fit }}）{% endif %}は中央値で<strong>月{{ (x.main.med / 12)|yen }}円</strong>（年{{ x.main.med|yen }}円、{{ x.main.n|yen }}機種）。</p>
+  {% set ms = x.rows|map(attribute='med')|list %}{% if ms|length > 1 %}<p>{{ g.class_name }}ごとの中央値で<strong>月{{ ((ms|min) / 12)|yen }}〜{{ ((ms|max) / 12)|yen }}円</strong>（年{{ (ms|min)|yen }}〜{{ (ms|max)|yen }}円）。{{ x.main.c.label }}{% if x.main.c.fit %}（{{ x.main.c.fit }}）{% endif %}は月{{ (x.main.med / 12)|yen }}円（{{ x.main.n|yen }}機種）。</p>{% else %}<p>{{ x.main.c.label }}{% if x.main.c.fit %}（{{ x.main.c.fit }}）{% endif %}は中央値で<strong>月{{ (x.main.med / 12)|yen }}円</strong>（年{{ x.main.med|yen }}円、{{ x.main.n|yen }}機種）。</p>{% endif %}
   {% if x.rows|length > 1 %}<p class="ecojump">{% for r in x.rows %}<a href="#{{ r.c.id }}">{{ r.c.short or r.c.label }}<small>月{{ (r.med / 12)|yen }}円</small></a>{% endfor %}</p>{% endif %}
 </section>
 

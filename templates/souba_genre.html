@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
 {% block title %}{% set tp = x.top %}{% set tl = tp.c.label ~ ('（' ~ tp.c.fit ~ '）' if tp.c.fit else '') %}{% set t = g.name ~ 'の値段の相場は？ ' ~ g.class_name ~ 'ごとの本体価格の中央値と総額1位｜' ~ site.site_name %}{% if t|length > 60 %}{% set t = g.name ~ 'の値段の相場｜' ~ g.class_name ~ 'ごとの本体価格｜' ~ site.site_name %}{% endif %}{{ t }}{% endblock %}
-{% block description %}{% set tp = x.top %}{% set tl = tp.c.label ~ ('（' ~ tp.c.fit ~ '）' if tp.c.fit else '') %}{{ g.name }}の本体価格の相場は、{{ tl }}で中央値{{ tp.med|round|int|yen }}円（まん中の半分は{{ tp.q1|round|int|yen }}〜{{ tp.q3|round|int|yen }}円、価格のある{{ tp.n }}機種）。{{ g.class_name }}ごとの相場と、{{ x.years }}年の総額1位の機種の本体価格を比較（{{ updated }}時点）。{% endblock %}
+{% block description %}{% set tp = x.top %}{% set tl = tp.c.label ~ ('（' ~ tp.c.fit ~ '）' if tp.c.fit else '') %}{% set ms = x.rows|map(attribute='med')|list %}{% set d1 %}{% if ms|length > 1 %}{{ g.name }}の本体価格の相場は、{{ g.class_name }}ごとの中央値で{{ (ms|min)|round|int|yen }}〜{{ (ms|max)|round|int|yen }}円。{{ tl }}は中央値{{ tp.med|round|int|yen }}円（まん中の半分は{{ tp.q1|round|int|yen }}〜{{ tp.q3|round|int|yen }}円、価格のある{{ tp.n }}機種）。{{ g.class_name }}ごとの相場と、{{ x.years }}年の総額1位の機種の本体価格を比較（{{ updated }}時点）。{% endif %}{% endset %}{% if d1 and d1|length <= 160 %}{{ d1 }}{% else %}{{ g.name }}の本体価格の相場は、{{ tl }}で中央値{{ tp.med|round|int|yen }}円（まん中の半分は{{ tp.q1|round|int|yen }}〜{{ tp.q3|round|int|yen }}円、価格のある{{ tp.n }}機種）。{{ g.class_name }}ごとの相場と、{{ x.years }}年の総額1位の機種の本体価格を比較（{{ updated }}時点）。{% endif %}{% endblock %}
 {% block main %}{% set tp = x.top %}{% set tl = tp.c.label ~ ('（' ~ tp.c.fit ~ '）' if tp.c.fit else '') %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › 値段の相場</p>
 <section class="lead">
   <h1>{{ icon(g.id) }}{{ g.name }}の値段の相場（{{ g.class_name }}ごと）</h1>
-  <p>{{ tl }}の本体最安値は、中央値<strong>{{ tp.med|round|int|yen }}円</strong>、まん中の半分が{{ tp.q1|round|int|yen }}〜{{ tp.q3|round|int|yen }}円。{{ x.rows|length }}区分中{{ x.n_below }}区分で、総額1位の機種の本体は中央値より安い価格です（{{ updated }}時点）。</p>
+  {% set ms = x.rows|map(attribute='med')|list %}<p>{% if ms|length > 1 %}{{ g.class_name }}ごとの中央値で<strong>{{ (ms|min)|round|int|yen }}〜{{ (ms|max)|round|int|yen }}円</strong>。{{ tl }}は中央値{{ tp.med|round|int|yen }}円、まん中の半分が{{ tp.q1|round|int|yen }}〜{{ tp.q3|round|int|yen }}円。{% else %}{{ tl }}の本体最安値は、中央値<strong>{{ tp.med|round|int|yen }}円</strong>、まん中の半分が{{ tp.q1|round|int|yen }}〜{{ tp.q3|round|int|yen }}円。{% endif %}{{ x.rows|length }}区分中{{ x.n_below }}区分で、総額1位の機種の本体は中央値より安い価格です（{{ updated }}時点）。</p>
 </section>
 
 <section class="yosan saizu souba">
