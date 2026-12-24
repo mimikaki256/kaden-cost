@@ -249,7 +249,10 @@ KINOU_FIELDS = (("reizouko", "ice", "自動製氷", {"あり": "自動製氷つ�
                 ("microwave", "inverter", "インバーター", {"あり": "インバーターつき", "なし": "インバーターなし"}),
                 ("toilet", "dryer", "温風乾燥", {"あり": "温風乾燥つき", "なし": "温風乾燥なし"}),
                 ("toilet", "lid", "ふたの自動開閉", {"あり": "ふた自動開閉", "なし": "ふた自動開閉なし"}),
-                ("toilet", "deodor", "脱臭", {"あり": "脱臭つき", "なし": "脱臭なし"}))
+                ("toilet", "deodor", "脱臭", {"あり": "脱臭つき", "なし": "脱臭なし"}),
+                # お湯はりの種類（models.csv の bath＝メーカー公式で確かめて手で書く列。genre.json の filters の bath と同じまとめ方。空欄は数えない）
+                ("ecocute", "bath", "お湯はりの種類", {"フルオート": "フルオート", "オート": "オート", "セミオート": "オート",
+                                                    "エコオート": "オート", "給湯専用": "給湯専用"}))
 LED_INC = {"e26-40": (36, "JIS規格 一般照明用電球 40形"), "e26-60": (54, "JIS規格 一般照明用電球 60形"),
            "e26-100": (90, "JIS規格 一般照明用電球 100形"), "e17-60": (54, "ミニクリプトン電球 60形")}
 LED_SRC = "https://panasonic.jp/content/dam/panasonic/jp/ja/catalog/pdf/ledlamp.pdf"
@@ -2434,6 +2437,7 @@ GENRE_CROSS = (
     ("kinou", "rice", "rice-pressure", "圧力IHの炊飯器は電気代が高い？｜炊飯容量別"),
     ("kinou", "microwave", "microwave-inverter", "インバーターの電子レンジは電気代が安い？｜庫内容量別"),
     ("kinou", "toilet", "toilet-dryer", "温風乾燥・ふたの自動開閉・脱臭で、便座の電気代はいくら違う？"),
+    ("kinou", "ecocute", "ecocute-bath", "フルオートとオート・給湯専用、エコキュートの電気代はいくら違う？｜タンク容量別"),
     ("setsuden", "aircon", "aircon", "エアコンの節電、設定温度1℃・フィルター掃除で電気代は年いくら下がる？"),
     ("setsuden", "reizouko", "reizouko", "冷蔵庫の節電、設定温度・置き方で電気代は年いくら下がる？"),
     ("setsuden", "toilet", "toilet", "温水洗浄便座の節電、ふたを閉める・温度を下げると年いくら下がる？"),
@@ -3224,7 +3228,7 @@ def houshiki_data(per_genre):
     for g, classes in per_genre:
         if g.id in cols:
             col, name, vals = cols[g.id]
-            x = method_groups(g, classes, lambda m, col=col, vals=vals: vals.get(m.get(col) or ""), list(vals.values()))
+            x = method_groups(g, classes, lambda m, col=col, vals=vals: vals.get(m.get(col) or ""), list(dict.fromkeys(vals.values())))
             if x:
                 x["name"] = name
                 out.append(x)
@@ -3254,7 +3258,7 @@ def kinou_data(per_genre):
         if gid not in by:
             continue
         g, classes = by[gid]
-        x = method_groups(g, classes, lambda m, col=col, vals=vals: vals.get(m.get(col) or ""), list(vals.values()))
+        x = method_groups(g, classes, lambda m, col=col, vals=vals: vals.get(m.get(col) or ""), list(dict.fromkeys(vals.values())))
         if x:
             x.update(name=name, id=f"{gid}-{col}")
             out.append(x)
@@ -6013,7 +6017,7 @@ def build(genres_dir=None, out=None, only=None):
     kn = kinou_data(per_genre)
     if kn:
         write(KINOU, "kinou.html", root="", hs=kn, names="・".join(dict.fromkeys(x["g"]["name"] for x in kn)),
-              desc=method_desc(kn, f"自動製氷・4Kと2K・圧力IH・温風乾燥などのあり・なしで、電気代・本体価格・総額1位を比較（{today.isoformat()}時点）。"),
+              desc=method_desc(kn, f"自動製氷・4Kと2K・圧力IH・温風乾燥・エコキュートのフルオートなどのあり・なしで、電気代・本体価格・総額1位を比較（{today.isoformat()}時点）。"),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("機能で変わる電気代", KINOU)])])
         urls.append(KINOU)
         lastmod[KINOU] = max(lastmod.values(), default=today.isoformat())
