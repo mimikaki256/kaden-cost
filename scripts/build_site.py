@@ -4588,6 +4588,10 @@ def build(genres_dir=None, out=None, only=None):
             m["series"] = next((s for s in series if s["hit"](m)), None)
         for mk in makers:
             mk["series"] = [s for s in series if s["mslug"] == mk["slug"]]
+        # 「型番で探す」で「霧ヶ峰」「ビストロ」のように愛称で探した人をシリーズのページへ（search.js の guide）。
+        # [ページの名前（メーカー名を含まなければ前に付ける）, id, 機種数, 探す語（match と name）, 1＝語で始まるときだけ（prefix）]
+        find[-1]["sr"] = [[s["name"] if s["name"].startswith(s["maker"]) else f"{s['maker']} {s['name']}", s["id"], s["n"],
+                           sorted({*s["match"], s["name"]}), 1 if s.get("prefix") else 0] for s in series]
         # メーカーどうしの比較のページ（下で作る maker/<A>-vs-<B>.html）への入口。「ダイキン 三菱 エアコン 比較」で来る人向けのページが
         # メーカー比較の一覧からしかたどれなかったため、ジャンルのトップ・区分ページ（その区分の行がある組）・機種ページ（そのメーカーの組）から
         vs_links = [{"id": p["id"], "a": p["a"]["mk"], "b": p["b"]["mk"], "cls": {r["c"]["id"] for r in p["rows"]}}

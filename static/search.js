@@ -19,7 +19,7 @@
         return r.json();
       }).then(function (d) {
         rows = [];
-        gens = d.map(function (g) { return { id: g.id, name: g.name, n: norm(g.name), a: (ALIAS[g.id] || []).map(norm), c: g.c, cn: g.c.map(norm), cu: g.cu || [], u: g.u, b: g.b, mk: g.mk.map(function (n, i) { return (g.ml && g.ml[i]) || n; }), mn: g.mk.map(function (n, i) { return norm(n + ((g.ml && g.ml[i]) || '')); }), mp: g.mp || [] }; });
+        gens = d.map(function (g) { return { id: g.id, name: g.name, n: norm(g.name), a: (ALIAS[g.id] || []).map(norm), c: g.c, cn: g.c.map(norm), cu: g.cu || [], u: g.u, b: g.b, mk: g.mk.map(function (n, i) { return (g.ml && g.ml[i]) || n; }), mn: g.mk.map(function (n, i) { return norm(n + ((g.ml && g.ml[i]) || '')); }), mp: g.mp || [], sr: (g.sr || []).map(function (x) { return { t: x[0], id: x[1], n: x[2], w: x[3].map(norm), pre: x[4] }; }) }; });
         d.forEach(function (g) {
           g.m.forEach(function (x) {
             // x = [メーカーの番号, 型番, 区分の番号, 本体最安値, 年間の費用, 区分の中の総額の順位, slug, 色違いなどの型番]
@@ -91,11 +91,35 @@
   var MKA = { PANASONIC: 'パナソニック', TOSHIBA: '東芝', HITACHI: '日立', MITSUBISHI: '三菱', SHARP: 'シャープ', DAIKIN: 'ダイキン',
     IRIS: 'アイリス', HISENSE: 'ハイセンス', HAIER: 'ハイアール', SONY: 'ソニー', TIGER: 'タイガー', CORONA: 'コロナ',
     RINNAI: 'リンナイ', NITORI: 'ニトリ', 'アクア': 'AQUA', '富士通': 'ゼネラル' };
+  function srHit(w, s) {
+    return s.w.some(function (x) {
+      return w === x || (s.pre ? w.indexOf(x) === 0 : (w.length >= 3 && x.indexOf(w) === 0) || (x.length >= 3 && w.indexOf(x) >= 0));
+    });
+  }
+  // 「レグザ 55Z870」のように愛称と型番を並べたとき、愛称の語を除いた残りで型番を探す
+  function dropSeries(q) {
+    var ws = q.split(/[\s　]+/).filter(function (w) {
+      var n = norm(w);
+      return n && !gens.some(function (g) { return g.sr.some(function (s) { return srHit(n, s); }); });
+    });
+    return ws.join(' ');
+  }
   function guide(q) {
-    var words = q.split(/[\s　]+/).map(norm).filter(Boolean), out = [];
+    var words = q.split(/[\s　]+/).map(norm).filter(Boolean), out = [], sg = {}, sw = [];
+    // 「霧ヶ峰」「ビストロ」「白くま」のように愛称（シリーズの名前）を入れたら、シリーズのページへ（家電の名前がなくても）。
+    // 「霧ヶ峰 6畳」なら、下でエアコンの6畳の区分へも案内する
+    gens.forEach(function (g) {
+      g.sr.forEach(function (s) {
+        var ws = words.filter(function (w) { return srHit(w, s); });
+        sw = sw.concat(ws);
+        if (ws.length) sg[g.id] = 1;
+        if (ws.length || srHit(words.join(''), s)) out.push({ t: s.t + 'の' + g.name + 'のランキング（' + s.n + '機種）', u: ROOT + g.id + '/series/' + s.id + '.html' });
+      });
+    });
+    out = out.slice(0, 3);
     gens.forEach(function (g) {
       var gw = words.filter(function (w) { return w.length >= 2 && (g.n.indexOf(w) >= 0 || w.indexOf(g.n) >= 0 || g.a.indexOf(w) >= 0); });
-      if (!gw.length) return;
+      if (!gw.length && !sg[g.id]) return;
       // 「パナソニック 冷蔵庫」：メーカー別のページ（<ジャンル>/maker/）へ
       var mw = [], mks = [];
       words.forEach(function (w) {
@@ -106,7 +130,7 @@
           if (!mks.some(function (x) { return x.u === g.mp[i]; })) mks.push({ u: g.mp[i], t: g.mk[i] });
         });
       });
-      var rest = words.filter(function (w) { return gw.indexOf(w) < 0 && mw.indexOf(w) < 0; }).map(function (w) { return w.replace(g.n, ''); }).filter(Boolean)
+      var rest = words.filter(function (w) { return gw.indexOf(w) < 0 && mw.indexOf(w) < 0 && sw.indexOf(w) < 0; }).map(function (w) { return w.replace(g.n, ''); }).filter(Boolean)
         .concat(gw.map(function (w) { return w.indexOf(g.n) === 0 ? w.slice(g.n.length) : ''; }).filter(Boolean)), hit = [];
       rest.forEach(function (w) {
         var re = g.u && UNIT[g.u], mt = re && w.match(re), v = mt && parseFloat(mt[1]);
@@ -142,6 +166,7 @@
     load().then(function () {
       if (q !== box.value) return;
       var hits = search(q), nr = false;
+      if (hits && !hits.length) { var q2 = dropSeries(q); if (q2.split(' ').some(function (w) { w = norm(w); return w.length >= 4 && /[0-9]/.test(w); }) && q2 !== q.trim()) hits = search(q2) || []; }
       list.textContent = '';
       if (!hits) { msg.textContent = '2文字以上入れてください'; return; }
       var go = guide(q);
