@@ -114,6 +114,7 @@ CHIGAI_MAX = 2  # 型番の違いのページ（<ジャンル>/chigai/<A>-<B>.ht
 CHIGAI_TOP = 30  # 型番の違いのページ：どちらかが区分の総額の上位これ以内か、人気の上位の組だけ作る（ページを増やしすぎない）
 CHIGAI_CLASS_N = 8  # 区分ページの「型番の違い」の並びに出す組の数（メーカー別のページは区分ごとに CHIGAI_MAKER_N）
 CHIGAI_MAKER_N = 4
+LINE_CLASS_N = 10  # 区分ページの「型番のシリーズ」の並びに出すシリーズの数（この区分の機種の総額の順位の高いシリーズから）
 WIDTH = "haba.html"  # 幅で選ぶ（<ジャンル>/haba.html と haba/<id>.html。genre.json の width_pages。「冷蔵庫 幅60cm」で来る人向け）
 DEPTH = "okuyuki.html"  # 奥行きで選ぶ（<ジャンル>/okuyuki.html と okuyuki/<id>.html。genre.json の depth_pages。「冷蔵庫 奥行き 60cm」で来る人向け）
 # 幅・奥行き・高さで選ぶページの違い（templates/width.html・width_list.html の dim）。idx は size_mm の (幅, 奥行, 高さ) の位置
@@ -4779,6 +4780,17 @@ def line_groups(g, models, series):
     return out
 
 
+def ranked_lines(xs):
+    """総額の安い順の機種の並び xs から、機種を含む型番のシリーズ（line_groups）を、いちばん上位の機種の順に重複なく"""
+    out, seen = [], set()
+    for m in xs:
+        ln = m.get("line")
+        if ln and ln["slug"] not in seen:
+            seen.add(ln["slug"])
+            out.append(ln)
+    return out
+
+
 def haba_groups(g, classes, dim=DIM_W):
     """幅で選ぶページ（<ジャンル>/haba/<id>.html）の中身。genre.json の width_pages（本体の幅の上限 mm の並び）ごとに、
     models.csv の size（メーカー公式で確かめた本体の寸法）の幅が上限以下の機種を、区分ごとに総額の安い順（順位は区分の全機種の中での順位）。
@@ -5584,12 +5596,14 @@ def build(genres_dir=None, out=None, only=None):
             c_specs = [(h, len(xs)) for h in specs_p for cc, xs in h["classes"] if cc is c and len(xs) > 1 and not h.get("maker") and not spec_superseded(h, c["id"], specs_p)]
             # この区分の型番の違いのページ（総額の順位の高い組から CHIGAI_CLASS_N まで）
             c_chigai = [pr for pr in chigai if pr["c"] is c][:CHIGAI_CLASS_N]
+            # この区分の機種を含む型番のシリーズのページ（この区分での総額の順位の高い機種のシリーズから LINE_CLASS_N まで）
+            c_lines = ranked_lines(c["ranked"])[:LINE_CLASS_N]
             # エアコン・テレビの区分の1時間の電気代（エアコン・テレビの1時間の電気代のページと同じ求め方の中央値。答えの1行と description に）
             c_hr = hr_by_c.get(c["id"])
             write(cpath, "class.html", **gctx, c=c, classes=[c],
                   # 人数別の家電4点のページ（一人暮らし・二人暮らし・4人家族）のうち、この区分を使うもの
                   c_sets=[(base_ctx[sp["key"]], sp["name"]) for sp in SET_PAGES if base_ctx.get(sp["key"]) and (g.id, c["id"]) in sp["pairs"]],
-                  c_hr=c_hr, c_makers=c_makers, c_vs=[v for v in vs_links if c["id"] in v["cls"]], c_series=c_series, c_habas=c_habas, c_okus=c_okus, c_takas=c_takas, c_specs=c_specs, c_chigai=c_chigai, ec_url=ec_url, nk_url=nk_url,
+                  c_hr=c_hr, c_makers=c_makers, c_vs=[v for v in vs_links if c["id"] in v["cls"]], c_series=c_series, c_habas=c_habas, c_okus=c_okus, c_takas=c_takas, c_specs=c_specs, c_chigai=c_chigai, c_lines=c_lines, ec_url=ec_url, nk_url=nk_url,
                   # 1ヶ月の電気代のページのこの区分の行（description の月額と、ページへのリンクに使う）
                   gk_url=gk_url, gk_row=next((r for r in gk_g["rows"] if r["c"] is c), None) if gk_g else None,
                   # 本体価格の相場のページのこの区分の行（中央値をリンクの文に添える）
@@ -5645,7 +5659,7 @@ def build(genres_dir=None, out=None, only=None):
                 o_cls = [(cc, len(cxs), x["mc"].get(cc["id"]) or f"{x['slug']}.html#{cc['id']}", cname(cc)) for cc, cxs in x["classes"]]
                 cl = cname(c)
                 mcname = f"{x['name']}の{cl}の{g['name']}"
-                write(mcpath, "maker_class.html", **gctx, mk=x, c=c, cl=cl, xs=xs, o_mk=o_mk, o_cls=o_cls, root="../../", groot="../",
+                write(mcpath, "maker_class.html", **gctx, mk=x, c=c, cl=cl, xs=xs, o_mk=o_mk, o_cls=o_cls, mc_lines=ranked_lines(xs), root="../../", groot="../",
                       ld=[breadcrumb_ld(base, [top, gcrumb, mkcrumb, (f"{x['name']}の{g['name']}", f"{gid}/maker/{x['slug']}.html"),
                                                (mcname, mcpath)]),
                           itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{mcname} 総額の安い順")])

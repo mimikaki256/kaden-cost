@@ -33,6 +33,7 @@
 </section>
 {% if o_cls|length > 1 %}<nav class="related mkrs" aria-label="{{ mk.name }}のほかの{{ g.class_name }}"><span>{{ mk.name }}のほかの{{ g.class_name }}</span>{% for cc, n, href, nm in o_cls %}{% if cc is sameas c %}<a aria-current="page"><b>{{ nm }}</b></a>{% else %}<a href="{{ href }}">{{ nm }}<small>{{ n }}</small></a>{% endif %}{% endfor %}</nav>{% endif %}
 {% if o_mk %}<nav class="related mkrs" aria-label="{{ cl }}のほかのメーカー"><span>{{ cl }}のほかのメーカー</span>{% for o, n, href in o_mk %}<a href="{{ href }}">{{ o.name }}<small>{{ n }}</small></a>{% endfor %}</nav>{% endif %}
+{% if mc_lines %}<nav class="related mkrs" aria-label="型番のシリーズ別"><span>型番のシリーズ別</span>{% for x in mc_lines %}<a href="{{ groot }}line/{{ x.slug }}.html">{{ x.code }}<small>{{ x.xs|length }}</small></a>{% endfor %}</nav>{% endif %}
 <p class="guide-link"><a href="{{ mk.slug }}.html">{{ mk.name }}の{{ g.name }}（全{{ g.class_name }}・{{ mk.n|yen }}機種）›</a></p>
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
 {% endblock %}

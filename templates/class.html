@@ -52,6 +52,9 @@
 {% if c_takas %}
 <nav class="related mkrs" aria-label="高さで選ぶ"><span>高さで選ぶ</span><a href="../takasa.html"><b>高さの一覧</b></a>{% for h, n in c_takas %}<a href="../takasa/{{ h.id }}.html#{{ c.id }}">{{ h.label }}<small>{{ n }}</small></a>{% endfor %}</nav>
 {% endif %}
+{% if c_lines %}
+<nav class="related mkrs" aria-label="型番のシリーズ別"><span>型番のシリーズ別</span>{% for x in c_lines %}<a href="../line/{{ x.slug }}.html">{{ x.maker }} {{ x.code }}<small>{{ x.xs|length }}</small></a>{% endfor %}</nav>
+{% endif %}
 {% if c_chigai %}
 <nav class="related mkrs" aria-label="型番の違い"><span>型番の違い</span>{% for pr in c_chigai %}<a href="../chigai/{{ pr.id }}.html">{{ pr.a.model }}と{{ pr.b.model }}</a>{% endfor %}</nav>
 {% endif %}
