@@ -23,6 +23,7 @@ import os
 import re
 import shutil
 import subprocess
+import zlib
 import unicodedata
 import statistics
 import urllib.parse
@@ -210,6 +211,10 @@ MODEL_Q_PAGES = (EAKON, REIZOUKO_MONTH, TERE, SUIHAN, RENJI, BENZA, LED, GASU)
 # 機種ページの下部から1つだけリンクする、大きさの選び方のページ（GENRE_EXPLAIN のキー。「冷蔵庫 何リットル 何人」「エアコン 何畳」で来る人向け）。
 # 検索の多い問いに答えるページなのに、ジャンルのトップ・区分ページ・選び方からしかたどれず被リンクが6〜11だった（2026-12-24）
 MODEL_SIZE_KEYS = ("ninzu", "ninzu_w", "ninzu_e", "ninzu_r", "ninzu_rice", "heya", "heya_j", "heya_l", "tv_size")
+# 機種ページの下部から1つだけリンクする、そのジャンルの「どっちが安い？」の解説ページ（GENRE_EXPLAIN のキー）。候補が複数あるジャンルは
+# 型番から決まる1つ（機種ごとに散らす）。「冷房 暖房 電気代 どっち」「ドラム式 縦型 電気代」などで来る人向けなのに被リンクが9〜16だった（2026-12-24）
+MODEL_TOPIC_KEYS = {"aircon": ("reibou", "heating", "teion"), "reizouko": ("reitou", "kaitashi"), "freezer": ("kaitashi",),
+                    "rice": ("hoon",), "microwave": ("hoon",), "washer": ("doramu",), "bulb": ("jumyou_led",)}
 # ドラム式と縦型の洗濯機のページ：縦型の区分と同じ容量の幅（定格洗濯容量 kg。縦型の区分 id）で、ドラム式の機種も分けて比べる。
 # 方式ごとに HOUSHIKI_MIN 機種以上ある幅だけ。乾燥は genre.json の filters の dry_method の表示名（ヒートポンプ・ヒートポンプなし）で
 DORAMU = "doramu-tategata.html"
@@ -4994,7 +4999,12 @@ def build(genres_dir=None, out=None, only=None):
                    "q": next((x for pre in (*MODEL_Q_PAGES, f"{IKKAI}#", f"{KADEN_MONTH}#")
                               for x in (*gctx["kx"], *kl) if x[0] == pre or (pre.endswith("#") and x[0].startswith(pre))), None),
                    "s": next(((base_ctx[k], t) for k, i, t in GENRE_EXPLAIN
-                              if i == gid and k in MODEL_SIZE_KEYS and base_ctx.get(k)), None)}
+                              if i == gid and k in MODEL_SIZE_KEYS and base_ctx.get(k)), None),
+                   "t": [(base_ctx[k], t) for k in MODEL_TOPIC_KEYS.get(gid, ()) for k2, i, t in GENRE_EXPLAIN
+                         if k2 == k and i == gid and base_ctx.get(k)],
+                   # 区分ごとの家電4点のページ（一人暮らし・二人暮らし・4人家族。区分ページと同じ組）。被リンクが7〜8だった（2026-12-24）
+                   "sets": {c["id"]: [(base_ctx[sp["key"]], sp["name"]) for sp in SET_PAGES
+                                      if base_ctx.get(sp["key"]) and (gid, c["id"]) in sp["pairs"]] for c in classes}}
         # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
         kalt = g.get("kwh_alt")
 
@@ -5045,7 +5055,9 @@ def build(genres_dir=None, out=None, only=None):
                 ld.append(product_ld(base, gid, m))
             # 書くのはジャンルのループのあと（ジャンルをまたいだメーカーのページがあるかが決まってから）
             mdl_pages.append((mpath, m, dict(**gctx, m=m, mjs=model_js(m), chart=price_chart_svg(m["history"]),
-                                             g_links=g_links, nk_url=nk_url, root="../../", groot="../", ld=ld)))
+                                             g_links=g_links, nk_url=nk_url, root="../../", groot="../", ld=ld,
+                                             mt=(g_links["t"][zlib.crc32(m["slug"].encode()) % len(g_links["t"])]
+                                                 if g_links["t"] else None))))
         # 価格が取れている機種だけをサイトマップに載せる（価格なしのページはnoindex）
         urls += ([f"{gid}/"] if priced else []) + ([f"{gid}/{GUIDE}"] if gd else []) \
             + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
