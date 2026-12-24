@@ -34,6 +34,7 @@ from common import ROOT, class_of, energy_of, list_genres, listing_key, load_his
 
 JST = dt.timezone(dt.timedelta(hours=9))
 STALE_DAYS = 7  # これより古い価格は「価格情報なし」扱い
+OLD_DAYS = 3  # ランキングの本体価格の下に「12/20の価格」と出す古さ（毎日すべての機種は調べないため。_rows.html の pdn）
 DROP_DAYS = 7  # 値下がり：最新価格を、その前の何日間の最高値と比べるか
 DROP_MIN_RATE = 0.03  # 値下がり：この割合以上下がったものだけ載せる
 DROP_MIN_YEN = 1000  # 値下がり：この金額以上下がったものだけ載せる
@@ -3650,6 +3651,8 @@ def prepare_genre(genre, today, models_path=None):
                                   if usage and m.get("annual_water_l") is not None else None)
         m["annual_cost"] = m["annual_elec"] + (m["annual_water_cost"] or 0)
         m["total"] = (latest["price"] + m["annual_cost"] * years) if fresh else None
+        ld = dt.date.fromisoformat(latest["date"]) if fresh else None
+        m["pold"] = f"{ld.month}/{ld.day}" if ld and (today - ld).days >= OLD_DAYS else None
         # 直近30日（日付で数える。間引きの日があるので記録の数では数えない）の価格の幅
         since = (today - dt.timedelta(days=30)).isoformat()
         recent = [e["price"] for e in hist if e.get("price") and e["date"] >= since]
