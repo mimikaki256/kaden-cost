@@ -76,6 +76,7 @@
     { "key": "lid", "label": "ふたの自動開閉", "unit": "", "type": "str" },
     { "key": "deodor", "label": "脱臭", "unit": "", "type": "str" },
     { "key": "tank_l", "label": "貯湯量", "unit": "L", "type": "float" },
+    { "key": "flow", "label": "おしり洗浄の最大水量", "unit": "L/分", "type": "float" },
     { "key": "stars", "label": "多段階評価点", "unit": "", "type": "float" }
   ],
   "search": {
@@ -164,7 +165,7 @@
       "deodor": "機能・脱臭"
     },
     "value_map": { "dryer": { "○": "あり", "-": "なし" }, "lid": { "○": "あり", "-": "なし" }, "deodor": { "○": "あり", "-": "なし" } },
-    "fill_fields": { "tank_l": "貯湯量" }
+    "fill_fields": { "tank_l": "貯湯量", "flow": "最大水量・おしり(L/min)" }
   },
   "guide_table": {
     "title": "貯湯式と瞬間式のちがい",
