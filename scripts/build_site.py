@@ -4055,8 +4055,13 @@ def model_title(genre, m, cw, years, site_name):
 
 def filter_label(f, m):
     """genre.json の filters の1項目について、その機種に当たる選択肢の名前（なければ空文字）"""
-    v = m.get(f["key"])
-    v = "" if v is None else f"{v:g}" if isinstance(v, (int, float)) else str(v)
+    if f.get("from") == "width_cm":
+        # 本体の幅（models.csv の size。メーカー公式の寸法）の cm の整数部分（ガステーブルの「幅56cm」「幅59cm」）
+        d = size_mm(m.get(f["key"]))
+        v = str(int(d[0] // 10)) if d else ""
+    else:
+        v = m.get(f["key"])
+        v = "" if v is None else f"{v:g}" if isinstance(v, (int, float)) else str(v)
     hit = f["options"].get(v) or (f.get("other", "") if v else "")
     # 欄が空でも、登録データの愛称に書かれていれば当たりとする（照明の「調色」など）
     return hit or next((x for w, x in f.get("nickname", {}).items() if w in (m.get("nickname") or "")), "")

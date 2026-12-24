@@ -136,6 +136,12 @@
     "outlier_min_count": 3
   },
   "place_filter": true,
+  "filters": [
+    {"key": "size", "from": "width_cm", "all": "全ての幅", "options": {"56": "幅56cm", "59": "幅59cm"}}
+  ],
+  "spec_pages": [
+    {"id": "w56", "name": "幅56cmのガステーブル", "filter": "size", "value": "幅56cm"}
+  ],
   "specs": [
     {
       "key": "grill",
