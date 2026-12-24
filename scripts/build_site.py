@@ -380,6 +380,12 @@ HEYA_J_JOU = (6, 8, 10, 12, 14, 16, 18, 20, 22)  # 選べる畳数（木造の�
 # （日本照明工業会の畳数の表示と明るさの範囲）の行の明るさの下限以上の機種を総額の安い順に並べる
 HEYA_L = "heya-shoumei.html"
 HEYA_L_T = 8  # 初めに入れておく畳数
+# 部屋ごとのエアコンと照明のページ（static/madori.js）：部屋ごとに畳数を選ぶと、部屋の広さからエアコン（heya_data）の足りる冷房能力の
+# いちばん小さい帯の総額1位と、部屋の広さから照明（heya_l_data）の目安の明るさ以上の総額1位を部屋ごとに並べて合計する（2つのページと同じ
+# データ・選び方）。照明の目安の表より広い部屋は照明を出さない。本体最安の機種だけで選んだ場合との差も
+MADORI = "heya-matome.html"
+MADORI_ROOMS = (12, 6, 6, 0, 0)  # 初めに入れておく部屋の畳数（0＝なし）。欄の数＝この数
+MADORI_JOU = (4.5, 6, 8, 10, 12, 14, 16, 18, 20)  # 選べる畳数
 # 人数から電子レンジの庫内容量を選ぶページ（static/ninzu_renji.js）：人数を選ぶと、genre.json の microwave の guide_table
 # （アイリスオーヤマ公式の家族の人数と庫内容量のめやす）の行の容量の範囲に入る機種を総額の安い順に並べる
 NINZU_R = "ninzu-denshirenji.html"
@@ -420,7 +426,7 @@ MOTO_YEARS = (1, 3, 5, 10, 15, 20)  # 総額の表に出す年数（家電の使
 TOOLS = "kaisetsu.html"
 # 一覧のページの「計算する」「データで見る」の入口の順（templates/_features.html のキー）
 TOOL_CALC = ("keisan", "tanka", "kurabe", "mise", "sunpou", "heya", "ninzu", "ninzu_w", "ninzu_e", "ninzu_r", "ninzu_rice", "heya_j",
-             "heya_l", "tv_size", "hoon", "tearai", "moto", "kata", "kaikae", "uchi", "hitori", "futari", "kazoku", "heating")
+             "heya_l", "madori", "tv_size", "hoon", "tearai", "moto", "kata", "kaikae", "uchi", "hitori", "futari", "kazoku", "heating")
 TOOL_DATA = ("reversal", "scatter", "nensu", "nenbetsu", "eco", "yosan", "souba", "haba", "kataochi", "shin", "hoshi", "kijun",
              "co2", "saizu", "ookisa", "reitou", "kaitashi", "ninki", "nesagari", "ugoki", "irekawari", "reibou", "teion",
              "eakon", "reizo_month", "tere", "suihan", "renji", "benza", "gasu", "led", "jumyou_led", "houshiki", "kinou",
@@ -1719,6 +1725,74 @@ def heya_l_data(per_genre):
     return None
 
 
+def madori_pick(A, L, t, rate, ya, yl, cheap=False):
+    """t 畳の部屋のエアコンと照明（どちらもないときは None）。A・L は heya_data・heya_l_data の js の中身。
+    総額1位（cheap なら本体最安、同じ価格は総額の安いほう）を {"m": 行, "a": 年間の電気代, "t": 総額}。static/madori.js の pick と同じ"""
+    def best(xs):
+        key = (lambda x: (x["m"][4 if x["k"] == "a" else 5], x["t"])) if cheap else (lambda x: x["t"])
+        return min(xs, key=key) if xs else None
+    ac = []
+    for m in A["m"]:
+        tier = A["t"][m[7]]
+        if not m[5] or (tier[1] is not None and tier[1] < t):
+            continue
+        a = m[5] * rate
+        ac.append({"k": "a", "m": m, "a": a, "t": m[4] + a * ya, "i": m[7]})
+    if ac:
+        i0 = min(x["i"] for x in ac)
+        ac = [x for x in ac if x["i"] == i0]
+    row = next((r for r in L["rows"] if r[0] == t), None)
+    lt = []
+    if row:
+        for m in L["m"]:
+            if m[3] >= row[1]:
+                a = m[6] * rate
+                lt.append({"k": "l", "m": m, "a": a, "t": m[5] + a * yl})
+    return best(ac), best(lt)
+
+
+def madori_data(hy, hl):
+    """部屋ごとのエアコンと照明のページ用。hy・hl は heya_data・heya_l_data の結果（どちらかがなければ作らない）"""
+    if not hy or not hl:
+        return None
+    A, L = (json.loads(x["js"].replace("<\\/", "</")) for x in (hy, hl))
+    ga, gl = hy["g"], hl["g"]
+    ya, yl = ga["default_years"], gl["default_years"]
+    rate = DEFAULT_RATE
+    rooms, sums = [], {"p": 0, "a": 0, "t": 0, "cp": 0, "ct": 0}
+    for n, t in enumerate(MADORI_ROOMS):
+        if not t:
+            continue
+        b, c = madori_pick(A, L, t, rate, ya, yl), madori_pick(A, L, t, rate, ya, yl, cheap=True)
+        items = []
+        for k, x, y in (("a", b[0], c[0]), ("l", b[1], c[1])):
+            if not x:
+                continue
+            m = x["m"]
+            if k == "a":
+                it = {"k": k, "g": ga, "slug": m[0], "maker": A["mk"][m[1]], "model": m[2], "p": m[4],
+                      "note": A["t"][m[7]][2] + (f"・{A['t'][m[7]][1]}畳の目安" if A["t"][m[7]][1] else "")}
+                sums["cp"] += y["m"][4]
+            else:
+                it = {"k": k, "g": gl, "slug": m[0], "maker": L["mk"][m[1]], "model": m[2], "p": m[5],
+                      "note": f"{m[3]:,}lm・{m[7]}"}
+                sums["cp"] += y["m"][5]
+            it.update(a=x["a"], t=x["t"], y=ya if k == "a" else yl)
+            sums["p"] += it["p"]
+            sums["a"] += x["a"]
+            sums["t"] += x["t"]
+            sums["ct"] += y["t"]
+            items.append(it)
+        rooms.append({"n": n + 1, "t": t, "items": items})
+    if not rooms or not any(r["items"] for r in rooms):
+        return None
+    jou = [j for j in MADORI_JOU if any(r[0] == j for r in L["rows"]) or j > L["rows"][-1][0]]
+    return {"ga": ga, "gl": gl, "rooms": rooms, "s": sums, "jou": jou, "def": MADORI_ROOMS, "ya": ya, "yl": yl,
+            "lmax": L["rows"][-1][0], "asrc": hy.get("src"), "lsrc": hl.get("src"),
+            "num": lambda v: int(v) if isinstance(v, float) and v.is_integer() else v,
+            "ajs": hy["js"], "ljs": hl["js"]}
+
+
 def tv_size_data(per_genre):
     """視聴距離からテレビのサイズを選ぶページ用：価格のあるテレビ（解像度が4K側・ハイビジョン側のどちらかの機種）
     [slug, メーカーの番号, 型番, 画面サイズ V型, 0＝4K・1＝ハイビジョン, 本体価格, 年間消費電力量, 区分の番号]"""
@@ -2490,6 +2564,7 @@ def feature_genres(genres, base_ctx):
     fg["ikkai"] = {g.id for g in genres if g.get("usage")}
     fg["ookisa"] = {gid for gid, _ in OOKISA_GENRES}
     fg["heating"] = {"aircon"}
+    fg["madori"] = {"aircon", "light"}
     fg["setsuden"] = {gid for gid, *_ in SETSUDEN_TIPS if gid}
     fg["kaden_month"] = {i for i in ids if i not in KADEN_MONTH_SKIP}
     fg["co2"] = fg["uchi"] = {g.id for g in genres if not energy_of(g).get("gas")}
@@ -5038,6 +5113,7 @@ def build(genres_dir=None, out=None, only=None):
                 "ninzu_w": NINZU_W if any(g.id == "washer" for g in genres) else None,
                 "heya_j": HEYA_J if any(g.id == "dehumidifier" for g in genres) else None,
                 "heya_l": HEYA_L if any(g.id == "light" for g in genres) else None,
+                "madori": MADORI if {"aircon", "light"} <= {g.id for g in genres} else None,
                 "ninzu_e": NINZU_E if any(g.id == "ecocute" for g in genres) else None,
                 "ninzu_r": NINZU_R if any(g.id == "microwave" for g in genres) else None,
                 "ninzu_rice": NINZU_RICE if any(g.id == "rice" for g in genres) else None,
@@ -6250,6 +6326,16 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[HEYA_L] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["heya_l"] = None
+    # 部屋ごとのエアコンと照明（部屋の広さからエアコン・照明の2つのページを作ったときだけ。同じデータ）
+    md = madori_data(hy, hl)
+    if md:
+        write(MADORI, "madori.html", root="", md=md,
+              shop=tool_shops({"js": "[" + md["ajs"] + "," + md["ljs"] + "]"}, per_genre),
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("部屋ごとのエアコンと照明", MADORI)])])
+        urls.append(MADORI)
+        lastmod[MADORI] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["madori"] = None
     # 電気料金単価の計算（電気のジャンルが2つ以上あるときだけ）
     tk = tanka_data(per_genre)
     if tk:

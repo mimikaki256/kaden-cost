@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set s = md.s %}{% set nr = md.rooms|length %}
+{% block title %}新居のエアコンと照明はいくら？ 部屋ごとの畳数から総額1位と合計｜{{ site.site_name }}{% endblock %}
+{% block description %}部屋ごとの畳数を選ぶと、足りる冷房能力のエアコンと明るさのシーリングライトを本体最安値＋電気代の総額で選び、合計します（{% for r in md.rooms %}{{ md.num(r.t) }}{% if not loop.last %}・{% endif %}{% endfor %}畳の{{ nr }}部屋なら本体{{ s.p|yen }}円・電気代 年{{ s.a|yen }}円、{{ updated }}時点）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 部屋ごとのエアコンと照明</p>
+<section class="lead">
+  <h1>部屋ごとのエアコンと照明</h1>
+  <p>{% for r in md.rooms %}{{ md.num(r.t) }}{% if not loop.last %}・{% endif %}{% endfor %}畳の{{ nr }}部屋なら、総額1位で<strong>本体{{ s.p|yen }}円・電気代 年{{ s.a|yen }}円</strong>。部屋の畳数を選ぶと計算し直します。</p>
+</section>
+
+<section class="szk" id="madori">
+  <div class="sz-sel" hidden>
+    {% for t in md.def %}<label>部屋{{ loop.index }}<select class="md-r" data-h><option value="0"{% if not t %} selected{% endif %}>なし</option>{% for j in md.jou %}<option value="{{ md.num(j) }}"{% if j == t %} selected{% endif %}>{{ md.num(j) }}畳</option>{% endfor %}</select></label>
+    {% endfor %}<label>選ぶもの<select class="md-k" data-h><option value="0">エアコンと照明</option><option value="1">エアコンだけ</option><option value="2">照明だけ</option></select></label>
+  </div>
+  <p class="sz-cap"><b class="md-ans">本体{{ s.p|yen }}円・電気代 年{{ s.a|yen }}円（月{{ (s.a / 12)|yen }}円）・総額{{ s.t|yen }}円</b>：<span class="md-sub">部屋ごとに、足りる大きさの価格のある機種の総額1位</span></p>
+  <div class="scroll">
+  <table class="rank rv flip sz-t">
+    <thead><tr><th>部屋・総額1位の機種</th><th class="r">本体最安値</th><th class="r">年間の電気代</th><th class="r">総額</th></tr></thead>
+    <tbody class="md-out">
+    {% for r in md.rooms %}{% for it in r["items"] %}
+    <tr>
+      <td class="name"><a href="{{ it.g.id }}/models/{{ it.slug }}.html"><span class="mk"><span class="sz-no">{{ r.n }}</span> {{ md.num(r.t) }}畳の{% if it.k == "a" %}エアコン{% else %}照明{% endif %}</span> {{ it.maker }} {{ it.model }}</a> <span class="note">{{ it.note }}</span></td>
+      <td class="r" data-l="本体最安値">{{ it.p|yen }}円</td>
+      <td class="r" data-l="年間の電気代">{{ it.a|yen }}円<br><span class="note">月 {{ (it.a / 12)|yen }}円</span></td>
+      <td class="r" data-l="総額"><b>{{ it.t|yen }}円</b><br><span class="note">{{ it.y }}年</span></td>
+    </tr>
+    {% endfor %}{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="md-cheap">{% if s.ct > s.t %}本体最安の機種だけで選ぶと、本体は{{ (s.p - s.cp)|yen }}円安いが総額は<strong>{{ (s.ct - s.t)|yen }}円高い</strong>。{% endif %}</p>
+  <p class="note" id="md-saved" hidden>保存した単価・年数で計算しています（<a href="{{ md.ga.id }}/index.html">エアコン</a>・<a href="{{ md.gl.id }}/index.html">シーリングライト</a>のページの計算式の欄で変えられます）。</p>
+  <p class="note">エアコンは<a href="heya-eakon.html">部屋の広さからエアコン</a>と同じく足りる冷房能力のいちばん小さい帯（目安は{{ md.asrc }}）、照明は<a href="heya-shoumei.html">部屋の広さから照明</a>と同じく目安の明るさ以上（{{ md.lsrc }}。{{ md.num(md.lmax) }}畳より広い部屋は目安の外なので出さない）。総額＝本体最安値＋年間消費電力量×単価×使用年数（エアコン{{ md.ya }}年・照明{{ md.yl }}年。<a href="about.html">計算方法</a>）。工事費・送料は含みません。</p>
+  <noscript><p class="note">部屋の畳数を変えて計算するには JavaScript を有効にしてください。</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.HEYA = {{ md.ajs|safe }};window.HEYA_L = {{ md.ljs|safe }};</script>
+<script src="{{ root }}static/madori.js?v={{ asset_v }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
+{% include "_shop.html" %}
+{% endblock %}
