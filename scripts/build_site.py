@@ -4391,8 +4391,9 @@ def line_groups(g, models, series):
         label = maker_label(mk)
         if rng_name:
             code = f"{pre}○{rest}"
-            ser = None
             name = f"{label} {xs[0]['model']}〜{xs[-1]['model']}"
+            # 全機種が同じシリーズ（愛称）なら、見出し・説明・title（60字に収まるとき）にシリーズ名も出す（「霧ヶ峰 MSZ-FZ 電気代」で来る人向け）
+            ser = next((s for s in series if all(s["hit"](x) for x in xs)), None)
         else:
             # 「4T-C」「KJ-」のような区切りのある頭は外し、「OLED」「RGB」のような語の頭は残す（「OLED C5PJA」）
             code = rest if ("-" in pre or not pre) else f"{pre} {rest}"
@@ -4402,7 +4403,10 @@ def line_groups(g, models, series):
         if slug in used:
             continue
         used.add(slug)
-        out.append({"slug": slug, "code": code, "name": name, "maker": label, "mslug": maker_slug(mk), "ser": ser, "xs": xs,
+        full = name
+        if ser and rng_name:
+            full = f"{ser['name']} {xs[0]['model']}〜{xs[-1]['model']}" if ser["name"].startswith(label) else f"{label} {ser['name']} {xs[0]['model']}〜{xs[-1]['model']}"
+        out.append({"slug": slug, "code": code, "name": name, "full": full, "maker": label, "mslug": maker_slug(mk), "ser": ser, "xs": xs,
                     "lo": f"{float(xs[0][f]):g}", "hi": f"{float(xs[-1][f]):g}", "dim": dim, "unit": unit,
                     "date": max(x["latest"]["date"] for x in xs)})
         for x in xs:
