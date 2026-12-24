@@ -586,6 +586,7 @@ table.rank td.tot small.t1d:empty { display: none; }
 .top3 .cv { font-size: 11px; color: var(--ink2); margin-top: 2px; }
 .top3 .cv b { display: block; font-size: 17px; color: var(--brand); font-variant-numeric: tabular-nums; }
 .top3 .cp { font-size: 11px; color: var(--muted); }
+.top3 .csz { font-size: 12px; font-weight: 700; color: var(--ink2); }
 @media (max-width: 640px) { .top3 { gap: 6px; } .top3 .cimg { width: 72px; height: 72px; } .top3 .cv b { font-size: 15px; } }
 
 /* トップ：大きな数字・家電を選ぶタイル・逆転の実例 */
@@ -1244,6 +1245,7 @@ a.c1st .ct small { font-size: 12px; color: var(--gold); font-weight: 700; }
 a.c1st .cm { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
 a.c1st .cm .mk { font-size: 12px; color: var(--ink2); }
 a.c1st .cm b { color: var(--ink); font-size: 15px; overflow-wrap: anywhere; }
+a.c1st .cm .csz { font-size: 13px; font-weight: 700; color: var(--ink2); }
 a.c1st .ct small.cb { font-size: 12px; color: var(--ink2); font-weight: 400; font-variant-numeric: tabular-nums; }
 a.c1st .ct small.cb i { font-style: normal; white-space: nowrap; }
 a.c1st .cv { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.35; }

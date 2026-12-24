@@ -143,6 +143,9 @@
       const cm = a.querySelector('.cm');
       cm.querySelector('.mk').textContent = n.querySelector('.mk').textContent;
       cm.querySelector('b').textContent = n.querySelector('b').textContent;
+      const sz = r.querySelector('td.name .nsz');
+      let cz = cm.querySelector('.csz');
+      if (sz) { if (!cz) { cz = document.createElement('span'); cz.className = 'csz'; cm.append(cz); } cz.textContent = sz.textContent; } else if (cz) cz.remove();
       a.querySelector('.cv b').textContent = tot1(r);
       a.querySelector('.cbp').textContent = r.cells[3].firstChild.textContent.replace('円', ''); // 値下がりの印（.pdn）は除く
       a.querySelector('.cba').textContent = r.querySelector('.ac').firstChild.textContent.replace('円', '');
@@ -173,6 +176,8 @@
           a.querySelector('.cimg').innerHTML = ph ? ph.innerHTML : '';
           a.querySelector('.mk').textContent = n.querySelector('.mk').textContent;
           a.querySelector('.md').textContent = n.querySelector('b').textContent;
+          const sz = r.querySelector('td.name .nsz'); // 区分の中で大きさが違うときだけ行にある（_rows.html の sz_sp）
+          if (sz) { const e = document.createElement('small'); e.className = 'csz'; e.textContent = sz.textContent; a.querySelector('.md').after(e); }
           a.querySelector('.cp').textContent = '本体 ' + r.cells[3].firstChild.textContent; // 値下がりの印（.pdn）は除く
         }
         const no = r.querySelector('.no span').textContent;

@@ -28,7 +28,10 @@
 {% macro tags(x) %}{% if x.tags %}<small class="spt">{{ x.tags|join("・") }}</small>{% endif %}{% endmacro %}
 {# スマホの機種名の下の行（.nmp）の先頭に付ける大きさ。PC は size_cell の列 #}
 {# 区分が文字の値のジャンル（洗濯機の「縦型 7kg以下」など）は、genre.json の size_field・size_unit（洗濯容量 kg）を大きさとして出す #}
-{% macro sz_sp(x, g) %}{% set sf = g.size_field or g.class_field %}{% set su = g.size_unit if g.size_field else g.class_unit %}{% if su and x[sf] is number %}<span class="nsz">{% if g.size_field %}{{ x[sf]|num }}{{ su }}{% else %}{{ x[sf]|csize(g) }}{% endif %}</span>・{% endif %}{% endmacro %}
+{% macro sz_txt(x, g) %}{% set sf = g.size_field or g.class_field %}{% set su = g.size_unit if g.size_field else g.class_unit %}{% if su and x[sf] is number %}{% if g.size_field %}{{ x[sf]|num }}{{ su }}{% else %}{{ x[sf]|csize(g) }}{% endif %}{% endif %}{% endmacro %}
+{% macro sz_sp(x, g) %}{% set t = sz_txt(x, g)|trim %}{% if t %}<span class="nsz">{{ t }}</span>・{% endif %}{% endmacro %}
+{# 区分の中で大きさが違うか（_ranking.html の szv と同じ条件。写真カード・区分ページの総額1位の欄にも大きさを出すとき） #}
+{% macro sz_vary(c, g) %}{% if c.ranked and (g.size_unit or g.class_unit) and (c.ranked|map(attribute=g.size_field or g.class_field)|unique|list|length > 1) %}1{% endif %}{% endmacro %}
 {% macro size_cell(x, g) %}{% if g.size_field and x[g.size_field] is number %}{{ x[g.class_field] }}<small class="sz">{{ x[g.size_field]|num }}{{ g.size_unit }}</small>{% elif x.cls and x.cls.short %}{{ x.cls.short }}<small class="sz">{{ x[g.class_field]|num }}{{ g.class_unit }}</small>{% elif g.class_go and x[g.class_field] is number and not (x[g.class_field]|csize(g)).endswith(g.class_unit) %}{{ x[g.class_field]|csize(g) }}<small class="sz">{{ x[g.class_field]|num }}{{ g.class_unit }}</small>{% else %}{{ x[g.class_field]|num }}{{ g.class_unit }}{% endif %}{% endmacro %}
 
 {# ジャンルのトップと選び方の最初に出す、答えの数字（いちばん機種の多い区分の年間の費用の幅を月額で） #}
@@ -41,8 +44,9 @@
 {% endmacro %}
 
 {# 各区分の総額の上位3機種の写真カード（ランキングの表の上）。年数・単価・絞り込みを変えると recalc.js が表の上から3機種で作り直す #}
-{% macro top_cards(c, g, groot, years, eager=False) %}
+{# sz=True で型番の下に大きさ（46L など。区分の中で大きさが違うときだけ。1位が46Lの小型機なのに気づかず選ばないように） #}
+{% macro top_cards(c, g, groot, years, eager=False, sz=False) %}
 <div class="top3" data-cls="{{ c.id }}" aria-label="{{ c.label }}の総額の上位3機種">
-{%- for m in c.ranked[:3] %}<a class="card" data-slug="{{ m.slug }}" href="{{ groot }}models/{{ m.slug }}.html"><span class="cn" data-r="{{ loop.index }}">{{ loop.index }}</span><span class="cimg">{% if m.latest.image %}<img src="{{ m.latest.image|thumb }}" alt="" width="96" height="96"{% if not (eager and loop.first) %} loading="lazy"{% endif %} decoding="async" onerror="this.remove()">{% else %}{{ icon(g.id) }}{% endif %}</span><span class="mk">{{ m.maker }}</span><b class="md">{{ m.model }}</b><span class="cv"><span class="yrs">{{ years }}</span>年総額<b>{{ m.total|yen }}円</b></span><small class="cp">本体 {{ m.latest.price|yen }}円</small></a>{% endfor -%}
+{%- for m in c.ranked[:3] %}<a class="card" data-slug="{{ m.slug }}" href="{{ groot }}models/{{ m.slug }}.html"><span class="cn" data-r="{{ loop.index }}">{{ loop.index }}</span><span class="cimg">{% if m.latest.image %}<img src="{{ m.latest.image|thumb }}" alt="" width="96" height="96"{% if not (eager and loop.first) %} loading="lazy"{% endif %} decoding="async" onerror="this.remove()">{% else %}{{ icon(g.id) }}{% endif %}</span><span class="mk">{{ m.maker }}</span><b class="md">{{ m.model }}</b>{% if sz %}{% set t = sz_txt(m, g)|trim %}{% if t %}<small class="csz">{{ t }}</small>{% endif %}{% endif %}<span class="cv"><span class="yrs">{{ years }}</span>年総額<b>{{ m.total|yen }}円</b></span><small class="cp">本体 {{ m.latest.price|yen }}円</small></a>{% endfor -%}
 </div>
 {% endmacro %}
