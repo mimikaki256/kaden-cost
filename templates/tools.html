@@ -8,6 +8,10 @@
   <h1>家電の電気代の解説・計算ツール</h1>
   <p>数字は省エネ型製品情報サイトの登録データと、毎日の本体最安値から計算しています（{{ updated }}時点）。</p>
 </section>
+{% if fg %}<div class="tlf" id="tlf" hidden role="group" aria-label="家電の種類で絞る">
+  <p class="tlf-h">家電の種類で絞る <span id="tlf-n" aria-live="polite"></span></p>
+  <div class="tlf-b"><button type="button" data-k="" aria-pressed="true">すべて</button>{% for x in genres %}<button type="button" id="{{ x.id }}" data-k="{{ x.id }}" aria-pressed="false">{{ x.name }}</button>{% endfor %}</div>
+</div>{% endif %}
 <section class="tools">
   <h2>計算する</h2>
   {{ features(["keisan", "tanka", "kurabe", "sunpou", "heya", "ninzu", "ninzu_w", "ninzu_e", "ninzu_r", "ninzu_rice", "heya_j", "heya_l", "tv_size", "hoon", "moto", "kata", "kaikae", "uchi", "hitori", "futari", "kazoku", "heating"]) }}
@@ -16,4 +20,31 @@
   <h2>データで見る</h2>
   {{ features(["reversal", "scatter", "nensu", "nenbetsu", "eco", "yosan", "souba", "haba", "kataochi", "shin", "hoshi", "kijun", "co2", "saizu", "ookisa", "reitou", "kaitashi", "ninki", "nesagari", "ugoki", "irekawari", "reibou", "teion", "eakon", "reizo_month", "tere", "suihan", "renji", "benza", "gasu", "led", "jumyou_led", "houshiki", "kinou", "apf", "kaden_month", "ikkai", "doramu", "cost_ranking"]) }}
 </section>
+{% endblock %}
+{% block scripts %}
+{% if fg %}<script>
+/* 家電の種類で絞る：data-g（関係するジャンル）のない入口は全ジャンル向けなのでいつも出す。#ジャンル の id で開くとその家電を選ぶ */
+(function () {
+  var box = document.getElementById("tlf"), n = document.getElementById("tlf-n");
+  var bs = box.querySelectorAll("button"), as = document.querySelectorAll("section.tools .features a");
+  function pick(k) {
+    var c = 0;
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-k") === k ? "true" : "false");
+    for (var j = 0; j < as.length; j++) {
+      var g = as[j].getAttribute("data-g"), on = !k || !g || (" " + g + " ").indexOf(" " + k + " ") >= 0;
+      as[j].hidden = !on;
+      if (on) c++;
+    }
+    n.textContent = k ? "（" + c + "件）" : "";
+  }
+  for (var i = 0; i < bs.length; i++) bs[i].addEventListener("click", function () {
+    var k = this.getAttribute("data-k");
+    pick(k);
+    history.replaceState(null, "", k ? "#" + k : location.pathname);
+  });
+  box.hidden = false;
+  var h = location.hash.slice(1);
+  if (h && box.querySelector('button[data-k="' + h.replace(/[^a-z0-9_-]/g, "") + '"]')) pick(h);
+})();
+</script>{% endif %}
 {% endblock %}

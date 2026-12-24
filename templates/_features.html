@@ -64,7 +64,7 @@
   "heating": (heating, "暖房の燃料代くらべ", "エアコン・灯油・ガス、暖房はどれが安い？"),
 } %}
 <div class="features">
-  {% for k in ids %}{% set x = items[k] %}{% if x[0] %}<a href="{{ root }}{{ x[0] }}"><b>{{ x[1] }}</b><span>{{ x[2] }}</span></a>{% endif %}
+  {% for k in ids %}{% set x = items[k] %}{% if x[0] %}<a href="{{ root }}{{ x[0] }}"{% if fg is defined and fg.get(k) %} data-g="{{ fg[k] }}"{% endif %}><b>{{ x[1] }}</b><span>{{ x[2] }}</span></a>{% endif %}
   {% endfor %}
 </div>
 {% endmacro %}

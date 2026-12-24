@@ -2178,6 +2178,27 @@ GENRE_CROSS = (
 )
 
 
+def feature_genres(genres, base_ctx):
+    """解説・計算ツールの一覧の「家電の種類で絞る」用：入口のキー → 関係するジャンルの id を空白でつないだ文字。
+    ここにないキーは全ジャンルにかかわる入口（どの家電を選んでも出す）。GENRE_EXPLAIN・GENRE_CROSS と、ジャンルの節を持つページから作る"""
+    ids = [g.id for g in genres]
+    fg = {}
+    for k, gid, *_ in (*GENRE_EXPLAIN, *GENRE_CROSS):
+        fg.setdefault(k, set()).add(gid)
+    for s in SET_PAGES:  # 一人暮らし・二人暮らし・4人家族の家電4点
+        fg[s["key"]] = {gid for gid, _ in s["pairs"]}
+    fg["sunpou"] = {g.id for g in genres if sunpou_genre(g)}
+    fg["ikkai"] = {g.id for g in genres if g.get("usage")}
+    fg["ookisa"] = {gid for gid, _ in OOKISA_GENRES}
+    fg["heating"] = {"aircon"}
+    fg["kaden_month"] = {i for i in ids if i not in KADEN_MONTH_SKIP}
+    fg["co2"] = fg["uchi"] = {g.id for g in genres if not energy_of(g).get("gas")}
+    fg["cost_ranking"] = set(_data_genres("cost_ranking.json"))
+    fg["kata"] = set(_data_genres("kata.json"))
+    fg["kaikae"] = set(_data_genres("kaikae.json")) | fg["kata"]
+    return {k: " ".join(i for i in ids if i in v) for k, v in fg.items() if base_ctx.get(k) and v}
+
+
 def genre_explain(g, base_ctx):
     """ジャンルのトップ・区分ページ・選び方に出す、そのジャンルだけの解説ページと、家電をまたいだ解説ページのそのジャンルの節への
     リンク（URL, 文字）の並び"""
@@ -2196,6 +2217,9 @@ def genre_explain(g, base_ctx):
         out.append((f"{base_ctx['cost_ranking']}#{g.id}", f"電気代がかかる家電ランキング｜{g['name']}はほかの家電と比べて何位？"))
     if base_ctx.get("kata") and g.id in _data_genres("kata.json"):
         out.append((base_ctx["kata"], f"今使っている{g['name']}の電気代を型番で調べる｜買い替えるといくら下がる？"))
+    # 解説・計算ツールの一覧を、このジャンルで絞った状態で開く（tools.html の「家電の種類で絞る」）
+    if base_ctx.get("tools"):
+        out.append((f"{base_ctx['tools']}#{g.id}", f"{g['name']}に関係する解説・計算ツールをすべて見る"))
     return out
 
 
@@ -5544,7 +5568,7 @@ def build(genres_dir=None, out=None, only=None):
     else:
         base_ctx["ugoki"] = None
     # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
-    write(TOOLS, "tools.html", root="", tl=True,
+    write(TOOLS, "tools.html", root="", tl=True, fg=feature_genres([g for g, _ in per_genre], base_ctx),
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])
     urls.append(TOOLS)
     lastmod[TOOLS] = max(lastmod.values(), default=today.isoformat())

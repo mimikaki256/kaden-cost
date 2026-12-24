@@ -638,6 +638,13 @@ section.guides .features { margin-top: 0; }
 section.tools { margin-top: 20px; }
 section.tools h2 { font-size: 17px; margin: 0; }
 section.tools .features { margin-top: 10px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+section.tools .features a[hidden] { display: none; }
+/* 解説・計算ツールの一覧の「家電の種類で絞る」（templates/tools.html） */
+div.tlf { margin: 16px 0 0; }
+div.tlf p.tlf-h { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--ink2); }
+div.tlf div.tlf-b { display: flex; flex-wrap: wrap; gap: 6px; }
+div.tlf div.tlf-b button { font: inherit; font-size: 13px; padding: 5px 11px; min-height: 32px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+div.tlf div.tlf-b button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
 @media (max-width: 640px) {
   .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .tiles a { padding: 10px 4px; }
