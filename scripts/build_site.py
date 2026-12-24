@@ -98,6 +98,10 @@ NESAGARI_TOP = 10  # 区分の総額の順位がこれ以内の機種の行に�
 NINKI = "ninki-sougaku.html"
 NINKI_N = 3  # 区分ごとに載せる人気の上位の数（区分ページの表は POPULAR_N）
 GEKKAN = "denkidai.html"  # ジャンル別の1ヶ月の電気代（<ジャンル>/denkidai.html。「冷蔵庫 電気代 1ヶ月」で来る人向け）
+# 同じ問い（「冷蔵庫 電気代 1ヶ月」）に答える全体の解説ページ（中身も多く、被リンクも多い）が先にあるジャンル。<ジャンル>/denkidai.html は
+# canonical をそちらに向けてサイトマップから外し、サイト内のリンクもそちらへ向ける（ほぼ同じ title の2ページが検索で食い合わないように。2026-12-24）。
+# ジャンル id → base_ctx のキー（そのページのファイル名。ページがなければ今までどおり）
+GEKKAN_SAME = {"reizouko": "reizo_month", "toilet": "benza", "gasstove": "gasu"}
 GEKKAN_MIN = 5  # 1ヶ月の電気代のページに載せる区分の最少の機種数（価格のない機種も数える）
 JUMYOU = "nensu.html"  # ジャンル別の使用年数の目安とその間の電気代（<ジャンル>/nensu.html。「冷蔵庫 何年使う」「冷蔵庫 寿命 電気代」で来る人向け）
 JUMYOU_MIN = 5  # 使用年数のページに載せる区分の、価格のある機種の最少の数（中央値が意味を持つように）
@@ -4650,7 +4654,8 @@ def build(genres_dir=None, out=None, only=None):
     def write(path, tpl, ld=(), canonical=True, **ctx):
         p = out / path
         p.parent.mkdir(parents=True, exist_ok=True)
-        ctx["canonical"] = page_url(base, path) if canonical else None
+        # canonical に文字列（サイトの中のパス）を渡すと、そのページを canonical にする（同じ問いのページへまとめるとき）
+        ctx["canonical"] = page_url(base, canonical if isinstance(canonical, str) else path) if canonical else None
         ctx["ld"] = [json_ld(x) for x in ld]
         p.write_text(env.get_template(tpl).render(**base_ctx, **ctx), encoding="utf-8")
 
@@ -4658,7 +4663,7 @@ def build(genres_dir=None, out=None, only=None):
     lastmod = {}
     # 価格のある機種がある区分（"ジャンル/区分"）。ない区分のページは noindex なので、ほかのページからリンクしない
     priced_cls = base_ctx["priced_cls"] = set()
-    gekkan_ids = set()  # 1ヶ月の電気代のページ（<ジャンル>/denkidai.html）があるジャンル
+    gekkan_ids = {}  # 1ヶ月の電気代のページがあるジャンル → サイトのトップからのパス（<ジャンル>/denkidai.html か、まとめ先の GEKKAN_SAME のページ）
     jumyou_ids = set()  # 使用年数の目安のページ（<ジャンル>/nensu.html）があるジャンル
     summary = []  # トップページ用：ジャンルごとの概要
     home_drops = []  # トップページ用：全ジャンルの値下がりした機種
@@ -4899,14 +4904,17 @@ def build(genres_dir=None, out=None, only=None):
         gk_g = gekkan_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if priced else None
         gk_url = None
         if gk_g:
-            gk_url = GEKKAN
-            gekkan_ids.add(gid)
+            gk_same = base_ctx.get(GEKKAN_SAME.get(gid, ""))  # まとめ先の全体のページ（あれば）
+            gk_url = f"../{gk_same}" if gk_same else GEKKAN
             kpath_ = f"{gid}/{GEKKAN}"
+            gekkan_ids[gid] = gk_same or kpath_
             gdefer(kpath_, "gekkan_genre.html", **gctx, x=gk_g, root="../", groot="",
+                  **({"canonical": gk_same} if gk_same else {}),
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の{gk_g['cw']}は1ヶ月いくら", kpath_)])])
-            urls.append(kpath_)
-            if gk_g["date"]:
-                lastmod[kpath_] = gk_g["date"]
+            if not gk_same:
+                urls.append(kpath_)
+                if gk_g["date"]:
+                    lastmod[kpath_] = gk_g["date"]
         # ジャンル別の使用年数の目安とその間の電気代（<ジャンル>/nensu.html。「冷蔵庫 何年使う」で来る人向け）
         jm_g = jumyou_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if priced else None
         jm_url = None
@@ -5147,7 +5155,8 @@ def build(genres_dir=None, out=None, only=None):
                    "hs": {r["c"]["id"] for r in hs_g["rows"]} if hs_url else set(),
                    "sb": {r["c"]["id"] for r in sb_g["rows"]} if sb_url else set(),
                    "sz": {r["c"]["id"] for rows in sz_g["tables"] for r in rows} if sz_url else set(),
-                   "gk": {r["c"]["id"] for r in gk_g["rows"]} if gk_url else set(),
+                   # まとめ先の全体のページ（GEKKAN_SAME）は下の q で同じページへリンクするので、ここでは出さない
+                   "gk": {r["c"]["id"] for r in gk_g["rows"]} if gk_url == GEKKAN else set(),
                    "jm": {r["c"]["id"] for r in jm_g["rows"]} if jm_url else set(),
                    "ec_url": ec_url, "ys_url": ys_url, "ko_url": ko_url, "hs_url": hs_url, "sb_url": sb_url, "sz_url": sz_url,
                    "gk_url": gk_url, "jm_url": jm_url, "cost": en["cost"],
@@ -5243,7 +5252,7 @@ def build(genres_dir=None, out=None, only=None):
         main_c = max(tops, key=lambda t: (pop_cls.count(t[0]["id"]), len(t[0]["ranked"])), default=None)
         summary.append({"g": g, "count": len(models), "priced": priced, "tops": tops, "gd": gd, "cw": gctx["cw"],
                         "main": main_c, "rest": [t for t in tops if t is not main_c], "mk": bool(makers),
-                        "gk": gk_url, "sb": sb_url, "ecost": en["cost"]})
+                        "gk": gekkan_ids.get(gid) if gk_url else None, "sb": sb_url, "ecost": en["cost"]})
         home_drops += [(g, m) for m in drops]
         print(f"[{gid}] {len(models)} 機種（価格あり {priced}）")
 
@@ -5303,7 +5312,7 @@ def build(genres_dir=None, out=None, only=None):
         cr = json.loads(cr_path.read_text(encoding="utf-8"))
         cats = cr["categories"]
         y, mo, d = cr["since"].split("-")
-        write(COST_RANKING, "cost_ranking.html", root="", cats=cats, gekkan_ids=gekkan_ids, gekkan=GEKKAN, rate=DEFAULT_RATE, years_of=years_of,
+        write(COST_RANKING, "cost_ranking.html", root="", cats=cats, gekkan_ids=gekkan_ids, rate=DEFAULT_RATE, years_of=years_of,
               total=sum(c["n"] for c in cats), max_median=max(c["median"] for c in cats),
               since_jp=f"{int(y)}年{int(mo)}月", downloaded=max(c["downloaded"] for c in cats if c["downloaded"]),
               n_listed=sum(c["n"] for c in cats if c.get("source") != "models"),

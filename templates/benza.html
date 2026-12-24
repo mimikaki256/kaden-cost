@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}温水洗浄便座の電気代は1か月いくら？ 貯湯式と瞬間式・節電機能での違い｜{{ site.site_name }}{% endblock %}
-{% block description %}温水洗浄便座の1か月・1年の電気代を、貯湯式・瞬間式の別に{{ bz.n }}機種の年間消費電力量（省エネ法の算定方法）の中央値から計算（単価{{ bz.rate }}円/kWh）。節電機能を使ったときの電気代、本体価格の中央値、総額1位の機種も（{{ updated }}時点）。{% endblock %}
+{% block description %}温水洗浄便座の1か月の電気代は、中央値で{% for r in bz.rows %}{{ r.c.label }} 月{{ (r.y / 12)|yen }}円{% if not loop.last %}・{% endif %}{% endfor %}（節電機能なし）。{{ bz.n }}機種の年間消費電力量（省エネ法の算定方法）から単価{{ bz.rate }}円/kWhで計算。節電機能を使ったときの電気代、本体価格の中央値、総額1位の機種も（{{ updated }}時点）。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 温水洗浄便座の電気代</p>
 <section class="lead">
@@ -15,7 +15,7 @@
     <thead><tr><th>方式</th><th class="r">節電機能なし</th><th class="r">節電機能を使うと</th><th class="r">本体価格</th><th>総額1位の機種</th></tr></thead>
     <tbody>
     {% for r in bz.rows %}
-    <tr>
+    <tr id="{{ r.c.id }}">
       <td class="name">{% if r.c.ranked %}<a href="{{ bz.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種</span></td>
       <td class="r" data-l="節電機能なし"><b>月{{ (r.y / 12)|ey }}円</b><br><span class="note">年{{ r.y|ey }}円</span><br><span class="note">{{ r.kwh|round|int }}kWh/年</span><br><span class="note">最少 年{{ r.ly|ey }}円</span></td>
       <td class="r" data-l="節電機能を使うと"><b>月{{ (r.sy / 12)|ey }}円</b><br><span class="note">年{{ r.sy|ey }}円</span><br><span class="note">{{ r.skwh|round|int }}kWh/年</span><br><span class="note">年{{ r.save|ey }}円減る</span></td>

@@ -150,12 +150,14 @@ def main():
         if r != "404.html":
             if not c:
                 bad("canonical がない", r)
-            elif c.group(1) != url_of(r):
+            elif c.group(1) != url_of(r) and c.group(1) not in sitemap:
                 bad("canonical が自分のURLと違う", f"{r} → {c.group(1)}")
+        # canonical がサイトマップにあるほかのページ＝同じ問いのページへまとめたページ（build_site.py の GEKKAN_SAME）。サイトマップには載せない
+        merged = bool(c) and c.group(1) != url_of(r) and c.group(1) in sitemap
         in_sm = url_of(r) in sitemap
-        if r in noindex and in_sm:
+        if (r in noindex or merged) and in_sm:
             bad("noindex なのにサイトマップにある", r)
-        if r not in noindex and not in_sm and r != "404.html":
+        if r not in noindex and not merged and not in_sm and r != "404.html":
             bad("noindex でないのにサイトマップにない", r)
         for u in HREF.findall(body) + SRC.findall(body):
             u = u.replace("&amp;", "&")

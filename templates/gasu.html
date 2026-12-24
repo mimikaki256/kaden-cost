@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set fr = gu.rows[0] %}
 {% block title %}ガスコンロのガス代は1か月いくら？ 都市ガスとプロパン（LPガス）をグリル別に｜{{ site.site_name }}{% endblock %}
-{% block description %}ガスコンロ（ガステーブル）のガス代を、グリルの種類別に{{ gu.n }}機種の年間ガス消費量（省エネ型製品情報サイト）の中央値から計算。{{ fr.c.label }}は都市ガスで月約{{ fr.md.cm|yen }}円、LPガスで月約{{ fr.md.lm|yen }}円（単価{{ gu.rate }}円・{{ gu.lp_rate }}円/m³）。総額1位の機種も（{{ updated }}時点）。{% endblock %}
+{% block description %}ガスコンロのガス代は1か月、{{ fr.c.label }}で都市ガス月約{{ fr.md.cm|yen }}円・LPガス月約{{ fr.md.lm|yen }}円（中央値）。グリルの種類別に{{ gu.n }}機種の年間ガス消費量（省エネ型製品情報サイト）から、単価{{ gu.rate }}円・{{ gu.lp_rate }}円/m³で計算。総額1位の機種も（{{ updated }}時点）。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › ガスコンロのガス代</p>
 <section class="lead">
@@ -16,7 +16,7 @@
     <thead><tr><th>グリル</th><th class="r">都市ガス</th><th class="r">LPガス</th><th class="r">{{ gu.years }}年分</th><th>総額1位の機種</th></tr></thead>
     <tbody>
     {% for r in gu.rows %}
-    <tr>
+    <tr id="{{ r.c.id }}">
       <td class="name">{% if (gu.g.id ~ "/" ~ r.c.id) in priced_cls %}<a href="{{ gu.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種・年{{ '%.1f'|format(r.md.m3) }}m³</span></td>
       <td class="r" data-l="都市ガス"><b>月{{ r.md.cm|yen }}円</b><br><span class="note">年{{ r.md.cy|yen }}円</span><br><span class="note">最少 月{{ r.mn.cm|yen }}円</span></td>
       <td class="r" data-l="LPガス"><b>月{{ r.md.lm|yen }}円</b><br><span class="note">年{{ r.md.ly|yen }}円</span><br><span class="note">最少 月{{ r.mn.lm|yen }}円</span></td>

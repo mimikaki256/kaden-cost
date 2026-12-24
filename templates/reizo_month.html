@@ -2,7 +2,8 @@
 {% set r0 = rm.rows|selectattr('best')|list %}
 {% set rl = (rm.rows|selectattr('old')|list) %}
 {% block title %}冷蔵庫の電気代は1か月いくら？ 容量別の1か月・1日・1年の電気代｜{{ site.site_name }}{% endblock %}
-{% block description %}冷蔵庫の1か月の電気代を、容量別に{{ rm.n }}機種の年間消費電力量（JISの測定方法）の中央値と最も少ない機種から計算（単価{{ rm.rate }}円/kWh）。1日・1年の電気代と、総額1位の機種の1か月の電気代も（{{ updated }}時点）。{% endblock %}
+{# 検索結果で答えが先に読めるよう、容量別の中央値の幅から始める（2026-12-24） #}{% set mds = rm.rows|map(attribute='md')|map(attribute='m')|list %}{% set mns = rm.rows|map(attribute='mn')|map(attribute='m')|list %}
+{% block description %}冷蔵庫の1か月の電気代は、容量別の中央値で月{{ mds|min|yen }}〜{{ mds|max|yen }}円、最も少ない機種は月{{ mns|min|yen }}円から。{{ rm.n }}機種の年間消費電力量（JISの測定方法）から単価{{ rm.rate }}円/kWhで計算。1日・1年の電気代と、総額1位の機種の1か月も（{{ updated }}時点）。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 冷蔵庫の1か月の電気代</p>
 <section class="lead">
@@ -17,7 +18,7 @@
     <thead><tr><th>容量</th><th class="r">1か月</th><th class="r">1日</th><th class="r">1年</th><th>総額1位の機種</th></tr></thead>
     <tbody>
     {% for r in rm.rows %}
-    <tr>
+    <tr id="{{ r.c.id }}">
       <td class="name">{% if r.c.ranked %}<a href="{{ rm.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種</span></td>
       <td class="r" data-l="1か月"><b>{{ r.md.m|ey }}円</b><br><span class="note">最少 {{ r.mn.m|ey }}円</span>{% if r.old %}<br><span class="note">{{ rm.old_years|first }}〜{{ rm.old_years|last }}年 {{ r.old.m|ey }}円</span>{% endif %}</td>
       <td class="r" data-l="1日"><b>{{ r.md.d|ey(1) }}円</b><br><span class="note">最少 {{ r.mn.d|ey(1) }}円</span></td>
