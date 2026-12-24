@@ -86,7 +86,7 @@
     document.body.appendChild(s);
   });
 })();
-// 長いページ（機種ページ・区分ページなど）で、画面2枚半より下まで読んだら右端に細い「先頭へ」のつまみを出す。「比べる」の欄が出ているときはその上に。
+// 長いページ（機種ページ・区分ページなど）で、画面2枚半より下まで読んだら右端に細い「先頭へ」のつまみを出す。「比べる」の欄・機種ページの店の帯が出ているときはその上に。
 // 表の数字に重ならないよう、つまみはカードの余白（右端から約26px）に収まる幅にし、その真下に文字の入る場所（余白のない見出し・表など）がある間は隠す
 (function () {
   if (!window.requestAnimationFrame || !document.elementFromPoint) return;
@@ -106,7 +106,7 @@
     q = false;
     var h = window.innerHeight, show = window.scrollY > h * 2.5 && document.documentElement.scrollHeight > h * 4;
     if (show) {
-      var c = document.querySelector('.cmpbar'), off = 0;
+      var c = document.querySelector('.cmpbar:not([hidden]), div.mshop:not([hidden])'), off = 0;
       if (c && !c.hidden) off = c.getBoundingClientRect().height;
       b.style.bottom = (off + 16) + 'px';
       if (off > h * 0.5) show = false;  // 比べる表を開いているあいだは出さない
