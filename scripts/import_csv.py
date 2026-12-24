@@ -308,7 +308,7 @@ def same_value(a, b):
         return str(a or "") == str(b or "")
 
 
-MANUAL_COLUMNS = ["size", "door_type", "pressure", "dimmer"]  # 一括CSVにない、メーカー公式で確かめて手で書く列（取り込み直しても消さない）
+MANUAL_COLUMNS = ["size", "door_type", "pressure", "dimmer", "cavity"]  # 一括CSVにない、メーカー公式で確かめて手で書く列（取り込み直しても消さない）
 
 
 def keep_order(cols, old_cols):

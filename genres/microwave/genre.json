@@ -74,7 +74,8 @@
   "filters": [
     {"key": "oven_kwh", "all": "オーブンの有無", "options": {"0": "レンジのみ"}, "other": "オーブンつき"},
     {"key": "inverter", "all": "インバーター有無", "options": {"あり": "インバーター"}},
-    {"key": "oven_heat", "all": "オーブン加熱方式", "options": {"熱風循環": "熱風循環", "ヒーター露出なし": "露出なし", "ヒーター露出": "ヒーター露出"}, "tag_skip": ["ヒーター露出", "露出なし"]}
+    {"key": "oven_heat", "all": "オーブン加熱方式", "options": {"熱風循環": "熱風循環", "ヒーター露出なし": "露出なし", "ヒーター露出": "ヒーター露出"}, "tag_skip": ["ヒーター露出", "露出なし"]},
+    {"key": "cavity", "all": "庫内の形", "options": {"フラット": "フラット", "ターンテーブル": "ターンテーブル"}}
   ],
   "specs": [
     {
@@ -103,6 +104,7 @@
       "type": "float"
     },
     { "key": "oven_heat", "label": "オーブンの加熱方式", "unit": "", "type": "str" },
+    { "key": "cavity", "label": "庫内の形", "unit": "", "type": "str" },
     {
       "key": "inverter",
       "label": "インバーター",
