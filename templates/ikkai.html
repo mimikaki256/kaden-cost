@@ -1,21 +1,23 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
 {% block title %}{{ names }}の1回の電気代・水道代はいくら？ 大きさ別の中央値｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ names }}を1回使うと電気代・水道代はいくら？ メーカー公表の1回の消費電力量・水量から、大きさ別の最小・中央値・最大と総額1位の機種の1回の費用を計算（{{ updated }}時点）。{% endblock %}
+{% block description %}{{ names }}を1回使うと電気代・水道代はいくら？ メーカー公表の1回の消費電力量・水量から、大きさ別の最小・中央値・最大と総額1位の機種の1回の費用を計算。週の回数で変わる1か月・1年も（{{ updated }}時点）。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 1回あたりの電気代・水道代</p>
 <section class="lead">
   <h1>{{ names }}の1回の電気代・水道代</h1>
-  <p>メーカー公表の1回の消費電力量・水量×初期値の単価（電気{{ ik[0].rate|eyr }}円/kWh{% for x in ik if x.water %}{% if loop.first %}・水道{{ x.wrate|eyw }}円/m³{% endif %}{% endfor %}）。年間の費用は1回×年{{ ik[0].uses }}回で計算しています。</p>
+  <p>メーカー公表の1回の消費電力量・水量×初期値の単価（電気{{ ik[0].rate|eyr }}円/kWh{% for x in ik if x.water %}{% if loop.first %}・水道{{ x.wrate|eyw }}円/m³{% endif %}{% endfor %}）。1か月・1年は「週の回数」（基準は年{{ ik[0].uses }}回＝毎日1回）で計算し直せます。</p>
   {% if ik|length > 1 %}<p class="ecojump">{% for x in ik %}<a href="#{{ x.g.id }}">{{ x.g.name }}<small>1回 <span class="sr-m" data-g="{{ x.g.id }}">{{ '%.1f'|format(x.rows|map(attribute='t')|min) }}</span>円〜</small></a>{% endfor %}</p>{% endif %}
 </section>
 
 {% for x in ik %}
 <section class="yosan saizu ikkai" id="{{ x.g.id }}">
   <h2>{{ icon(x.g.id) }}<a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">1回あたり・中央値（最小〜最大）</span></h2>
+  {% set wk = (x.uses * 7 / 365)|round|int %}
+  <div class="szk"><div class="sz-sel" hidden><label>週の回数<select class="ik-n" data-h data-n0="{{ x.uses }}" aria-label="{{ x.g.name }}を1週間に使う回数">{% for v in [1, 2, 3, 4, 5, 6, 7, 10, 14] %}<option value="{{ v }}"{% if v == wk %} selected{% endif %}>{{ v }}回{% if v == wk %}（基準）{% endif %}</option>{% endfor %}</select></label></div></div>
   <div class="scroll">
   <table class="rank rv flip">
-    <thead><tr><th>{{ x.g.class_name }}</th><th class="r">電気代</th>{% if x.water %}<th class="r">水道代</th><th class="r">合計</th>{% endif %}{% if x.dry %}<th class="r">乾燥まで</th>{% endif %}<th>総額1位の1回</th></tr></thead>
+    <thead><tr><th>{{ x.g.class_name }}</th><th class="r">電気代</th>{% if x.water %}<th class="r">水道代</th><th class="r">合計</th>{% endif %}{% if x.dry %}<th class="r">乾燥まで</th>{% endif %}<th class="r">1か月</th><th>総額1位の1回</th></tr></thead>
     <tbody>
     {% for r in x.rows %}
     <tr data-te="{{ r.te }}" data-tw="{{ r.tw }}">
@@ -24,7 +26,8 @@
       {% if x.water %}<td class="r" data-l="水道代">{% if r.w is not none %}{{ 0|ey(1, 0, false, r.w) }}円{% else %}—{% endif %}</td>
       <td class="r" data-l="合計"><b><span class="sr-t" data-s="med">{{ '%.1f'|format(r.t) }}</span>円</b><br><span class="note"><span class="sr-t" data-s="min">{{ '%.1f'|format(r.tmin) }}</span>〜<span class="sr-t" data-s="max">{{ '%.1f'|format(r.tmax) }}</span>円</span></td>{% endif %}
       {% if x.dry %}<td class="r" data-l="乾燥まで（電気代）">{% if r.d is not none %}{{ r.d|ey(1) }}円<br><span class="note">{{ r.nd }}機種</span>{% else %}—{% endif %}</td>{% endif %}
-      <td data-l="総額1位の1回">{% if r.best %}<a href="{{ x.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note">{{ r.be|ey(1, 0, false, r.bw) }}円{% if x.water %}（電気{{ r.be|ey(1) }}＋水道{{ 0|ey(1, 0, false, r.bw) }}）{% endif %}{% if r.bd %}・乾燥まで{{ r.bd|ey(1) }}円{% endif %}</span>{% else %}—{% endif %}</td>
+      <td class="r" data-l="1か月"><b><span class="ik-m" data-s="med">{{ (r.t * x.uses / 12)|yen }}</span>円</b><br><span class="note">1年 <span class="ik-m" data-s="med" data-y="1">{{ (r.t * x.uses)|yen }}</span>円</span></td>
+      <td data-l="総額1位の1回">{% if r.best %}<a href="{{ x.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note">{{ r.be|ey(1, 0, false, r.bw) }}円{% if x.water %}（電気{{ r.be|ey(1) }}＋水道{{ 0|ey(1, 0, false, r.bw) }}）{% endif %}{% if r.bd %}・乾燥まで{{ r.bd|ey(1) }}円{% endif %}<br>1か月 <span class="ik-m" data-be="{{ r.be }}" data-bw="{{ r.bw }}">{{ ((r.be + r.bw) * x.uses / 12)|yen }}</span>円</span>{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
@@ -32,6 +35,8 @@
   </div>
 </section>
 {% endfor %}
-<p class="note">1回の消費電力量・水量は各メーカーの公式サイトの公表値（洗濯機は定格洗濯時・乾燥なし、乾燥までは洗濯乾燥時の公表がある機種だけ。食洗機は標準食器点数時。衣類乾燥除湿機は洗濯物2kg・いちばん速く乾くモード）で、測定条件がメーカーごとに違うことがあります。価格のない機種も数えています。{% if doramu %}洗濯機のドラム式と縦型の比較は<a href="{{ root }}{{ doramu }}">ドラム式と縦型</a>で。{% endif %}単価を変えた計算は各ランキングと<a href="{{ root }}about.html">計算方法・出典</a>で。</p>
+<p class="note">1回の消費電力量・水量は各メーカーの公式サイトの公表値（洗濯機は定格洗濯時・乾燥なし、乾燥までは洗濯乾燥時の公表がある機種だけ。食洗機は標準食器点数時。衣類乾燥除湿機は洗濯物2kg・いちばん速く乾くモード）で、測定条件がメーカーごとに違うことがあります。1か月・1年は1回の合計（中央値の機種と総額1位）×週の回数×365÷7（1か月はさらに÷12）。価格のない機種も数えています。{% if doramu %}洗濯機のドラム式と縦型の比較は<a href="{{ root }}{{ doramu }}">ドラム式と縦型</a>で。{% endif %}単価を変えた計算は各ランキングと<a href="{{ root }}about.html">計算方法・出典</a>で。</p>
 {% set r = ik[0].rate %}{% set rw = (ik|selectattr('water')|first).wrate if ik|selectattr('water')|list else none %}{% include "_saved_rate.html" %}
+<script src="{{ root }}static/ikkai.js?v={{ asset_v }}" data-r="{{ ik[0].rate }}"{% if rw %} data-w="{{ rw }}"{% endif %}></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% endblock %}
