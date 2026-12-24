@@ -527,6 +527,24 @@ def sen(n):
     return f"{n:.2f}" if n < 1 else f"{n:,.1f}"
 
 
+def mhour(m, gid, rate, wh=None):
+    """機種の1時間の電気代の文（機種ページの description。「型番 電気代 1時間」で来る人向け）。エアコンは冷房・暖房の期間の平均
+    （eakon-1jikan.html と同じ JIS の期間）、テレビは年間÷基準の視聴時間（terebi-denkidai.html と同じ）、照明・LED電球は年間÷点灯時間"""
+    try:
+        if gid == "aircon":
+            c, h = float(m.get("cool_kwh") or 0), float(m.get("heat_kwh") or 0)
+            if c and h:
+                return (f"冷房1時間約{c / EAKON_COOL_DAYS / EAKON_HOURS * rate:.1f}円・"
+                        f"暖房1時間約{h / EAKON_HEAT_DAYS / EAKON_HOURS * rate:.1f}円")
+        elif gid == "tv" and m.get("annual_kwh"):
+            return f"1時間約{float(m['annual_kwh']) / TERE_HOURS * rate:.1f}円"
+        elif wh and m.get("annual_kwh"):
+            return f"点灯1時間約{sen(float(m['annual_kwh']) / wh * rate)}円"
+    except (TypeError, ValueError):
+        pass
+    return ""
+
+
 def num(n):
     """整数なら小数点なしで表示（261.0 → 261）"""
     return f"{n:g}" if isinstance(n, float) else str(n)
@@ -4656,6 +4674,7 @@ def build(genres_dir=None, out=None, only=None):
     env.filters["yen"] = yen
     env.filters["num"] = num
     env.filters["sen"] = sen  # 1時間の電気代（照明・LED電球の 0.93円）
+    env.filters["mhour"] = mhour  # 機種の1時間の電気代の文
     env.filters["ey"] = ey  # 保存した電気料金単価で書き換える金額（_saved_rate.html を読み込むページだけ）
     env.filters["eyr"] = eyr
     env.filters["eyw"] = eyw
@@ -5121,6 +5140,15 @@ def build(genres_dir=None, out=None, only=None):
             write(gpath, "guide.html", **gctx, root="../", groot="", kk_url=kk_url, kk_ago=kk_ago, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, ok_url=ok_url, tk_url=tk_url, sp_url=sp_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
+        hr_by_c = {}
+        if gid == "aircon":
+            for r in (eakon_data([(g, classes)]) or {}).get("rows", []):
+                hr_by_c[r["c"]["id"]] = {"t": f"冷房1時間 約{r['cool']['h']:.1f}円・暖房1時間 約{r['heat']['h']:.1f}円",
+                                         "n": f"1時間は冷房{EAKON_COOL_DAYS}日・暖房{EAKON_HEAT_DAYS}日、1日{EAKON_HOURS}時間の平均"}
+        elif gid == "tv":
+            for r in (tere_data([(g, classes)]) or {}).get("rows", []):
+                hr_by_c[r["c"]["id"]] = {"t": f"1時間 約{r['md']['h']:.1f}円",
+                                         "n": f"1時間は年間を1日{TERE_HOURS / 365:.1f}時間の視聴で割った目安"}
         for i, c in enumerate(classes):
             cpath = f"{gid}/class/{c['id']}.html"
             ld = [breadcrumb_ld(base, [top, gcrumb, (c["label"], cpath)])]
@@ -5144,10 +5172,12 @@ def build(genres_dir=None, out=None, only=None):
             c_specs = [(h, len(xs)) for h in specs_p for cc, xs in h["classes"] if cc is c and len(xs) > 1 and not h.get("maker") and not spec_superseded(h, c["id"], specs_p)]
             # この区分の型番の違いのページ（総額の順位の高い組から CHIGAI_CLASS_N まで）
             c_chigai = [pr for pr in chigai if pr["c"] is c][:CHIGAI_CLASS_N]
+            # エアコン・テレビの区分の1時間の電気代（エアコン・テレビの1時間の電気代のページと同じ求め方の中央値。答えの1行と description に）
+            c_hr = hr_by_c.get(c["id"])
             write(cpath, "class.html", **gctx, c=c, classes=[c],
                   # 人数別の家電4点のページ（一人暮らし・二人暮らし・4人家族）のうち、この区分を使うもの
                   c_sets=[(base_ctx[sp["key"]], sp["name"]) for sp in SET_PAGES if base_ctx.get(sp["key"]) and (g.id, c["id"]) in sp["pairs"]],
-                  c_makers=c_makers, c_vs=[v for v in vs_links if c["id"] in v["cls"]], c_series=c_series, c_habas=c_habas, c_okus=c_okus, c_takas=c_takas, c_specs=c_specs, c_chigai=c_chigai, ec_url=ec_url, nk_url=nk_url,
+                  c_hr=c_hr, c_makers=c_makers, c_vs=[v for v in vs_links if c["id"] in v["cls"]], c_series=c_series, c_habas=c_habas, c_okus=c_okus, c_takas=c_takas, c_specs=c_specs, c_chigai=c_chigai, ec_url=ec_url, nk_url=nk_url,
                   # 1ヶ月の電気代のページのこの区分の行（description の月額と、ページへのリンクに使う）
                   gk_url=gk_url, gk_row=next((r for r in gk_g["rows"] if r["c"] is c), None) if gk_g else None,
                   # 本体価格の相場のページのこの区分の行（中央値をリンクの文に添える）

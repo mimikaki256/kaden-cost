@@ -171,7 +171,11 @@
 
 - [x] 済（2026-12-25 01:10 auto-seo。build_site.py の gctx の `wh`〔genre.json の catalog_csv.annual_kwh_from_watts.hours〕とフィルター `sen`、templates の gekkan_genre・class・genre・guide）「シーリングライト 電気代 1時間」「LED電球 電気代 1時間」で来る人向けに、照明・LED電球（年間消費電力量＝W×年2,000時間のジャンル）の1ヶ月の電気代のページの title・h1・description・最初の1行と表に「1時間」（年間の電気代÷2,000時間＝消費電力W×単価。6〜8畳の中央値0.90円）。区分ページの答えの1行と description（160字を超えるときは外す）、ジャンルのトップ・選び方・区分ページからのリンクの言葉も「1時間・1ヶ月」。新しいページなし
 
+- [x] 済（2026-12-25 01:55 auto-seo。build_site.py の `mhour`〔フィルター〕・区分ページの `c_hr`、templates の class・model の description、style.css の `.phead p.phans small.hrn`）「6畳 エアコン 電気代 1時間」「43インチ テレビ 電気代 1時間」「型番 電気代 1時間」で来る人向けに、エアコン・テレビの区分ページ（14）の答えの1行と description に1時間の電気代（エアコンは冷房・暖房、eakon-1jikan.html・terebi-denkidai.html と同じ求め方の中央値）と求め方の1行、エアコン・テレビ・照明・LED電球の機種ページ（約7,200）の description に「冷房1時間約○円・暖房1時間約○円」「1時間約○円」（160字を超えるときは外す。title は変えない）。新しいページなし
+
 ## 記録
+
+- 2026-12-25 01:55 auto-seo：エアコン・テレビの区分ページ14の答えの1行・description に1時間の電気代（冷房・暖房／視聴1時間）、エアコン・テレビ・照明・LED電球の機種ページ約7,200の description に1時間の電気代（新しいページなし、title は変えない）。テスト・サンプル・本番ビルド・check_site（テレビ1,573ページ）OK、機種の description は最大153字。幅375（iframe）・1000px でエアコン・テレビ・照明（変えていない）の区分ページを確認し、長い注記がはみ出したので別の行にした
 
 - 2026-12-25 01:10 auto-seo：照明・LED電球の1ヶ月の電気代のページ（2）と区分ページ（13）の title・h1・description・答えの1行・表に「1時間」の電気代（W×単価）を足し、そこへのリンクの言葉も「1時間・1ヶ月」に（新しいページなし）。テスト・サンプル・本番ビルド・check_site（LED電球）OK、title は60字以内・description は160字以内、幅375（iframe）・1000px で照明の1ヶ月のページ・区分ページと変えていない冷蔵庫の1ヶ月のページに崩れなし
 
