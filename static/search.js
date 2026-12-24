@@ -5,6 +5,7 @@
   if (!box || !window.fetch) return;
   document.getElementById('find').hidden = false;
   var MAX = 20, KEY = 'kc:find', rows = null, gens = [], loading = null, ROOT = box.getAttribute('data-root') || '';
+  var exact = 0, goTo = '';  // 型番がちょうど一致した機種の数と、Enter（スマホの「検索」）で開くページ
 
   // common.py の normalize と同じ（全角・半角、大文字・小文字、区切りの違いを無視）。長音「ー」もハイフンとみなす
   function norm(s) {
@@ -64,6 +65,7 @@
         });
       });
     }
+    exact = hits.filter(function (h) { return h[0] === 0; }).length;
     return hits.sort(function (a, b) {
       return a[0] - b[0] || !a[1].price - !b[1].price || (a[1].n < b[1].n ? -1 : a[1].n > b[1].n ? 1 : 0);
     }).map(function (h) { return h[1]; });
@@ -159,11 +161,12 @@
 
   function show() {
     var q = box.value;
+    goTo = '';
     try { sessionStorage.setItem(KEY, q); } catch (e) {}
     [].forEach.call(list.parentNode.querySelectorAll('.fold, .fgo'), function (x) { x.remove(); });
-    if (!q.trim()) { list.textContent = ''; msg.textContent = ''; return; }
+    if (!q.trim()) { list.textContent = ''; msg.textContent = ''; return Promise.resolve(); }
     if (!rows) msg.textContent = '読み込み中…';
-    load().then(function () {
+    return load().then(function () {
       if (q !== box.value) return;
       var hits = search(q), nr = false;
       if (hits && !hits.length) { var q2 = dropSeries(q); if (q2.split(' ').some(function (w) { w = norm(w); return w.length >= 4 && /[0-9]/.test(w); }) && q2 !== q.trim()) hits = search(q2) || []; }
@@ -176,12 +179,15 @@
         list.parentNode.insertBefore(ul, list);
       }
       if (!hits.length && !go.length) { hits = near(q).slice(0, 5); nr = hits.length > 0; }
+      // Enter で開くのは、型番が1機種だけちょうど一致したとき（色の記号付きも）か、型番の一致がなく案内のリンクがあるとき（「冷蔵庫 300L」→区分）
+      goTo = !nr && hits.length && exact === 1 ? hits[0].url : !hits.length && go.length ? go[0].u : '';
       msg.textContent = !hits.length && go.length ? ''
         : !hits.length ? '見つかりませんでした。型番の一部だけでも探せます'
         : nr ? '一致する型番はありません。型番の前のほうが同じ機種'
         : hits.length > MAX ? hits.length.toLocaleString('ja-JP') + '機種のうち' + MAX + '機種を表示。続きを入れると絞れます'
         : hits.length + '機種';
       if (hits.length) msg.textContent += '（右は本体の最安値と、初期値の単価で計算した年間の費用）';
+      if (goTo) msg.textContent += (msg.textContent ? '。' : '') + 'Enter で' + (hits.length ? 'この機種' : '最初のリンク') + 'を開きます';
       hits.slice(0, MAX).forEach(function (r) {
         var li = document.createElement('li'), a = document.createElement('a'), nm = el('span', '', 'fm');
         a.href = r.url;
@@ -210,7 +216,25 @@
 
   box.addEventListener('focus', function () { load().catch(function () {}); });
   box.addEventListener('input', show);
-  document.getElementById('find-form').addEventListener('submit', function (e) { e.preventDefault(); show(); });
+  // Enter（スマホのキーボードの「検索」）：1機種に決まれば開く。決まらなければキーボードを閉じて結果を見せる（スマホでは結果がキーボードに隠れていた）
+  document.getElementById('find-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    show().then(function () {
+      if (goTo) location.href = goTo;
+      else if (list.querySelector('a') && matchMedia('(hover: none)').matches) box.blur();
+    }).catch(function () {});
+  });
+  // ↓↑ キーで結果のリンクを移る（欄から↓で最初のリンク、最初のリンクで↑なら欄へ）
+  function links() { return [].slice.call(list.parentNode.querySelectorAll('.fgo a, #find-list a')); }
+  list.parentNode.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    var ls = links(), i = e.target === box ? -1 : ls.indexOf(e.target);
+    if (!ls.length || (e.target !== box && i < 0)) return;
+    var j = e.key === 'ArrowDown' ? Math.min(i + 1, ls.length - 1) : i - 1;
+    if (e.target === box && e.key === 'ArrowUp') return;
+    e.preventDefault();
+    if (j < 0) box.focus(); else ls[j].focus();
+  });
   // ヘッダーの「型番で探す」から来たら、すぐ入力できるようにする
   function jump() { if (location.hash === '#find') { document.getElementById('find').scrollIntoView(); box.focus({ preventScroll: true }); } }
   window.addEventListener('hashchange', jump);
