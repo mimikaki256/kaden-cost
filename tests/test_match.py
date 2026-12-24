@@ -165,6 +165,14 @@ got, _ = build_models(gc, rows11b)
 assert [(r["model"], r["variants"]) for r in got] == [("JM17MD01", "JM17MD01BK-F JM17MD01WH-F")], got
 got, _ = build_models(_GC(gc, search={"strict_suffix": True}), rows11b)
 assert sorted(r["model"] for r in got) == ["JM17MD01BK", "JM17MD01WH"], got
+# genre.json の color_groups に書いた組（タイガーの KO・WO など）は、値が同じときだけ1機種にまとめる
+rows11c = [dict(maker="T", model=x, cool_kw=1.0, annual_kwh=kwh, listed_on="2026-01-01", nickname=n)
+           for x, kwh, n in (("JPV-X100KO", 93.5, "黒"), ("JPV-X100WO", 93.5, "白"), ("JRI-G100KO", 90.7, ""), ("JRI-G100WO", 91.0, ""))]
+_cg = _GC(gc, catalog_csv=dict(gc["catalog_csv"], color_groups={"JPV-X100": ["JPV-X100KO", "JPV-X100WO"],
+                                                              "JRI-G100": ["JRI-G100KO", "JRI-G100WO"]}))
+got, _ = build_models(_cg, rows11c)
+assert sorted((r["model"], r["variants"], r.get("nickname")) for r in got) == [
+    ("JPV-X100", "JPV-X100KO JPV-X100WO", "黒／白"), ("JRI-G100KO", "JRI-G100KO", ""), ("JRI-G100WO", "JRI-G100WO", "")], got
 print("OK11")
 
 # 「旧型番の同等品・後継品」と書かれた別機種の商品は、旧型番の商品として採用しない

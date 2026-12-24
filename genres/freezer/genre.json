@@ -167,6 +167,13 @@
     "outlier_min_count": 3
   },
   "catalog_csv": {
+    "color_groups": {
+      "RCU105": ["RCU105BL1JP", "RCU105WH1JP"],
+      "JF-NUF280C": ["JF-NUF280CL", "JF-NUF280CR"],
+      "TQ-F60A": ["TQ-F60ABK", "TQ-F60ASL"],
+      "HH-FC2384": ["HH-FC2384DW", "HH-FC2384GW"],
+      "JF085HM01": ["JF085HM01", "JF085HM01GR"]
+    },
     "number": 29,
     "listed_since": "2022-01-01",
     "exclude_models": ["RCC100WH(E)", "RCC100WH/E"],

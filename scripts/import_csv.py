@@ -17,6 +17,9 @@
     "combine": {"grill": {"columns": ["列A", "列B"], "map": {"○|○": "値"}, "default": "そのほか"}}
                                        … 任意。複数の列の値を「|」でつないだ文字列から1つの値を作る（ガステーブルのグリルの区分）
     "csv_name": "gasstove_cook"        … 任意。catalog_csv/ のファイル名（省略時はジャンルの id）
+    "color_groups": {"JPV-X100": ["JPV-X100KO", "JPV-X100WO"]}  … 任意。末尾の色コードが決まった形でない色違い・左右の開き違い
+                                       （タイガーの KO・WO、COMFEE の RCU105BL1JP・WH1JP など）を、メーカー公式か登録データの愛称で
+                                       確かめた組だけ1機種（型番はキーの名前）にまとめる。値が1つでも違えばまとめない
     "merge_colors": false              … 任意。型番の末尾の「-W」などを色違いとみなしてまとめるのをやめる（エコキュートの -BS は耐塩害、-K は寒冷地用）
     "add_new_only": true               … 任意。今の models.csv は書き換えず、未収録の機種だけ末尾に足す（冷蔵庫：カタログ書き起こしを残すため）
   }
@@ -178,6 +181,7 @@ def build_models(genre, rows):
         clean.append(dict(max(rs, key=lambda r: r["listed_on"]), variants=model))
 
     if not genre["catalog_csv"].get("merge_colors", True):
+        clean = color_groups(genre, clean, keys)
         return sorted(clean, key=lambda r: (r[genre["class_field"]], r["maker"], r["model"])), problems
 
     def merge(groups):
@@ -216,9 +220,25 @@ def build_models(genre, rows):
             groups[(r["maker"], m.group(1))].append(r)
         else:
             rest.append(r)
-    out = rest + merge(groups)
+    out = color_groups(genre, rest + merge(groups), keys)
     out.sort(key=lambda r: (r[genre["class_field"]], r["maker"], r["model"]))
     return out, problems
+
+
+def color_groups(genre, rows, keys):
+    """genre.json の catalog_csv.color_groups に書いた組（確かめた色違い・左右の開き違い）を1機種にまとめる。
+    組の型番を含む行が2つ以上あり、値がすべて同じときだけ（2026-12-25）"""
+    out = list(rows)
+    for base, names in (genre["catalog_csv"].get("color_groups") or {}).items():
+        names = set(names)
+        rs = [r for r in out if names & {r["model"], *r["variants"].split()}]
+        if len(rs) < 2 or len({tuple(r[k] for k in keys) for r in rs}) != 1:
+            continue
+        merged = dict(min(rs, key=lambda r: r["model"]), model=base,
+                      variants=" ".join(sorted({v for r in rs for v in r["variants"].split()})),
+                      nickname="／".join(dict.fromkeys(r.get("nickname") for r in sorted(rs, key=lambda r: r["model"]) if r.get("nickname"))))
+        out = [r for r in out if all(r is not x for x in rs)] + [merged]
+    return out
 
 
 def older_models(genre, path, models, only=None):
@@ -228,7 +248,8 @@ def older_models(genre, path, models, only=None):
     every, _ = build_models(genre, rows)
     known = {v for m in models for v in [m["model"]] + m["variants"].split()}
     out = [m for m in every if not known & {m["model"], *m["variants"].split()}]
-    return out if only is None else [m for m in out if m["model"] in only]
+    # 色違いをまとめた行（型番が変わる）は、色違いの型番のどれかが only にあれば返す
+    return out if only is None else [m for m in out if set(only) & {m["model"], *m["variants"].split()}]
 
 
 def color_key(model):
