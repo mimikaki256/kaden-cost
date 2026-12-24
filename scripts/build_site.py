@@ -207,6 +207,9 @@ IKKAI = "ikkai-denkidai.html"
 IKKAI_MIN = 3
 # 機種ページの下部から1つだけリンクする、そのジャンルだけの「電気代は1時間・1か月・1回いくら？」のページ（GENRE_EXPLAIN にあるもの）
 MODEL_Q_PAGES = (EAKON, REIZOUKO_MONTH, TERE, SUIHAN, RENJI, BENZA, LED, GASU)
+# 機種ページの下部から1つだけリンクする、大きさの選び方のページ（GENRE_EXPLAIN のキー。「冷蔵庫 何リットル 何人」「エアコン 何畳」で来る人向け）。
+# 検索の多い問いに答えるページなのに、ジャンルのトップ・区分ページ・選び方からしかたどれず被リンクが6〜11だった（2026-12-24）
+MODEL_SIZE_KEYS = ("ninzu", "ninzu_w", "ninzu_e", "ninzu_r", "ninzu_rice", "heya", "heya_j", "heya_l", "tv_size")
 # ドラム式と縦型の洗濯機のページ：縦型の区分と同じ容量の幅（定格洗濯容量 kg。縦型の区分 id）で、ドラム式の機種も分けて比べる。
 # 方式ごとに HOUSHIKI_MIN 機種以上ある幅だけ。乾燥は genre.json の filters の dry_method の表示名（ヒートポンプ・ヒートポンプなし）で
 DORAMU = "doramu-tategata.html"
@@ -4985,7 +4988,9 @@ def build(genres_dir=None, out=None, only=None):
                    # 「電気代は1時間・1か月・1回いくら？」のページ（このジャンルだけのページ → 1回の電気代 → 家電の1か月の電気代の順に1つ）。
                    # 検索の多い問いに答えるページなのに被リンクが7〜20だったため、機種ページの下部から（2026-12-24）
                    "q": next((x for pre in (*MODEL_Q_PAGES, f"{IKKAI}#", f"{KADEN_MONTH}#")
-                              for x in (*gctx["kx"], *kl) if x[0] == pre or (pre.endswith("#") and x[0].startswith(pre))), None)}
+                              for x in (*gctx["kx"], *kl) if x[0] == pre or (pre.endswith("#") and x[0].startswith(pre))), None),
+                   "s": next(((base_ctx[k], t) for k, i, t in GENRE_EXPLAIN
+                              if i == gid and k in MODEL_SIZE_KEYS and base_ctx.get(k)), None)}
         # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
         kalt = g.get("kwh_alt")
 
