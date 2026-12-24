@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_gap.html" import ko_gap %}
 {% block title %}{{ g.name }}は型落ちと新型どっちが安い？ 掲載年別の{{ x.cw }}込み総額｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ g.name }}の{{ g.class_name }}ごとに、いま売られている機種を掲載年（{{ x.names|join('・') }}）で分け、本体最安値と年間の{{ x.cw }}の中央値、{{ x.years }}年総額が最も安い機種を比較。総額1位が{{ x.names[0] }}の機種なのは{{ x.rows|length }}区分のうち{{ x.wins[0] }}区分（{{ updated }}時点）。{% endblock %}
+{% block description %}{% set w %}総額1位が{{ x.names[0] }}の機種なのは{{ x.rows|length }}区分のうち{{ x.wins[0] }}区分（{{ updated }}時点）。{% endset %}{% set m %}{{ g.name }}の{{ g.class_name }}ごとに、いま売られている機種を掲載年（{{ x.names|join('・') }}）で分け、本体最安値と年間の{{ x.cw }}の中央値、{{ x.years }}年総額が最も安い機種を比較。{% endset %}{% set a %}{% if x.gap %}{{ g.name }}の{{ ko_gap(x) }}{% endif %}{% endset %}{% if a and (a ~ w ~ m)|length <= 160 %}{{ a }}{{ w }}{{ m }}{% elif a and (a ~ w)|length <= 160 %}{{ a }}{{ w }}{% else %}{{ m }}{{ w }}{% endif %}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › 型落ちと新しい機種</p>
 <section class="lead">
   <h1>{{ icon(g.id) }}{{ g.name }}の型落ちと新しい機種、総額で安いのは？</h1>
+  {% if x.gap %}<p>{{ ko_gap(x, true) }}</p>{% endif %}
   <p>総額1位が{{ x.names[0] }}の掲載の機種なのは<strong>{{ x.rows|length }}区分のうち{{ x.wins[0] }}区分</strong>、{{ x.names[1] }}は{{ x.wins[1] }}区分、{{ x.names[2] }}は{{ x.wins[2] }}区分です（{{ updated }}時点）。</p>
 </section>
 

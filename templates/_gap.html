@@ -1,0 +1,5 @@
+{# 型落ち・省エネの星のページの答えの1行（build_site.py の _gap）。v は比べる側 − 基準の差 #}
+{% macro dw(v, lo, hi, same="同じ") %}{% if v < 0 %}{{ (-v)|yen }}円{{ lo }}{% elif v > 0 %}{{ v|yen }}円{{ hi }}{% else %}{{ same }}{% endif %}{% endmacro %}
+{% macro cl(c) %}{% if c.fit and c.label.endswith("）") %}{{ c.label[:-1] }}・{{ c.fit }}）{% elif c.fit %}{{ c.label }}（{{ c.fit }}）{% else %}{{ c.label }}{% endif %}{% endmacro %}
+{% macro ko_gap(x, strong=false) %}{% set p = x.gap %}{{ cl(p.c) }}では、型落ち（{{ p.b }}の掲載・{{ p.nb }}機種）の本体は中央値で{{ p.a }}の機種より{% if strong %}<strong>{% endif %}{{ dw(p.dp, "安く", "高く", "同じで") }}{% if strong %}</strong>{% endif %}、年間の{{ x.cw }}は{{ dw(p.dc, "安い", "高い") }}{% if p.dc %}（{{ x.years }}年で{{ (p.dc|abs * x.years)|yen }}円）{% endif %}。{% endmacro %}
+{% macro hs_gap(x, strong=false) %}{% set p = x.gap %}{{ cl(p.c) }}では、{{ p.a }}の機種（{{ p.na }}機種）は{{ p.b }}より本体の中央値が{% if strong %}<strong>{% endif %}{{ dw(-p.dp, "安く", "高く", "同じで") }}{% if strong %}</strong>{% endif %}、年間の{{ x.cw }}は{{ dw(-p.dc, "安い", "高い") }}{% if p.dc %}（{{ x.years }}年で{{ (p.dc|abs * x.years)|yen }}円）{% endif %}。{% endmacro %}

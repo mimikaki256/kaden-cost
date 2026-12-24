@@ -2100,7 +2100,28 @@ def ninki_data(per_genre, pop_dates):
             "date": max((x["date"] for x in out if x["date"]), default=None, key=lambda d: d[1])}
 
 
-def kataochi_genre(g, classes):
+GAP_MIN = 3  # 型落ち・星の答えの1行で比べる組の機種数の下限（中央値を比べるので少なすぎる組は使わない）
+
+
+def _gap(c, a, b, a_name, b_name):
+    """答えの1行用：組 a（新しい・星の多い）と組 b（型落ち・星の少ない）の本体と年間の費用の中央値の差（b − a）"""
+    if len(a) < GAP_MIN or len(b) < GAP_MIN:
+        return None
+    med = lambda xs, k: statistics.median(k(m) for _, m in xs)
+    return {"c": c, "a": a_name, "b": b_name, "na": len(a), "nb": len(b),
+            "dp": round(med(b, lambda m: m["latest"]["price"]) - med(a, lambda m: m["latest"]["price"])),
+            "dc": round(med(b, lambda m: m["annual_cost"]) - med(a, lambda m: m["annual_cost"]))}
+
+
+def _main_gap(gaps, top_id):
+    """答えの1行に使う区分：選び方の目安の区分（top_id）、なければ比べる機種の最も多い区分"""
+    gaps = [x for x in gaps if x]
+    if not gaps:
+        return None
+    return next((x for x in gaps if x["c"]["id"] == top_id), None) or max(gaps, key=lambda x: x["na"] + x["nb"])
+
+
+def kataochi_genre(g, classes, top_id=None):
     """型落ちのページ用（1ジャンル分）：価格のある機種が GUIDE_MIN 以上の区分ごとに、掲載年（listed_on の年）で
     ジャンルの最新の年・その1年前・それより前の3つに分け、機種数・本体と年間の費用の中央値・総額（初期値の年数）が最も上位の機種。
     2つ以上の組に機種がある区分だけ。掲載日は省エネ型製品情報サイトへの掲載日で、発売年とは限らない。
@@ -2110,7 +2131,7 @@ def kataochi_genre(g, classes):
         return "missing" if any(c["ranked"] for c in classes) else None
     y0 = max(ys)
     names = [f"{y0}年", f"{y0 - 1}年", f"{y0 - 2}年以前"]
-    rows, wins = [], [0, 0, 0]
+    rows, wins, gaps = [], [0, 0, 0], []
     for c in classes:
         r = c["ranked"]
         if len(r) < GUIDE_MIN:
@@ -2121,6 +2142,7 @@ def kataochi_genre(g, classes):
                 grp[min(y0 - int(m["listed_on"][:4]), 2)].append((i, m))
         if sum(1 for x in grp if x) < 2:
             continue
+        gaps.append(_gap(c, grp[0], grp[1] + grp[2], names[0], f"{y0 - 1}年以前" if grp[2] else names[1]))
         win = next((k for k, x in enumerate(grp) if x and x[0][0] == 1), None)
         if win is not None:
             wins[win] += 1
@@ -2133,7 +2155,7 @@ def kataochi_genre(g, classes):
         return None
     en, usage = energy_of(g), g.get("usage")
     return {"g": g, "rows": rows, "years": g["default_years"], "y0": y0, "names": names, "wins": wins,
-            "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")}
+            "gap": _main_gap(gaps, top_id), "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")}
 
 
 def kataochi_data(per_genre):
@@ -2158,13 +2180,13 @@ def _stars(m):
         return None
 
 
-def hoshi_genre(g, classes):
+def hoshi_genre(g, classes, top_id=None):
     """省エネの星と総額のページ用（1ジャンル分）：価格のある機種が GUIDE_MIN 以上の区分ごとに、星（多段階評価点）で HOSHI_GROUPS に分け、
     機種数・本体と年間の費用の中央値・総額（初期値の年数）が最も上位の機種。2つ以上の組に機種がある区分だけ。
     星のデータがないジャンルは "missing"、載せる区分がなければ None"""
     if not any(_stars(m) is not None for c in classes for m in c["ranked"]):
         return "missing" if any(c["ranked"] for c in classes) else None
-    rows = []
+    rows, gaps = [], []
     wins = [0] * len(HOSHI_GROUPS)
     for c in classes:
         r = c["ranked"]
@@ -2178,6 +2200,9 @@ def hoshi_genre(g, classes):
                 grp[k].append((i, m))
         if sum(1 for x in grp if x) < 2:
             continue
+        ok = [k for k, x in enumerate(grp) if len(x) >= GAP_MIN]
+        if len(ok) >= 2:
+            gaps.append(_gap(c, grp[ok[-1]], grp[ok[0]], HOSHI_GROUPS[ok[-1]][1], HOSHI_GROUPS[ok[0]][1]))
         win = next((k for k, x in enumerate(grp) if x and x[0][0] == 1), None)
         if win is not None:
             wins[win] += 1
@@ -2190,6 +2215,7 @@ def hoshi_genre(g, classes):
         return None
     en, usage = energy_of(g), g.get("usage")
     return {"g": g, "rows": rows, "years": g["default_years"], "wins": wins, "names": [n for _, n in HOSHI_GROUPS],
+            "gap": _main_gap(gaps, top_id),
             "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")}
 
 
@@ -5147,7 +5173,7 @@ def build(genres_dir=None, out=None, only=None):
         def gdefer(*a, **k):
             gpending.append((a, k))
         # ジャンル別の型落ちと新しい機種（<ジャンル>/kataochi.html。「エアコン 型落ち」で来る人向け）
-        ko_g = kataochi_genre(g, classes) if base_ctx.get("kataochi") else None
+        ko_g = kataochi_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("kataochi") else None
         ko_url = None
         if isinstance(ko_g, dict):
             ko_url = KATAOCHI
@@ -5157,7 +5183,7 @@ def build(genres_dir=None, out=None, only=None):
             urls.append(kpath)
             lastmod[kpath] = max(s_["best"]["latest"]["date"] for r in ko_g["rows"] for s_ in r["grp"] if s_["best"])
         # ジャンル別の省エネの星と総額（<ジャンル>/hoshi.html。「エアコン 省エネ 星」で来る人向け）
-        hs_g = hoshi_genre(g, classes) if base_ctx.get("hoshi") else None
+        hs_g = hoshi_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("hoshi") else None
         hs_url = None
         if isinstance(hs_g, dict):
             hs_url = HOSHI_G

@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_gap.html" import hs_gap %}
 {% block title %}{% set t = g.name ~ 'の省エネの星（★の数）で総額は変わる？ 星の数別の' ~ x.cw ~ '込み比較｜' ~ site.site_name %}{% if t|length > 60 %}{% set t = g.name ~ 'の省エネの星で総額は変わる？ 星の数別の比較｜' ~ site.site_name %}{% endif %}{{ t }}{% endblock %}
-{% block description %}{% set wn = namespace(k=0) %}{% for w in x.wins %}{% if w > x.wins[wn.k] %}{% set wn.k = loop.index0 %}{% endif %}{% endfor %}{{ g.name }}の{{ g.class_name }}ごとに、いま売られている機種を省エネの星（{{ x.names|join('・') }}）で分け、本体最安値と年間の{{ x.cw }}の中央値、{{ x.years }}年総額が最も安い機種を比較。総額1位が{{ x.names[wn.k] }}の機種なのは{{ x.rows|length }}区分のうち{{ x.wins[wn.k] }}区分（{{ updated }}時点）。{% endblock %}
+{% block description %}{% set wn = namespace(k=0) %}{% for w in x.wins %}{% if w > x.wins[wn.k] %}{% set wn.k = loop.index0 %}{% endif %}{% endfor %}{% set w %}総額1位が{{ x.names[wn.k] }}の機種なのは{{ x.rows|length }}区分のうち{{ x.wins[wn.k] }}区分（{{ updated }}時点）。{% endset %}{% set m %}{{ g.name }}の{{ g.class_name }}ごとに、いま売られている機種を省エネの星（{{ x.names|join('・') }}）で分け、本体最安値と年間の{{ x.cw }}の中央値、{{ x.years }}年総額が最も安い機種を比較。{% endset %}{% set a %}{% if x.gap %}{{ g.name }}の{{ hs_gap(x) }}{% endif %}{% endset %}{% if a and (a ~ w ~ m)|length <= 160 %}{{ a }}{{ w }}{{ m }}{% elif a and (a ~ w)|length <= 160 %}{{ a }}{{ w }}{% else %}{{ m }}{{ w }}{% endif %}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › 省エネの星と総額</p>
 <section class="lead">
   <h1>{{ icon(g.id) }}{{ g.name }}は省エネの星が多いほど、総額が安い？</h1>
+  {% if x.gap %}<p>{{ hs_gap(x, true) }}</p>{% endif %}
   <p>総額1位の機種の星は、{{ x.rows|length }}区分のうち{% set ns = namespace(first=true) %}{% for nm in x.names %}{% if x.wins[loop.index0] %}{% if not ns.first %}、{% endif %}{{ nm }}が<strong>{{ x.wins[loop.index0] }}区分</strong>{% set ns.first = false %}{% endif %}{% endfor %}{% if ns.first %}星のデータのない機種{% endif %}です（{{ updated }}時点）。</p>
 </section>
 
