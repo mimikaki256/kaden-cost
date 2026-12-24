@@ -15,16 +15,20 @@
   const el = id => document.getElementById(id);
   const ins = [[el('rr-rate'), f.dataset.rk || 'kc:rate'], [el('rr-years'), 'kc:years:' + g], [el('rr-uses'), 'kc:uses:' + g], [el('rr-water'), 'kc:water']].filter(([e]) => e);
   const num = (k, x) => (x == null || x === '') ? NaN : /^kc:(years|uses):/.test(k) ? parseInt(x, 10) : parseFloat(x);
+  // 「冷房だけ」（エアコン。ランキング・機種ページと同じ sessionStorage の kc:kmode:<ジャンル>）。冷房の値（class/<区分>.json の8番目）のない機種は表から外す
+  const ss = (() => { try { const s = sessionStorage, k = 'kc:t'; s.setItem(k, '1'); s.removeItem(k); return s; } catch (e) { return null; } })();
+  const kEl = el('rr-kmode'), kk = 'kc:kmode:' + g, kon = el('rr-kon');
+  const kAlt = () => !!kEl && kEl.value === 'a';
   const valid = (e, v) => isFinite(v) && v >= +e.min && v <= +e.max;
   const tables = [...document.querySelectorAll('table.rank[data-cs]')];
   const note = document.querySelector('.rrd'), reset = el('rr-reset'), msg = el('rr-msg');
   // 区分の一覧：{ slug: [本体, 電力量, 1回の電力量, 1回の水量] }。区分ごとに1回だけ読む
   const cache = {};
   const load = c => cache[c] || (cache[c] = fetch(root + 'class/' + encodeURIComponent(c) + '.json')
-    .then(r => r.ok ? r.json() : { m: [] }).then(j => (j.m || []).map(m => [m[0], m[3], m[4], m[5], m[6]])).catch(() => []));
+    .then(r => r.ok ? r.json() : { m: [] }).then(j => (j.m || []).map(m => [m[0], m[3], m[4], m[5], m[6], m[7]])).catch(() => []));
   // 初期値の表（HTML のまま）に戻すため、行の並びと書き換える所を最初に覚えておく
   const orig = tables.map(t => ({ t, rows: [...t.querySelectorAll('tr[data-slug]')].map(r => ({ r, br: r.nextElementSibling, html: r.innerHTML, bhtml: r.nextElementSibling.innerHTML, both: r.classList.contains('both') })) }));
-  const isDef = () => ins.every(([e, k]) => { const x = num(k, e.value); return !valid(e, x) || x === num(k, e.defaultValue); });
+  const isDef = () => !kAlt() && ins.every(([e, k]) => { const x = num(k, e.value); return !valid(e, x) || x === num(k, e.defaultValue); });
   function vals() {
     const v = {};
     ins.forEach(([e, k]) => { const x = num(k, e.value); v[e.id.slice(3)] = valid(e, x) ? x : num(k, e.defaultValue); });
@@ -34,17 +38,18 @@
   function apply() {
     const def = isDef(), my = ++seq;
     if (reset) reset.hidden = def;
+    if (kon) kon.hidden = !kAlt();
     if (note) note.hidden = true; // 条件はこの欄に出ているので、説明文の「（単価…で計算）」は隠す
     document.querySelectorAll('.ccmp').forEach(p => { p.hidden = !def; }); // 中央値の1行は初期値のときだけ（このページの全機種の値はないため）
     const v = vals();
     document.querySelectorAll('.yrs').forEach(e => { e.textContent = v.years; });
     if (def) { // 初期値：ページの HTML のまま（Python で計算した金額と1円もずれないように）
-      if (dirty) orig.forEach(({ t, rows }) => rows.forEach(x => { x.r.innerHTML = x.html; x.br.innerHTML = x.bhtml; x.r.classList.toggle('both', x.both); t.tBodies[0].append(x.r, x.br); }));
+      if (dirty) orig.forEach(({ t, rows }) => rows.forEach(x => { x.r.innerHTML = x.html; x.br.innerHTML = x.bhtml; x.r.classList.toggle('both', x.both); x.r.hidden = x.br.hidden = false; t.tBodies[0].append(x.r, x.br); }));
       dirty = false;
       if (msg) msg.textContent = '';
       return;
     }
-    const cost = d => (d[3] != null && v.uses != null) ? d[3] * v.uses * v.rate + (d[4] != null ? d[4] * v.uses / 1000 * (v.water || 0) : 0) : d[2] * v.rate;
+    const cost = d => kAlt() ? (d[5] == null ? NaN : d[5] * v.rate) : (d[3] != null && v.uses != null) ? d[3] * v.uses * v.rate + (d[4] != null ? d[4] * v.uses / 1000 * (v.water || 0) : 0) : d[2] * v.rate;
     const cs = [...new Set(tables.flatMap(t => t.dataset.cs.split(' ')).filter(Boolean))];
     if (msg) msg.textContent = '計算しています…';
     Promise.all(cs.map(load)).then(lists => {
@@ -59,6 +64,7 @@
         const xs = rows.map(x => Object.assign({}, x, { d: info[x.r.dataset.slug] }));
         const max = Math.max(1, ...xs.filter(x => x.d).map(x => x.d.t));
         xs.forEach(({ r, br, d }) => {
+          r.hidden = br.hidden = !d && kAlt(); // 冷房だけ：冷房の値のない機種は隠す
           if (!d) return;
           const no = r.querySelector('.no span'), ac = r.querySelector('.ac'), tb = r.querySelector('.tot b'), gap = r.querySelector('.tot .t1d');
           if (no) no.dataset.r = no.textContent = d.rk;
@@ -94,7 +100,12 @@
     });
     e.addEventListener('change', () => { const n = num(k, e.value); e.value = valid(e, n) ? n : num(k, e.defaultValue); });
   });
+  if (kEl) {
+    kEl.value = (() => { try { return ss && ss.getItem(kk) === 'a' ? 'a' : ''; } catch (e) { return ''; } })();
+    kEl.addEventListener('change', () => { try { if (ss) kAlt() ? ss.setItem(kk, 'a') : ss.removeItem(kk); } catch (e) { /* 保存できなくても計算は続ける */ } apply(); });
+  }
   if (reset) reset.addEventListener('click', () => {
+    if (kEl) { kEl.value = ''; try { if (ss) ss.removeItem(kk); } catch (e) { /* 同上 */ } }
     ins.forEach(([e, k]) => { e.value = e.defaultValue; put(k, null); e.dispatchEvent(new Event('change', { bubbles: true })); });
     apply();
   });
