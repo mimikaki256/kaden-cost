@@ -239,7 +239,9 @@ from unittest import mock  # noqa: E402
 import fetch_prices  # noqa: E402
 
 args16 = types.SimpleNamespace(popular=False, model=None, limit=2, all=True, dry_run=True)
-with mock.patch.object(fetch_prices, "search", return_value={"hits": []}) as s16, mock.patch.object(fetch_prices.time, "sleep"):
+# 人気順に出ている機種は再検索で呼び出しが増えるので、ここでは再検索の対象を空にする（2026-12-25）
+with mock.patch.object(fetch_prices, "search", return_value={"hits": []}) as s16, mock.patch.object(fetch_prices.time, "sleep"), \
+        mock.patch.object(fetch_prices, "retry_slugs", return_value=set()):
     fetch_prices.fetch_genre(Genre(GENRES / "reizouko"), "x", None, args16, "2026-12-16", deadline=0)
     assert s16.call_count == 0
     fetch_prices.fetch_genre(Genre(GENRES / "reizouko"), "x", None, args16, "2026-12-16")

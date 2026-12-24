@@ -25,7 +25,7 @@ from urllib.parse import unquote
 
 import requests
 
-from common import list_genres, listing_key, load_dotenv, load_history, load_models, normalize, popular_slugs, save_history
+from common import list_genres, listing_key, load_dotenv, load_history, load_models, load_popular, normalize, popular_slugs, save_history
 from photos import choose_photo, is_official
 from price_report import load_runs, write_report
 
@@ -371,6 +371,12 @@ def query_names(m, genre):
     return [(genre["search"].get("query_overrides") or {}).get(m["model"]) or m.get("query") or m["model"]]
 
 
+def retry_slugs(genre, models):
+    """再検索する機種：人気の上位と、人気順（上位200商品）に出ている機種の全部"""
+    listed = {x["slug"] for x in (load_popular(genre) or {}).get("items", [])}
+    return popular_slugs(genre, models) | (listed & {m["slug"] for m in models})
+
+
 def maker_query(m):
     """型番だけの検索で別の商品（工具・車の部品・炊飯器の部品）が安い順の50件を埋めたときに、もう1回使う検索語「メーカー名 型番」。
     英字のメーカー名に日本語の別名があれば日本語にする（ZOJIRUSHI → 象印。出品名は日本語が多いため）"""
@@ -551,8 +557,9 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
         print(f"[{genre.id}] 今日調べる機種: {len(models)}/{total}（価格が取れていない機種は{ROTATE_DAYS}日に1回"
               + (f"、価格が取れている機種も{thin_text(thin)}" if thin else "") + "）")
     found = 0
-    # 人気の上位（と --model で指定した機種）は、型番だけの検索が別の商品で埋まったとき「メーカー名 型番」でもう1回探す（2026-12-23）
-    retry = popular_slugs(genre, all_models) | ({m["slug"] for m in models} if args.model else set())
+    # 人気順に出ている機種（と --model で指定した機種）は、型番だけの検索が別の商品で埋まったとき「メーカー名 型番」でもう1回探す（2026-12-23）
+    # 人気の上位だけにしていたら、人気順の57位の 32S5K などは当番の日にも再検索されず、価格が入らなかった（2026-12-25）
+    retry = retry_slugs(genre, all_models) | ({m["slug"] for m in models} if args.model else set())
     for i_model, m in enumerate(models):
         if time.monotonic() > deadline:
             print(f"[時間切れ] {genre.id}: 残り{len(models) - i_model}機種は調べずに終える")
