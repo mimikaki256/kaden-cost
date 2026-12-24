@@ -4683,6 +4683,7 @@ def build(genres_dir=None, out=None, only=None):
     env.filters["ey"] = ey  # 保存した電気料金単価で書き換える金額（_saved_rate.html を読み込むページだけ）
     env.filters["eyr"] = eyr
     env.filters["eyw"] = eyw
+    env.filters["median"] = lambda xs: statistics.median(list(xs) or [0])  # 仕様のページの title の1ヶ月の費用（中央値）
     env.filters["csize"] = class_size  # 区分の値の表示（炊飯器は「5.5合」「1升」）
     env.filters["mkfull"] = maker_full  # メーカーのページの title・h1 のメーカー名（「AQUA（アクア）」）
     env.filters["mlabel"] = maker_label  # 機種ページの title・description のメーカー名（「ZOJIRUSHI」→「象印」、「ＬＧ」→「LG」）
