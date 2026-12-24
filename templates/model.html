@@ -5,6 +5,7 @@
 {% block description %}{% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}{{ m.maker|mlabel }} {{ m.model }}（{{ g.name_alt or g.name }}・{% if m.cls and m.cls.short %}{{ m.cls.short }}・{% endif %}{{ m[g.class_field]|csize(g) }}）{% if m.latest %}の本体最安値{{ m.latest.price|yen }}円、年間{{ cw }}{{ m.annual_cost|yen }}円（月約{{ (m.annual_cost / 12)|yen }}円）、{{ years }}年総額{{ m.total|yen }}円（{{ m.latest.date }}時点）。最安値は毎日更新、同じ{{ g.class_name }}の総額ランキングと比べられます。{% else %}の年間{{ cw }}{{ m.annual_cost|yen }}円（月約{{ (m.annual_cost / 12)|yen }}円）、本体最安値の推移、{{ years }}年使った場合のトータルコストを毎日更新。{% endif %}{% endblock %}
 {% block head %}{% if not m.latest %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 {% block main %}
+{% set dw = "年間の費用" if m.annual_water_cost is not none else en.cost %}{# 「本体も○○も安い機種」の○○ #}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {% if m.cls %}<a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}</a> › {% endif %}{{ m.model }}</p>
 <h1>{{ m.maker }} {{ m.model }}</h1>
 {# 大きさ・仕様・寸法の1行（build_site.py の model_brief）。詳しくはページの下のスペックの表 #}
@@ -14,6 +15,7 @@
   <a class="rk" id="my-rk" data-r="{{ m.rank }}" href="{{ groot }}class/{{ m.cls.id }}.html#r-{{ m.slug }}" title="{{ m.cls.label }}のランキングでこの機種の行を見る">総額の安さ<b>{{ m.rank }}</b>位<i aria-hidden="true">›</i></a>
   {% if m.kwh_rank %}<span class="rk ek" id="my-ek" title="{% if en.gas %}年間のガス使用量{% else %}年間消費電力量{% endif %}が少ない順（単価・年数では変わりません）">{{ en.cost }}の少なさ<b>{{ m.kwh_rank }}</b>位</span>{% endif %}
   {% if m.pop_rank %}{% if nk_url %}<a class="rk" data-r="{{ m.pop_rank }}" href="{{ groot }}{{ nk_url }}#{{ m.cls.id }}" title="{{ m.cls.label }}の人気ランキングを見る">人気<b>{{ m.pop_rank }}</b>位<i aria-hidden="true">›</i></a>{% else %}<span class="rk" data-r="{{ m.pop_rank }}">人気<b>{{ m.pop_rank }}</b>位</span>{% endif %}{% endif %}
+  {% if m.dom %}<a class="rk dm" id="my-dm" href="#dom" title="同じ{{ g.class_name }}で、本体も{{ dw }}もこの機種より安い機種">本体も{{ dw }}も安い機種<b>{{ m.dom.n }}</b><i aria-hidden="true">↓</i></a>{% endif %}
   {% if m.pop_rank %}<span class="dup" id="my-dup"{% if m.rank > dup_n %} hidden{% endif %}>★ 人気も安さも上位</span>{% endif %}
   <small>{{ m.cls.label }}で価格のある{{ m.rank_of }}機種中（総額は<span class="yrs">{{ years }}</span>年使った場合）{% if m.pop_rank %}<span id="my-dupnote"{% if m.rank > dup_n %} hidden{% endif %}>。「人気も安さも上位」は、人気の上位5機種のうち、総額の安い順でも{{ dup_n }}位以内の機種です</span>{% endif %}</small>
 </p>
@@ -49,6 +51,7 @@
 {% if m.alt %}{% set _ = ts.append(("alt", "いま買える機種")) %}{% endif %}
 {% set _ = ts.append(("total", "総額の計算")) %}
 {% if mjs and m.latest and not usage and not en.gas %}{% set _ = ts.append(("mswap", "買い替えると")) %}{% endif %}
+{% if m.dom %}{% set _ = ts.append(("dom", "本体も" ~ dw ~ "も安い機種")) %}{% endif %}
 {% if m.near and m.near|length > 1 %}{% set _ = ts.append(("near", "総額が近い機種")) %}{% endif %}
 {% if m.same %}{% set _ = ts.append(("same", "同じ条件で安い機種")) %}{% endif %}
 {% if m.gens %}{% set _ = ts.append(("gen", "型番が近い機種")) %}{% endif %}
@@ -150,6 +153,31 @@
 {# 「この機種との差」の内訳（本体の差と、使う年数分の電気代などの差。足すと総額の差になる）。なぜ安い・高いかが分かるように。recalc.js が入力した単価・年数で書き直す #}
 {% macro sgn(n) %}{% if n|round|int == 0 %}±0{% elif n > 0 %}+{{ n|yen }}{% else %}−{{ (-n)|yen }}{% endif %}円{% endmacro %}
 {% macro dsplit(x) %}{% set dp = x.latest.price - m.latest.price %}<small class="dsp"><span>本体 <i>{{ sgn(dp) }}</i></span><span>{{ en.cost if m.annual_water_cost is none else "電気・水道代" }} <i>{{ sgn(x.total - m.total - dp) }}</i></span></small>{% endmacro %}
+{% if m.dom %}{# 同じ区分で本体も年間の費用もこの機種より安い機種（build_site.py の dominators）。どの単価・年数でも総額が安い。表は table.same と同じく recalc.js が計算し直し、「冷房だけ」では隠す #}
+{% set dd = m.dom %}
+<section id="dom">
+<h2>本体も{{ dw }}もこの機種より安い機種</h2>
+<p class="note">{{ m.cls.label }}で、本体価格と{% if usage %}1回の電力量{% if m.water_per_use is not none %}・水量{% endif %}{% elif en.gas %}年間のガス使用量{% else %}年間消費電力量{% endif %}がどちらもこの機種より少ない機種が<b>{{ dd.n }}機種</b>あります。単価・年数を変えても、総額はこの機種より安くなります。{% if dd.n > dd.rows|length %}総額の安い{{ dd.rows|length }}機種です。{% endif %}</p>
+<div class="tablewrap">
+<table class="rank near same dmt">
+  <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">この機種との差</th></tr></thead>
+  <tbody>
+  {% set szd = (dd.rows + [m])|map(attribute=g.size_field or g.class_field)|unique|list|length > 1 %}
+  {% for x in dd.rows %}
+  <tr data-slug="{{ x.slug }}">
+    <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
+    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a><small class="nmp">{{ sz_sp(x, g) if szd }}本体 {{ x.latest.price|yen }}円</small></td>
+    <td class="r hide-sp">{{ size_cell(x, g) }}</td>
+    <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
+    <td class="r tot"><b>{{ x.total|yen }}円</b></td>
+    <td class="r df" data-l="この機種との差"><span class="dt">−{{ (m.total - x.total)|yen }}円</span>{{ dsplit(x) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+{% endif %}
 {% if m.near and m.near|length > 1 %}
 <section id="near">
 <h2><span><span class="yrs">{{ years }}</span>年総額が近い機種</span></h2>

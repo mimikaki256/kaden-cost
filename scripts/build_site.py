@@ -3755,6 +3755,8 @@ def prepare_genre(genre, today, models_path=None):
             m["near"] = ([priced[0]] if start > 0 else []) + priced[start: start + NEAR_N]
         for m in priced:  # 電気代（ガス代）の少なさの順位。年間の使用量の順なので、単価・年数・回数を変えても変わらない（同じ量は同じ順位）
             m["kwh_rank"] = 1 + sum(1 for x in priced if x["annual_kwh"] < m["annual_kwh"])
+        for m in priced:  # 本体も年間の費用もこの機種より安い機種（機種ページの「上回る機種」。単価・年数・回数では変わらない比べ方）
+            m["dom"] = dominators(m, priced)
         for m in unpriced:  # 価格が取れない機種のページに出す、同じ区分のいま買える機種（総額の安い順）
             m["alt"], m["alt_rng"] = alt_models(genre, m, priced)
         classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})
@@ -3766,6 +3768,31 @@ def prepare_genre(genre, today, models_path=None):
         m["brief"] = model_brief(genre, m)
     drops = sorted([m for m in models if m["drop"] and m["cls"]], key=lambda m: -m["drop"]["rate"])
     return models, classes, drops
+
+
+DOM_N = 3  # 機種ページの「本体も電気代もこの機種より安い機種」に並べる数（総額の安い順。数は全部数える）
+
+
+def dominators(m, priced):
+    """同じ区分で、本体価格も年間の電力量（ガス量）もこの機種より少ない機種（総額の安い順）。
+    回数のジャンルは1回の電力量で比べ、水量も同じか少ない機種だけ（単価・回数・水道料金を変えても年間の費用が安いまま）。
+    左右開き・色違いで本体価格・電力量が同じ機種は1つと数える。{"n": 数, "rows": 上から DOM_N 機種} か None"""
+    def kw(x):
+        return x.get("kwh_per_use") if x.get("kwh_per_use") is not None else x["annual_kwh"]
+
+    p, k, w = m["latest"]["price"], kw(m), m.get("water_per_use")
+    out, seen = [], set()
+    for x in priced:
+        if x is m or x["latest"]["price"] >= p or kw(x) >= k:
+            continue
+        if w is not None and (x.get("water_per_use") is None or x["water_per_use"] > w):
+            continue
+        key = (x["maker"], x["latest"]["price"], kw(x), x.get("water_per_use"))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(x)
+    return {"n": len(out), "rows": out[:DOM_N]} if out else None
 
 
 ALT_RATIOS = (1.25, 1.5)  # 価格のない機種の「いま買える機種」：大きさがこの倍率の範囲の機種から選ぶ（狭いほうで足りなければ広いほう）
@@ -5128,7 +5155,8 @@ def build(genres_dir=None, out=None, only=None):
                                    "cls": cls_keys[m["cls"]["id"]],
                                    **({"dry": m[usage["dry_field"]]} if usage and usage.get("dry_field") and m.get(usage["dry_field"]) else {})},
                                   separators=(",", ":"))
-            xs = list(m["near"]) + ([m["vs"]["base"]] if m["vs"] else []) + (m["same"]["rows"] if m["same"] else []) + [m["best1"]]
+            xs = list(m["near"]) + ([m["vs"]["base"]] if m["vs"] else []) + (m["same"]["rows"] if m["same"] else []) + [m["best1"]] \
+                + (m["dom"]["rows"] if m.get("dom") else [])
             return json.dumps({**mdef, "me": m["slug"], "c": m["cls"]["id"], "base": m["vs"]["base"]["slug"] if m["vs"] else None,
                                "m": {x["slug"]: cost_key(x) for x in xs + [m]}, "cls": cls_keys[m["cls"]["id"]],
                                **({"dry": m[usage["dry_field"]]} if usage and usage.get("dry_field") and m.get(usage["dry_field"]) else {})},

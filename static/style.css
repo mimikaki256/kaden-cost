@@ -266,6 +266,7 @@ p.mbrief a { margin-left: 8px; font-size: 12.5px; white-space: nowrap; }
 .rk[data-r="2"] { color: #fff; background: var(--silver); box-shadow: none; }
 .rk[data-r="3"] { color: #fff; background: var(--bronze); box-shadow: none; }
 .rankline .rk.ek { color: #8a5a12; box-shadow: inset 0 0 0 1.5px var(--run); }
+.rankline .rk.dm { color: #8c3b2b; box-shadow: inset 0 0 0 1.5px #d7a597; }
 a.rk { text-decoration: none; }
 a.rk i { margin-left: 4px; font-style: normal; font-weight: 400; opacity: .7; }
 .rankline .dup { display: block; margin: 0; line-height: 34px; padding: 0 12px; }

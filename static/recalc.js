@@ -983,6 +983,9 @@
         if (kw) { kw.dataset.o = kw.dataset.o || kw.textContent; kw.textContent = alt ? fmt(me[4]) : kw.dataset.o; }
         if (ek) { ek.dataset.o = ek.dataset.o || ek.textContent; ek.textContent = alt ? 1 + M.cls.filter(t => t[4] != null && t[4] < me[4]).length : ek.dataset.o; }
         document.querySelectorAll('[data-x="' + M.ka + '"]').forEach(e => { e.hidden = alt; });
+        // 「本体も電気代も安い機種」は期間消費電力量で選んでいるので、冷房だけのときは出さない
+        ['dom', 'my-dm'].forEach(id => { const e = document.getElementById(id); if (e) e.hidden = alt; });
+        document.querySelectorAll('.mtoc a[href="#dom"]').forEach(e => { e.hidden = alt; });
       }
       const rk = document.getElementById('my-rk');
       if (rk) { rk.dataset.r = myRank; rk.querySelector('b').textContent = myRank; }
