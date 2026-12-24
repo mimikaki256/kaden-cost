@@ -37,4 +37,5 @@
 {% if s.lines %}<nav class="related mkrs" aria-label="型番のシリーズ別"><span>型番のシリーズ別</span>{% for x in s.lines %}<a href="{{ groot }}line/{{ x.slug }}.html">{{ x.code }}<small>{{ x.xs|length }}</small></a>{% endfor %}</nav>{% endif %}
 {% if mk_page %}<p class="guide-link"><a href="{{ groot }}maker/{{ s.mslug }}.html">{{ s.maker }}の{{ g.name }}（全シリーズ）の総額 ›</a></p>{% endif %}
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
+{% include "_glinks.html" %}
 {% endblock %}

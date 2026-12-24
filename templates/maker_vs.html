@@ -32,4 +32,5 @@
 {% set others = vs|rejectattr("id", "equalto", p.id)|list %}{% if others %}<nav class="related mkrs" aria-label="ほかのメーカーどうしの比較"><span>ほかの比較</span>{% for x in others %}<a href="{{ x.id }}.html">{{ x.a.mk.name }}と{{ x.b.mk.name }}</a>{% endfor %}</nav>{% endif %}
 <p class="guide-link"><a href="index.html">{{ g.name }}のメーカー比較（{{ g.class_name }}ごとの上位の機種数） ›</a></p>
 <p class="guide-link"><a href="{{ groot }}index.html">{{ g.name }}の{{ en.cost }}比較ランキング（全メーカー） ›</a></p>
+{% include "_glinks.html" %}
 {% endblock %}

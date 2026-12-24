@@ -40,4 +40,5 @@
 {% if brand %}<p class="guide-link"><a href="{{ root }}maker/{{ mk.slug }}.html">{{ mk.name }}のほかの家電（{{ brand["items"]|length }}種類）の総額 ›</a></p>{% endif %}
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
 {% if mk.lines %}<nav class="related mkrs" aria-label="型番のシリーズ別"><span>型番のシリーズ別</span>{% for x in mk.lines %}<a href="{{ groot }}line/{{ x.slug }}.html">{{ x.code }}<small>{{ x.xs|length }}</small></a>{% endfor %}</nav>{% endif %}
+{% include "_glinks.html" %}
 {% endblock %}

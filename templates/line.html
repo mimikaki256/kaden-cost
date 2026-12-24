@@ -34,4 +34,5 @@
 {% if ln.ser %}<p class="guide-link"><a href="{{ groot }}series/{{ ln.ser.id }}.html">{{ ln.ser.name }}（{{ ln.maker }}の{{ g.name }}）の総額 ›</a></p>{% endif %}
 {% if mk_page %}<p class="guide-link"><a href="{{ groot }}maker/{{ ln.mslug }}.html">{{ ln.maker }}の{{ g.name }}（全{{ g.class_name }}）の総額 ›</a></p>{% endif %}
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
+{% include "_glinks.html" %}
 {% endblock %}

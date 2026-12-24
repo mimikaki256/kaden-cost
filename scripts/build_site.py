@@ -5207,6 +5207,7 @@ def build(genres_dir=None, out=None, only=None):
     lastmod = {}
     # 価格のある機種がある区分（"ジャンル/区分"）。ない区分のページは noindex なので、ほかのページからリンクしない
     priced_cls = base_ctx["priced_cls"] = set()
+    gl_by_g = {}  # ジャンルごとの「くわしく」の並び（メーカー別のページはジャンルの処理の後に書くため）
     gekkan_ids = {}  # 1ヶ月の電気代のページがあるジャンル → サイトのトップからのパス（<ジャンル>/denkidai.html か、まとめ先の GEKKAN_SAME のページ）
     jumyou_ids = set()  # 使用年数の目安のページ（<ジャンル>/nensu.html）があるジャンル
     summary = []  # トップページ用：ジャンルごとの概要
@@ -5489,6 +5490,15 @@ def build(genres_dir=None, out=None, only=None):
                    ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の買い替えで電気代はいくら変わるか", kkpath)])])
             urls.append(kkpath)
             lastmod[kkpath] = max(m["latest"]["date"] for c in classes for m in c["ranked"]) if sw else kk_g["cat"]["downloaded"]
+        # 「くわしく」の並び（ジャンルのトップの見出しの下と同じ順。自分のページは出さない）
+        gl_all = [(gk_url, f"1ヶ月の{en['cost']}"), (sb_url, "値段の相場"), (nk_url, "人気ランキング"),
+                  (ys_url, "予算で選ぶ"), (ec_url, f"{en['cost']}が安い機種"), (jm_url, "何年使う？"),
+                  (ko_url, "型落ちと新型"), (kk_url, "買い替えの" + en["cost"]), (hs_url, "省エネの星"), (sz_url, "サイズと総額"), (hb_url, "幅で選ぶ"), (ok_url, "奥行きで選ぶ"), (tk_url, "高さで選ぶ"), (sp_url, "仕様で選ぶ"),
+                  (GUIDE if gd else None, "選び方"), ("maker/index.html" if makers else None, "メーカー比較")]
+        gl_all = [(u, t) for u, t in gl_all if u]
+        # 下の階層のページ（メーカー別・仕様・シリーズ・型番のシリーズ・幅・型番の違いなど）の下部にも同じ並び。選び方へのリンクがあるページには選び方を出さない
+        gl_by_g[gid] = gl_all
+        gl_sub = [(u, t) for u, t in gl_all if u != GUIDE]
         # 幅・奥行きで選ぶ：一覧（<ジャンル>/haba.html・okuyuki.html）と大きさごとのページ（<ジャンル>/haba/<id>.html・okuyuki/<id>.html）
         for dim, habas_ in ((DIM_W, habas), (DIM_D, okus), (DIM_H, takas)):
             if not habas_:
@@ -5505,7 +5515,7 @@ def build(genres_dir=None, out=None, only=None):
             lastmod[f"{gid}/{dlist}"] = max(h["date"] for h in habas_)
             for i, h in enumerate(habas_):
                 hpath_ = f"{gid}/{dim['dir']}/{h['id']}.html"
-                write(hpath_, "width.html", **gctx, h=h, habas=habas_, dim=dim, top_n=MAKER_TOP_N, root="../../", groot="../",
+                write(hpath_, "width.html", **gctx, glinks=gl_sub, h=h, habas=habas_, dim=dim, top_n=MAKER_TOP_N, root="../../", groot="../",
                       ld=[breadcrumb_ld(base, [top, gcrumb, hbcrumb, (f"{h['label']}の{g['name']}", hpath_)])]
                       + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{h['label']}の{c['label']}の{g['name']} 総額の安い順") for c, xs in h["classes"]])
                 urls.append(hpath_)
@@ -5523,7 +5533,7 @@ def build(genres_dir=None, out=None, only=None):
             lastmod[f"{gid}/{SPEC}"] = max(h["date"] for h in specs_p)
             for h in specs_p:
                 spath_ = f"{gid}/spec/{h['id']}.html"
-                write(spath_, "spec.html", **gctx, h=h, specs_p=spec_related(h, specs_p), top_n=MAKER_TOP_N, root="../../", groot="../",
+                write(spath_, "spec.html", **gctx, glinks=gl_sub, h=h, specs_p=spec_related(h, specs_p), top_n=MAKER_TOP_N, root="../../", groot="../",
                       ld=[breadcrumb_ld(base, [top, gcrumb, spcrumb, (h["name"], spath_)])]
                       + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{c['label']}の{h['name']} 総額の安い順") for c, xs in h["classes"]])
                 urls.append(spath_)
@@ -5538,17 +5548,11 @@ def build(genres_dir=None, out=None, only=None):
             same = {a_["slug"], b_["slug"]}
             others = sorted((x for x in ch_by_c[pr["c"]["id"]] if x is not pr),
                             key=lambda x: not ({x["a"]["slug"], x["b"]["slug"]} & same))[:CHIGAI_MAKER_N + 2]
-            write(cpath_, "chigai.html", **gctx, pr=pr, a=a_, b=b_, c=pr["c"], others=others, diffs=chigai_diffs(g, a_, b_), root="../../", groot="../",
+            write(cpath_, "chigai.html", **gctx, glinks=gl_all, pr=pr, a=a_, b=b_, c=pr["c"], others=others, diffs=chigai_diffs(g, a_, b_), root="../../", groot="../",
                   ld=[breadcrumb_ld(base, [top, gcrumb, (a_["cls"]["label"], f"{gid}/class/{a_['cls']['id']}.html"),
                                            (f"{a_['model']}と{b_['model']}の違い", cpath_)])])
             urls.append(cpath_)
             lastmod[cpath_] = pr["date"]
-        # 「くわしく」の並び（ジャンルのトップの見出しの下と同じ順。自分のページは出さない）
-        gl_all = [(gk_url, f"1ヶ月の{en['cost']}"), (sb_url, "値段の相場"), (nk_url, "人気ランキング"),
-                  (ys_url, "予算で選ぶ"), (ec_url, f"{en['cost']}が安い機種"), (jm_url, "何年使う？"),
-                  (ko_url, "型落ちと新型"), (kk_url, "買い替えの" + en["cost"]), (hs_url, "省エネの星"), (sz_url, "サイズと総額"), (hb_url, "幅で選ぶ"), (ok_url, "奥行きで選ぶ"), (tk_url, "高さで選ぶ"), (sp_url, "仕様で選ぶ"),
-                  (GUIDE if gd else None, "選び方"), ("maker/index.html" if makers else None, "メーカー比較")]
-        gl_all = [(u, t) for u, t in gl_all if u]
         # 区分ページを書く前に、このジャンルの価格のある区分を入れておく（1ヶ月の電気代・買い替えの表の区分名から区分ページへリンクするため）
         priced_cls.update(f"{gid}/{c['id']}" for c in classes if c["ranked"])
         for a_, k_ in gpending:
@@ -5648,7 +5652,7 @@ def build(genres_dir=None, out=None, only=None):
         for p in vs:
             vpath = f"{gid}/maker/{p['id']}.html"
             vname = f"{p['a']['mk']['name']}と{p['b']['mk']['name']}の{g['name']}の比較"
-            write(vpath, "maker_vs.html", **gctx, p=p, vs=vs, top_rank=MAKER_TOP_RANK, root="../../", groot="../",
+            write(vpath, "maker_vs.html", **gctx, glinks=gl_all, p=p, vs=vs, top_rank=MAKER_TOP_RANK, root="../../", groot="../",
                   ld=[breadcrumb_ld(base, [top, gcrumb, mkcrumb, (vname, vpath)])])
             urls.append(vpath)
             lastmod[vpath] = p["date"]
@@ -5671,7 +5675,7 @@ def build(genres_dir=None, out=None, only=None):
                 o_cls = [(cc, len(cxs), x["mc"].get(cc["id"]) or f"{x['slug']}.html#{cc['id']}", cname(cc)) for cc, cxs in x["classes"]]
                 cl = cname(c)
                 mcname = f"{x['name']}の{cl}の{g['name']}"
-                write(mcpath, "maker_class.html", **gctx, mk=x, c=c, cl=cl, xs=xs, o_mk=o_mk, o_cls=o_cls, mc_lines=ranked_lines(xs), root="../../", groot="../",
+                write(mcpath, "maker_class.html", **gctx, glinks=gl_sub, mk=x, c=c, cl=cl, xs=xs, o_mk=o_mk, o_cls=o_cls, mc_lines=ranked_lines(xs), root="../../", groot="../",
                       ld=[breadcrumb_ld(base, [top, gcrumb, mkcrumb, (f"{x['name']}の{g['name']}", f"{gid}/maker/{x['slug']}.html"),
                                                (mcname, mcpath)]),
                           itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{mcname} 総額の安い順")])
@@ -5694,7 +5698,7 @@ def build(genres_dir=None, out=None, only=None):
             spath = f"{gid}/series/{s['id']}.html"
             mkc = [(f"{s['maker']}の{g['name']}", f"{gid}/maker/{s['mslug']}.html")] if s["mslug"] in mk_slugs_ else []
             crumbs = [top, gcrumb] + ([mkcrumb] if makers else []) + mkc + [(f"{s['name']}（{s['maker']}の{g['name']}）", spath)]
-            write(spath, "series.html", **gctx, s=s, mk_page=bool(mkc), top_n=MAKER_TOP_N, root="../../", groot="../",
+            write(spath, "series.html", **gctx, glinks=gl_sub, s=s, mk_page=bool(mkc), top_n=MAKER_TOP_N, root="../../", groot="../",
                   ld=[breadcrumb_ld(base, crumbs)]
                   + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{s['name']}の{c['label']} 総額の安い順") for c, xs in s["classes"]])
             urls.append(spath)
@@ -5708,7 +5712,7 @@ def build(genres_dir=None, out=None, only=None):
             sc = [(ln["ser"]["name"], f"{gid}/series/{ln['ser']['id']}.html")] if ln["ser"] else []
             crumbs = [top, gcrumb] + ([mkcrumb] if makers else []) + mkc + sc + [(ln["name"], lpath)]
             sib = [x for x in lines if x is not ln and x["mslug"] == ln["mslug"]]
-            write(lpath, "line.html", **gctx, ln=ln, mk_page=bool(mkc), sib=sib, ccount=ccount, root="../../", groot="../",
+            write(lpath, "line.html", **gctx, glinks=gl_sub, ln=ln, mk_page=bool(mkc), sib=sib, ccount=ccount, root="../../", groot="../",
                   ld=[breadcrumb_ld(base, crumbs), itemlist_ld(base, gid, ln["xs"], f"{ln['name']} {ln['dim']}別の総額")])
             urls.append(lpath)
             lastmod[lpath] = ln["date"]
@@ -5847,7 +5851,7 @@ def build(genres_dir=None, out=None, only=None):
         write(mpath, "model.html", **kw, brand=bmap.get(maker_slug(m["maker"])), kata_src=kata_src.get(kw["g"].id))
     for mkpath, gctx_, mk, crumbs in mk_pages:
         g_ = gctx_["g"]
-        write(mkpath, "maker.html", **gctx_, mk=mk, top_n=MAKER_TOP_N, chigai_n=CHIGAI_MAKER_N, root="../../", groot="../", brand=bmap.get(mk["slug"]),
+        write(mkpath, "maker.html", **gctx_, glinks=[(u, t) for u, t in gl_by_g.get(g_.id, []) if u != GUIDE], mk=mk, top_n=MAKER_TOP_N, chigai_n=CHIGAI_MAKER_N, root="../../", groot="../", brand=bmap.get(mk["slug"]),
               ld=[breadcrumb_ld(base, crumbs)]
               + [itemlist_ld(base, g_.id, xs[:MAKER_TOP_N], f"{mk['name']}の{c['label']}の{g_['name']} 総額の安い順")
                  for c, xs in mk["classes"]])

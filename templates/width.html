@@ -35,4 +35,5 @@
 {% endfor %}
 {% if sunpou and g.get("place_filter") %}<p class="guide-link"><a href="{{ root }}{{ sunpou }}#{{ g.id }}">幅・奥行・高さ（cm）をまとめて入れて、置き場所に入る{{ g.name }}を探す ›</a></p>{% endif %}
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
+{% include "_glinks.html" %}
 {% endblock %}
