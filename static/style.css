@@ -1255,3 +1255,14 @@ table.spec td small.lsn { display: block; font-size: 11.5px; color: var(--muted)
 .pricebox a.m1st > i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--brand); font-size: 18px; }
 .pricebox a.m1st:hover { border-color: var(--brand); }
 @media (max-width: 640px) { .pricebox a.m1st .ml { flex-basis: 100%; } }
+/* 家じゅうの電気代のページの「今の型番」の欄（home_energy.js の find）。必ず .uset と組で書く */
+.uset td.name .ue-q { flex: 1 1 12em; min-width: 0; max-width: 100%; margin-top: 6px; font: inherit; font-size: 14px; height: 36px; padding: 2px 8px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); box-sizing: border-box; }
+.uset td.name .ue-q[hidden] { display: none; }
+.uset td.name .ue-qm { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.uset td.name .ue-qm:empty { display: none; }
+.uset td.name ul.ue-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.uset td.name ul.ue-list:empty { display: none; }
+.uset td.name ul.ue-list button { display: block; width: 100%; text-align: left; font: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); cursor: pointer; }
+.uset td.name ul.ue-list button:hover, .uset td.name ul.ue-list button:focus { border-color: var(--brand); outline: 0; }
+.uset td.name ul.ue-list .note { display: block; overflow-wrap: anywhere; }
+.uset td.r b { white-space: nowrap; }  /* 型番の欄で家電の列が広がっても、金額を「円」の前で折り返さない */

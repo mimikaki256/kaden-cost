@@ -915,7 +915,9 @@ def home_energy_data(per_genre, rate):
     js = [{"id": x["g"].id, "n": x["g"]["name"], "y": x["g"]["default_years"], "d": x["d"], "k": x["k"],
            **({"u": x["g"]["usage"]["default_uses"], "w": x["g"]["usage"].get("default_water_yen_per_m3")}
               if x["g"].get("usage") else {}),
-           "c": [{"l": c["l"], "md": c["md"], "m": c["m"]} for c in x["cs"]]} for x in out]
+           # x＝genre.json の classes の中の番号（型番の欄で選んだ機種の区分＝<ジャンル>/kata.json の区分の番号と合わせる）
+           "c": [{"l": c["l"], "md": c["md"], "m": c["m"], "x": [k["id"] for k in x["g"]["classes"]].index(c["c"]["id"])}
+                 for c in x["cs"]]} for x in out]
     for x in out:
         c = x["cs"][x["d"]]
         u = x["g"].get("usage")
@@ -5320,7 +5322,7 @@ def build(genres_dir=None, out=None, only=None):
     # 家じゅうの電気代（電気のジャンルが2つ以上あるときだけ）
     ue = early["uchi"]
     if ue:
-        write(UCHI, "uchi.html", root="", ue=ue, rate=DEFAULT_RATE,
+        write(UCHI, "uchi.html", root="", ue=ue, rate=DEFAULT_RATE, ksrc=kata_src,
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("家じゅうの電気代", UCHI)])])
         urls.append(UCHI)
         lastmod[UCHI] = max(lastmod.values(), default=today.isoformat())

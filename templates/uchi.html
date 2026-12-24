@@ -5,20 +5,23 @@
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 家じゅうの電気代</p>
 <section class="lead">
   <h1>家じゅうの家電の電気代を合計</h1>
-  <p>大きさと台数を選ぶと、年間の電気代の合計は<strong id="ue-lm">年{{ ue.sum_med|yen }}円</strong>（同じ大きさの機種の中央値）、総額1位の機種なら<span id="ue-lb">年{{ ue.sum_best|yen }}円</span>です（{{ updated }}時点）。</p>
+  <p>大きさと台数を選ぶと、年間の電気代の合計は<strong id="ue-lm">年{{ ue.sum_med|yen }}円</strong><span id="ue-lmn">（同じ大きさの機種の中央値）</span>、総額1位の機種なら<span id="ue-lb">年{{ ue.sum_best|yen }}円</span>です（{{ updated }}時点）。</p>
 </section>
 
 <section class="hset uset" id="uset">
   <div class="scroll">
   <table class="rank rv flip">
-    <thead><tr><th>家電・大きさ・台数</th><th class="r">中くらいの機種</th><th>総額1位の機種</th><th class="r">総額1位にすると</th></tr></thead>
+    <thead><tr><th>家電・大きさ・台数</th><th class="r">今の機種</th><th>総額1位の機種</th><th class="r">総額1位にすると</th></tr></thead>
     <tbody>
     {% for x in ue.rows %}{% set c = x.cs[x.d] %}
     <tr data-i="{{ loop.index0 }}">
       <td class="name"><b><a href="{{ x.g.id }}/">{{ x.g.name }}</a></b><span class="note">{{ c.l }}・{{ x.k }}台</span>
         <span class="ue-in" hidden><select class="ue-c" aria-label="{{ x.g.name }}の大きさ">{% for y in x.cs %}<option value="{{ loop.index0 }}"{% if loop.index0 == x.d %} selected{% endif %}>{{ y.l }}</option>{% endfor %}</select>
-        <select class="ue-k" aria-label="{{ x.g.name }}の台数">{% for n in range(0, 11) %}<option value="{{ n }}"{% if n == x.k %} selected{% endif %}>{{ n }}台</option>{% endfor %}</select></span></td>
-      <td class="r ue-m" data-l="中くらいの機種">{% if x.k %}<b>年{{ x.med|yen }}円</b>{% else %}<span class="note">―</span>{% endif %}</td>
+        <select class="ue-k" aria-label="{{ x.g.name }}の台数">{% for n in range(0, 11) %}<option value="{{ n }}"{% if n == x.k %} selected{% endif %}>{{ n }}台</option>{% endfor %}</select>
+        {%- set ks = ksrc.get(x.g.id) if ksrc else None %}{% if ks %}{# 今の型番を入れると、その機種の登録値（<ジャンル>/kata.json）で「今の機種」を計算する。home_energy.js の find #}
+        <input type="search" class="ue-q" data-src="{{ x.g.id }}/{{ ks[0] }}" autocomplete="off" spellcheck="false" placeholder="今の型番（なくてもよい）" aria-label="今の{{ x.g.name }}の型番"></span>
+        <span class="ue-qm" aria-live="polite"></span><ul class="ue-list"></ul>{% else %}</span>{% endif %}</td>
+      <td class="r ue-m" data-l="今の機種">{% if x.k %}<b>年{{ x.med|yen }}円</b>{% else %}<span class="note">―</span>{% endif %}</td>
       <td class="ue-b" data-l="総額1位の機種"><a href="{{ x.g.id }}/models/{{ c.best.slug }}.html"><span class="mk">{{ c.best.maker }}</span> {{ c.best.model }}</a><br>{% if x.k %}<span class="note">年{{ x.best|yen }}円</span>{% endif %}</td>
       <td class="r ue-d" data-l="総額1位にすると">{% if x.k %}{% set dd = x.med - x.best %}<b>{% if dd|round > 0 %}年{{ dd|yen }}円安い{% elif dd|round < 0 %}年{{ (-dd)|yen }}円高い{% else %}同じ{% endif %}</b>{% else %}<span class="note">―</span>{% endif %}</td>
     </tr>
@@ -27,7 +30,7 @@
     <tfoot>
     <tr>
       <td class="name"><b>合計</b></td>
-      <td class="r ue-sm" data-l="中くらいの機種"><b>年{{ ue.sum_med|yen }}円</b><br><span class="note">月{{ (ue.sum_med / 12)|yen }}円</span></td>
+      <td class="r ue-sm" data-l="今の機種"><b>年{{ ue.sum_med|yen }}円</b><br><span class="note">月{{ (ue.sum_med / 12)|yen }}円</span></td>
       <td class="ue-sb" data-l="総額1位の機種"><b>年{{ ue.sum_best|yen }}円</b><br><span class="note">月{{ (ue.sum_best / 12)|yen }}円</span></td>
       <td class="r ue-sd" data-l="総額1位にすると">{% set dd = ue.sum_med - ue.sum_best %}<b>{% if dd|round > 0 %}年{{ dd|yen }}円安い{% elif dd|round < 0 %}年{{ (-dd)|yen }}円高い{% else %}同じ{% endif %}</b></td>
     </tr>
@@ -35,8 +38,9 @@
   </table>
   </div>
   <p class="note" id="ue-saved" hidden>保存した単価・年数・回数で計算しています（各家電のページの計算式の欄で変えられます）。</p>
-  <p class="note ue-cond">初めの大きさは価格のある機種が最も多い区分。中くらいの機種＝同じ大きさで価格のある機種の、年間電気代の中央値。総額1位＝本体最安値＋使用年数分の費用が最も安い機種。電気料金単価{{ rate }}円/kWh、照明・LED電球は年2,000時間{% for g in ue.uses %}、{{ g.name }}は年{{ g.usage.default_uses }}回{% endfor %}（水道代は含めません。<a href="about.html">計算方法</a>）。</p>
+  <p class="note ue-cond">初めの大きさは価格のある機種が最も多い区分。今の機種＝同じ大きさで価格のある機種の、年間電気代の中央値{% if ksrc %}（型番を入れた家電はその機種の値）{% endif %}。総額1位＝本体最安値＋使用年数分の費用が最も安い機種。電気料金単価{{ rate }}円/kWh、照明・LED電球は年2,000時間{% for g in ue.uses %}、{{ g.name }}は年{{ g.usage.default_uses }}回{% endfor %}（水道代は含めません。<a href="about.html">計算方法</a>）。</p>
   <p class="note">電力量は国の省エネデータかメーカー公式の値で、測る条件は家電ごとに違います。実際の電気代は使い方で変わります。</p>
+  {% if ksrc %}<p class="note" id="ue-qn" hidden>型番を入れた家電は、今の機種をその機種の登録値（省エネ型製品情報サイト）で計算します。入れた型番は保存しません。{% if kaikae %}10年以上前の機種は測り方が違い、そのままでは比べられないことがあります（<a href="{{ kaikae }}#old">くわしく</a>）。{% endif %}</p>{% endif %}
 </section>
 {% endblock %}
 {% block scripts %}

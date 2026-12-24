@@ -33,17 +33,18 @@
   }
   var rows = box.querySelectorAll('tbody tr[data-i]');
   function draw() {
-    var sm = 0, sb = 0;
+    var sm = 0, sb = 0, own = false;
     rows.forEach(function (tr) {
       var g = D[tr.dataset.i], c = g.c[tr.querySelector('.ue-c').value], k = +tr.querySelector('.ue-k').value,
-          m = best(g, c), med = g.kwh(c.md) * rate * k, bc = g.kwh(m[4]) * rate * k;
+          o = tr._own, m = best(g, c), med = (o ? o.kwh : g.kwh(c.md)) * rate * k, bc = g.kwh(m[4]) * rate * k;
+      if (o) own = true;
       var b = tr.querySelector('.ue-b'), a = el('a');
       a.href = g.id + '/models/' + m[2] + '.html';
       a.appendChild(el('span', m[0], 'mk')); a.appendChild(document.createTextNode(' ' + m[1]));
       b.textContent = ''; b.appendChild(a);
       if (k) { b.appendChild(document.createElement('br')); b.appendChild(el('span', '年' + yen(bc), 'note')); }
       var md = tr.querySelector('.ue-m'), dd = tr.querySelector('.ue-d');
-      if (k) { money(md, '年' + yen(med)); money(dd, diff(med - bc)); }
+      if (k) { money(md, '年' + yen(med), o ? '型番の値' : ''); money(dd, diff(med - bc)); }
       else { md.textContent = ''; md.appendChild(el('span', '―', 'note')); dd.textContent = ''; dd.appendChild(el('span', '―', 'note')); }
       tr.classList.toggle('off', !k);
       sm += med; sb += bc;
@@ -54,11 +55,77 @@
     var lm = document.getElementById('ue-lm'), lb = document.getElementById('ue-lb');
     if (lm) lm.textContent = '年' + yen(sm);
     if (lb) lb.textContent = '年' + yen(sb);
+    var ln = document.getElementById('ue-lmn'), qn = document.getElementById('ue-qn');
+    if (ln) ln.textContent = own ? '（型番を入れた家電はその機種の値、ほかは同じ大きさの機種の中央値）' : '（同じ大きさの機種の中央値）';
+    if (qn) qn.hidden = !own;
+  }
+
+  // 今の型番の欄：<ジャンル>/kata.json（国の省エネデータの全掲載分。build_site.py の kata_data）を欄に触れたときだけ読み、
+  // 選んだ機種の年間消費電力量で「今の機種」を計算する。探し方は static/kata.js と同じ。入れた型番は保存しない
+  var MAX = 5, cache = {};
+  function norm(s) { return s.normalize('NFKC').toUpperCase().replace(/[\s\-‐-―−－ー_\/・()（）]/g, ''); }
+  function load(src) {
+    if (!cache[src]) {
+      cache[src] = fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+        // x = [メーカーの番号, 型番, 年間消費電力量, 区分の番号（なければ -1）, 掲載年, まとめた色違いの末尾の記号]
+        return d.m.map(function (x) {
+          var sf = x[5] ? x[5].split(' ') : [];
+          return { maker: d.mk[x[0]], model: x[1], kwh: x[2], ci: x[3], y: x[4], cl: x[3] < 0 ? '' : d.c[x[3]], nb: norm(x[1]),
+            ns: sf.length ? sf.map(function (f) { return norm(x[1] + f); }) : [norm(x[1])] };
+        });
+      }).catch(function () { delete cache[src]; return null; });
+    }
+    return cache[src];
+  }
+  function label(r) { return r.maker + ' ' + r.model + '：' + (r.cl ? r.cl + '・' : '') + '年' + r.kwh.toLocaleString('ja-JP') + 'kWh' + (r.y ? '（' + r.y + '年掲載）' : ''); }
+  function find(tr) {
+    var q = tr.querySelector('.ue-q'), list = tr.querySelector('.ue-list'), msg = tr.querySelector('.ue-qm'), s = norm(q.value);
+    list.textContent = ''; msg.textContent = '';
+    if (tr._own) { tr._own = null; draw(); }
+    if (s.length < 3) return;
+    load(q.dataset.src).then(function (rows) {
+      if (norm(q.value) !== s) return;  // 読み込みのあいだに書き換えられた
+      if (!rows) { msg.textContent = '型番の一覧を読み込めませんでした。'; return; }
+      var ex = [], pre = [], mid = [];
+      rows.forEach(function (r) {
+        var b = 3;  // 0＝型番と同じ、1＝前が同じ、2＝途中に含む（色違いのどれかで）
+        r.ns.forEach(function (n) { var i = n.indexOf(s); if (i >= 0) b = Math.min(b, n === s || r.nb === s ? 0 : i === 0 ? 1 : 2); });
+        if (b < 3) [ex, pre, mid][b].push(r);
+      });
+      var hit = ex.concat(pre, mid);
+      if (!hit.length) { msg.textContent = '見つかりませんでした（大きさで計算します）。'; return; }
+      if (hit.length === 1 || ex.length === 1) { pick(tr, hit[0]); return; }
+      msg.textContent = hit.length > MAX ? hit.length + '機種が当たりました。続けて入れると絞れます。' : '選んでください。';
+      hit.slice(0, MAX).forEach(function (r) {
+        var li = el('li'), b = el('button');
+        b.type = 'button';
+        b.appendChild(el('b', r.maker + ' ' + r.model));
+        b.appendChild(el('span', (r.cl ? r.cl + '・' : '') + '年' + r.kwh.toLocaleString('ja-JP') + 'kWh' + (r.y ? '（' + r.y + '年掲載）' : ''), 'note'));
+        b.addEventListener('click', function () { q.value = r.model; pick(tr, r); });
+        li.appendChild(b);
+        list.appendChild(li);
+      });
+    });
+  }
+  function pick(tr, r) {
+    var g = D[tr.dataset.i], msg = tr.querySelector('.ue-qm'), sel = tr.querySelector('.ue-c'), k = tr.querySelector('.ue-k'), j = -1;
+    tr.querySelector('.ue-list').textContent = '';
+    g.c.forEach(function (c, i) { if (c.x === r.ci) j = i; });
+    if (j >= 0) sel.value = j;
+    if (k.value === '0') k.value = 1;
+    tr._own = r;
+    msg.textContent = label(r) + (j < 0 ? '。この大きさは価格のある機種が少ないため、総額1位は選んだ大きさで出しています' : '');
+    draw();
   }
   rows.forEach(function (tr) {
     tr.querySelector('td.name .note').hidden = true;
     tr.querySelector('.ue-in').hidden = false;
     tr.querySelectorAll('select').forEach(function (s) { s.addEventListener('change', draw); });
+    var q = tr.querySelector('.ue-q');
+    if (q && window.fetch) {
+      q.addEventListener('focus', function () { load(q.dataset.src); });
+      q.addEventListener('input', function () { find(tr); });
+    } else if (q) q.hidden = true;
   });
   if (any) {
     var s = document.getElementById('ue-saved'), c = box.querySelector('.ue-cond');
