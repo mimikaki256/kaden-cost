@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% set t0 = lj.top %}{% set a = t0.short %}{% set b = t0.main %}
 {% block title %}LED電球の寿命で費用はいくら変わる？ 定格寿命別の電気代と本体価格｜{{ site.site_name }}{% endblock %}
-{% block description %}LED電球の定格寿命（2万〜4万時間など）別に、明るさごとの電気代・本体価格の中央値、1年あたりの本体代、総額1位を比べます（{{ lj.n|yen }}機種、年{{ lj.hours|yen }}時間点灯、{{ updated }}時点）。{% endblock %}
+{% block description %}{%- set a1 %}LED電球を年{{ lj.hours|yen }}時間つけると、{{ t0.c.where.value }} {{ t0.c.short }}で最も多い定格寿命{{ b.label }}の電球は約{{ b.years|round|int }}年、{{ a.label }}なら約{{ a.years|round|int }}年もつ（中央値）。{% endset -%}
+{%- set t1 %}定格寿命別に、明るさごとの電気代・本体価格の中央値と1年あたりの本体代、総額1位を比較（{{ lj.n|yen }}機種、{{ updated }}時点）。{% endset -%}
+{%- set t2 %}寿命別の電気代・本体価格と総額1位も（{{ updated }}時点）。{% endset -%}
+{{ a1 ~ t1 if (a1 ~ t1)|length <= 160 else a1 ~ t2 }}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › LED電球の寿命と費用</p>
 <section class="lead">

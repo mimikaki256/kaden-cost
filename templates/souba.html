@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}家電の本体価格の相場｜冷蔵庫・エアコン・テレビなど大きさ別の中央値と総額1位｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ sb.genres|map(attribute='g')|map(attribute='name')|join('・') }}の大きさごとに、本体の最安値の相場（安いほうから1/4〜3/4・中央値）と、本体＋電気代の総額1位の機種の本体価格を比較（{{ updated }}時点）。{% endblock %}
+{% block description %}{%- set ns = namespace(parts=[], stop=false) -%}
+{%- set tail %}総額1位の機種の本体は{{ sb.n }}区分中{{ sb.n_below }}区分で中央値より安い（{{ updated }}時点）。{% endset -%}
+{%- for x in sb.genres if not ns.stop %}{% set nr = namespace(r=none) %}{% for r0 in x.rows|sort(attribute='n') %}{% if '以上' not in r0.c.label.split('（')[0] %}{% set nr.r = r0 %}{% endif %}{% endfor %}{% set r = nr.r or (x.rows|sort(attribute='n')|last) %}{% set t = x.g.name ~ '（' ~ r.c.label.split('（')[0] ~ '）' ~ (r.med|round|int|yen) ~ '円' -%}
+{%- if ('家電の本体価格の相場（中央値）は、' ~ (ns.parts + [t])|join('・') ~ 'など。' ~ tail)|length <= 160 %}{% set ns.parts = ns.parts + [t] %}{% else %}{% set ns.stop = true %}{% endif %}{% endfor -%}
+家電の本体価格の相場（中央値）は、{{ ns.parts|join('・') }}など。{{ tail }}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 本体価格の相場</p>
 <section class="lead">
