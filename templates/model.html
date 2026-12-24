@@ -49,7 +49,7 @@
 {# このページの目次（長いページで、見たい表へすぐ行けるように。表があるものだけ。見た目はジャンルのトップの区分の目次 nav.toc と同じ） #}
 {% set ts = [] %}
 {% if m.alt %}{% set _ = ts.append(("alt", "いま買える機種")) %}{% endif %}
-{% set _ = ts.append(("total", "総額の計算")) %}
+{% set _ = ts.append(("total", "総額の計算" if m.latest else en.cost ~ "の計算")) %}
 {% if mjs and m.latest and not usage and not en.gas %}{% set _ = ts.append(("mswap", "買い替えると")) %}{% endif %}
 {% if m.near and m.near|length > 1 %}{% set _ = ts.append(("near", "総額が近い機種")) %}{% endif %}
 {% if m.same %}{% set _ = ts.append(("same", "同じ条件で安い機種")) %}{% endif %}
@@ -95,7 +95,8 @@
 {% endif %}
 
 <section id="total">
-<h2><span><span class="yrs">{{ years }}</span>年トータルコスト</span></h2>
+{% set cw2 = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}
+<h2><span><span class="yrs">{{ years }}</span>年{% if m.latest %}トータルコスト{% else %}の{{ cw2 }}{% endif %}</span></h2>
 {% if mjs %}{# 入力した値は recalc.js が保存し、ランキングなどほかのページでも同じ値で計算する #}
 <form class="mcalc" id="mcalc" onsubmit="return false">
   <label>{{ en.price_label }}<input type="number" id="m-rate"{% if rate|string|length > 3 %} class="wide"{% endif %} value="{{ rate }}" min="1" max="{{ en.rmax }}" step="0.1" inputmode="decimal">{{ en.price_unit }}</label>
@@ -109,15 +110,22 @@
 {% if g.kwh_alt and not usage and m[g.kwh_alt.key] %}<p class="saved" id="m-kmode-on" hidden>{{ g.kwh_alt.note }}</p>{% endif %}
 {% endif %}
 <p class="saved" id="saved" hidden>入力した値で計算中（ほかのページも同じ値）<button type="button" id="reset">初期値に戻す</button></p>
-<table class="spec">
-  <tr><th>本体価格</th><td>{% if m.latest %}{{ m.latest.price|yen }}円{% else %}—{% endif %}</td></tr>
-  <tr><th>{% if m.annual_water_cost is not none %}{{ en.cost }}＋水道代{% else %}{{ en.cost }}{% endif %}（<span class="yrs">{{ years }}</span>年）</th><td><span id="t-run">{{ (m.annual_cost * years)|yen }}</span>円</td></tr>
-  <tr class="sum"><th>合計</th><td>{% if m.total %}<span id="t-sum">{{ m.total|yen }}</span>円{% else %}—{% endif %}</td></tr>
+{% if m.latest %}<table class="spec">
+  <tr><th>本体価格</th><td>{{ m.latest.price|yen }}円</td></tr>
+  <tr><th>{{ cw2 }}（<span class="yrs">{{ years }}</span>年）</th><td><span id="t-run">{{ (m.annual_cost * years)|yen }}</span>円</td></tr>
+  <tr class="sum"><th>合計</th><td><span id="t-sum">{{ m.total|yen }}</span>円</td></tr>
 </table>
+{% else %}{# 価格のない機種：本体価格・合計の「—」の行は出さず、年間・月・使う年数分の費用だけ（recalc.js の noPrice が書き直す） #}<table class="spec">
+  <tr><th>年間{{ cw2 }}</th><td><span class="n-ac">{{ m.annual_cost|yen }}</span>円</td></tr>
+  <tr><th>1か月あたり</th><td><span class="n-mo">{{ (m.annual_cost / 12)|yen }}</span>円</td></tr>
+  <tr class="sum"><th><span class="yrs">{{ years }}</span>年の{{ cw2 }}</th><td><span id="t-run">{{ (m.annual_cost * years)|yen }}</span>円</td></tr>
+</table>
+<p class="note">本体の最安値が取れていないため、総額と順位は出していません。{% if m.alt %}いま買える機種の総額は<a href="#alt">上の表</a>で比べられます。{% endif %}</p>
+{% endif %}
 {% if mjs and m.latest and m.rank_of and m.rank_of >= 3 %}{# 使う年数ごとの総額の順位（recalc.js の yRank が書く。押すとその年数で計算し直す） #}<div class="yrank" id="yrank" data-cn="{{ g.class_name }}" hidden></div>{% endif %}
 <p class="note">{% if usage %}1回あたり {{ m.kwh_per_use|num }}kWh × <span class="n-rate">{{ rate }}</span>円/kWh{% if m.water_per_use is not none %} ＋ {{ m.water_per_use|num }}L × <span class="n-water">{{ usage.default_water_yen_per_m3 }}</span>円/m³{% endif %}、年<span class="n-uses">{{ usage.default_uses }}</span>回 ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円（電気代 <span class="n-el">{{ m.annual_elec|yen }}</span>円{% if m.annual_water_cost is not none %}・水道代 <span class="n-wc">{{ m.annual_water_cost|yen }}</span>円{% endif %}）で計算。{% else %}<span class="n-kl">{{ g.kwh_label }}</span> <span class="n-kwh">{{ m.annual_kwh|num }}</span>{{ en.unit }} × <span class="n-rate">{{ rate }}</span>{{ en.price_unit }} ＝ 年間 <span class="n-ac">{{ m.annual_cost|yen }}</span>円で計算。{% endif %}使用年数の初期値{{ years }}年は{{ g.name }}の{{ g.years_basis or "目安" }}です（<a href="{{ root }}about.html#years">根拠</a>）。</p>
 {% if usage and usage.dry_field and m[usage.dry_field] %}{% set dk = m[usage.dry_field] %}
-<p class="note">毎回、乾燥まで使うと、電気代は年<b><span class="n-dry">{{ (dk * usage.default_uses * rate)|yen }}</span>円</b>（1回 {{ dk|num }}kWh × <span class="n-rate">{{ rate }}</span>円/kWh × 年<span class="n-uses">{{ usage.default_uses }}</span>回。洗濯の分を含み、水道代は含まない）。上の総額には入っていません。</p>
+<p class="note">毎回、乾燥まで使うと、電気代は年<b><span class="n-dry">{{ (dk * usage.default_uses * rate)|yen }}</span>円</b>（1回 {{ dk|num }}kWh × <span class="n-rate">{{ rate }}</span>円/kWh × 年<span class="n-uses">{{ usage.default_uses }}</span>回。洗濯の分を含み、水道代は含まない）。上の{{ "総額" if m.latest else "金額" }}には入っていません。</p>
 {% endif %}
 {% for x in g.extra_costs or [] %}{% set k = m[x.key] %}{% if k and k < m.annual_kwh %}
 <p class="note" data-x="{{ x.key }}">{{ x.label }}、{{ en.cost }}は年<b><span class="n-ex" data-k="{{ k }}">{{ (k * rate)|yen }}</span>円</b>（{{ k|num }}{{ en.unit }} × <span class="n-rate">{{ rate }}</span>{{ en.price_unit }}）。{{ x.note }}</p>
