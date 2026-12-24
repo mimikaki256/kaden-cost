@@ -37,7 +37,7 @@ TITLE_MAX = 60   # 検索結果で切れやすい長さの目安（全角も1文
 DESC_MAX = 160
 LD = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
 
-JS_HASH_PAGES = {"kakaku-denkidai.html"}
+JS_HASH_PAGES = {"kakaku-denkidai.html", "kishu-hikaku.html"}  # # をJSが読むページ（kakaku.js・kurabe.js。#<ジャンル>/<区分>）
 JS_HASHES = {"cmp"}  # recalc.js が読む #（区分ページの #cmp＝比べる欄を開く。要素の id ではない）
 
 

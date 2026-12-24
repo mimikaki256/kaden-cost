@@ -2125,6 +2125,7 @@ GENRE_EXPLAIN = (
     ("eakon", "aircon", "エアコンの電気代は1時間いくら？｜冷房・暖房の1時間・1か月（畳数別）"),
     ("reibou", "aircon", "冷房と暖房はどっちが高い？｜畳数別の年間の電気代"),
     ("teion", "aircon", "寒い日の暖房能力で選ぶ｜外気2℃の暖房能力別の電気代"),
+    ("heating", "aircon", "暖房はエアコンと石油・ガスファンヒーターのどれが安い？｜1時間あたりの燃料代"),
     ("ninzu", "reizouko", "家族の人数から冷蔵庫の容量を選ぶ｜何人なら何L？その容量の総額の安い順"),
     ("ninzu_w", "washer", "家族の人数から洗濯機の容量を選ぶ｜何人なら何kg？その容量以上の総額の安い順"),
     ("ninzu_e", "ecocute", "家族の人数からエコキュートのタンク容量を選ぶ｜何人なら何L？その容量以上の総額の安い順"),
@@ -2253,6 +2254,21 @@ def genre_late_links(g, classes, base_ctx, early):
     ue = early.get("uchi")
     if ue and base_ctx.get("uchi") and any(x["g"].id == gid for x in ue["rows"]):
         gl.append((base_ctx["uchi"], f"家じゅうの家電の電気代を合計する｜{name}も含めて年いくら？"))
+    # 家電をまたいだページで、ジャンルの節（#<ジャンル>）があるもの。解説の一覧からしかたどれず、被リンクが3〜4だった（2026-12-24）
+    def has(key):
+        return bool(base_ctx.get(key)) and gid in (early.get(key) or ())
+    if has("kaden_month"):
+        gl.append((f"{base_ctx['kaden_month']}#{gid}", f"家電の電気代は1か月いくら？｜{name}とほかの家電を大きさ別に並べて"))
+    if has("ikkai"):
+        gl.append((f"{base_ctx['ikkai']}#{gid}", f"{name}の1回の電気代・水道代はいくら？｜大きさ別の中央値"))
+    if has("nenbetsu"):
+        gl.append((f"{base_ctx['nenbetsu']}#{gid}", f"何年使うかで{name}の総額1位は変わる？｜使う年数1〜{NENBETSU_MAX}年の1位"))
+    if has("nesagari"):
+        gl.append((f"{base_ctx['nesagari']}#{gid}", f"値下がりした{name}｜直近{DROP_DAYS}日・電気代込みの総額の順位つき"))
+    if has("kurabe"):
+        gl.append((f"{base_ctx['kurabe']}#{gid}", f"{name}を3機種まで選んで比べる｜本体・電気代・総額と仕様の比較表"))
+    if has("moto"):
+        gl.append((base_ctx["moto"], f"省エネの{name}は何年で元が取れる？｜本体の差額と電気代の差から計算"))
     for c in classes:
         cid, lab = c["id"], c["label"]
         out = []
@@ -2265,6 +2281,10 @@ def genre_late_links(g, classes, base_ctx, early):
             out.append(gl[[u for u, _ in gl].index(f"{base_ctx['ugoki']}#{gid}")])
         if co is not None and cid in co:
             out.append((f"{base_ctx['co2']}#{gid}-{cid}", f"{lab}の{name}のCO2排出量は年何kg？｜中央値と総額1位"))
+        # 区分ページからは、家電の1か月・1回の電気代（ジャンルの節）と、この区分を選んだ状態の比べるページ（#<ジャンル>/<区分>。kurabe.js）
+        out += [x for x in gl if x[0].startswith((f"{base_ctx.get('kaden_month')}#", f"{base_ctx.get('ikkai')}#"))]
+        if has("kurabe") and len(c["ranked"]) >= 2:
+            out.append((f"{base_ctx['kurabe']}#{gid}/{cid}", f"{lab}の{name}を3機種まで選んで比べる｜本体・電気代・総額と仕様"))
         cl[cid] = out
     return gl, cl
 
@@ -4449,6 +4469,14 @@ def build(genres_dir=None, out=None, only=None):
     pg0 = [(g, cs) for g, _, cs, _ in prepared]
     early = {"co2": co2_data(pg0), "ugoki": ugoki_data(pg0), "irekawari": irekawari_data(pg0, today),
              "shin": shin_data(pg0, today), "haba": haba_data(pg0), "uchi": home_energy_data(pg0, DEFAULT_RATE)}
+    # 節（#<ジャンル>）のあるジャンルの id だけを使うページ（関数の戻り値は、並び・{"genres": 並び}・{"rows": 並び} のどれか）
+    def gids(d):
+        xs = d if isinstance(d, list) else (d or {}).get("genres") or (d or {}).get("rows") or ()
+        return {x["g"].id for x in xs}
+    early.update(kaden_month=gids(kaden_month_data(pg0)), ikkai=gids(ikkai_data(pg0)), kurabe=gids(kurabe_data(pg0)),
+                 nenbetsu=gids(nenbetsu_data(pg0)), moto=gids(moto_data(pg0, DEFAULT_RATE)))
+    early["nesagari"] = ({g.id for g, _, _, d in prepared if d}
+                         if sum(1 for *_, d in prepared if d) >= 2 else set())
     for g, models, classes, drops in prepared:
         per_genre.append((g, classes))
         kl, kcl = genre_late_links(g, classes, base_ctx, early)
