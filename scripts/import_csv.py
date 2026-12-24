@@ -207,7 +207,11 @@ def build_models(genre, rows):
     groups, rest = defaultdict(list), []
     for r in step1:
         m = NOHYPHEN_COLOR.match(r["model"])
-        if m and r["variants"] == r["model"] and m.group(2) in COLOR_CODES:
+        # 「JM17MD01BK-F」のように「-F」などを除いてまとめた行も、ハイフンなしの色違いとまとめる（2026-12-25）。
+        # 枝番が別の機種を表すジャンル（search.strict_suffix。照明の LE-Y13DG-W と LG-W は光の色が違う）では前のまま
+        loose = not (genre.get("search") or {}).get("strict_suffix")
+        if m and (r["variants"] == r["model"] or loose and all(COLOR.sub("", v) == r["model"] for v in r["variants"].split())) \
+                and m.group(2) in COLOR_CODES:
             r["_base"] = m.group(1)
             groups[(r["maker"], m.group(1))].append(r)
         else:

@@ -158,6 +158,13 @@ rows11 = [dict(maker="M", model=x, cool_kw=2.2, annual_kwh=600, listed_on="2026-
           for x in ("AN227AAS", "AN227ARS", "XY22-W", "XY22-B", "CCN20BK", "CCN20WH")]
 got, _ = build_models(gc, rows11)
 assert sorted(r["model"] for r in got) == ["AN227AAS", "AN227ARS", "CCN20", "XY22"], [r["model"] for r in got]
+# 「-F」を除いた行（JM17MD01BK-F → JM17MD01BK）も、ハイフンなしの色違いとまとめる。strict_suffix のジャンル（照明）ではまとめない
+rows11b = [dict(maker="M", model=x, cool_kw=1.7, annual_kwh=60, listed_on="2026-01-01")
+           for x in ("JM17MD01BK-F", "JM17MD01WH-F")]
+got, _ = build_models(gc, rows11b)
+assert [(r["model"], r["variants"]) for r in got] == [("JM17MD01", "JM17MD01BK-F JM17MD01WH-F")], got
+got, _ = build_models(_GC(gc, search={"strict_suffix": True}), rows11b)
+assert sorted(r["model"] for r in got) == ["JM17MD01BK", "JM17MD01WH"], got
 print("OK11")
 
 # 「旧型番の同等品・後継品」と書かれた別機種の商品は、旧型番の商品として採用しない
