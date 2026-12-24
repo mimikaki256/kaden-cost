@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}炊飯器の電気代は1回いくら？ 炊飯1回・保温1時間の電気代（炊飯容量別）｜{{ site.site_name }}{% endblock %}
-{% block description %}炊飯器の炊飯1回・保温1時間の電気代を、炊飯容量別に{{ sh.n }}機種の登録データ（省エネ法の測定方法）の中央値と最も少ない機種から計算（単価{{ sh.rate }}円/kWh）。保温が炊飯1回分になる時間、IH式とマイコン式、総額1位の機種も（{{ updated }}時点）。{% endblock %}
+{% block description %}炊飯器の炊飯1回・保温1時間の電気代を、炊飯容量別に{{ sh.n }}機種の登録データ（省エネ法の測定方法）の中央値と最も少ない機種から計算（単価{{ sh.rate }}円/kWh）。1日の炊飯回数・保温時間で変わる1か月、保温が炊飯1回分になる時間、IH式とマイコン式、総額1位の機種も（{{ updated }}時点）。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 炊飯器の電気代</p>
 <section class="lead">
@@ -10,23 +10,27 @@
 
 <section class="yosan saizu rzmonth suihan" id="rice">
   <h2><a href="{{ sh.g.id }}/index.html">{{ sh.g.name }}</a><span class="count">中央値と最も少ない機種・単価{{ sh.rate|eyr }}円/kWh</span></h2>
+  <div class="szk"><div class="sz-sel" hidden><label>1日の炊飯<select class="sh-n" data-h aria-label="1日に炊く回数"><option value="s" selected>基準</option>{% for v in [1, 2, 3] %}<option value="{{ v }}">{{ v }}回</option>{% endfor %}</select></label><label>1日の保温<select class="sh-h" data-h aria-label="1日に保温する時間"><option value="s" selected>基準</option>{% for v in [0, 1, 2, 3, 4, 6, 8, 12, 24] %}<option value="{{ v }}">{{ v }}時間</option>{% endfor %}</select></label></div></div>
   <div class="scroll">
   <table class="rank rv flip">
-    <thead><tr><th>炊飯容量</th><th class="r">炊飯1回</th><th class="r">保温1時間</th><th class="r">保温が炊飯1回分に</th><th>総額1位の機種</th></tr></thead>
+    <thead><tr><th>炊飯容量</th><th class="r">炊飯1回</th><th class="r">保温1時間</th><th class="r">保温が炊飯1回分に</th><th class="r">1か月</th><th>総額1位の機種</th></tr></thead>
     <tbody>
     {% for r in sh.rows %}
-    <tr>
+    <tr data-na="{{ r.na }}" data-hb="{{ r.hb }}">
       <td class="name">{% if r.c.ranked %}<a href="{{ sh.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種</span></td>
       <td class="r" data-l="炊飯1回"><b>{{ r.ck|ey(1) }}円</b><br><span class="note">最少 {{ r.ck_min|ey(1) }}円</span>{% if r.heat %}<br><span class="note">{% for h in r.heat %}<span>{{ h.short }} {{ h.ck|ey(1) }}円</span>{% if not loop.last %}<br>{% endif %}{% endfor %}</span>{% endif %}</td>
       <td class="r" data-l="保温1時間"><b>{{ r.kp|ey(2) }}円</b><br><span class="note">最少 {{ r.kp_min|ey(2) }}円</span>{% if r.heat %}<br><span class="note">{% for h in r.heat %}<span>{{ h.short }} {{ h.kp|ey(2) }}円</span>{% if not loop.last %}<br>{% endif %}{% endfor %}</span>{% endif %}</td>
       <td class="r" data-l="保温が炊飯1回分に"><b>約{{ r.hours|round|int }}時間</b><br><span class="note">{{ r.ck_wh|round|int }}Wh÷{{ '%.1f'|format(r.kp_wh) }}Wh</span></td>
-      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ sh.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>炊飯1回 {{ r.bb.ck|ey(1) }}円</span>・<span>保温1時間 {{ r.bb.kp|ey(2) }}円</span></span>{% else %}—{% endif %}</td>
+      <td class="r" data-l="1か月"><b><span class="sh-m" data-ck="{{ r.ck_wh }}" data-kp="{{ r.kp_wh }}">{{ r.m|yen }}</span>円</b><br><span class="note sh-c">1日{{ '%.1f'|format(r.na / 365) }}回・保温{{ '%.1f'|format(r.hb / 365) }}時間</span></td>
+      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ sh.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>炊飯1回 {{ r.bb.ck|ey(1) }}円</span>・<span>保温1時間 {{ r.bb.kp|ey(2) }}円</span>・<span>1か月 <span class="sh-m" data-ck="{{ r.best.cook_wh }}" data-kp="{{ r.best.keep_wh }}">{{ r.bb.m|yen }}</span>円</span></span>{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
   </table>
   </div>
 </section>
-<p class="note">炊飯1回＝炊飯時の消費電力量（Wh/回）÷1,000×単価、保温1時間＝保温時の消費電力量（Wh/h）÷1,000×単価。数値は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（省エネ法の測定方法による値）で、炊く量・炊き方・保温の設定で変わります（<a href="about.html">計算方法</a>）。IH式とマイコン等（IH式以外のマイコン式など）の中央値は、それぞれ3機種以上ある大きさだけ。{% if kaden_month %}1か月の電気代は<a href="{{ root }}{{ kaden_month }}#rice">家電の1か月の電気代</a>で。{% endif %}</p>
+<p class="note">炊飯1回＝炊飯時の消費電力量（Wh/回）÷1,000×単価、保温1時間＝保温時の消費電力量（Wh/h）÷1,000×単価。数値は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（省エネ法の測定方法による値）で、炊く量・炊き方・保温の設定で変わります（<a href="about.html">計算方法</a>）。1か月＝（炊飯の消費電力量×回数＋保温の消費電力量×時間）×365÷12で、中央値の機種の値から（タイマー予約・待機の分は含まない）。「基準」は大きさごとに最も多い容量（{% for r in sh.rows %}{{ r.cap }}L{% if not loop.last %}・{% endif %}{% endfor %}）の<a href="{{ sh.use_src }}" rel="noopener">消費者庁の表示規程</a>の年間の炊飯回数・保温時間を1日あたりにした値です。IH式とマイコン等（IH式以外のマイコン式など）の中央値は、それぞれ3機種以上ある大きさだけ。{% if kaden_month %}1か月の電気代は<a href="{{ root }}{{ kaden_month }}#rice">家電の1か月の電気代</a>で。{% endif %}</p>
 {% set r = sh.rate %}{% include "_saved_rate.html" %}
+<script src="{{ root }}static/suihan.js?v={{ asset_v }}" data-r="{{ sh.rate }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% endblock %}

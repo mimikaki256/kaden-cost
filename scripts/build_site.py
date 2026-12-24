@@ -152,6 +152,10 @@ TERE_SRC = "https://www.cao.go.jp/consumer/iinkai/2021/349/doc/20210805_shiryou1
 # ほかの家電の1か月の電気代のページ：冷蔵庫・テレビ・エアコン（専用のページあり）、回数で決まるジャンル（1回の電気代のページ）、
 # ガスのジャンルを除いた電気のジャンル。照明・電球は登録の W×点灯時間（catalog_csv.annual_kwh_from_watts）なので1時間の電気代も出す
 SUIHAN = "suihanki-denkidai.html"  # 炊飯器の炊飯1回・保温1時間の電気代（炊飯容量別）
+# 炊飯器の年間の炊飯回数・保温時間（最大炊飯容量 L の下限・上限ごと）。消費者庁「電気機械器具品質表示規程（五 ジャー炊飯器）」別表第二。
+# 炊飯器の電気代のページの1か月の「基準」に使う（区分で最も多い容量の行。タイマー予約・待機の分は含めない）
+RICE_USE = ((0, 0.99, 290, 920), (0.99, 1.44, 340, 1540), (1.44, 1.80, 390, 2180), (1.80, 99, 350, 2420))
+RICE_USE_SRC = "https://www.caa.go.jp/policies/policy/representation/household_goods/law/law_06/item_005.html"
 KADEN_MONTH = "kaden-1kagetsu.html"
 # 電子レンジの1回の電気代のページ。省エネ法の測定方法（省エネ型製品情報サイトの「省エネ家電の上手な使い方・選び方 電子レンジ」2025年版の Q&A）：
 # レンジ部の年間消費電力量は、冷蔵食品363・冷凍食品99・解凍55・飲み物205・ごはんなど125gの3メニュー314・115・13回＝年1,164回の加熱から、
@@ -2866,6 +2870,9 @@ def suihan_data(per_genre):
                    "ck_min": min(m["cook_wh"] for m in ms) / 1000 * rate,
                    "kp_min": min(m["keep_wh"] for m in ms) / 1000 * rate,
                    "ck_wh": ck, "kp_wh": kp, "heat": None, "best": None}
+            cap = statistics.mode(float(m.get("capacity_l") or 0) for m in ms)
+            na, hb = next((a, b) for lo, hi, a, b in RICE_USE if lo <= cap < hi)
+            row.update({"cap": cap, "na": na, "hb": hb, "m": (ck * na + kp * hb) / 12 / 1000 * rate})
             ih = [m for m in ms if m.get("heating") == "IH式"]
             mc = [m for m in ms if m.get("heating") and m.get("heating") != "IH式"]
             if len(ih) >= 3 and len(mc) >= 3:
@@ -2877,11 +2884,12 @@ def suihan_data(per_genre):
             if len(c["ranked"]) >= GUIDE_MIN and ranked and ranked[0] is c["ranked"][0]:
                 b = ranked[0]
                 row["best"] = b
-                row["bb"] = {"ck": b["cook_wh"] / 1000 * rate, "kp": b["keep_wh"] / 1000 * rate}
+                row["bb"] = {"ck": b["cook_wh"] / 1000 * rate, "kp": b["keep_wh"] / 1000 * rate,
+                             "m": (b["cook_wh"] * na + b["keep_wh"] * hb) / 12 / 1000 * rate}
             rows.append(row)
         if len(rows) < 2:
             return None
-        return {"g": g, "rows": rows, "rate": rate, "n": sum(r["n"] for r in rows)}
+        return {"g": g, "rows": rows, "rate": rate, "n": sum(r["n"] for r in rows), "use_src": RICE_USE_SRC}
     return None
 
 
