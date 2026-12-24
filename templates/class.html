@@ -33,6 +33,7 @@
 </nav>{% endif %}
 {% if c_makers %}
 <nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span><a href="../maker/index.html"><b>メーカー比較</b></a>{% for x, n in c_makers %}<a href="../maker/{% if x.mc and x.mc.get(c.id) %}{{ x.mc[c.id] }}{% else %}{{ x.slug }}.html#{{ c.id }}{% endif %}">{{ x.name }}<small>{{ n }}</small></a>{% endfor %}</nav>
+{% if c_vs %}<nav class="related mkrs" aria-label="メーカーどうしの比較"><span>メーカーどうしの比較</span>{% for v in c_vs %}<a href="../maker/{{ v.id }}.html#{{ c.id }}">{{ v.a.name }}と{{ v.b.name }}</a>{% endfor %}</nav>{% endif %}
 {% endif %}
 {% if c_series %}
 <nav class="related mkrs" aria-label="シリーズ別"><span>シリーズ別</span>{% for x, n in c_series %}<a href="../series/{{ x.id }}.html#{{ c.id }}">{{ x.name }}<small>{{ n }}</small></a>{% endfor %}</nav>

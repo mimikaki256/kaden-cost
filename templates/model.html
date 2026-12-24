@@ -249,7 +249,7 @@
 <section id="spec">
 <h2>スペック</h2>
 <table class="spec">
-  <tr><th>メーカー</th><td>{% if m.maker_page %}{{ m.maker }}（<a href="../{{ m.maker_page }}">{{ m.maker }}の{{ g.name }}一覧</a>{% if m.series %}・<a href="../series/{{ m.series.id }}.html">{{ m.series.name }}</a>{% endif %}{% if brand %}・<a href="{{ root }}maker/{{ brand.slug }}.html">ほかの家電</a>{% endif %}）{% else %}{{ m.maker }}{% endif %}</td></tr>
+  <tr><th>メーカー</th><td>{% if m.maker_page %}{{ m.maker }}（<a href="../{{ m.maker_page }}">{{ m.maker }}の{{ g.name }}一覧</a>{% if m.series %}・<a href="../series/{{ m.series.id }}.html">{{ m.series.name }}</a>{% endif %}{% if brand %}・<a href="{{ root }}maker/{{ brand.slug }}.html">ほかの家電</a>{% endif %}{% for vid, o in m.mkvs or [] %}・<a href="../maker/{{ vid }}.html">{{ o.name }}と比較</a>{% endfor %}）{% else %}{{ m.maker }}{% endif %}</td></tr>
   <tr><th>型番</th><td>{{ m.model }}</td></tr>
   {% if m.listed_on %}<tr><th>省エネデータの掲載日</th><td>{{ m.listed_on[:4] }}年{{ m.listed_on[5:7]|int }}月{{ m.listed_on[8:10]|int }}日<small class="lsn">省エネ型製品情報サイトに載った日（発売日とは限りません）</small></td></tr>{% endif %}
   {% for sp in g.specs %}{% if m[sp.key] is not none and m[sp.key] != "" %}

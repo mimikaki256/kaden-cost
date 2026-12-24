@@ -15,7 +15,7 @@
     <thead><tr><th>{{ g.class_name }}</th><th class="r">{{ a.name }}の総額1番手</th><th class="r">{{ b.name }}の総額1番手</th><th class="r">年間{{ en.cost }}の中央値</th></tr></thead>
     <tbody>
     {% for r in p.rows %}
-    <tr>
+    <tr id="{{ r.c.id }}">
       <td class="name"><a href="{{ groot }}class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a><span class="mk">{{ a.name }} {{ r.na }}・{{ b.name }} {{ r.nb }}機種</span></td>
       {% for m in (r.a, r.b) %}{% set o = r.b if loop.first else r.a %}
       <td class="r tot" data-l="{{ (a if loop.first else b).name }}の総額1番手"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.rank }}位</span> {{ m.model }}</a>{% if m.total < o.total %}<b>{{ m.total|yen }}円</b>{% else %}<span>{{ m.total|yen }}円</span>{% endif %}</td>

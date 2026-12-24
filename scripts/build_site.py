@@ -4573,6 +4573,13 @@ def build(genres_dir=None, out=None, only=None):
             m["series"] = next((s for s in series if s["hit"](m)), None)
         for mk in makers:
             mk["series"] = [s for s in series if s["mslug"] == mk["slug"]]
+        # メーカーどうしの比較のページ（下で作る maker/<A>-vs-<B>.html）への入口。「ダイキン 三菱 エアコン 比較」で来る人向けのページが
+        # メーカー比較の一覧からしかたどれなかったため、ジャンルのトップ・区分ページ（その区分の行がある組）・機種ページ（そのメーカーの組）から
+        vs_links = [{"id": p["id"], "a": p["a"]["mk"], "b": p["b"]["mk"], "cls": {r["c"]["id"] for r in p["rows"]}}
+                    for p in vs_pairs(maker_summary(makers))] if makers else []
+        for m in models:
+            s_ = maker_slug(m["maker"])
+            m["mkvs"] = [(v["id"], v["b"] if v["a"]["slug"] == s_ else v["a"]) for v in vs_links if s_ in (v["a"]["slug"], v["b"]["slug"])]
         # 型番のシリーズのページ（genre.json の line_pages。大きさの数字だけ違う機種）。機種ページ・メーカー別・シリーズ別のページからリンクする
         for m in models:
             m["line"] = None
@@ -4807,7 +4814,7 @@ def build(genres_dir=None, out=None, only=None):
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
               place=page_place(g, [m for c in classes for m in c["ranked"][:top_n]]),
-              related=related, makers=makers, series=series, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, ok_url=ok_url, tk_url=tk_url, sp_url=sp_url, kk_url=kk_url,
+              related=related, makers=makers, vs_links=vs_links, series=series, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, ok_url=ok_url, tk_url=tk_url, sp_url=sp_url, kk_url=kk_url,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -4846,7 +4853,7 @@ def build(genres_dir=None, out=None, only=None):
             write(cpath, "class.html", **gctx, c=c, classes=[c],
                   # 人数別の家電4点のページ（一人暮らし・二人暮らし・4人家族）のうち、この区分を使うもの
                   c_sets=[(base_ctx[sp["key"]], sp["name"]) for sp in SET_PAGES if base_ctx.get(sp["key"]) and (g.id, c["id"]) in sp["pairs"]],
-                  c_makers=c_makers, c_series=c_series, c_habas=c_habas, c_okus=c_okus, c_takas=c_takas, c_specs=c_specs, c_chigai=c_chigai, ec_url=ec_url, nk_url=nk_url,
+                  c_makers=c_makers, c_vs=[v for v in vs_links if c["id"] in v["cls"]], c_series=c_series, c_habas=c_habas, c_okus=c_okus, c_takas=c_takas, c_specs=c_specs, c_chigai=c_chigai, ec_url=ec_url, nk_url=nk_url,
                   # 1ヶ月の電気代のページのこの区分の行（description の月額と、ページへのリンクに使う）
                   gk_url=gk_url, gk_row=next((r for r in gk_g["rows"] if r["c"] is c), None) if gk_g else None,
                   # 本体価格の相場のページのこの区分の行（中央値をリンクの文に添える）
