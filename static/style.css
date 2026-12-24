@@ -114,6 +114,7 @@ form.mcalc { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 10px; pa
 form.mcalc label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 form.mcalc input { width: 4.4em; font: inherit; font-size: 16px; font-weight: 700; text-align: right; padding: 3px 7px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); font-variant-numeric: tabular-nums; }
 form.mcalc input:focus { outline: 0; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-100); }
+form.mcalc input.wide { width: 5.8em; }  /* ガスの単価（183.75）が切れない幅 */
 .formula .saved { margin: 0; padding: 0 18px 12px; font-size: 12px; color: var(--brand-d); }
 .saved button, .filter .fst button { margin-left: 8px; font: inherit; font-size: 12px; padding: 2px 10px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; color: var(--ink2); cursor: pointer; }
 .saved button:hover, .filter .fst button:hover { border-color: var(--brand); color: var(--brand); }

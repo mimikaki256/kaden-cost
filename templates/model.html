@@ -89,7 +89,7 @@
 <h2><span><span class="yrs">{{ years }}</span>年トータルコスト</span></h2>
 {% if mjs %}{# 入力した値は recalc.js が保存し、ランキングなどほかのページでも同じ値で計算する #}
 <form class="mcalc" id="mcalc" onsubmit="return false">
-  <label>{{ en.price_label }}<input type="number" id="m-rate" value="{{ rate }}" min="1" max="{{ en.rmax }}" step="0.1" inputmode="decimal">{{ en.price_unit }}</label>
+  <label>{{ en.price_label }}<input type="number" id="m-rate"{% if rate|string|length > 3 %} class="wide"{% endif %} value="{{ rate }}" min="1" max="{{ en.rmax }}" step="0.1" inputmode="decimal">{{ en.price_unit }}</label>
   {% if usage %}<label>使う回数<input type="number" id="m-uses" value="{{ usage.default_uses }}" min="0" max="5000" step="1" inputmode="numeric">回/年</label>
   {% if m.annual_water_cost is not none %}<label>水道料金<input type="number" id="m-water" value="{{ usage.default_water_yen_per_m3 }}" min="0" max="2000" step="1" inputmode="numeric">円/m³</label>{% endif %}{% endif %}
   <label>使う年数<input type="number" id="m-years" value="{{ years }}" min="1" max="{{ g.max_years or 20 }}" step="1" inputmode="numeric">年</label>
@@ -151,11 +151,12 @@
 <table class="rank near">
   <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">この機種との差</th></tr></thead>
   <tbody>
+  {% set szd = m.near|map(attribute=g.size_field or g.class_field)|unique|list|length > 1 %}{# 大きさが行ごとに違うときだけ、スマホの行に大きさを出す #}
   {% for x in m.near %}
   {% if not loop.first and x.rank - loop.previtem.rank > 1 %}<tr class="gap" aria-hidden="true"><td colspan="6">⋮</td></tr>{% endif %}
   <tr data-slug="{{ x.slug }}"{% if x is sameas m %} class="me"{% elif loop.first and m.near[1].rank - x.rank > 1 %} data-top{% endif %}>
     <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
-    <td class="name">{% if x is sameas m %}<span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a>{% endif %}</td>
+    <td class="name">{% if x is sameas m %}<span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a>{% endif %}<small class="nmp">{{ sz_sp(x, g) if szd }}本体 {{ x.latest.price|yen }}円</small></td>
     <td class="r hide-sp">{{ size_cell(x, g) }}</td>
     <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>
@@ -184,10 +185,11 @@
 <table class="rank near same">
   <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">この機種との差</th></tr></thead>
   <tbody>
+  {% set szd = sc.rows|map(attribute=g.size_field or g.class_field)|unique|list|length > 1 %}
   {% for x in sc.rows %}
   <tr data-slug="{{ x.slug }}"{% if x is sameas m %} class="me"{% endif %}>
     <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
-    <td class="name">{% if x is sameas m %}<span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a>{% endif %}</td>
+    <td class="name">{% if x is sameas m %}<span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a>{% endif %}<small class="nmp">{{ sz_sp(x, g) if szd }}本体 {{ x.latest.price|yen }}円</small></td>
     <td class="r hide-sp">{{ size_cell(x, g) }}</td>
     <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>
@@ -206,10 +208,11 @@
 <table class="rank near sib">
   <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">年間{{ cw }}</th></tr></thead>
   <tbody>
+  {% set szd = not by_cls and rows|map(attribute=g.size_field or g.class_field)|unique|list|length > 1 %}
   {% for x in rows %}{% set me = x is sameas m %}{% set lb = x.cls.label if by_cls else x.maker %}
   <tr data-slug="{{ x.slug }}"{% if me %} class="me"{% endif %}{% if x.latest %} data-t='{{ ([x.latest.price, x.annual_kwh] + ([x.kwh_per_use, x.water_per_use] if usage else ([none, none, x.get(g.kwh_alt.key)] if g.kwh_alt else [])))|tojson }}'{% endif %}>
     <td class="no">{% if x.rank %}<span data-r="{{ x.rank }}">{{ x.rank }}</span>{% endif %}{{ photo(x, g.id, x.slug ~ ".html") if x.latest else "" }}</td>
-    <td class="name">{% if me %}<span class="mk">{{ lb }}・この機種</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ lb }}</span><b>{{ x.model }}</b></a>{% endif %}{% if dated and x.listed_on %}<span class="lsd">{{ ym(x.listed_on) }}掲載</span>{% endif %}</td>
+    <td class="name">{% if me %}<span class="mk">{{ lb }}・この機種</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ lb }}</span><b>{{ x.model }}</b></a>{% endif %}{% if dated and x.listed_on %}<span class="lsd">{{ ym(x.listed_on) }}掲載</span>{% endif %}{% if x.latest %}<small class="nmp">{{ sz_sp(x, g) if szd }}本体 {{ x.latest.price|yen }}円</small>{% endif %}</td>
     <td class="r hide-sp">{% if x.latest %}{{ x.latest.price|yen }}円{% else %}—{% endif %}</td>
     <td class="r tot">{% if x.total %}<b>{{ x.total|yen }}円</b>{% else %}—{% endif %}</td>
     <td class="r df" data-l="年間{{ cw }}">{{ x.annual_cost|yen }}円</td>
