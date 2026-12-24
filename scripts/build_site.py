@@ -4599,7 +4599,10 @@ def haba_groups(g, classes, dim=DIM_W):
         if n < MAKER_MIN:
             continue
         cm = f"{mx / 10:g}"
-        out.append({"id": cm.replace(".", "_"), "cm": cm, "label": f"{dim['name']}{cm}cm以下", "n": n, "classes": groups,
+        # この大きさ以下でいちばん大きい機種（「冷蔵庫 幅60cm 最大容量」で来る人向け。容量が同じなら総額の安いほう。大きさの値のない区分〔電球など〕は None）
+        sized = [m for _, xs in groups for m in xs if isinstance(m.get("szv"), (int, float)) and m.get("szl")]
+        big = min(sized, key=lambda m: (-m["szv"], m["total"])) if sized else None
+        out.append({"id": cm.replace(".", "_"), "cm": cm, "label": f"{dim['name']}{cm}cm以下", "n": n, "classes": groups, "big": big,
                     "date": max(m["latest"]["date"] for _, xs in groups for m in xs)})
     return out
 

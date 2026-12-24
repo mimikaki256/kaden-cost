@@ -2,7 +2,7 @@
 {% from "_icons.html" import icon %}
 {# 幅・奥行きで選ぶの一覧（<ジャンル>/haba.html・okuyuki.html）。大きさごとのページ（haba/<id>.html・okuyuki/<id>.html）への入口と、大きさごと・区分ごとの総額1位 #}
 {% block title %}{{ g.name }}を{{ dim.name }}で選ぶ｜{{ dim.name }}{% if habas|length > 1 %}{{ habas[0].cm }}〜{% endif %}{{ habas[-1].cm }}cm以下の{{ en.cost }}と総額｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ g.name }}を本体の{{ dim.name }}（{{ habas|map(attribute="cm")|join("・") }}cm以下）で分け、{{ g.class_name }}ごとに本体最安値＋{{ years }}年分の{{ en.cost }}の総額が最も安い機種を比較。{{ dim.name }}はメーカー公式の寸法で確かめた機種だけ。価格は毎日自動更新。{% endblock %}
+{% block description %}{% set d0 %}{{ g.name }}を本体の{{ dim.name }}（{{ habas|map(attribute="cm")|join("・") }}cm以下）で分け、{{ g.class_name }}ごとに本体最安値＋{{ years }}年分の{{ en.cost }}の総額が最も安い機種を比較。{% endset %}{% set d1 %}{% set bs = habas|selectattr("big")|list %}{% if bs %}いちばん大きい機種は{% for h in bs %}{{ h.cm }}cm以下で{{ h.big.szl }}{{ "・" if not loop.last }}{% endfor %}。{% endif %}{% endset %}{% set d2 %}{{ dim.name }}はメーカー公式の寸法で確かめた機種だけ。価格は毎日自動更新。{% endset %}{% if (d0 ~ d1 ~ d2)|length <= 160 %}{{ d0 }}{{ d1 }}{{ d2 }}{% elif (d0 ~ d1)|length <= 160 %}{{ d0 }}{{ d1 }}{% else %}{{ d0 }}{{ d2 }}{% endif %}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {{ dim.name }}で選ぶ</p>
 <section class="lead">
@@ -16,7 +16,7 @@
     <tbody>
     {% for h in habas %}
     <tr id="w{{ h.id }}">
-      <td class="name"><a href="{{ dim.dir }}/{{ h.id }}.html"><b>{{ h.label }}</b></a><br><span class="note">価格のある{{ h.n }}機種</span></td>
+      <td class="name"><a href="{{ dim.dir }}/{{ h.id }}.html"><b>{{ h.label }}</b></a><br><span class="note">価格のある{{ h.n }}機種{% if h.big %}・最大{{ h.big.szl }}{% endif %}</span></td>
       {% for c in classes_w %}{% set xs = h.classes|selectattr(0, "sameas", c)|map(attribute=1)|first %}
       <td class="r" data-l="{{ c.label|replace("（", "\n（") }}">{% if xs %}<a href="{{ dim.dir }}/{{ h.id }}.html#{{ c.id }}"><b>{{ xs[0].total|yen }}円</b></a><br><span class="note">{{ xs[0].model }}</span>{% else %}—{% endif %}</td>
       {% endfor %}
