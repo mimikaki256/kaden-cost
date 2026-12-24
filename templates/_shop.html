@@ -1,0 +1,3 @@
+{# 機種を選ぶ計算ツールの表に「Yahoo!で見る」を付ける（build_site.py の tool_shops、static/shop_link.js）。write に shop を渡したページだけ #}
+{% if shop %}<script>window.SHOP = {{ shop|safe }};</script>
+<script src="{{ root }}static/shop_link.js?v={{ asset_v }}"></script>{% endif %}

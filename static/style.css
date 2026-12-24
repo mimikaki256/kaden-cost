@@ -453,6 +453,8 @@ table.heat-bands td, table.heat-bands th { white-space: nowrap; }
   main > section, .pricebox { padding: 18px 14px; }
   /* 指で押しやすく：機種名はセルの幅いっぱい、Amazon・楽天の小さいボタンは高さ28px以上 */
   table.rank td.name a { display: block; padding: 6px 0; margin: -6px 0; }
+  /* 計算ツールの表（shop_link.js）・家電4点の機種名の横の「Yahoo!」は、セルの幅いっぱいにせず小さいボタンのまま */
+  table.rank td.name a.amzmini.yh { display: inline-block; padding: 0 9px; margin: 4px 0 0; }
   .amzmini { line-height: 2.4; }
   .genres > section.genre { padding: 18px 14px 14px; }
   table.rank th.hide-sp, table.rank td.hide-sp, table.nums .hide-sp { display: none; }

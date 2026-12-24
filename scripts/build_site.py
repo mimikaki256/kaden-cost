@@ -887,6 +887,42 @@ def set_shop_urls(cands, r):
     return [yahoo_url(by[x[2]]["latest"].get("url") or "", aff) for x in cands]
 
 
+def tool_shops(data, per_genre):
+    """機種を選ぶ計算ツール（部屋の広さ・人数・寸法などから）の表に「Yahoo!で見る」を付けるための対応表（static/shop_link.js）。
+    data["js"] の中の文字列と一致する slug の、価格のある機種の出品のリンクだけ。全部に共通する頭は yp に1回だけ書く。
+    順位・選び方は変えない（リンクを足すだけ）"""
+    try:
+        parsed = json.loads(data["js"].replace("<\\/", "</"))
+    except (KeyError, ValueError):
+        return None
+    strs = set()
+
+    def walk(v):
+        if isinstance(v, str):
+            strs.add(v)
+        elif isinstance(v, dict):
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, (list, tuple)):
+            for x in v:
+                walk(x)
+    walk(parsed)
+    aff = os.environ.get("VC_AFFILIATE_ID", "")
+    links = {}
+    for g, classes in per_genre:
+        for c in classes:
+            for m in c["ranked"]:
+                u = (m.get("latest") or {}).get("url")
+                if m["slug"] in strs and u:
+                    links.setdefault(g.id, {})[m["slug"]] = yahoo_url(u, aff)
+    urls = [u for d in links.values() for u in d.values()]
+    if not urls:
+        return None
+    yp = os.path.commonprefix(urls) if len(urls) > 1 else ""
+    js = {"yp": yp, "g": {gid: {s: u[len(yp):] for s, u in d.items()} for gid, d in links.items()}}
+    return json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
 def home_energy_data(per_genre, rate):
     """家じゅうの電気代のページ（static/home_energy.js）用：電気のジャンルの、価格のある機種が GUIDE_MIN 以上の区分ごとに、
     年間電気代の中央値（価格のある機種）と、総額1位になりうる機種。初めに選んでおく区分は選び方の表の目安と同じ
@@ -5665,7 +5701,7 @@ def build(genres_dir=None, out=None, only=None):
     # 置き場所の寸法で探す（place_filter のジャンルに大きさの分かる価格のある機種があるときだけ）
     sz = sunpou_data(per_genre)
     if sz:
-        write(SUNPOU, "sunpou.html", root="", sz=sz,
+        write(SUNPOU, "sunpou.html", root="", sz=sz, shop=tool_shops(sz, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("置き場所の寸法で探す", SUNPOU)])])
         urls.append(SUNPOU)
         lastmod[SUNPOU] = max(lastmod.values(), default=today.isoformat())
@@ -5674,7 +5710,7 @@ def build(genres_dir=None, out=None, only=None):
     # 視聴距離からテレビのサイズ（価格のある4Kのテレビがあるときだけ）
     tz = tv_size_data(per_genre)
     if tz:
-        write(TV_SIZE, "tv_size.html", root="", tz=tz,
+        write(TV_SIZE, "tv_size.html", root="", tz=tz, shop=tool_shops(tz, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("視聴距離からテレビのサイズ", TV_SIZE)])])
         urls.append(TV_SIZE)
         lastmod[TV_SIZE] = max(lastmod.values(), default=today.isoformat())
@@ -5683,7 +5719,7 @@ def build(genres_dir=None, out=None, only=None):
     # 部屋の広さからエアコン（aircon の guide_table が読めて、価格のあるエアコンがあるときだけ）
     hy = heya_data(per_genre)
     if hy:
-        write(HEYA, "heya.html", root="", hy=hy,
+        write(HEYA, "heya.html", root="", hy=hy, shop=tool_shops(hy, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("部屋の広さからエアコン", HEYA)])])
         urls.append(HEYA)
         lastmod[HEYA] = max(lastmod.values(), default=today.isoformat())
@@ -5692,7 +5728,7 @@ def build(genres_dir=None, out=None, only=None):
     # 人数から冷蔵庫の容量（reizouko の guide_table の計算式が読めて、価格のある冷蔵庫があるときだけ）
     nz = ninzu_data(per_genre)
     if nz:
-        write(NINZU, "ninzu.html", root="", nz=nz,
+        write(NINZU, "ninzu.html", root="", nz=nz, shop=tool_shops(nz, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("人数から冷蔵庫の容量", NINZU)])])
         urls.append(NINZU)
         lastmod[NINZU] = max(lastmod.values(), default=today.isoformat())
@@ -5701,7 +5737,7 @@ def build(genres_dir=None, out=None, only=None):
     # 人数から洗濯機の容量（washer の guide_table の目安が読めて、価格のある洗濯機があるときだけ）
     nw = ninzu_w_data(per_genre)
     if nw:
-        write(NINZU_W, "ninzu_sentaku.html", root="", nw=nw,
+        write(NINZU_W, "ninzu_sentaku.html", root="", nw=nw, shop=tool_shops(nw, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("人数から洗濯機の容量", NINZU_W)])])
         urls.append(NINZU_W)
         lastmod[NINZU_W] = max(lastmod.values(), default=today.isoformat())
@@ -5710,7 +5746,7 @@ def build(genres_dir=None, out=None, only=None):
     # 人数からエコキュートのタンク容量（ecocute の guide_table の目安が読めて、価格のあるエコキュートがあるときだけ）
     ne = ninzu_e_data(per_genre)
     if ne:
-        write(NINZU_E, "ninzu_eco.html", root="", ne=ne,
+        write(NINZU_E, "ninzu_eco.html", root="", ne=ne, shop=tool_shops(ne, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("人数からエコキュートの容量", NINZU_E)])])
         urls.append(NINZU_E)
         lastmod[NINZU_E] = max(lastmod.values(), default=today.isoformat())
@@ -5719,7 +5755,7 @@ def build(genres_dir=None, out=None, only=None):
     # 人数から電子レンジの庫内容量（microwave の guide_table の目安が読めて、価格のある電子レンジがあるときだけ）
     nr = ninzu_r_data(per_genre)
     if nr:
-        write(NINZU_R, "ninzu_renji.html", root="", nr=nr,
+        write(NINZU_R, "ninzu_renji.html", root="", nr=nr, shop=tool_shops(nr, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("人数から電子レンジの容量", NINZU_R)])])
         urls.append(NINZU_R)
         lastmod[NINZU_R] = max(lastmod.values(), default=today.isoformat())
@@ -5728,7 +5764,7 @@ def build(genres_dir=None, out=None, only=None):
     # お茶碗の杯数から炊飯器（rice の guide_table の lead に 0.5合＝お茶碗約1杯があり、価格のある炊飯器があるときだけ）
     nrc = ninzu_rice_data(per_genre)
     if nrc:
-        write(NINZU_RICE, "ninzu_rice.html", root="", nrc=nrc,
+        write(NINZU_RICE, "ninzu_rice.html", root="", nrc=nrc, shop=tool_shops(nrc, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("お茶碗の杯数から炊飯器", NINZU_RICE)])])
         urls.append(NINZU_RICE)
         lastmod[NINZU_RICE] = max(lastmod.values(), default=today.isoformat())
@@ -5737,7 +5773,7 @@ def build(genres_dir=None, out=None, only=None):
     # 部屋の広さから除湿機（dehumidifier の guide_table の目安が読めて、価格のある除湿機があるときだけ）
     hj = heya_j_data(per_genre)
     if hj:
-        write(HEYA_J, "heya_joshitsu.html", root="", hj=hj,
+        write(HEYA_J, "heya_joshitsu.html", root="", hj=hj, shop=tool_shops(hj, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("部屋の広さから除湿機", HEYA_J)])])
         urls.append(HEYA_J)
         lastmod[HEYA_J] = max(lastmod.values(), default=today.isoformat())
@@ -5746,7 +5782,7 @@ def build(genres_dir=None, out=None, only=None):
     # 部屋の広さからシーリングライト（light の guide_table の目安が読めて、価格のある照明があるときだけ）
     hl = heya_l_data(per_genre)
     if hl:
-        write(HEYA_L, "heya_light.html", root="", hl=hl,
+        write(HEYA_L, "heya_light.html", root="", hl=hl, shop=tool_shops(hl, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("部屋の広さからシーリングライト", HEYA_L)])])
         urls.append(HEYA_L)
         lastmod[HEYA_L] = max(lastmod.values(), default=today.isoformat())

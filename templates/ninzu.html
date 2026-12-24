@@ -37,4 +37,5 @@
 {% block scripts %}
 <script>window.NINZU = {{ nz.js|safe }};</script>
 <script src="{{ root }}static/ninzu.js?v={{ asset_v }}"></script>
+{% include "_shop.html" %}
 {% endblock %}

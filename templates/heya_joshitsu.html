@@ -48,4 +48,5 @@
 {% block scripts %}
 <script>window.HEYA_J = {{ hj.js|safe }};</script>
 <script src="{{ root }}static/heya_joshitsu.js?v={{ asset_v }}"></script>
+{% include "_shop.html" %}
 {% endblock %}

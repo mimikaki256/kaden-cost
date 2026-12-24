@@ -38,4 +38,5 @@
 {% block scripts %}
 <script>window.NINZU_W = {{ nw.js|safe }};</script>
 <script src="{{ root }}static/ninzu_sentaku.js?v={{ asset_v }}"></script>
+{% include "_shop.html" %}
 {% endblock %}

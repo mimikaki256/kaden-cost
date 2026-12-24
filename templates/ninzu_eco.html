@@ -39,4 +39,5 @@
 {% block scripts %}
 <script>window.NINZU_E = {{ ne.js|safe }};</script>
 <script src="{{ root }}static/ninzu_eco.js?v={{ asset_v }}"></script>
+{% include "_shop.html" %}
 {% endblock %}

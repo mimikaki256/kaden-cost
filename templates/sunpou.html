@@ -45,4 +45,5 @@
 {% block scripts %}
 <script>window.SUNPOU = {{ sz.js|safe }};</script>
 <script src="{{ root }}static/sunpou.js?v={{ asset_v }}"></script>
+{% include "_shop.html" %}
 {% endblock %}

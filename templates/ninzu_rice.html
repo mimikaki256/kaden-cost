@@ -39,4 +39,5 @@
 {% block scripts %}
 <script>window.NINZU_RICE = {{ nrc.js|safe }};</script>
 <script src="{{ root }}static/ninzu_rice.js?v={{ asset_v }}"></script>
+{% include "_shop.html" %}
 {% endblock %}

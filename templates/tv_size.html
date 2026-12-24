@@ -40,4 +40,5 @@
 {% block scripts %}
 <script>window.TVSIZE = {{ tz.js|safe }};</script>
 <script src="{{ root }}static/tv_size.js?v={{ asset_v }}"></script>
+{% include "_shop.html" %}
 {% endblock %}

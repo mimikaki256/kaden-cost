@@ -47,4 +47,5 @@
 {% block scripts %}
 <script>window.HEYA_L = {{ hl.js|safe }};</script>
 <script src="{{ root }}static/heya_light.js?v={{ asset_v }}"></script>
+{% include "_shop.html" %}
 {% endblock %}
