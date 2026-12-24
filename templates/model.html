@@ -74,7 +74,7 @@
   {% for x in m.alt %}{% set d = x.annual_cost|round|int - m.annual_cost|round|int %}
   <tr data-slug="{{ x.slug }}">
     <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
-    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a><small class="nmp">{{ sz_sp(x, g) }}本体 {{ x.latest.price|yen }}円</small></td>
+    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a><small class="nmp">{{ sz_sp(x, g) }}本体 {{ x.latest.price|yen }}円</small>{% if x.latest.url %}{# 価格のない機種のページで、買える機種の店へ機種ページを経ずに進めるように（ランキングの行の yh と同じ小さいボタン） #} <a class="amzmini yh" href="{{ x.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank" aria-label="{{ x.model }} をYahoo!ショッピングで見る">Yahoo!</a>{% endif %}</td>
     <td class="r hide-sp">{{ size_cell(x, g) }}</td>
     <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>
