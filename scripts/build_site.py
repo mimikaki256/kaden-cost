@@ -3993,6 +3993,7 @@ def model_neighbors(models, n=GEN_N):
     groups = collections.defaultdict(list)
     for m in models:
         m["gens"] = []
+        m["gen_pick"] = None
         if m["cls"]:
             groups[(m["maker"], m["cls"]["id"], len(m["model"]))].append(m)
     for xs in groups.values():
@@ -4009,6 +4010,11 @@ def model_neighbors(models, n=GEN_N):
                     hit.append(x)
             if hit:
                 m["gens"] = sorted(sorted(hit, key=lambda x: x["total"])[:n] + [m], key=lambda x: x["model"].upper())
+                if m["total"] is None:  # 価格のない機種：最初の画面に1機種（あとから掲載された機種があれば最も新しいもの、なければ総額が最も安いもの）
+                    lo = m.get("listed_on") or ""
+                    newer = [x for x in hit if lo and (x.get("listed_on") or "") > lo]
+                    m["gen_pick"] = (max(newer, key=lambda x: (x["listed_on"], -x["total"])) if newer
+                                     else min(hit, key=lambda x: x["total"]))
 
 
 def same_conditions(genre, classes):

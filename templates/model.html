@@ -36,7 +36,9 @@
     {% endif %}
   </div>
   {# 総額1位がこの機種でないとき、最初の画面で「総額1位の○○なら○年で○円安い」（下の表まで読まなくても、もっと安い選び方があると分かるように）。年数・単価・冷房だけを変えると recalc.js が差を書き直し、その機種が1位でなくなれば隠す #}
-  {% if m.rank and m.rank > 1 and m.best1 and m.best1.total < m.total %}{% set b1 = m.best1 %}<a class="m1st" id="m1st" data-s="{{ b1.slug }}" href="{{ b1.slug }}.html"><span class="ml">同じ{{ g.class_name }}の総額1位</span><span class="mm">{{ b1.maker }} {{ b1.model }}<small>本体 {{ b1.latest.price|yen }}円</small></span><span class="md"><span class="yrs">{{ years }}</span>年で<b><span class="d1">{{ (m.total - b1.total)|yen }}</span>円</b>安い</span><i aria-hidden="true">›</i></a>{% endif %}
+  {% if m.rank and m.rank > 1 and m.best1 and m.best1.total < m.total %}{% set b1 = m.best1 %}<a class="m1st" id="m1st" data-s="{{ b1.slug }}" href="{{ b1.slug }}.html"><span class="ml">同じ{{ g.class_name }}の総額1位</span><span class="mm">{{ b1.maker }} {{ b1.model }}<small>本体 {{ b1.latest.price|yen }}円</small></span><span class="md"><span class="yrs">{{ years }}</span>年で<b><span class="d1">{{ (m.total - b1.total)|yen }}</span>円</b>安い</span><i aria-hidden="true">›</i></a>
+  {# 価格のない機種：同じ区分で型番が1文字だけ違う、価格のある機種を1つ（build_site.py の model_neighbors の gen_pick。あとから掲載された機種があれば最も新しいもの）。年式違いの今の機種を探して来た人向け #}
+  {% elif not m.latest and m.gen_pick %}{% set gp = m.gen_pick %}{% set nw = m.listed_on and gp.listed_on and gp.listed_on > m.listed_on %}<a class="m1st mgen" href="{{ gp.slug }}.html"><span class="ml">型番が1文字違う、{% if nw %}あとから掲載された{% else %}いま買える{% endif %}機種</span><span class="mm">{{ gp.maker }} {{ gp.model }}<small>本体 {{ gp.latest.price|yen }}円</small></span>{% if nw %}<span class="md">{{ gp.listed_on[:4] }}年{{ gp.listed_on[5:7]|int }}月掲載<small>（この機種は{{ m.listed_on[:4] }}年{{ m.listed_on[5:7]|int }}月）</small></span>{% endif %}<i aria-hidden="true">›</i></a>{% endif %}
   <div class="ctas">
     {% if m.latest %}<a class="buy" href="{{ m.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank">Yahoo!ショッピングで見る</a>{% endif %}
     <a class="buy amz" href="{{ m|amazon }}" rel="sponsored noopener" target="_blank">Amazonで本体価格を比べる</a>

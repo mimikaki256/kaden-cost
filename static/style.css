@@ -1290,6 +1290,8 @@ table.spec td small.lsn { display: block; font-size: 11.5px; color: var(--muted)
 .pricebox a.m1st .mm small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
 .pricebox a.m1st .md { white-space: nowrap; }
 .pricebox a.m1st .md b { color: var(--brand); margin: 0 1px 0 3px; }
+.pricebox a.m1st.mgen .md { font-size: 13px; }
+.pricebox a.m1st.mgen .md small { color: var(--muted); font-size: 12px; margin-left: 4px; }
 .pricebox a.m1st > i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--brand); font-size: 18px; }
 .pricebox a.m1st:hover { border-color: var(--brand); }
 @media (max-width: 640px) { .pricebox a.m1st .ml { flex-basis: 100%; } }
