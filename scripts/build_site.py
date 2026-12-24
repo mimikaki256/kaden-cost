@@ -3895,7 +3895,7 @@ def dominators(m, priced):
     return {"n": len(out), "rows": out[:DOM_N]} if out else None
 
 
-ALT_RATIOS = (1.25, 1.5)  # 価格のない機種の「いま買える機種」：大きさがこの倍率の範囲の機種から選ぶ（狭いほうで足りなければ広いほう）
+ALT_RATIOS = (1.05, 1.25, 1.5)  # 価格のない機種の「いま買える機種」：大きさがこの倍率の範囲の機種から選ぶ（狭いほうで足りなければ広いほう。まず±5%＝ほぼ同じ大きさ。43V型のテレビに40V型ばかり、170Lの冷蔵庫に140Lばかり並ばないように）
 
 
 def alt_models(genre, m, priced):

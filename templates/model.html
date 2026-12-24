@@ -64,7 +64,7 @@
 {% if m.alt %}{# 価格のない機種のページ。入力した単価・年数で recalc.js の noPrice が金額・並び・順位を計算し直す #}
 <section id="alt">
 <h2>いま買える同じ{{ g.class_name }}の機種</h2>
-<p class="note">{% if m.alt_rng %}{{ m.cls.label }}のうち{{ g.size_label or g.class_column_label }}が近い（{{ m.alt_rng[0]|num }}〜{{ m.alt_rng[1]|num }}{{ g.size_unit or g.class_unit }}）機種を、<span class="yrs">{{ years }}</span>年総額の安い順に（数字は{{ m.cls.label }}の中の順位）。{% else %}{{ m.cls.label }}で価格のある機種を、<span class="yrs">{{ years }}</span>年総額の安い順に。{% endif %}右端は {{ m.model }} との年間の差（−は安い）と、買い替えたとき本体代をその差で取り戻す年数です。</p>
+<p class="note">{% if m.alt_rng %}{{ m.cls.label }}のうち{{ g.size_label or g.class_column_label }}が{% if m.alt_rng[0] == m.alt_rng[1] %}同じ（{{ m.alt_rng[0]|num }}{% else %}近い（{{ m.alt_rng[0]|num }}〜{{ m.alt_rng[1]|num }}{% endif %}{{ g.size_unit or g.class_unit }}）機種を、<span class="yrs">{{ years }}</span>年総額の安い順に（数字は{{ m.cls.label }}の中の順位）。{% else %}{{ m.cls.label }}で価格のある機種を、<span class="yrs">{{ years }}</span>年総額の安い順に。{% endif %}右端は {{ m.model }} との年間の差（−は安い）と、買い替えたとき本体代をその差で取り戻す年数です。</p>
 <div class="tablewrap">
 <table class="rank near">
   <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">年間{{ cw }}の差</th></tr></thead>
