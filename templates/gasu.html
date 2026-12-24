@@ -6,11 +6,12 @@
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › ガスコンロのガス代</p>
 <section class="lead">
   <h1>ガスコンロのガス代は1か月いくら？</h1>
-  <p>{{ fr.c.label }}なら<strong>都市ガスで月約{{ fr.md.cm|yen }}円、LPガス（プロパン）で月約{{ fr.md.lm|yen }}円</strong>（中央値）。同じ使い方でも、LPガスは約{{ '%.1f'|format(fr.md.ly / fr.md.cy) }}倍です。</p>
+  <p>{{ fr.c.label }}なら<strong>都市ガスで月約<span class="gu-v" data-m="{{ fr.md.m3 }}" data-t="c" data-x="m">{{ fr.md.cm|yen }}</span>円、LPガス（プロパン）で月約<span class="gu-v" data-m="{{ fr.md.m3 }}" data-t="l" data-x="m">{{ fr.md.lm|yen }}</span>円</strong>（中央値）。同じ使い方でも、LPガスは約<span class="gu-k">{{ '%.1f'|format(fr.md.ly / fr.md.cy) }}</span>倍です。</p>
 </section>
 
 <section class="yosan saizu rzmonth tvmonth gasu" id="gasstove">
   <h2><a href="{{ gu.g.id }}/index.html">{{ gu.g.name }}</a><span class="count">中央値と最も少ない機種・{{ gu.years }}年分</span></h2>
+  <div class="szk"><div class="sz-sel" hidden><label>都市ガスの単価<input class="gu-c" data-h type="number" min="1" max="2000" step="0.01" value="{{ gu.rate }}" inputmode="decimal" aria-label="都市ガスの単価（円/m³）">円/m³</label><label>LPガスの単価<input class="gu-l" data-h type="number" min="1" max="3000" step="0.01" value="{{ gu.lp_rate }}" inputmode="decimal" aria-label="LPガスの単価（円/m³）">円/m³</label></div></div>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>グリル</th><th class="r">都市ガス</th><th class="r">LPガス</th><th class="r">{{ gu.years }}年分</th><th>総額1位の機種</th></tr></thead>
@@ -18,15 +19,17 @@
     {% for r in gu.rows %}
     <tr id="{{ r.c.id }}">
       <td class="name">{% if (gu.g.id ~ "/" ~ r.c.id) in priced_cls %}<a href="{{ gu.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種・年{{ '%.1f'|format(r.md.m3) }}m³</span></td>
-      <td class="r" data-l="都市ガス"><b>月{{ r.md.cm|yen }}円</b><br><span class="note">年{{ r.md.cy|yen }}円</span><br><span class="note">最少 月{{ r.mn.cm|yen }}円</span></td>
-      <td class="r" data-l="LPガス"><b>月{{ r.md.lm|yen }}円</b><br><span class="note">年{{ r.md.ly|yen }}円</span><br><span class="note">最少 月{{ r.mn.lm|yen }}円</span></td>
-      <td class="r" data-l="{{ gu.years }}年分"><span class="note">都市ガス</span><br>{{ (r.md.cy * gu.years)|yen }}円<br><span class="note">LPガス</span><br>{{ (r.md.ly * gu.years)|yen }}円</td>
-      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ gu.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.best.latest.price|yen }}円</span>・<span>都市ガスで総額 {{ r.best.total|yen }}円</span>・<span>LPガスで {{ r.blt|yen }}円</span></span>{% if r.lpbest %}<br><span class="note">LPガスの単価では <a href="{{ gu.g.id }}/models/{{ r.lpbest.slug }}.html">{{ r.lpbest.model }}</a> が1位（総額 {{ r.lbt|yen }}円）</span>{% endif %}{% else %}—{% endif %}</td>
+      <td class="r" data-l="都市ガス"><b>月<span class="gu-v" data-m="{{ r.md.m3 }}" data-t="c" data-x="m">{{ r.md.cm|yen }}</span>円</b><br><span class="note">年<span class="gu-v" data-m="{{ r.md.m3 }}" data-t="c" data-x="y">{{ r.md.cy|yen }}</span>円</span><br><span class="note">最少 月<span class="gu-v" data-m="{{ r.mn.m3 }}" data-t="c" data-x="m">{{ r.mn.cm|yen }}</span>円</span></td>
+      <td class="r" data-l="LPガス"><b>月<span class="gu-v" data-m="{{ r.md.m3 }}" data-t="l" data-x="m">{{ r.md.lm|yen }}</span>円</b><br><span class="note">年<span class="gu-v" data-m="{{ r.md.m3 }}" data-t="l" data-x="y">{{ r.md.ly|yen }}</span>円</span><br><span class="note">最少 月<span class="gu-v" data-m="{{ r.mn.m3 }}" data-t="l" data-x="m">{{ r.mn.lm|yen }}</span>円</span></td>
+      <td class="r" data-l="{{ gu.years }}年分"><span class="note">都市ガス</span><br><span class="gu-v" data-m="{{ r.md.m3 }}" data-t="c" data-x="n">{{ (r.md.cy * gu.years)|yen }}</span>円<br><span class="note">LPガス</span><br><span class="gu-v" data-m="{{ r.md.m3 }}" data-t="l" data-x="n">{{ (r.md.ly * gu.years)|yen }}</span>円</td>
+      <td class="ebest" data-l="総額1位の機種"{% if r.ms %} data-ms='{{ r.ms|tojson }}'{% endif %}>{% if r.best %}<a href="{{ gu.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.best.latest.price|yen }}円</span>・<span>都市ガスで総額 {{ r.best.total|yen }}円</span>・<span>LPガスで {{ r.blt|yen }}円</span></span>{% if r.lpbest %}<br><span class="note">LPガスの単価では <a href="{{ gu.g.id }}/models/{{ r.lpbest.slug }}.html">{{ r.lpbest.model }}</a> が1位（総額 {{ r.lbt|yen }}円）</span>{% endif %}{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
   </table>
   </div>
 </section>
-<p class="note">年間ガス消費量（こんろ＋グリル）は省エネ型製品情報サイト（資源エネルギー庁）の登録データで、都市ガス13A（{{ gu.hv.citygas }}MJ/m³）の値。LPガスは同じ熱量になるよう×{{ gu.hv.citygas }}/{{ gu.hv.lpg }}（{{ gu.hv.lpg }}MJ/m³）のm³にして計算しています。単価は都市ガス{{ gu.rate }}円/m³（{{ gu.g.energy.price_source }}）、LPガス{{ gu.lp_rate }}円/m³（{{ gu.lp_src }}）で、どちらも基本料金を含みません。会社・地域で大きく違います（<a href="about.html">計算方法</a>）。{% if heating %}暖房の燃料代は<a href="{{ root }}{{ heating }}">暖房の燃料代くらべ</a>で。{% endif %}</p>
+<p class="note">年間ガス消費量（こんろ＋グリル）は省エネ型製品情報サイト（資源エネルギー庁）の登録データで、都市ガス13A（{{ gu.hv.citygas }}MJ/m³）の値。LPガスは同じ熱量になるよう×{{ gu.hv.citygas }}/{{ gu.hv.lpg }}（{{ gu.hv.lpg }}MJ/m³）のm³にして計算しています。単価は都市ガス{{ gu.rate }}円/m³（{{ gu.g.energy.price_source }}）、LPガス{{ gu.lp_rate }}円/m³（{{ gu.lp_src }}）で、どちらも基本料金を含みません。会社・地域で大きく違うので、検針票の単価を上の欄に入れると、ガス代と総額1位を計算し直します（<a href="about.html">計算方法</a>）。{% if heating %}暖房の燃料代は<a href="{{ root }}{{ heating }}">暖房の燃料代くらべ</a>で。{% endif %}</p>
+<script src="{{ root }}static/gasu.js?v={{ asset_v }}" data-c="{{ gu.rate }}" data-l="{{ gu.lp_rate }}" data-q="{{ gu.ratio }}" data-y="{{ gu.years }}" data-g="{{ gu.g.id }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% endblock %}

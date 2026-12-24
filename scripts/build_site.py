@@ -3140,6 +3140,8 @@ def gasu_data(per_genre):
             if c["ranked"]:
                 def lp_total(m):
                     return m["latest"]["price"] + m["annual_kwh"] * ratio * lp_rate * years
+                # 単価の欄で総額1位を選び直す用（static/gasu.js）：順位の順に [slug, 型番, 本体, 年間ガス消費量 m³]
+                row["ms"] = [[m["slug"], m["model"], m["latest"]["price"], m["annual_kwh"]] for m in c["ranked"]]
                 b = c["ranked"][0]
                 lb = min(c["ranked"], key=lambda m: (lp_total(m), m["rank"]))
                 row["best"] = b
