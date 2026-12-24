@@ -165,6 +165,17 @@ RENJI_SRC = "https://seihinjyoho.go.jp/frontguide/pdf/guide_microwave_2025.pdf"
 HOON = "hoon-renji.html"
 HOON_H = 8  # 初めに入れておく保温の時間
 HOON_N = 2  # 初めに入れておくあたためる回数
+# 食洗機と手洗いの水道代・電気代くらべ（static/tearai.js）：食洗機の標準食器点数ごとに、手洗い（日本電機工業会の自主基準の条件。
+# パナソニック公式「手洗いVS食洗機 節約シミュレーション」の表。水温20℃、10Lのお湯（約40℃）でつけ置き、流し湯で毎分6Lのすすぎ）と、
+# メーカー公表の1回の消費電力量・水量の機種を比べる。手洗いのお湯を沸かすガスの量は、同じ試算の手洗い1回の経費から
+# 水道代（上下水道 TEARAI_PW 円/m³）と洗剤代（1本315mL・160円）を引き、ガス単価 TEARAI_PG 円/m³ で割った量。洗剤代はどちらにも含めない
+TEARAI = "shokusenki-tearai.html"
+# (点数, 手洗いの食器と小物, 手洗いの水量 L, 試算の手洗い1回の経費 円, 洗剤 mL)
+TEARAI_HAND = ((6, "食器6点・小物4点", 20, 16.2, 1.4), (18, "食器18点・小物12点", 40, 33.4, 4.3),
+               (24, "食器24点・小物16点", 51, 42.1, 5.7), (40, "食器40点・小物20点", 75, 62.2, 9.6))
+TEARAI_PW, TEARAI_PG, TEARAI_DET = 137 + 125, 222, 160 / 315  # 試算の水道料金＋下水道使用料・都市ガス（円/m³）・洗剤（円/mL）
+TEARAI_SRC = "https://panasonic.jp/dish/simulation.html"
+TEARAI_FAR = 30  # 本体を取り戻す年数がこれ以上なら「30年以上」（model.html・recalc.js の FAR と同じ）
 # 温水洗浄便座の電気代のページ（貯湯式・瞬間式、節電機能を使わない・使う場合。登録データの年間消費電力量の2つの値）
 BENZA = "benza-denkidai.html"
 # 白熱電球からLED電球に替えたときの電気代のページ。白熱電球の消費電力はパナソニックの LED電球カタログ（2026年版）の
@@ -219,7 +230,7 @@ MODEL_SIZE_KEYS = ("ninzu", "ninzu_w", "ninzu_e", "ninzu_r", "ninzu_rice", "heya
 # 機種ページの下部から1つだけリンクする、そのジャンルの「どっちが安い？」の解説ページ（GENRE_EXPLAIN のキー）。候補が複数あるジャンルは
 # 型番から決まる1つ（機種ごとに散らす）。「冷房 暖房 電気代 どっち」「ドラム式 縦型 電気代」などで来る人向けなのに被リンクが9〜16だった（2026-12-24）
 MODEL_TOPIC_KEYS = {"aircon": ("reibou", "heating", "teion"), "reizouko": ("reitou", "kaitashi"), "freezer": ("kaitashi",),
-                    "rice": ("hoon",), "microwave": ("hoon",), "washer": ("doramu",), "bulb": ("jumyou_led",)}
+                    "rice": ("hoon",), "microwave": ("hoon",), "dishwasher": ("tearai",), "washer": ("doramu",), "bulb": ("jumyou_led",)}
 # ドラム式と縦型の洗濯機のページ：縦型の区分と同じ容量の幅（定格洗濯容量 kg。縦型の区分 id）で、ドラム式の機種も分けて比べる。
 # 方式ごとに HOUSHIKI_MIN 機種以上ある幅だけ。乾燥は genre.json の filters の dry_method の表示名（ヒートポンプ・ヒートポンプなし）で
 DORAMU = "doramu-tategata.html"
@@ -361,7 +372,7 @@ MOTO_YEARS = (1, 3, 5, 10, 15, 20)  # 総額の表に出す年数（家電の使
 TOOLS = "kaisetsu.html"
 # 一覧のページの「計算する」「データで見る」の入口の順（templates/_features.html のキー）
 TOOL_CALC = ("keisan", "tanka", "kurabe", "mise", "sunpou", "heya", "ninzu", "ninzu_w", "ninzu_e", "ninzu_r", "ninzu_rice", "heya_j",
-             "heya_l", "tv_size", "hoon", "moto", "kata", "kaikae", "uchi", "hitori", "futari", "kazoku", "heating")
+             "heya_l", "tv_size", "hoon", "tearai", "moto", "kata", "kaikae", "uchi", "hitori", "futari", "kazoku", "heating")
 TOOL_DATA = ("reversal", "scatter", "nensu", "nenbetsu", "eco", "yosan", "souba", "haba", "kataochi", "shin", "hoshi", "kijun",
              "co2", "saizu", "ookisa", "reitou", "kaitashi", "ninki", "nesagari", "ugoki", "irekawari", "reibou", "teion",
              "eakon", "reizo_month", "tere", "suihan", "renji", "benza", "gasu", "led", "jumyou_led", "houshiki", "kinou",
@@ -2317,6 +2328,7 @@ GENRE_EXPLAIN = (
     ("suihan", "rice", "炊飯器の電気代は1回いくら？｜炊飯1回・保温1時間"),
     ("hoon", "rice", "ごはんは保温とレンジのあたため直し、どっちが安い？｜何時間で逆転するか"),
     ("hoon", "microwave", "ごはんは保温とレンジのあたため直し、どっちが安い？｜何時間で逆転するか"),
+    ("tearai", "dishwasher", "食洗機と手洗い、水道代・電気代はどっちが安い？｜本体代を何年で取り戻せるか"),
     ("benza", "toilet", "温水洗浄便座の電気代は1か月いくら？｜貯湯式と瞬間式・節電機能"),
     ("led", "bulb", "LED電球に替えると電気代はいくら下がる？｜白熱電球と比べる"),
     ("jumyou_led", "bulb", "LED電球の寿命で費用はいくら変わる？｜定格寿命別の電気代と本体"),
@@ -2769,6 +2781,66 @@ def hoon_data(per_genre):
     return {"g": g, "gm": gm, "rice": rice, "mw": mw, "lead": lead, "r0": r0, "rate": rate, "h": HOON_H, "nn": HOON_N,
             "keep0": yen(r0["kp"] * HOON_H), "mw0": yen(lead["wh"] * HOON_N),
             "n": sum(r["n"] for r in rice) + sum(r["n"] for r in mw), "uses": RENJI_USES, "src": RENJI_SRC,
+            "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
+
+
+def tearai_data(per_genre):
+    """食洗機と手洗いのページ用：TEARAI_HAND の点数ごとに、その標準食器点数の価格のある機種（GUIDE_MIN 以上の点数だけ）の
+    1回の電気代＋水道代、手洗い（水道代だけ）との1年の差、本体最安値を差で取り戻す年数。並びは取り戻す年数の短い順（取り戻せない機種は後ろ）。
+    初めに出す点数は機種が最も多い点数"""
+    gs = {g.id: (g, classes) for g, classes in per_genre}
+    if "dishwasher" not in gs:
+        return None
+    g, classes = gs["dishwasher"]
+    usage = g.get("usage") or {}
+    rate = energy_of(g)["price"]
+    wrate = usage.get("default_water_yen_per_m3", 0)
+    uses = usage.get("default_uses", 365)
+    if not wrate:
+        return None
+    # ガス単価はガステーブルの初期値（ないときは試算の単価）。保存した値は tearai.js が kc:gas から読む
+    gprice = energy_of(gs["gasstove"][0])["price"] if "gasstove" in gs else TEARAI_PG
+
+    def pts(m):
+        try:
+            return int(float(m.get(g["class_field"]) or 0))
+        except (TypeError, ValueError):
+            return 0
+    guide = {}
+    for row in (g.get("guide_table") or {}).get("rows", []):
+        mt = re.match(r"約(\d+)点", row[0])
+        if mt:
+            guide[int(mt.group(1))] = row[1]
+    groups = []
+    for n, label, hand_l, cost, det in TEARAI_HAND:
+        ranked = [m for c in classes for m in c["ranked"] if pts(m) == n and m.get("water_per_use") is not None]
+        unpriced = sum(1 for c in classes for m in c["unpriced"] if pts(m) == n)
+        if len(ranked) < GUIDE_MIN:
+            continue
+        gas_m3 = (cost - hand_l / 1000 * TEARAI_PW - det * TEARAI_DET) / TEARAI_PG
+        hand = hand_l / 1000 * wrate + gas_m3 * gprice
+        rows = []
+        for m in ranked:
+            e, w = m["kwh_per_use"] * rate, m["water_per_use"] / 1000 * wrate
+            diff = (hand - e - w) * uses
+            price = m["latest"]["price"]
+            yrs = price / diff if diff > 0 else None
+            rows.append({"m": m, "price": price, "one": e + w, "e": e, "w": w, "diff": diff,
+                         "yrs": yrs, "far": yrs is None or yrs >= TEARAI_FAR})
+        rows.sort(key=lambda r: (r["yrs"] is None, r["yrs"] or 0, r["price"]))
+        ones = [r["one"] for r in rows]
+        groups.append({"n": n, "label": label, "guide": guide.get(n), "hand_l": hand_l, "hand": hand, "gas": gas_m3,
+                       "hand_w": hand_l / 1000 * wrate, "rows": rows,
+                       "unpriced": unpriced, "med": statistics.median(ones),
+                       "save": statistics.median(r["diff"] for r in rows), "best": rows[0]})
+    if not groups:
+        return None
+    first = max(groups, key=lambda x: len(x["rows"]))
+    js = {"r": rate, "w": wrate, "gp": gprice, "u": uses, "far": TEARAI_FAR, "g": g.id,
+          "p": [[x["n"], x["hand_l"], round(x["gas"], 4), [[r["m"]["slug"], r["m"]["maker"], r["m"]["model"], r["price"],
+                                         r["m"]["kwh_per_use"], r["m"]["water_per_use"]] for r in x["rows"]]] for x in groups]}
+    return {"g": g, "groups": groups, "first": first, "rate": rate, "wrate": wrate, "gprice": gprice, "uses": uses, "far": TEARAI_FAR,
+            "src": TEARAI_SRC, "n": sum(len(x["rows"]) for x in groups),
             "js": json.dumps(js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
 
 
@@ -4730,6 +4802,7 @@ def build(genres_dir=None, out=None, only=None):
                 "suihan": SUIHAN if any(g.id == "rice" for g in genres) else None,
                 "renji": RENJI if any(g.id == "microwave" for g in genres) else None,
                 "hoon": HOON if {"rice", "microwave"} <= {g.id for g in genres} else None,
+                "tearai": TEARAI if any(g.id == "dishwasher" for g in genres) else None,
                 "benza": BENZA if any(g.id == "toilet" for g in genres) else None,
                 "kaden_month": KADEN_MONTH if genres else None,
                 "led": LED if any(g.id == "bulb" for g in genres) else None,
@@ -5695,6 +5768,15 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[HOON] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["hoon"] = None
+    # 食洗機と手洗いの水道代・電気代（食洗機の点数のうち、手洗いの水量の公表がある点数の価格のある機種が足りるときだけ）
+    ta = tearai_data(per_genre)
+    if ta:
+        write(TEARAI, "tearai.html", root="", ta=ta, shop=tool_shops(ta, per_genre),
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("食洗機と手洗い", TEARAI)])])
+        urls.append(TEARAI)
+        lastmod[TEARAI] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["tearai"] = None
     # 温水洗浄便座の電気代（貯湯式・瞬間式、節電機能）
     bz = benza_data(per_genre)
     if bz:

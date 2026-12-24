@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{# 食洗機と手洗いの水道代・電気代くらべ（build_site.py の tearai_data、static/tearai.js）。文章は表の上下に1〜2行だけ #}
+{% set f = ta.first %}
+{% block title %}食洗機と手洗い、水道代・電気代はどっちが安い？ 本体代は何年で取り戻せる？｜{{ site.site_name }}{% endblock %}
+{% block description %}食洗機1回の電気代＋水道代と、手洗い（日本電機工業会の自主基準の水量）の水道代＋お湯のガス代を比較。{% if f.save > 0 and f.best.yrs %}{{ f.n }}点の食洗機は手洗いより1年約{{ f.save|yen }}円安く（中央値）、本体は最短{{ '%.1f'|format(f.best.yrs) }}年で取り戻せます{% else %}本体代を何年で取り戻せるかを機種ごとに計算{% endif %}（{{ ta.n }}機種、{{ updated }}時点の最安値）。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 食洗機と手洗い</p>
+<section class="lead">
+  <h1>食洗機と手洗い、水道代・電気代はどっちが安い？</h1>
+  <p>{{ f.label }}の手洗いは水{{ f.hand_l }}Lとお湯のガス代で1回約{{ '%.1f'|format(f.hand) }}円、{{ f.n }}点の食洗機は電気代＋水道代で1回約{{ '%.1f'|format(f.med) }}円（中央値）。{% if f.save > 0 %}<strong>年{{ ta.uses }}回なら1年約{{ f.save|yen }}円安くなります</strong>。{% else %}<strong>年{{ ta.uses }}回では手洗いのほうが1年約{{ (-f.save)|yen }}円安い</strong>計算です。{% endif %}</p>
+</section>
+
+<section class="szk tearai" id="tearai">
+  <div class="sz-sel" hidden>
+    <label>食器の点数<select class="ta-p" data-h>{% for x in ta.groups %}<option value="{{ loop.index0 }}"{% if x is sameas f %} selected{% endif %}>{{ x.n }}点{% if x.guide %}（{{ x.guide }}）{% endif %}</option>{% endfor %}</select></label>
+    <label>手洗いのお湯<select class="ta-g" data-h><option value="1" selected>ガス代を含める</option><option value="0">含めない（水道代だけ）</option></select></label>
+    <label>年間の回数<input class="ta-u" type="number" min="1" max="1500" step="1" value="{{ ta.uses }}" inputmode="numeric" aria-label="食洗機を使う年間の回数" data-h>回</label>
+  </div>
+  <p class="sz-cap"><b class="ta-ans">手洗い（水{{ f.hand_l }}L・お湯のガス）は1回{{ '%.1f'|format(f.hand) }}円</b>：<span class="ta-sub">食洗機{{ f.rows|length }}機種を、本体代を取り戻す年数の短い順に</span></p>
+  <div class="scroll">
+  <table class="rank rv flip sz-t">
+    <thead><tr><th>機種</th><th class="r">本体最安値</th><th class="r">1回（電気＋水道）</th><th class="r">手洗いより1年</th><th class="r">本体を取り戻す</th></tr></thead>
+    <tbody class="ta-out">
+    {% for r in f.rows %}
+      <tr><td class="name"><a href="dishwasher/models/{{ r.m.slug }}.html"><span class="mk"><span class="sz-no">{{ loop.index }}</span> {{ r.m.maker }}</span> {{ r.m.model }}</a> <span class="note">{{ f.n }}点</span></td>
+        <td class="r" data-l="本体最安値">{{ r.price|yen }}円</td>
+        <td class="r" data-l="1回（電気＋水道）">{{ '%.1f'|format(r.one) }}円</td>
+        <td class="r" data-l="手洗いより1年"><b>{% if r.diff > 0 %}{{ r.diff|yen }}円安い{% else %}{{ (-r.diff)|yen }}円高い{% endif %}</b></td>
+        <td class="r" data-l="本体を取り戻す">{% if r.yrs is none %}<span class="note">取り戻せない</span>{% elif r.far %}<span class="note">{{ ta.far }}年以上</span>{% else %}<b>{{ '%.1f'|format(r.yrs) }}年</b>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note" id="ta-saved" hidden>保存した単価で計算しています（各ジャンルの計算式の欄で変えられます）。</p>
+  <noscript><p class="note">点数と回数を変えて計算するには JavaScript を有効にしてください。</p></noscript>
+</section>
+
+<section class="yosan saizu rzmonth" id="tensuu">
+  <h2><a href="{{ ta.g.id }}/index.html">点数ごとの手洗いと食洗機</a><span class="count">1回・<span class="ta-uc">年{{ ta.uses }}回</span></span></h2>
+  <div class="scroll">
+  <table class="rank rv flip">
+    <thead><tr><th>食器の点数</th><th class="r">手洗い1回</th><th class="r">食洗機1回</th><th class="r">手洗いより1年</th><th>取り戻す年数が最短の機種</th></tr></thead>
+    <tbody>
+    {% for x in ta.groups %}
+    <tr class="ta-row">
+      <td class="name"><b>{{ x.n }}点</b>{% if x.guide %}（{{ x.guide }}）{% endif %} <span class="note">{{ x.rows|length }}機種</span></td>
+      <td class="r ta-h" data-l="手洗い1回">{{ '%.1f'|format(x.hand) }}円<br><span class="note">水{{ x.hand_l }}L・ガス{{ '%.2f'|format(x.gas) }}m³</span></td>
+      <td class="r ta-m" data-l="食洗機1回"><b>{{ '%.1f'|format(x.med) }}円</b><br><span class="note">中央値</span></td>
+      <td class="r ta-s" data-l="手洗いより1年"><b>{% if x.save > 0 %}{{ x.save|yen }}円安い{% else %}{{ (-x.save)|yen }}円高い{% endif %}</b><br><span class="note">中央値</span></td>
+      <td class="ebest ta-b" data-l="取り戻す年数が最短の機種"><a href="{{ ta.g.id }}/models/{{ x.best.m.slug }}.html">{{ x.best.m.model }}</a><br><span class="note">{% if x.best.yrs is none %}取り戻せない{% elif x.best.far %}{{ ta.far }}年以上{% else %}{{ '%.1f'|format(x.best.yrs) }}年（本体{{ x.best.price|yen }}円）{% endif %}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<p class="note">手洗いは日本電機工業会の自主基準の条件（水温20℃、10Lのお湯でつけ置き、毎分6Lの流し湯ですすぎ）の水量と、お湯を都市ガスで沸かすガスの量（<a href="{{ ta.src }}" rel="noopener">パナソニック公式の試算</a>の手洗い1回の経費から水道代・洗剤代を引き、試算のガス単価222円/m³で割った量）。食洗機はメーカー公表の標準食器点数時の1回の消費電力量・水量。単価は電気{{ ta.rate }}円/kWh・水道{{ ta.wrate }}円/m³・都市ガス{{ ta.gprice }}円/m³で、洗剤代はどちらも含めません。価格のない機種は数えていません。{% if ikkai %}<a href="{{ root }}{{ ikkai }}">1回の電気代・水道代</a>も。{% endif %}</p>
+{% include "_shop.html" %}
+{% endblock %}
+{% block scripts %}
+<script>window.TEARAI = {{ ta.js|safe }};</script>
+<script src="{{ root }}static/tearai.js?v={{ asset_v }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
+{% endblock %}
