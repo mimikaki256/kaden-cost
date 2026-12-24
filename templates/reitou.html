@@ -7,11 +7,11 @@
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 冷凍室の大きさと電気代</p>
 <section class="lead">
   <h1>冷凍室が大きい冷蔵庫の電気代は高い？</h1>
-  <p>{{ t0.c.label.split('（')[0] }}の電気代の中央値は、冷凍室{{ lbl(a) }}で<strong>年{{ a.y|yen }}円</strong>、{{ lbl(b) }}で<strong>年{{ b.y|yen }}円</strong>（差{{ '+' if t0.dd >= 0 else '−' }}{{ t0.dd|abs|yen }}円）。{{ rt.groups|length }}区分のうち{{ rt.n_cheaper }}区分で、冷凍室が最も大きい幅のほうが安い。</p>
+  <p>{{ t0.c.label.split('（')[0] }}の電気代の中央値は、冷凍室{{ lbl(a) }}で<strong>年{{ a.y|ey }}円</strong>、{{ lbl(b) }}で<strong>年{{ b.y|ey }}円</strong>（差{{ '+' if t0.dd >= 0 else '−' }}{{ t0.dd|abs|ey }}円）。{{ rt.groups|length }}区分のうち{{ rt.n_cheaper }}区分で、冷凍室が最も大きい幅のほうが安い。</p>
 </section>
 
 <section class="yosan saizu rzmonth benza" id="reizouko">
-  <h2><a href="{{ rt.g.id }}/index.html">{{ rt.g.name }}の冷凍室の大きさ別</a><span class="count">中央値・単価{{ rt.rate }}円/kWh</span></h2>
+  <h2><a href="{{ rt.g.id }}/index.html">{{ rt.g.name }}の冷凍室の大きさ別</a><span class="count">中央値・単価{{ rt.rate|eyr }}円/kWh</span></h2>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>{{ rt.g.class_name }}・冷凍室</th><th class="r">電気代</th><th class="r">最小の幅との差</th><th class="r">本体価格</th><th>幅の中の総額1位</th></tr></thead>
@@ -20,10 +20,10 @@
     {% for r in grp.rows %}
     <tr>
       <td class="name">{% if grp.c.ranked %}<a href="{{ rt.g.id }}/class/{{ grp.c.id }}.html"><b>{{ grp.c.label.split('（')[0] }}</b></a>{% else %}<b>{{ grp.c.label.split('（')[0] }}</b>{% endif %}・冷凍室<b>{{ lbl(r) }}</b> <span class="note">{{ r.n }}機種・全体の{{ (r.share * 100)|round|int }}%</span></td>
-      <td class="r" data-l="電気代"><b>年{{ r.y|yen }}円</b><br><span class="note">月 {{ (r.y / 12)|yen }}円</span></td>
-      <td class="r" data-l="最小の幅との差">{% if r.d is none %}—{% else %}{{ '+' if r.d >= 0 else '−' }}{{ r.d|abs|yen }}円{% endif %}</td>
+      <td class="r" data-l="電気代"><b>年{{ r.y|ey }}円</b><br><span class="note">月 {{ (r.y / 12)|ey }}円</span></td>
+      <td class="r" data-l="最小の幅との差">{% if r.d is none %}—{% else %}{{ '+' if r.d >= 0 else '−' }}{{ r.d|abs|ey }}円{% endif %}</td>
       <td class="r" data-l="本体価格">{% if r.price %}{{ r.price|yen }}円<br><span class="note">中央値・{{ r.np }}機種</span>{% else %}—{% if r.np %}<br><span class="note">価格のある機種{{ r.np }}</span>{% endif %}{% endif %}</td>
-      <td class="ebest" data-l="幅の中の総額1位">{% if r.best %}<a href="{{ rt.g.id }}/models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.maker }}</span> {{ r.best.model }}</a><br><span class="note"><span>冷凍室 {{ r.best.freezer_l|float|round|int }}L</span>・<span>{{ rt.years }}年総額 {{ r.best.total|yen }}円</span>・<span>{% if r.best_rank == 1 %}区分の1位{% else %}区分の{{ r.best_rank }}位{% endif %}</span></span>{% else %}—{% endif %}</td>
+      <td class="ebest" data-l="幅の中の総額1位">{% if r.best %}<a href="{{ rt.g.id }}/models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.maker }}</span> {{ r.best.model }}</a><br><span class="note"><span>冷凍室 {{ r.best.freezer_l|float|round|int }}L</span>・<span>{{ rt.years }}年総額 {{ (r.best.annual_cost * rt.years)|ey(0, r.best.total - r.best.annual_cost * rt.years) }}円</span>・<span>{% if r.best_rank == 1 %}区分の1位{% else %}区分の{{ r.best_rank }}位{% endif %}</span></span>{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
@@ -33,9 +33,10 @@
   <h3>冷凍室が最も大きい機種（価格のある機種）</h3>
   <ul class="rtbig">
   {% for grp in rt.groups if grp.big %}
-    <li><b>{{ grp.c.label.split('（')[0] }}</b>：<a href="{{ rt.g.id }}/models/{{ grp.big.slug }}.html">{{ grp.big.maker }} {{ grp.big.model }}</a> <span class="note">冷凍室{{ grp.big_fz|round|int }}L・{{ rt.years }}年総額{{ grp.big.total|yen }}円・区分の{{ grp.big_rank }}位</span></li>
+    <li><b>{{ grp.c.label.split('（')[0] }}</b>：<a href="{{ rt.g.id }}/models/{{ grp.big.slug }}.html">{{ grp.big.maker }} {{ grp.big.model }}</a> <span class="note">冷凍室{{ grp.big_fz|round|int }}L・{{ rt.years }}年総額{{ (grp.big.annual_cost * rt.years)|ey(0, grp.big.total - grp.big.annual_cost * rt.years) }}円・区分の{{ grp.big_rank }}位</span></li>
   {% endfor %}
   </ul>
 </section>
 <p class="note">冷凍室の容量・年間消費電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（JISの測定方法）で、価格のない機種も含む中央値です（幅ごとに{{ rt.min }}機種以上の区分だけ）。「全体の○%」は定格内容積に占める冷凍室の割合の中央値。総額は本体最安値（Yahoo!ショッピング、送料は含まない）＋電気代×{{ rt.years }}年（<a href="about.html">計算方法</a>）。{% if ookisa %}全体の容量と電気代は<a href="{{ root }}{{ ookisa }}">大きさと電気代</a>、{% endif %}{% if kinou %}自動製氷・観音開きは<a href="{{ root }}{{ kinou }}">機能で変わる電気代</a>へ。{% endif %}</p>
+{% set r = rt.rate %}{% set sr_note = '。総額1位と区分の順位は初期値の単価で選んでいます' %}{% include "_saved_rate.html" %}
 {% endblock %}

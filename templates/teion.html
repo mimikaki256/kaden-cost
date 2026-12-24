@@ -10,7 +10,7 @@
 </section>
 
 <section class="yosan saizu rzmonth benza" id="aircon">
-  <h2><a href="{{ tn.g.id }}/index.html">{{ tn.g.name }}の低温暖房能力（外気2℃）</a><span class="count">中央値・単価{{ tn.rate }}円/kWh</span></h2>
+  <h2><a href="{{ tn.g.id }}/index.html">{{ tn.g.name }}の低温暖房能力（外気2℃）</a><span class="count">中央値・単価{{ tn.rate|eyr }}円/kWh</span></h2>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>{{ tn.g.class_name }}・外気2℃の暖房能力</th><th class="r">電気代</th><th class="r">本体価格</th><th>幅の中の総額1位</th></tr></thead>
@@ -19,9 +19,9 @@
     {% for r in grp.rows %}
     <tr>
       <td class="name">{% if grp.c.ranked %}<a href="{{ tn.g.id }}/class/{{ grp.c.id }}.html"><b>{{ grp.c.label }}</b></a>{% else %}<b>{{ grp.c.label }}</b>{% endif %}・<b>{{ r.label }}</b> <span class="note">{{ r.n }}機種{% if r.cold %}（寒冷地仕様{{ r.cold }}）{% endif %}</span></td>
-      <td class="r" data-l="電気代"><b>年{{ r.y|yen }}円</b>{% if r.hy %}<br><span class="note">うち暖房 年{{ r.hy|yen }}円</span>{% endif %}</td>
+      <td class="r" data-l="電気代"><b>年{{ r.y|ey }}円</b>{% if r.hy %}<br><span class="note">うち暖房 年{{ r.hy|ey }}円</span>{% endif %}</td>
       <td class="r" data-l="本体価格">{% if r.price %}{{ r.price|yen }}円<br><span class="note">中央値・{{ r.np }}機種</span>{% else %}—{% if r.np %}<br><span class="note">価格のある機種{{ r.np }}</span>{% endif %}{% endif %}</td>
-      <td class="ebest" data-l="幅の中の総額1位">{% if r.best %}<a href="{{ tn.g.id }}/models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.maker }}</span> {{ r.best.model }}</a><br><span class="note"><span>外気2℃ {{ '%.1f'|format(r.best.heat_low_kw|float) }}kW</span>・<span>本体 {{ r.best.latest.price|yen }}円</span>・<span>{{ tn.years }}年総額 {{ r.best.total|yen }}円</span>・<span>{% if r.rank == 1 %}区分の1位{% else %}区分の{{ r.rank }}位（1位より{{ r.plus|yen }}円高い）{% endif %}</span></span>{% else %}—{% endif %}</td>
+      <td class="ebest" data-l="幅の中の総額1位">{% if r.best %}<a href="{{ tn.g.id }}/models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.maker }}</span> {{ r.best.model }}</a><br><span class="note"><span>外気2℃ {{ '%.1f'|format(r.best.heat_low_kw|float) }}kW</span>・<span>本体 {{ r.best.latest.price|yen }}円</span>・<span>{{ tn.years }}年総額 {{ (r.best.annual_cost * tn.years)|ey(0, r.best.total - r.best.annual_cost * tn.years) }}円</span>・<span>{% if r.rank == 1 %}区分の1位{% else %}区分の{{ r.rank }}位（1位より{{ r.plus|yen }}円高い）{% endif %}</span></span>{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
@@ -30,4 +30,5 @@
   </div>
 </section>
 <p class="note">低温暖房能力は外気温2℃のときに出せる暖房の能力で、大きいほど寒い日も暖まりやすくなります。値・電力量は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（JISの条件）で、幅ごとに{{ tn.min }}機種以上の区分だけ載せています。6.3kW以上は大きさの違う機種が混ざるので載せません。総額は本体最安値（Yahoo!ショッピング、送料は含まない）＋電気代×{{ tn.years }}年（<a href="about.html">計算方法</a>）。{% if reibou %}冷房と暖房の電気代の内訳は<a href="{{ root }}{{ reibou }}">冷房と暖房の電気代</a>、{% endif %}{% if heating %}灯油・ガスとの比較は<a href="{{ root }}{{ heating }}">暖房の燃料代くらべ</a>へ。{% endif %}</p>
+{% set r = tn.rate %}{% set sr_note = '。総額1位と区分の順位・1位との差は初期値の単価で選んでいます' %}{% include "_saved_rate.html" %}
 {% endblock %}

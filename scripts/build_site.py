@@ -3012,7 +3012,7 @@ def ookisa_data(per_genre):
         low = min(big, key=lambda r: r["y"]) if big else None
         small = [r for r in rows if r["lo"] < low["lo"]] if low else []
         high = max(small, key=lambda r: r["y"]) if small else None
-        out.append({"g": g, "rows": rows, "rate": rate, "step": step, "n": sum(r["n"] for r in rows),
+        out.append({"g": g, "rows": rows, "rate": rate, "step": step, "n": sum(r["n"] for r in rows), "years": g["default_years"],
                     "low": low, "high": high if high and high["y"] > low["y"] else None,
                     "n_down": sum(1 for r in rows if r["d"] is not None and r["d"] < 0)})
     return out or None
