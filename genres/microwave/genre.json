@@ -68,11 +68,13 @@
     {"id": "23l", "name": "23Lの電子レンジ", "field": "capacity_l", "eq": 23},
     {"id": "26l", "name": "26Lの電子レンジ", "field": "capacity_l", "eq": 26},
     {"id": "30l", "name": "30Lの電子レンジ", "field": "capacity_l", "eq": 30},
+    {"id": "convection", "name": "熱風循環（コンベクション）のオーブンレンジ", "filter": "oven_heat", "value": "熱風循環", "note": "登録データ（省エネ型製品情報サイト）で、オーブンの加熱方式が省エネ法の区分の「熱風循環加熱方式」の機種だけです。"},
     {"id": "inverter", "name": "インバーターの電子レンジ", "field": "inverter", "text": "あり", "note": "登録データ（省エネ型製品情報サイト）で、インバーターが「あり」の機種だけです。"}
   ],
   "filters": [
     {"key": "oven_kwh", "all": "オーブンの有無", "options": {"0": "レンジのみ"}, "other": "オーブンつき"},
-    {"key": "inverter", "all": "インバーター有無", "options": {"あり": "インバーター"}}
+    {"key": "inverter", "all": "インバーター有無", "options": {"あり": "インバーター"}},
+    {"key": "oven_heat", "all": "オーブン加熱方式", "options": {"熱風循環": "熱風循環", "ヒーター露出なし": "露出なし", "ヒーター露出": "ヒーター露出"}, "tag_skip": ["ヒーター露出", "露出なし"]}
   ],
   "specs": [
     {
@@ -100,6 +102,7 @@
       "unit": "kWh",
       "type": "float"
     },
+    { "key": "oven_heat", "label": "オーブンの加熱方式", "unit": "", "type": "str" },
     {
       "key": "inverter",
       "label": "インバーター",
@@ -174,8 +177,8 @@
       "range_kwh": "年間消費電力量・レンジ部(kWh/年)",
       "oven_kwh": "年間消費電力量・オーブン部(kWh/年)"
     },
-    "fill_fields": { "inverter": "機能・インバーター" },
-    "value_map": { "inverter": { "○": "あり", "-": "なし" } }
+    "fill_fields": { "inverter": "機能・インバーター", "oven_heat": "省エネ法区分" },
+    "value_map": { "inverter": { "○": "あり", "-": "なし" }, "oven_heat": { "A": null, "B": "ヒーター露出", "C": "ヒーター露出", "D": "ヒーター露出なし", "E": "ヒーター露出なし", "F": "熱風循環", "": null } }
   },
   "guide_table": {
     "title": "家族の人数と庫内容量のめやす",
