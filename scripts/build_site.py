@@ -273,6 +273,10 @@ IREKAWARI_DAYS = 14
 # 機種を選んで比べるページ（static/kurabe.js）：同じ区分から3機種まで選び、本体・年間の費用・総額・順位と仕様を1つの表で並べる。
 # 機種の値は <ジャンル>/class/<区分>.json（機種ページの「ほかの機種と比べる」と共通）。価格のある機種が2つ以上の区分だけ
 KURABE = "kishu-hikaku.html"
+# 店で見つけた価格で総額の順位を調べるページ（static/mise.js）：型番（models.json）と本体価格を入れると、同じ区分の価格のある機種の中での総額の順位と、
+# 総額1位・3位以内・10位以内に入る本体価格の上限。区分の機種は <ジャンル>/class/<区分>.json、家電ごとの単価・年数は機種を選んで比べるページと同じ（kurabe_data の js）
+MISE = "mise-kakaku.html"
+MISE_TOPS = (1, 3, 10)
 # 置き場所の寸法で探すページ（static/sunpou.js）：genre.json の place_filter のジャンルで、幅・奥行・高さ（cm）を入れると、
 # メーカー公式の本体の寸法（models.csv の size）がその中に収まる価格のある機種を総額の安い順に並べる。大きさの分かる価格のある機種が SUNPOU_MIN 以上のジャンルだけ。
 # place_filter のないジャンルも genre.json に sunpou_size（どの部分の寸法かの説明。エコキュートの貯湯ユニットなど）があれば載せる
@@ -356,7 +360,7 @@ MOTO_YEARS = (1, 3, 5, 10, 15, 20)  # 総額の表に出す年数（家電の使
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
 TOOLS = "kaisetsu.html"
 # 一覧のページの「計算する」「データで見る」の入口の順（templates/_features.html のキー）
-TOOL_CALC = ("keisan", "tanka", "kurabe", "sunpou", "heya", "ninzu", "ninzu_w", "ninzu_e", "ninzu_r", "ninzu_rice", "heya_j",
+TOOL_CALC = ("keisan", "tanka", "kurabe", "mise", "sunpou", "heya", "ninzu", "ninzu_w", "ninzu_e", "ninzu_r", "ninzu_rice", "heya_j",
              "heya_l", "tv_size", "hoon", "moto", "kata", "kaikae", "uchi", "hitori", "futari", "kazoku", "heating")
 TOOL_DATA = ("reversal", "scatter", "nensu", "nenbetsu", "eco", "yosan", "souba", "haba", "kataochi", "shin", "hoshi", "kijun",
              "co2", "saizu", "ookisa", "reitou", "kaitashi", "ninki", "nesagari", "ugoki", "irekawari", "reibou", "teion",
@@ -4695,6 +4699,7 @@ def build(genres_dir=None, out=None, only=None):
                 "shin": SHIN if genres else None,
                 "irekawari": IREKAWARI if genres else None,
                 "kurabe": KURABE if genres else None,
+                "mise": MISE if genres else None,
                 "sunpou": SUNPOU if any(sunpou_genre(g) for g in genres) else None,
                 "tv_size": TV_SIZE if any(g.id == "tv" for g in genres) else None,
                 "heya": HEYA if any(g.id == "aircon" for g in genres) else None,
@@ -5780,6 +5785,16 @@ def build(genres_dir=None, out=None, only=None):
         lastmod[KURABE] = max(lastmod.values(), default=today.isoformat())
     else:
         base_ctx["kurabe"] = None
+    # 店で見つけた価格で総額の順位（機種を選んで比べるページと同じ家電・区分のデータ）
+    if kb:
+        fv = hashlib.sha1(json.dumps(find, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()[:8]
+        ex = kb["first"]["picks"][1]["m"]
+        write(MISE, "mise.html", root="", kb=kb, find_v=fv, ex=ex, tops=MISE_TOPS,
+              ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("店で見つけた価格で総額の順位", MISE)])])
+        urls.append(MISE)
+        lastmod[MISE] = max(lastmod.values(), default=today.isoformat())
+    else:
+        base_ctx["mise"] = None
     # 置き場所の寸法で探す（place_filter のジャンルに大きさの分かる価格のある機種があるときだけ）
     sz = sunpou_data(per_genre)
     if sz:

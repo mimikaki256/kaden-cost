@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}店で見つけた家電の価格は安い？ 型番と価格で総額の順位と「いくらなら1位か」を計算｜{{ site.site_name }}{% endblock %}
+{% block description %}冷蔵庫・エアコン・テレビ・洗濯機など{{ kb.rows|length }}種類の家電の型番と、店で見つけた本体価格を入れると、電気代込みの総額が同じ大きさの中で何位かと、総額1位・3位以内・10位以内になる本体価格の上限を計算します。{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}index.html">トップ</a> › 店で見つけた価格で総額の順位</p>
+<section class="lead">
+  <h1>店で見つけた価格で総額の順位を調べる</h1>
+  <p>型番と本体価格を入れると、電気代込みの総額が同じ大きさの機種の中で何位か、いくらなら1位かを計算します（{{ updated }}時点の最安値と比べます）。</p>
+</section>
+
+<section class="msk" id="msk" data-src="{{ root }}models.json?v={{ find_v }}" hidden>
+  <div class="ms-in">
+    <label>型番 <input type="search" id="ms-q" autocomplete="off" spellcheck="false" value="{{ ex.model }}" placeholder="例：{{ ex.model }}"></label>
+    <label>本体価格 <span><input type="number" id="ms-p" min="1" max="9999999" step="1" inputmode="numeric" placeholder="店の価格"> 円</span></label>
+  </div>
+  <ul class="ms-list" id="ms-list"></ul>
+  <div id="ms-out" aria-live="polite"><p class="note">機種のデータを読み込んでいます…</p></div>
+  <p class="note" id="ms-saved" hidden>保存した単価・年数・回数で計算しています（各家電のページの計算式の欄で変えられます）。</p>
+  <p class="note">総額＝本体価格＋年間の電気代（ガステーブルはガス代、洗濯機・食洗機は水道代も）×使用年数。順位は、同じ大きさで価格のある機種（本体はYahoo!ショッピングの最安値。送料・エアコンの工事費は含みません）の中での順位です。{% if kurabe %}機種どうしは<a href="{{ root }}{{ kurabe }}">機種を選んで比べる</a>で。{% endif %}</p>
+</section>
+<noscript><p class="note">計算には JavaScript を有効にしてください。大きさごとの総額の順位は各家電のページで見られます。</p></noscript>
+{% endblock %}
+{% block scripts %}
+<script>window.KURABE = {{ kb.js|safe }}; window.MISE_TOPS = {{ tops|list|tojson }};</script>
+<script src="{{ root }}static/mise.js?v={{ asset_v }}"></script>
+{% endblock %}
