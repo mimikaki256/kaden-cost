@@ -12,7 +12,7 @@
   <ul class="chips">{% if np %}<li>価格のある<b>{{ np|yen }}</b>機種</li>{% endif %}<li>{{ g.class_name }}別<b>{{ classes|length }}</b>区分</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
   <p>{{ g.lead|safe }}</p>
   {% if gd %}{{ answer(g, gd, cw, years, rate, en, "erabikata.html") }}{% endif %}
-  {% if gk_url or sb_url or nk_url or ys_url or ec_url or jm_url %}<nav class="related mkrs glinks" aria-label="{{ g.name }}のくわしいページ"><span>くわしく</span>{% if gk_url %}<a href="{{ gk_url }}">1ヶ月の{{ en.cost }}</a>{% endif %}{% if sb_url %}<a href="{{ sb_url }}">値段の相場</a>{% endif %}{% if nk_url %}<a href="{{ nk_url }}">人気ランキング</a>{% endif %}{% if ys_url %}<a href="{{ ys_url }}">予算で選ぶ</a>{% endif %}{% if ec_url %}<a href="{{ ec_url }}">{{ en.cost }}が安い機種</a>{% endif %}{% if jm_url %}<a href="{{ jm_url }}">何年使う？</a>{% endif %}{% if kk_url %}<a href="{{ kk_url }}">買い替えの{{ en.cost }}</a>{% endif %}{% if hb_url %}<a href="{{ hb_url }}">幅で選ぶ</a>{% endif %}{% if ok_url %}<a href="{{ ok_url }}">奥行きで選ぶ</a>{% endif %}{% if tk_url %}<a href="{{ tk_url }}">高さで選ぶ</a>{% endif %}{% if sp_url %}<a href="{{ sp_url }}">仕様で選ぶ</a>{% endif %}{% if gd %}<a href="erabikata.html">選び方</a>{% endif %}{% if makers %}<a href="maker/index.html">メーカー比較</a>{% endif %}</nav>{% endif %}
+  {% if gk_url or sb_url or nk_url or ys_url or ec_url or jm_url %}<nav class="related mkrs glinks" aria-label="{{ g.name }}のくわしいページ"><span>くわしく</span>{% if gk_url %}<a href="{{ gk_url }}">{% if wh %}1時間・{% endif %}1ヶ月の{{ en.cost }}</a>{% endif %}{% if sb_url %}<a href="{{ sb_url }}">値段の相場</a>{% endif %}{% if nk_url %}<a href="{{ nk_url }}">人気ランキング</a>{% endif %}{% if ys_url %}<a href="{{ ys_url }}">予算で選ぶ</a>{% endif %}{% if ec_url %}<a href="{{ ec_url }}">{{ en.cost }}が安い機種</a>{% endif %}{% if jm_url %}<a href="{{ jm_url }}">何年使う？</a>{% endif %}{% if kk_url %}<a href="{{ kk_url }}">買い替えの{{ en.cost }}</a>{% endif %}{% if hb_url %}<a href="{{ hb_url }}">幅で選ぶ</a>{% endif %}{% if ok_url %}<a href="{{ ok_url }}">奥行きで選ぶ</a>{% endif %}{% if tk_url %}<a href="{{ tk_url }}">高さで選ぶ</a>{% endif %}{% if sp_url %}<a href="{{ sp_url }}">仕様で選ぶ</a>{% endif %}{% if gd %}<a href="erabikata.html">選び方</a>{% endif %}{% if makers %}<a href="maker/index.html">メーカー比較</a>{% endif %}</nav>{% endif %}
 </section>
 {% include "_controls.html" %}
 
@@ -48,7 +48,7 @@
 {% include "_seen.html" %}
 {% if sc_url or gk_url or jm_url or nk_url or ec_url or sb_url or ys_url or ko_url or hs_url or sz_url or hb_url or sp_url or kk_url or oo_url or kx %}<nav class="gdlist card" aria-label="{{ g.name }}の解説・データ"><p class="glh">{{ g.name }}の解説・データ</p>
 {% if sc_url %}<p class="guide-link"><a href="{{ root }}{{ sc_url }}">{{ g.name }}の本体価格と{{ en.cost }}の図｜{{ g.class_name }}ごとに点で見る ›</a></p>{% endif %}
-{% if gk_url %}<p class="guide-link"><a href="{{ gk_url }}">{{ g.name }}の{{ cw }}は1ヶ月いくら？｜{{ g.class_name }}ごとの月額 ›</a></p>{% endif %}
+{% if gk_url %}<p class="guide-link"><a href="{{ gk_url }}">{{ g.name }}の{{ cw }}は{% if wh %}1時間・{% endif %}1ヶ月いくら？｜{{ g.class_name }}ごとの{% if wh %}1時間・{% endif %}月額 ›</a></p>{% endif %}
 {% if jm_url %}<p class="guide-link"><a href="{{ jm_url }}">{{ g.name }}は何年使う？｜目安の{{ years }}年でかかる{{ cw }} ›</a></p>{% endif %}
 {% for u, t in kx %}<p class="guide-link"><a href="{{ root }}{{ u }}">{{ t }} ›</a></p>{% endfor %}
 {% for u, t in kl %}<p class="guide-link"><a href="{{ root }}{{ u }}">{{ t }} ›</a></p>{% endfor %}

@@ -521,6 +521,11 @@ def ey_list(xs):
     return " ".join(f"{x:.4g}" for x in xs)
 
 
+def sen(n):
+    """1時間の電気代など1円前後の金額（0.93 → 0.93、1.55 → 1.6）。1円未満は小数2桁、それ以上は1桁"""
+    return f"{n:.2f}" if n < 1 else f"{n:,.1f}"
+
+
 def num(n):
     """整数なら小数点なしで表示（261.0 → 261）"""
     return f"{n:g}" if isinstance(n, float) else str(n)
@@ -4635,6 +4640,7 @@ def build(genres_dir=None, out=None, only=None):
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape())
     env.filters["yen"] = yen
     env.filters["num"] = num
+    env.filters["sen"] = sen  # 1時間の電気代（照明・LED電球の 0.93円）
     env.filters["ey"] = ey  # 保存した電気料金単価で書き換える金額（_saved_rate.html を読み込むページだけ）
     env.filters["eyr"] = eyr
     env.filters["eyw"] = eyw
@@ -4776,6 +4782,9 @@ def build(genres_dir=None, out=None, only=None):
                 "kx": genre_explain(g, base_ctx),
                 "kl": kl, "kcl": kcl,
                 "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else ""),
+                # 年間消費電力量を W×年の点灯時間 で作るジャンル（照明・LED電球）の時間。1時間の電気代＝年間の費用÷この時間
+                # （「シーリングライト 電気代 1時間」で来る人向けに、1ヶ月の電気代のページと、そこへのリンクの言葉に1時間も出す）
+                "wh": (g.get("catalog_csv") or {}).get("annual_kwh_from_watts", {}).get("hours"),
                 "usage": usage, "drop_days": DROP_DAYS, "drop_min_rate": DROP_MIN_RATE, "drop_min_yen": DROP_MIN_YEN}
         # ブラウザ側で単価・年数（使用回数・水道単価）を変えて再計算するためのデータ
         # k2＝計算式の欄で選べる、もう1つの電力量（エアコンの「冷房だけ」。genre.json の kwh_alt）
@@ -4981,7 +4990,7 @@ def build(genres_dir=None, out=None, only=None):
             gekkan_ids[gid] = gk_same or kpath_
             gdefer(kpath_, "gekkan_genre.html", **gctx, x=gk_g, root="../", groot="",
                   **({"canonical": gk_same} if gk_same else {}),
-                  ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の{gk_g['cw']}は1ヶ月いくら", kpath_)])])
+                  ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の{gk_g['cw']}は{'1時間・' if gctx['wh'] else ''}1ヶ月いくら", kpath_)])])
             if not gk_same:
                 urls.append(kpath_)
                 if gk_g["date"]:
