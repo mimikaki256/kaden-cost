@@ -3,6 +3,7 @@
 // data-a は単価で変わらない足し算の分（本体価格など）、data-i="1" は単価に反比例する値（取り戻す年数など）、
 // data-w は水道料金単価（kc:water）に比例する分。水道の単価の表示は <span class="sr-rw">（eyw）。
 // 機種ごとの電気代・水道代の並び（tr の data-te・data-tw）から出す中央値・最小・最大は <span class="sr-t" data-s="med|min|max">、
+// .sr-t の data-x は掛ける数（年間の回数など）、data-d は小数の桁（なしは1）。差と取り戻す年数は .sr-c・.sr-y（下の説明）。
 // その中央値のセクションの中の最小は <span class="sr-m" data-g="セクションのid">（1回の電気代のページ）。
 // 初期値の単価は <script data-r>（水道は data-w）に書く。data-n はお知らせの後ろに足す1文（初期値のままの表など）。保存した値がないか初期値と同じなら何もしない
 (function () {
@@ -34,12 +35,28 @@
     if (!t.length) continue;
     var n = t.length, st = { min: t[0], max: t[n - 1], med: n % 2 ? t[(n - 1) / 2] : (t[n / 2 - 1] + t[n / 2]) / 2 };
     tr.setAttribute('data-med', st.med);
-    tr.querySelectorAll('.sr-t').forEach(function (s) { s.textContent = fmt(st[s.getAttribute('data-s')], 1); });
+    tr.querySelectorAll('.sr-t').forEach(function (s) {
+      var dd = s.getAttribute('data-d');
+      s.textContent = fmt(st[s.getAttribute('data-s')] * (parseFloat(s.getAttribute('data-x')) || 1), dd == null ? 1 : +dd);
+    });
   }
   document.querySelectorAll('.sr-m').forEach(function (s) {
     var sec = document.getElementById(s.getAttribute('data-g')), m = Infinity;
     if (sec) sec.querySelectorAll('tr[data-med]').forEach(function (r) { m = Math.min(m, +r.getAttribute('data-med')); });
     if (isFinite(m)) s.textContent = fmt(m, 1);
+  });
+  // 2つの行（tr の data-id）の中央値の差 .sr-c（data-x 倍、正なら data-p・負なら data-n の言葉を後ろに）と、
+  // 本体の差額 data-p をその差で取り戻す年数 .sr-y（差が0以下なら囲みの .sr-yw を隠す。ドラム式と縦型のページ）
+  function md(id) { var t = document.querySelector('tr[data-id="' + id + '"]'); return t ? parseFloat(t.getAttribute('data-med')) : NaN; }
+  function gap(s) { return (md(s.getAttribute('data-a')) - md(s.getAttribute('data-b'))) * (parseFloat(s.getAttribute('data-x')) || 1); }
+  document.querySelectorAll('.sr-c').forEach(function (s) {
+    var g = gap(s);
+    if (!isNaN(g)) s.textContent = fmt(Math.abs(g), +s.getAttribute('data-d') || 0) + (s.getAttribute('data-u') || '') + (g > 0 ? s.getAttribute('data-p') : s.getAttribute('data-n'));
+  });
+  document.querySelectorAll('.sr-y').forEach(function (s) {
+    var g = gap(s), y = parseFloat(s.getAttribute('data-p')) / g, w = s.closest('.sr-yw') || s;
+    if (isNaN(g)) return;
+    if (g > 0 && isFinite(y)) s.textContent = fmt(y, 1); else w.hidden = true;
   });
   list = document.querySelectorAll('.sr-r');
   for (i = 0; i < list.length; i++) list[i].textContent = String(isNaN(rate) ? r0 : rate);

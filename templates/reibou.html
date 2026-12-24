@@ -17,15 +17,16 @@
     {% for r in rb.rows %}
     <tr{% if r.cbest and not r.same %} class="ytop"{% endif %}>
       <td class="name">{% if r.best %}<a href="{{ rb.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種・暖房は冷房の{{ '%.1f'|format(r.ratio) }}倍</span></td>
-      <td class="r" data-l="冷房（中央値）">年 {{ r.cool|yen }}円</td>
-      <td class="r" data-l="暖房（中央値）"><b>年 {{ r.heat|yen }}円</b></td>
-      <td data-l="総額1位（冷房＋暖房）">{% if r.best %}<a href="{{ rb.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note">総額 {{ r.best.total|yen }}円{% if r.btot_c is not none %}・冷房だけなら {{ r.btot_c|yen }}円{% endif %}</span>{% else %}—{% endif %}</td>
-      <td data-l="冷房だけの1位">{% if r.cbest %}{% if r.same %}同じ機種{% else %}<a href="{{ rb.g.id }}/models/{{ r.cbest.slug }}.html">{{ r.cbest.model }}</a><br><span class="note"><span>本体 {{ r.cbest.latest.price|yen }}円</span>・<span>総額 {{ r.ctot|yen }}円</span></span>{% endif %}{% else %}—{% endif %}</td>
+      <td class="r" data-l="冷房（中央値）">年 {{ r.cool|ey }}円</td>
+      <td class="r" data-l="暖房（中央値）"><b>年 {{ r.heat|ey }}円</b></td>
+      <td data-l="総額1位（冷房＋暖房）">{% if r.best %}<a href="{{ rb.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note">総額 {{ (r.best.annual_cost * rb.years)|ey(0, r.best.total - r.best.annual_cost * rb.years) }}円{% if r.btot_c is not none %}・冷房だけなら {{ (r.btot_c - r.best.latest.price)|ey(0, r.best.latest.price) }}円{% endif %}</span>{% else %}—{% endif %}</td>
+      <td data-l="冷房だけの1位">{% if r.cbest %}{% if r.same %}同じ機種{% else %}<a href="{{ rb.g.id }}/models/{{ r.cbest.slug }}.html">{{ r.cbest.model }}</a><br><span class="note"><span>本体 {{ r.cbest.latest.price|yen }}円</span>・<span>総額 {{ (r.ctot - r.cbest.latest.price)|ey(0, r.cbest.latest.price) }}円</span></span>{% endif %}{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
   </table>
   </div>
 </section>
-<p class="note">冷房・暖房は、省エネ型製品情報サイト（資源エネルギー庁）に登録された JIS の条件による期間消費電力量（載っている機種の中央値。地域や部屋、使い方で変わります）×電気料金単価{{ rate }}円/kWh。冷房だけの総額は本体最安値（Yahoo!ショッピング、送料は含まない）＋冷房の電気代×{{ rb.years }}年（<a href="about.html">計算方法</a>）。{% if eakon %}1時間・1か月の電気代は<a href="{{ root }}{{ eakon }}">エアコンの1時間の電気代</a>。{% endif %}{% if teion %}寒い日の暖房の強さは<a href="{{ root }}{{ teion }}">寒い日の暖房能力</a>、{% endif %}{% if heating %}暖房をどの器具でまかなうかは<a href="{{ root }}{{ heating }}">暖房の燃料代くらべ</a>で。{% endif %}</p>
+<p class="note">冷房・暖房は、省エネ型製品情報サイト（資源エネルギー庁）に登録された JIS の条件による期間消費電力量（載っている機種の中央値。地域や部屋、使い方で変わります）×電気料金単価{{ rate|eyr }}円/kWh。冷房だけの総額は本体最安値（Yahoo!ショッピング、送料は含まない）＋冷房の電気代×{{ rb.years }}年（<a href="about.html">計算方法</a>）。{% if eakon %}1時間・1か月の電気代は<a href="{{ root }}{{ eakon }}">エアコンの1時間の電気代</a>。{% endif %}{% if teion %}寒い日の暖房の強さは<a href="{{ root }}{{ teion }}">寒い日の暖房能力</a>、{% endif %}{% if heating %}暖房をどの器具でまかなうかは<a href="{{ root }}{{ heating }}">暖房の燃料代くらべ</a>で。{% endif %}</p>
+{% set r = rate %}{% set sr_note = '。総額1位と冷房だけの1位は初期値の単価で選んでいます' %}{% include "_saved_rate.html" %}
 {% endblock %}

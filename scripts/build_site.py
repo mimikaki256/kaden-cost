@@ -3337,13 +3337,16 @@ def doramu_data(per_genre):
                 row = {"k": k, "n": len(ms), "e": statistics.median(one(m)[0] for m in ms),
                        "w": statistics.median(one(m)[1] for m in ms),
                        "wl": statistics.median(m["water_per_use"] for m in ms if m["water_per_use"] is not None),
-                       "t": t, "y": t * uses,
+                       "t": t, "y": t * uses, "te": ey_list(one(m)[0] for m in ms), "tw": ey_list(one(m)[1] for m in ms),
                        "d": statistics.median(ds) if len(ds) >= HOUSHIKI_MIN else None, "nd": len(ds),
                        "price": statistics.median(m["latest"]["price"] for m in ps) if len(ps) >= HOUSHIKI_MIN else None,
                        "np": len(ps), "best": ps[0] if ps else None}
                 if ps:
                     bc = next(c for c, m, _ in xs if m is ps[0])
                     row["bc"], row["rank"] = bc, bc["ranked"].index(ps[0]) + 1
+                    # 総額1位の電気代・水道代の使用年数分（保存した単価で総額を書き換えるため。本体＋この2つ＝total）
+                    row["be"] = ps[0]["annual_kwh"] * rate * years
+                    row["bw"] = (ps[0].get("annual_water_l") or 0) / 1000 * wrate * years
                 rows.append(row)
             if len(rows) < 2:
                 continue
