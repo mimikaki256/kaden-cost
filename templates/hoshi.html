@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 {% block title %}省エネの星が多い家電は、電気代込みで安い？ 星の数別の総額くらべ｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ hs.genres|map(attribute='g')|map(attribute='name')|join('・') }}の大きさ別に、いま売られている機種を省エネの星（多段階評価点）で分け、本体最安値・年間の電気代の中央値と、本体＋電気代の総額が最も安い機種を比較（{{ updated }}時点）。{% endblock %}
+{% block description %}{%- from "_gap.html" import dw -%}
+{%- set ax = (hs.genres|selectattr('g.id', 'equalto', 'aircon')|first) or hs.genres[0] -%}
+{%- set a %}総額1位の機種の星は、{{ hs.n }}区分のうち{% for nm in hs.names %}{{ nm }}が{{ hs.wins[loop.index0] }}{% if not loop.last %}、{% endif %}{% endfor %}区分。{% if ax.gap %}{% set p = ax.gap %}{{ ax.g.name }}（{{ p.c.label.split('（')[0] }}）は{{ p.a }}の機種が{{ p.b }}より本体の中央値が{{ dw(-p.dp, "安く", "高く", "同じで") }}、年間の{{ ax.cw }}は{{ dw(-p.dc, "安い", "高い") }}。{% endif %}{% endset -%}
+{%- set t1 %}{{ hs.genres|length }}種類の家電を省エネの星（多段階評価点）で分け、総額1位を比較（{{ updated }}時点）。{% endset -%}
+{%- set t2 %}星の数別の総額1位も（{{ updated }}時点）。{% endset -%}
+{{ a ~ t1 if (a ~ t1)|length <= 160 else a ~ t2 }}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 省エネの星と総額</p>
 <section class="lead">

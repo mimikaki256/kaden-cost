@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}ドラム式と縦型の洗濯機、電気代・水道代はいくら違う？（容量別）｜{{ site.site_name }}{% endblock %}
-{% block description %}ドラム式と縦型の洗濯機の1回・1年の電気代と水道代を、同じ容量（7kg以下・7.5〜9kg・10kg以上）ごとに{{ dm.n }}機種のメーカー公表値の中央値で比べます。乾燥まで使う1回の電気代、本体価格の中央値と差額を取り戻す年数、総額1位も（{{ updated }}時点）。{% endblock %}
+{% block description %}{%- set b = dm.lead %}{% set cp = b.cmp -%}
+{%- set a %}ドラム式と縦型の洗濯機は、{{ b.label }}ならドラム式が電気代＋水道代で年約{{ (cp.dy|abs)|yen }}円{{ '安い' if cp.dy > 0 else '高い' }}（1回約{{ '%.1f'|format(cp.dt|abs) }}円。中央値）{% if cp.dp is not none %}、本体は{{ (cp.dp|abs)|yen }}円{{ '高い' if cp.dp > 0 else '安い' }}{% if cp.years %}（取り戻すまで約{{ cp.years|round(1) }}年）{% endif %}{% endif %}。{% endset -%}
+{%- set t1 %}同じ容量ごとに{{ dm.n }}機種のメーカー公表値で、1回・1年の電気代と水道代、乾燥まで使う電気代、総額1位を比較（{{ updated }}時点）。{% endset -%}
+{%- set t2 %}容量ごとの電気代・水道代と総額1位も（{{ updated }}時点）。{% endset -%}
+{{ a ~ t1 if (a ~ t1)|length <= 160 else a ~ t2 }}{% endblock %}
 {% block main %}
 {% macro sr_cmp(bi, v, x, d) %}<span class="sr-c" data-a="b{{ bi }}t" data-b="b{{ bi }}d" data-x="{{ x }}" data-d="{{ d }}" data-u="円" data-p="安い" data-n="高い">{{ ('%.1f'|format(v|abs)) if d else (v|abs)|yen }}円{{ '安い' if v > 0 else '高い' }}</span>{% endmacro %}
 {% macro sr_years(bi, cp) %}<span class="sr-y" data-a="b{{ bi }}t" data-b="b{{ bi }}d" data-x="{{ dm.uses }}" data-p="{{ cp.dp }}">{{ cp.years|round(1) }}</span>{% endmacro %}

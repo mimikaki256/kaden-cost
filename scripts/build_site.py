@@ -2118,7 +2118,9 @@ def _main_gap(gaps, top_id):
     gaps = [x for x in gaps if x]
     if not gaps:
         return None
-    return next((x for x in gaps if x["c"]["id"] == top_id), None) or max(gaps, key=lambda x: x["na"] + x["nb"])
+    # 目安の区分がないときは、上限のない「〜以上」の区分（大きさの違う機種が混ざる）を避けて機種の最も多い区分
+    bounded = [x for x in gaps if "以上" not in x["c"]["label"].split("（")[0]] or gaps
+    return next((x for x in gaps if x["c"]["id"] == top_id), None) or max(bounded, key=lambda x: x["na"] + x["nb"])
 
 
 def kataochi_genre(g, classes, top_id=None):

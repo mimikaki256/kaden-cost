@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 {% block title %}型落ちと新型、電気代込みで安いのは？ 家電の掲載年別の総額くらべ｜{{ site.site_name }}{% endblock %}
-{% block description %}エアコン・テレビ・炊飯器など{{ ko.genres|length }}種類の家電の大きさ別に、いま売られている機種を省エネ型製品情報サイトへの掲載年で分け、本体最安値・年間の電気代の中央値と、本体＋電気代の総額が最も安い機種を比較（{{ updated }}時点の最安値）。{% endblock %}
+{% block description %}{%- from "_gap.html" import dw -%}
+{%- set ax = (ko.genres|selectattr('g.id', 'equalto', 'aircon')|first) or ko.genres[0] -%}
+{%- set a %}型落ちと新型で、総額1位が最新の年の機種なのは{{ ko.n }}区分中{{ ko.wins[0] }}区分。{% if ax.gap %}{% set p = ax.gap %}{{ ax.g.name }}（{{ p.c.label.split('（')[0] }}）は型落ちの本体が中央値で{{ dw(p.dp, "安く", "高く", "同じで") }}、年間の{{ ax.cw }}は{{ dw(p.dc, "安い", "高い") }}。{% endif %}{% endset -%}
+{%- set t1 %}{{ ko.genres|length }}種類の家電を掲載年で分け、本体・電気代の中央値と総額1位を比較（{{ updated }}時点）。{% endset -%}
+{%- set t2 %}掲載年別の総額1位も（{{ updated }}時点）。{% endset -%}
+{{ a ~ t1 if (a ~ t1)|length <= 160 else a ~ t2 }}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 型落ちと新しい機種</p>
 <section class="lead">
