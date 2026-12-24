@@ -5054,6 +5054,7 @@ def build(genres_dir=None, out=None, only=None):
     env.globals["dup_n"] = DUP_N
     env.globals["model_title"] = model_title  # 機種ページの title（大きさと家電の名前を括弧で）
     env.globals["cost_cmp"] = cost_cmp  # メーカー別・シリーズ別・仕様のページの区分ごとの「年間の費用の中央値と全メーカーの中央値」（_ccmp.html）
+    env.globals["maker_cost_pct"] = maker_cost_pct  # メーカー別・シリーズ別・仕様のページの答えの1行（_ccmp.html の pans）
     # title の候補のうち60字以内の最初のもの（どれも超えるときは最後＝今までの形）
     env.globals["fit60"] = lambda *cs: next((c for c in cs if len(c) <= 60), cs[-1])
     env.globals["drop_days"] = DROP_DAYS  # 値下がりの印（_rows.html の pdn）

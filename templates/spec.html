@@ -2,7 +2,7 @@
 {% from "_icons.html" import icon %}
 {% from "_rows.html" import legend %}
 {% from "_rankrow.html" import rank_row with context %}
-{% from "_ccmp.html" import ccmp, dcmp %}
+{% from "_ccmp.html" import ccmp, dcmp, pans %}
 {# 仕様で選ぶページ（<ジャンル>/spec/<id>.html。genre.json の spec_pages）。機種はランキングの絞り込み（filters）と同じ判定で当たるものだけ。
    順位は同じ区分の全機種の中での総額の順位（区分ページと同じ）。金額は初期値の単価・年数のまま（recalc.js は読み込まない） #}
 {% block title %}{# 1つの区分だけのページ（「43V型のテレビ」「20畳用のエアコン」「8kgの洗濯機」）は、title の後ろに当たる機種の1ヶ月の費用（中央値）を（「43インチ テレビ 電気代 1ヶ月」で来る人向け。水道代を含むジャンルは出さない。60字を超えるときは今までの形） #}{% set hd %}{{ h.kname or h.name }}の{{ en.cost }}比較{% endset %}{% set tn %}{% if h.classes|length == 1 and '水道' not in cw %}{{ hd }}｜1ヶ月約{{ ((h.classes[0][1]|map(attribute='annual_cost')|median) / 12)|yen }}円・{{ years }}年総額が安い順｜{{ site.site_name }}{% endif %}{% endset %}{% if tn and tn|length <= 60 %}{{ tn }}{% else %}{% set t %}{{ hd }}｜{% if h.classes|length > 1 %}{{ g.class_name }}別の{% endif %}本体＋{{ years }}年の総額が安い順｜{{ site.site_name }}{% endset %}{% set hd0 %}{{ h.name }}の{{ en.cost }}比較{% endset %}{% set t2 %}{{ hd }}｜{{ years }}年総額が安い順｜{{ site.site_name }}{% endset %}{% if t|length <= 60 %}{{ t }}{% elif t2|length <= 60 or not h.kname %}{{ t2 }}{% else %}{{ hd0 }}｜{{ years }}年総額が安い順｜{{ site.site_name }}{% endif %}{% endif %}{% endblock %}
@@ -10,7 +10,7 @@
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="{{ groot }}shiyou.html">仕様で選ぶ</a> › {{ h.name }}{% if h.maker_page %}<a class="crumb-side" href="{{ groot }}{{ h.maker_page }}">{{ h.mname }}の{{ g.name }}をすべて ›</a>{% endif %}</p>
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ h.kname or h.name }} {{ en.cost }}比較ランキング</h1>
-<ul class="chips"><li>価格のある<b>{{ h.n|yen }}</b>機種</li><li>使用年数<b class="yrs">{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
+<ul class="chips"><li>価格のある<b>{{ h.n|yen }}</b>機種</li><li>使用年数<b class="yrs">{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul>{{ pans(h, h.kname or h.name, g, en, (en.cost ~ ("・水道代" if usage and usage.water_field else "")), years, usage, groot, "全機種") }}</div></div>
 <p class="muted">{% if h.classes|length > 1 %}{{ g.class_name }}ごとに、{% endif %}本体最安値＋<span class="yrs">{{ years }}</span>年分の{{ cw }}の総額が安い順。仕様は{% if g.get("source_is_maker") %}メーカー公式の仕様表{% else %}省エネ型製品情報サイトの登録データ{% endif %}によります。順位は同じ{{ g.class_name }}の全機種の中での順位<span class="rrd">（単価{{ rate }}{{ en.price_unit }}で計算）</span>。</p>
 {% include "_rerank.html" %}
 {% if h.note %}<p class="muted">{{ h.note }}</p>{% endif %}
