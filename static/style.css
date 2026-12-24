@@ -1423,3 +1423,13 @@ form.mcalc.rrk small.rrm { flex-basis: 100%; color: var(--muted, #6b736f); font-
 form.mcalc.rrk small.rrm:empty { display: none; }
 /* 節電の工夫で下がる電気代のページ（setsuden-kouka.html）：見出しの「減る電力量」を折り返さない */
 .setsuden table.rank th { white-space: nowrap; }
+/* 節電の工夫のページ：印を付ける欄（label.sdk）と、印を付けた工夫の合計の帯（#sdsum。画面の下に付いてくる） */
+.setsuden label.sdk { display: inline-flex; align-items: flex-start; gap: 6px; cursor: pointer; }
+.setsuden label.sdk input.sd-c { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--brand); }
+.setsuden table.flip tr.sdon td.name b { color: var(--brand-d); }
+.setsuden table.flip tr.sdon:not(.ytop) { background: #f6faf8; }
+div.sdsum { position: sticky; bottom: 8px; z-index: 5; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; margin: 14px 0 6px; padding: 10px 14px; border: 1px solid var(--brand); border-radius: var(--radius-s); background: #fff; box-shadow: var(--shadow); font-size: 14px; }
+div.sdsum[hidden] { display: none; }
+div.sdsum b.sdv { font-size: 20px; color: var(--brand-d); }
+div.sdsum .sdm { color: var(--muted); font-size: 13px; }
+div.sdsum button.sdx { margin-left: auto; font: inherit; font-size: 12px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; }
