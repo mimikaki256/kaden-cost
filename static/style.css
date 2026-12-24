@@ -689,6 +689,10 @@ main > section.hero { position: relative; padding: 0; margin-top: 18px; border-r
 .chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
 .chips li { font-size: 12px; color: var(--ink2); background: #fff; border: 1px solid var(--brand-100); border-radius: 999px; padding: 3px 10px; }
 .chips b { color: var(--brand); margin: 0 2px; font-size: 13px; }
+/* 区分ページの見出しの下の答えの1行（class.html の p.phans。1ヶ月の電気代と値段の相場の中央値） */
+.phead p.phans { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink2); }
+.phead p.phans b { color: var(--ink); }
+.phead p.phans small { margin-left: 6px; font-size: 11px; color: var(--muted); white-space: nowrap; }
 @media (max-width: 600px) {
   .phead { gap: 12px; padding: 14px; align-items: flex-start; }
   .phead .gicon, .lead .phead .gicon { display: inline-grid; width: 46px; height: 46px; border-radius: 13px; }
@@ -699,6 +703,7 @@ main > section.hero { position: relative; padding: 0; margin-top: 18px; border-r
   .phead > div { display: contents; }
   .phead h1, .lead .phead h1 { flex: 1; min-width: 0; }
   .phead .chips { flex-basis: 100%; margin-top: 0; }
+  .phead p.phans { flex-basis: 100%; margin-top: 0; }
   /* 長いリンクが右寄せで折り返すと、2行目の数文字だけが右に残るので、スマホでは左寄せ */
   .more-link, .more-link + .guide-link { text-align: left; }
   .genres .genre .more-link { justify-content: flex-start; }
