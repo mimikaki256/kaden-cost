@@ -135,10 +135,11 @@
 
 {% set aw = (g.catalog_csv or {}).annual_kwh_from_watts %}
 {% if mjs and m.latest and not usage and not en.gas %}{# 今使っている家電の年間消費電力量（照明・電球は消費電力W）から、この機種に替えたときの電気代の差。recalc.js の oldSwap が計算し、値はジャンルごとに保存（kc:old:<ジャンル>） #}
-<section id="mswap" hidden{% if aw %} data-h="{{ aw.hours }}"{% endif %}>
+<section id="mswap" hidden{% if aw %} data-h="{{ aw.hours }}"{% endif %}{% if kata_src %} data-kata="../{{ kata_src[0] }}"{% endif %}>
 <h2>今の{{ g.name }}から買い替えると</h2>
-<form class="mcalc" onsubmit="return false"><label>今の{{ g.name }}の{% if aw %}消費電力<input type="number" id="old-k" min="0.1" max="2000" step="0.1" inputmode="decimal">W{% else %}{% if g.id == "aircon" %}期間消費電力量{% else %}年間消費電力量{% endif %}<input type="number" id="old-k" min="1" max="20000" step="1" inputmode="decimal">kWh/年{% endif %}</label></form>
-<p class="note">{% if aw %}本体や箱に書かれた消費電力（W）を入れると、年{{ aw.hours|yen }}時間点けるとして計算します。{% else %}本体の省エネラベルや取扱説明書に書かれた値を入れてください。{% if kaikae %}10年以上前の機種は測り方が違い、そのままでは比べられないことがあります（<a href="{{ root }}{{ kaikae }}#old">くわしく</a>）。{% endif %}{% endif %}</p>
+<form class="mcalc" onsubmit="return false">{% if kata_src %}{# 型番を入れると、国の省エネデータ（<ジャンル>/kata.json）の年間消費電力量を下の欄に入れる。recalc.js の oldFind #}<label class="oq">今の型番<input type="search" id="old-q" autocomplete="off" spellcheck="false" placeholder="本体のラベルの型番" aria-describedby="old-qm"></label>{% endif %}<label>今の{{ g.name }}の{% if aw %}消費電力<input type="number" id="old-k" min="0.1" max="2000" step="0.1" inputmode="decimal">W{% else %}{% if g.id == "aircon" %}期間消費電力量{% else %}年間消費電力量{% endif %}<input type="number" id="old-k" min="1" max="20000" step="1" inputmode="decimal">kWh/年{% endif %}</label></form>
+{% if kata_src %}<p class="note oqm" id="old-qm" aria-live="polite">型番を入れると、省エネ型製品情報サイトの登録値（{{ kata_src[1]|yen }}機種）から年間消費電力量を入れます。</p><ul class="kt-list" id="old-list"></ul>{% endif %}
+<p class="note">{% if aw %}本体や箱に書かれた消費電力（W）を入れると、年{{ aw.hours|yen }}時間点けるとして計算します。{% else %}{% if kata_src %}型番が見つからないときは、{% endif %}本体の省エネラベルや取扱説明書に書かれた値を入れてください。{% if kaikae %}10年以上前の機種は測り方が違い、そのままでは比べられないことがあります（<a href="{{ root }}{{ kaikae }}#old">くわしく</a>）。{% endif %}{% endif %}</p>
 <p class="swr" id="old-out" aria-live="polite"></p>
 </section>
 {% endif %}

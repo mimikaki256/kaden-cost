@@ -5090,8 +5090,16 @@ def build(genres_dir=None, out=None, only=None):
     bl.sort(key=lambda b: (-len(b["items"]), -b["top"], -b["n"], b["name"]))
     base_ctx["brands"] = bl
     bmap = {b["slug"]: b for b in bl}
+    # 今の家電の型番の一覧（data/kata.json）。機種ページの「今の○○から買い替えると」の型番の欄が、そのジャンルの分（<ジャンル>/kata.json）だけを読む
+    kt = kata_data(per_genre, json.loads((ROOT / "data" / "kata.json").read_text(encoding="utf-8"))) if base_ctx.get("kata") else ([], [])
+    kata_src = {}
+    for x in kt[1]:
+        kb = json.dumps({"c": x["c"], "mk": x["mk"], "m": x["m"]}, ensure_ascii=False, separators=(",", ":")).encode()
+        (out / x["id"]).mkdir(parents=True, exist_ok=True)
+        (out / x["id"] / KATA_JSON).write_bytes(kb)
+        kata_src[x["id"]] = (f"{KATA_JSON}?v={hashlib.sha1(kb).hexdigest()[:8]}", len(x["m"]))
     for mpath, m, kw in mdl_pages:
-        write(mpath, "model.html", **kw, brand=bmap.get(maker_slug(m["maker"])))
+        write(mpath, "model.html", **kw, brand=bmap.get(maker_slug(m["maker"])), kata_src=kata_src.get(kw["g"].id))
     for mkpath, gctx_, mk, crumbs in mk_pages:
         g_ = gctx_["g"]
         write(mkpath, "maker.html", **gctx_, mk=mk, top_n=MAKER_TOP_N, chigai_n=CHIGAI_MAKER_N, root="../../", groot="../", brand=bmap.get(mk["slug"]),
@@ -5159,7 +5167,6 @@ def build(genres_dir=None, out=None, only=None):
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("買い替えると電気代はいくら変わるか", KAIKAE)])])
         urls.append(KAIKAE)
     # 今の家電の電気代を型番で調べる（data/kata.json は scripts/make_kata.py で作る）
-    kt = kata_data(per_genre, json.loads((ROOT / "data" / "kata.json").read_text(encoding="utf-8"))) if base_ctx.get("kata") else ([], [])
     if kt[0]:
         kj_ = json.dumps(kt[1], ensure_ascii=False, separators=(",", ":")).encode()
         (out / KATA_JSON).write_bytes(kj_)

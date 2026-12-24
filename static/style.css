@@ -1034,6 +1034,15 @@ table.rank td small.pdn.old { font-weight: 400; color: var(--muted); }
 /* 機種ページ：今の家電から買い替えると（#mswap。form.mcalc を使い回す） */
 #mswap p.swr { margin: 6px 0 0; padding: 10px 12px; border-left: 4px solid var(--brand); background: #fff; font-size: 14px; line-height: 1.7; }
 #mswap p.swr:empty { display: none; }
+#mswap form.mcalc label.oq { flex: 1 1 240px; }
+#mswap form.mcalc label.oq input { flex: 1; width: auto; min-width: 0; text-align: left; font-weight: 400; }
+#mswap p.oqm { margin: 0 0 4px; }
+#mswap p.oqm b { overflow-wrap: anywhere; }
+#mswap ul.kt-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+#mswap ul.kt-list:empty { display: none; }
+#mswap ul.kt-list button { display: block; width: 100%; text-align: left; font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); cursor: pointer; }
+#mswap ul.kt-list button:hover, #mswap ul.kt-list button:focus { border-color: var(--brand); outline: 0; }
+#mswap ul.kt-list .note { display: block; margin: 0; overflow-wrap: anywhere; }
 /* 機種ページの3つの数字：最新の価格が直近30日の最安のときの印と、価格のない機種の最後に取れた価格（model.html） */
 .keys .k .lo30 { display: inline-block; align-self: flex-start; margin: 2px 0 1px; padding: 1px 7px; border-radius: 9px; font-size: 11px; font-weight: 700; color: #fff; background: var(--down); }
 /* 機種ページ：前に見たときの本体最安値との差（static/seen.js の note。localStorage の kc:seen） */

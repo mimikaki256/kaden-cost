@@ -652,6 +652,63 @@
     if (changed() || alt) apply(); else { vsChart(); costMap(); yRank(); }
     mcmp();
     oldSwap(true);
+    oldFind();
+    // 今の家電の型番から年間消費電力量を入れる（<ジャンル>/kata.json＝国の省エネデータの全掲載分。欄に触れたときだけ読む。型番は保存しない）。
+    // 探し方は static/kata.js と同じ（全角・半角、区切りの違いを無視。型番と同じ→前が同じ→途中に含む の順）
+    function oldFind() {
+      const box = document.getElementById('mswap'), q = document.getElementById('old-q'), list = document.getElementById('old-list'),
+        msg = document.getElementById('old-qm'), el = document.getElementById('old-k');
+      if (!box || !q || !list || !msg || !el || !box.dataset.kata || !window.fetch) return;
+      const MAX = 8, msg0 = msg.textContent;
+      // 上の norm（型番の絞り込み）はこの時点ではまだ作られていないので、同じものをここで作る
+      const nrm = s => s.normalize('NFKC').toUpperCase().replace(/[\s\-‐-―−－ー_\/・()（）]/g, '');
+      const mk = (tag, text, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+      let rows = null, loading = null;
+      const load = () => loading || (loading = fetch(box.dataset.kata).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+        rows = d.m.map(x => {
+          // x = [メーカーの番号, 型番, 年間消費電力量, 区分の番号（なければ -1）, 掲載年, まとめた色違いの末尾の記号（「-N -W」。なければ省略）]
+          const sf = x[5] ? x[5].split(' ') : [];
+          return { mk: d.mk[x[0]].normalize('NFKC'), model: x[1], name: x[1] + (sf.length ? '（' + sf.map(f => f.replace(/^-|[()]/g, '')).join('・') + '）' : ''),
+            nb: nrm(x[1]), ns: sf.length ? sf.map(f => nrm(x[1] + f)) : [nrm(x[1])], kwh: x[2], c: x[3] < 0 ? '' : d.c[x[3]], y: x[4] };
+        });
+      }).catch(() => { loading = null; msg.textContent = '型番の一覧を読み込めませんでした。時間をおいてもう一度入れてください。'; }));
+      const lab = r => (r.c ? r.c + '・' : '') + '年' + r.kwh.toLocaleString('ja-JP') + 'kWh' + (r.y ? '（' + r.y + '年掲載）' : '');
+      const choose = r => {
+        list.textContent = '';
+        msg.textContent = '';
+        msg.appendChild(mk('b', r.mk + ' ' + r.name));
+        msg.appendChild(document.createTextNode('：' + lab(r) + 'で計算しています。'));
+        el.value = r.kwh;
+        el.dispatchEvent(new Event('input'));
+      };
+      const search = () => {
+        const s = nrm(q.value);
+        list.textContent = '';
+        if (s.length < 3) { msg.textContent = msg0; return; }
+        if (!rows) { msg.textContent = '読み込み中…'; load().then(() => { if (rows) search(); }); return; }
+        const hit = [[], [], []];
+        rows.forEach(r => {
+          let best = 3;  // 0＝型番と同じ、1＝前が同じ、2＝途中に含む（色違いのどれかで）
+          r.ns.forEach(n => { const i = n.indexOf(s); if (i >= 0) best = Math.min(best, n === s || r.nb === s ? 0 : i === 0 ? 1 : 2); });
+          if (best < 3) hit[best].push(r);
+        });
+        const all = hit[0].concat(hit[1], hit[2]);
+        if (!all.length) { msg.textContent = '見つかりませんでした。年間消費電力量の欄に、本体のラベルの値を入れてください。'; return; }
+        if (all.length === 1 || hit[0].length === 1) { choose(all[0]); return; }
+        msg.textContent = all.length > MAX ? all.length + '機種が当たりました（上から' + MAX + '機種）。続けて入れると絞れます。' : all.length + '機種が当たりました。選んでください。';
+        all.slice(0, MAX).forEach(r => {
+          const li = mk('li'), b = mk('button');
+          b.type = 'button';
+          b.appendChild(mk('b', r.mk + ' ' + r.name));
+          b.appendChild(mk('span', lab(r), 'note'));
+          b.addEventListener('click', () => { q.value = r.model; choose(r); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+      };
+      q.addEventListener('focus', load);
+      q.addEventListener('input', search);
+    }
     // 今使っている家電から買い替えたときの電気代の差（年間消費電力量、照明・電球は消費電力W×年の点灯時間）。値はジャンルごとに保存
     function oldSwap(init) {
       const box = document.getElementById('mswap'), el = document.getElementById('old-k'), out = document.getElementById('old-out'), me = M.m[M.me];
