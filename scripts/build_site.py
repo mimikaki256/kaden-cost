@@ -204,6 +204,8 @@ GASU_MIN = 3
 # 載っている機種（価格のない機種も）が IKKAI_MIN 以上の区分ごとに、1回の電気代・水道代の最小・中央値・最大と、総額1位の1回の費用
 IKKAI = "ikkai-denkidai.html"
 IKKAI_MIN = 3
+# 機種ページの下部から1つだけリンクする、そのジャンルだけの「電気代は1時間・1か月・1回いくら？」のページ（GENRE_EXPLAIN にあるもの）
+MODEL_Q_PAGES = (EAKON, REIZOUKO_MONTH, TERE, SUIHAN, RENJI, BENZA, LED, GASU)
 # ドラム式と縦型の洗濯機のページ：縦型の区分と同じ容量の幅（定格洗濯容量 kg。縦型の区分 id）で、ドラム式の機種も分けて比べる。
 # 方式ごとに HOUSHIKI_MIN 機種以上ある幅だけ。乾燥は genre.json の filters の dry_method の表示名（ヒートポンプ・ヒートポンプなし）で
 DORAMU = "doramu-tategata.html"
@@ -4946,7 +4948,11 @@ def build(genres_dir=None, out=None, only=None):
                    "jm": {r["c"]["id"] for r in jm_g["rows"]} if jm_url else set(),
                    "ec_url": ec_url, "ys_url": ys_url, "ko_url": ko_url, "hs_url": hs_url, "sb_url": sb_url, "sz_url": sz_url,
                    "gk_url": gk_url, "jm_url": jm_url, "cost": en["cost"],
-                   "ec_cw": ec_g["cw"] if ec_g else None}
+                   "ec_cw": ec_g["cw"] if ec_g else None,
+                   # 「電気代は1時間・1か月・1回いくら？」のページ（このジャンルだけのページ → 1回の電気代 → 家電の1か月の電気代の順に1つ）。
+                   # 検索の多い問いに答えるページなのに被リンクが7〜20だったため、機種ページの下部から（2026-12-24）
+                   "q": next((x for pre in (*MODEL_Q_PAGES, f"{IKKAI}#", f"{KADEN_MONTH}#")
+                              for x in (*gctx["kx"], *kl) if x[0] == pre or (pre.endswith("#") and x[0].startswith(pre))), None)}
         # 機種ページ：保存した単価・年数で総額・順位を計算し直すためのデータ（同じ区分の価格のある全機種の本体価格と電力量）
         kalt = g.get("kwh_alt")
 

@@ -80,6 +80,7 @@
 <p class="more-link"><a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}の全機種のランキングを見る ›</a></p>
 {% if m.maker_cls_n %}<p class="more-link"><a href="../{{ m.maker_cls_href }}">{{ m.maker }}の{{ m.cls.label }}の{{ g.name }}（{{ m.maker_cls_n }}機種）を見る ›</a></p>{% endif %}
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
+{% if g_links and g_links.q %}<p class="more-link"><a href="{{ root }}{{ g_links.q[0] }}">{{ g_links.q[1] }} ›</a></p>{% endif %}
 </div>
 </section>
 {% endif %}
@@ -168,6 +169,7 @@
 <p class="more-link"><a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}の全機種のランキングを見る ›</a></p>
 {% if m.maker_cls_n %}<p class="more-link"><a href="../{{ m.maker_cls_href }}">{{ m.maker }}の{{ m.cls.label }}の{{ g.name }}（{{ m.maker_cls_n }}機種）を見る ›</a></p>{% endif %}
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
+{% if g_links and g_links.q %}<p class="more-link"><a href="{{ root }}{{ g_links.q[0] }}">{{ g_links.q[1] }} ›</a></p>{% endif %}
 {% set gl = g_links %}{% if gl %}{% set cid = m.cls.id %}{% set gls = [] %}{% if cid in gl.eco %}{% set _ = gls.append((gl.ec_url ~ '#' ~ cid, gl.ec_cw ~ 'が安い' ~ m.cls.label ~ 'の' ~ g.name)) %}{% endif %}{% if cid in gl.gk %}{% set _ = gls.append((gl.gk_url ~ '#' ~ cid, '1ヶ月の' ~ gl.cost)) %}{% endif %}{% if cid in gl.ys %}{% set _ = gls.append((gl.ys_url ~ '#' ~ cid, '予算別の総額1位')) %}{% endif %}{% if cid in gl.sb %}{% set _ = gls.append((gl.sb_url ~ '#' ~ cid, '値段の相場')) %}{% endif %}{% if gl.ko_url %}{% set _ = gls.append((gl.ko_url, '型落ちと新型')) %}{% endif %}{% if cid in gl.sz %}{% set _ = gls.append((gl.sz_url ~ '#' ~ cid, 'サイズと総額')) %}{% endif %}{% if cid in gl.jm %}{% set _ = gls.append((gl.jm_url ~ '#' ~ cid, '使用年数の目安')) %}{% endif %}{% if cid in gl.hs %}{% set _ = gls.append((gl.hs_url ~ '#' ~ cid, '省エネの星と総額')) %}{% endif %}{% if gls %}<p class="more-link rel">{% for href, t in gls %}{% if not loop.first %}｜{% endif %}<a href="{{ groot }}{{ href }}">{{ t }}</a>{% endfor %}</p>{% endif %}{% endif %}
 </div>
 </section>
