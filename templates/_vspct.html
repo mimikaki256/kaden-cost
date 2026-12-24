@@ -1,0 +1,1 @@
+{# メーカーどうしの比較の、年間の費用の中央値の差の言葉（vs_pairs の pct。区分ごとの a÷b−1 の平均） #}{% if p.pct is none %}{% elif p.pct == 0 %}年間の{{ en.cost }}の中央値はほぼ同じ{% else %}年間の{{ en.cost }}の中央値は平均で{{ p.a.mk.name }}のほうが約{{ p.pct|abs }}％{{ "安い" if p.pct < 0 else "高い" }}{% endif %}

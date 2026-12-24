@@ -4986,7 +4986,12 @@ def vs_pairs(mk_rows, n=VS_MAKERS):
                              "mb": round(statistics.median(m["annual_cost"] for m in xb))})
             if not rows:
                 continue
+            # 年間の費用の中央値の差：区分ごとの a÷b−1 を平均した％（負なら a のほうが安い）。ea・eb＝中央値が安い区分の数
+            pct = round(statistics.mean(r["ma"] / r["mb"] - 1 for r in rows if r["mb"]) * 100) \
+                if any(r["mb"] for r in rows) else None
             out.append({"a": ra, "b": rb, "rows": rows, "id": f"{a['slug']}-vs-{b['slug']}",
+                        "ea": sum(1 for r in rows if r["ma"] < r["mb"]),
+                        "eb": sum(1 for r in rows if r["mb"] < r["ma"]), "pct": pct,
                         "wa": sum(1 for r in rows if r["a"]["total"] < r["b"]["total"]),
                         "wb": sum(1 for r in rows if r["b"]["total"] < r["a"]["total"]),
                         "date": max(m["latest"]["date"] for r in rows for m in (r["a"], r["b"]))})

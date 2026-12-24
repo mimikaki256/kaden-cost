@@ -3,12 +3,12 @@
 {# メーカーどうしの比較（<ジャンル>/maker/<A>-vs-<B>.html。build_site.py の vs_pairs）。両方に価格のある機種がある区分ごとに、
    それぞれの総額がいちばん上位の機種と年間の費用の中央値。順位は区分ページと同じ（初期値の単価・年数）。文章は1行だけ #}
 {% block title %}{% set a = p.a.mk %}{% set b = p.b.mk %}{% set t %}{{ a|mkfull }}と{{ b|mkfull }}の{{ g.name }}を比較｜{{ en.cost }}と{{ years }}年総額はどっちが安い？｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ a|mkfull }}と{{ b|mkfull }}の{{ g.name }}を比較｜{{ en.cost }}と総額｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
-{% block description %}{% set a = p.a.mk %}{% set b = p.b.mk %}{% set r0 = p.rows[0] %}{% set d %}{{ a|mkfull }}と{{ b|mkfull }}の{{ g.name }}を、{{ g.class_name }}ごとに本体最安値＋{{ years }}年分の{{ en.cost }}の総額で比較。{{ r0.c.label }}は{{ a.name }} {{ r0.a.model }}が{{ r0.a.total|yen }}円、{{ b.name }} {{ r0.b.model }}が{{ r0.b.total|yen }}円（{{ p.date }}時点）。{% endset %}{% if d|length <= 145 %}{{ d }}総額の上位{{ top_rank }}位の機種数も。{% else %}{{ d }}{% endif %}{% endblock %}
+{% block description %}{% set a = p.a.mk %}{% set b = p.b.mk %}{% set r0 = p.rows[0] %}{% set ans %}{{ a|mkfull }}と{{ b|mkfull }}の{{ g.name }}はどっちが安い？ {{ g.class_name }}の{{ p.rows|length }}区分の総額1番手は{{ a.name }}が{{ p.wa }}区分・{{ b.name }}が{{ p.wb }}区分で安く、{% include "_vspct.html" %}（{{ p.date }}時点）。{% endset %}{% set d %}{{ ans }}本体最安値＋{{ years }}年分の{{ en.cost }}の総額で比較。{% endset %}{% set d2 %}{{ ans }}{{ r0.c.label }}は{{ a.name }} {{ r0.a.model }}が{{ r0.a.total|yen }}円、{{ b.name }} {{ r0.b.model }}が{{ r0.b.total|yen }}円。{% endset %}{% if d2|length <= 160 %}{{ d2 }}{% elif d|length <= 160 %}{{ d }}{% elif ans|length <= 160 %}{{ ans }}{% else %}{{ a|mkfull }}と{{ b|mkfull }}の{{ g.name }}を、{{ g.class_name }}ごとに本体最安値＋{{ years }}年分の{{ en.cost }}の総額で比較（{{ p.date }}時点）。{% endif %}{% endblock %}
 {% block main %}{% set a = p.a.mk %}{% set b = p.b.mk %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="index.html">メーカー比較</a> › {{ a.name }}と{{ b.name }}</p>
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ a|mkfull }}と{{ b|mkfull }}の{{ g.name }}を比較｜{{ en.cost }}と総額</h1>
 <ul class="chips"><li>{{ a.name }} <b>{{ a.n|yen }}</b>機種</li><li>{{ b.name }} <b>{{ b.n|yen }}</b>機種</li><li>{{ p.date[5:7]|int }}月{{ p.date[8:]|int }}日の価格</li></ul></div></div>
-<p class="muted">{{ g.class_name }}ごとの総額1番手を比べると、{{ a.name }}が安いのは{{ p.wa }}{{ g.class_name }}、{{ b.name }}が安いのは{{ p.wb }}{{ g.class_name }}（単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}・{{ years }}年で計算）。総額の上位{{ top_rank }}位に入る機種は{{ a.name }} {{ p.a.top }}・{{ b.name }} {{ p.b.top }}機種。</p>
+<p class="muted">{{ g.class_name }}の{{ p.rows|length }}区分の総額1番手を比べると、{{ a.name }}が安いのは{{ p.wa }}区分、{{ b.name }}が安いのは{{ p.wb }}区分（単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}・{{ years }}年で計算）。{% include "_vspct.html" %}（中央値が安いのは{{ a.name }} {{ p.ea }}・{{ b.name }} {{ p.eb }}区分）。総額の上位{{ top_rank }}位に入る機種は{{ a.name }} {{ p.a.top }}・{{ b.name }} {{ p.b.top }}機種。</p>
 <section>
   <div class="tablewrap">
   <table class="rank guide mkcmp mkvs">
@@ -20,13 +20,13 @@
       {% for m in (r.a, r.b) %}{% set o = r.b if loop.first else r.a %}
       <td class="r tot" data-l="{{ (a if loop.first else b).name }}の総額1番手"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.rank }}位</span> {{ m.model }}</a>{% if m.total < o.total %}<b>{{ m.total|yen }}円</b>{% else %}<span>{{ m.total|yen }}円</span>{% endif %}</td>
       {% endfor %}
-      <td class="r rn" data-l="年間{{ en.cost }}の中央値">{{ a.name }} {{ r.ma|yen }}円<br>{{ b.name }} {{ r.mb|yen }}円</td>
+      <td class="r rn" data-l="年間{{ en.cost }}の中央値">{% if r.ma < r.mb %}<b>{{ a.name }} {{ r.ma|yen }}円</b>{% else %}{{ a.name }} {{ r.ma|yen }}円{% endif %}<br>{% if r.mb < r.ma %}<b>{{ b.name }} {{ r.mb|yen }}円</b>{% else %}{{ b.name }} {{ r.mb|yen }}円{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
   </table>
   </div>
-  <p class="note">太字は総額の安いほう。順位は同じ{{ g.class_name }}の全メーカーの中での総額の順位、中央値は価格のある機種の年間の{{ en.cost }}です。</p>
+  <p class="note">太字は総額・中央値の安いほう。順位は同じ{{ g.class_name }}の全メーカーの中での総額の順位、中央値は価格のある機種の年間の{{ en.cost }}です。</p>
 </section>
 <nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span><a href="{{ a.slug }}.html">{{ a.name }}の{{ g.name }}<small>{{ a.n }}</small></a><a href="{{ b.slug }}.html">{{ b.name }}の{{ g.name }}<small>{{ b.n }}</small></a></nav>
 {% set others = vs|rejectattr("id", "equalto", p.id)|list %}{% if others %}<nav class="related mkrs" aria-label="ほかのメーカーどうしの比較"><span>ほかの比較</span>{% for x in others %}<a href="{{ x.id }}.html">{{ x.a.mk.name }}と{{ x.b.mk.name }}</a>{% endfor %}</nav>{% endif %}
