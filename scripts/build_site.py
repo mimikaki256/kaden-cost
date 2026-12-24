@@ -5307,7 +5307,8 @@ def build(genres_dir=None, out=None, only=None):
         # シリーズ別のページ（genre.json の series）。機種ページ・メーカー別のページ・ジャンルのトップからリンクする
         series = series_groups(g, classes)
         for m in models:
-            m["series"] = next((s for s in series if s["hit"](m)), None)
+            # 当たるシリーズを全部（「ウォシュレット」と、その中の「ウォシュレット アプリコット」のように重なるときも両方へリンクする）
+            m["series"] = [s for s in series if s["hit"](m)]
         for mk in makers:
             mk["series"] = [s for s in series if s["mslug"] == mk["slug"]]
         # 「型番で探す」で「霧ヶ峰」「ビストロ」のように愛称で探した人をシリーズのページへ（search.js の guide）。
@@ -5548,6 +5549,8 @@ def build(genres_dir=None, out=None, only=None):
                   (ko_url, "型落ちと新型"), (kk_url, "買い替えの" + en["cost"]), (hs_url, "省エネの星"), (sz_url, "サイズと総額"), (hb_url, "幅で選ぶ"), (ok_url, "奥行きで選ぶ"), (tk_url, "高さで選ぶ"), (sp_url, "仕様で選ぶ"),
                   (GUIDE if gd else None, "選び方"), ("maker/index.html" if makers else None, "メーカー比較")]
         gl_all = [(u, t) for u, t in gl_all if u]
+        # 区分ページを書く前に、このジャンルの価格のある区分を入れておく（1ヶ月の電気代・買い替えの表の区分名から区分ページへリンクするため）
+        priced_cls.update(f"{gid}/{c['id']}" for c in classes if c["ranked"])
         for a_, k_ in gpending:
             me = a_[0].rsplit("/", 1)[-1]
             write(*a_, glinks=[(u, t) for u, t in gl_all if u != me], **k_)

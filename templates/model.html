@@ -327,7 +327,7 @@
 {# スペックに関係するページへのリンク。表の中の文中のリンクはスマホで押しにくく表も長くなるので、表の下に札で並べる #}
 {% set mkl = m.maker_page %}{% set spl = m.spec_links or m.haba_link or m.oku_link or m.taka_link %}
 {% if mkl or spl or m.chigai %}<div class="sprel">
-{% if mkl %}<p><span>{{ m.maker }}</span><a href="../{{ m.maker_page }}">{{ m.maker }}の{{ g.name }}一覧</a>{% if m.series %}<a href="../series/{{ m.series.id }}.html">{{ m.series.name }}</a>{% endif %}{% if brand %}<a href="{{ root }}maker/{{ brand.slug }}.html">{{ m.maker }}のほかの家電</a>{% endif %}{% for vid, o in m.mkvs or [] %}<a href="../maker/{{ vid }}.html">{{ o.name }}と比較</a>{% endfor %}</p>{% endif %}
+{% if mkl %}<p><span>{{ m.maker }}</span><a href="../{{ m.maker_page }}">{{ m.maker }}の{{ g.name }}一覧</a>{% for s_ in m.series or [] %}<a href="../series/{{ s_.id }}.html">{{ s_.name }}</a>{% endfor %}{% if brand %}<a href="{{ root }}maker/{{ brand.slug }}.html">{{ m.maker }}のほかの家電</a>{% endif %}{% for vid, o in m.mkvs or [] %}<a href="../maker/{{ vid }}.html">{{ o.name }}と比較</a>{% endfor %}</p>{% endif %}
 {% if spl %}<p><span>同じ仕様で選ぶ</span>{% for h in m.spec_links %}<a href="../spec/{{ h.id }}.html">{{ h.name }}</a>{% endfor %}{% if m.haba_link %}<a href="../haba/{{ m.haba_link.id }}.html">{{ m.haba_link.label }}の{{ g.name }}</a>{% endif %}{% if m.oku_link %}<a href="../okuyuki/{{ m.oku_link.id }}.html">{{ m.oku_link.label }}の{{ g.name }}</a>{% endif %}{% if m.taka_link %}<a href="../takasa/{{ m.taka_link.id }}.html">{{ m.taka_link.label }}の{{ g.name }}</a>{% endif %}</p>{% endif %}
 {% if m.chigai %}<p><span>型番の違い</span>{% for pr, o in m.chigai %}<a href="../chigai/{{ pr.id }}.html">{{ o.model }}との違い</a>{% endfor %}</p>{% endif %}
 </div>{% endif %}

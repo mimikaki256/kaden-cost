@@ -32,7 +32,7 @@
     <tbody>
     {% for r in x.rows %}
     <tr>
-      <td class="name">{% if r.c and (g.id ~ "/" ~ r.c.id) in priced_cls %}<a href="class/{{ r.c.id }}.html"><b>{{ r.x.label }}</b></a>{% else %}<b>{{ r.x.label }}</b>{% endif %}</td>
+      <td class="name">{% if r.c and (g.id ~ "/" ~ r.c.id) in priced_cls %}<a href="class/{{ r.c.id }}.html"><b>{{ r.x.label }}</b></a>{% set t1 = r.c.ranked[0] %}<br><span class="note">いまの総額1位 <a href="models/{{ t1.slug }}.html">{{ t1.maker }} {{ t1.model }}</a>（年{{ t1.annual_cost|yen }}円）</span>{% else %}<b>{{ r.x.label }}</b>{% endif %}</td>
       <td class="r">{{ r.old|yen }}円<br><span class="note">{{ r.x.old.n|yen }}機種</span></td>
       <td class="r">{{ r.new|yen }}円<br><span class="note">{{ r.x.new.n|yen }}機種</span></td>
       <td class="r{% if r.kind == 'down' %} tot{% endif %}">{% if r.kind == 'down' %}<b>{{ signed(r.diff) }}</b>{% else %}{{ signed(r.diff) }}{% endif %}<br><span class="note">{{ "%+.0f"|format(r.rate * 100) if (r.rate * 100)|round|abs >= 1 else "±0" }}%</span></td>
@@ -41,7 +41,7 @@
     </tbody>
   </table>
   </div>
-  <p class="note">「−」は最近の機種のほうが安いこと。中央値どうしの比較で、特定の機種から買い替えたときの差ではありません。最近の機種どうしでも、電気代の安い機種と高い機種（安いほうから10%目と90%目）で年{{ x.spread[0]|yen }}〜{{ x.spread[1]|yen }}円の差があります。</p>
+  <p class="note">「−」は最近の機種のほうが安いこと。総額1位は本体＋{{ years }}年の電気代の総額の安い順（{{ updated }}時点）。中央値どうしの比較で、特定の機種から買い替えたときの差ではありません。最近の機種どうしでも、電気代の安い機種と高い機種（安いほうから10%目と90%目）で年{{ x.spread[0]|yen }}〜{{ x.spread[1]|yen }}円の差があります。</p>
   {% if g.id == "aircon" %}<p class="note">「＋」は性能が落ちたという意味ではありません。今の基準は2022年度に決まったため、{{ old }}の掲載分は今の基準で登録された一部の機種に限られます。</p>{% endif %}
   {% if b %}<p>{{ b.x.label }}の年{{ b.diff|yen }}円の差は、{{ years }}年（使用年数の目安）で<strong>{{ (b.diff * years)|yen }}円</strong>。まだ使える{{ g.name }}を、本体がこれより高い機種に替えても、電気代の差だけでは元が取れません。</p>{% endif %}
 </section>
