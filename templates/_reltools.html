@@ -1,0 +1,7 @@
+{# 解説・計算のページの下の「関係する計算・データ」（build_site.py の related_tools。base.html の印をビルドの最後に置き換える） #}
+{% from "_features.html" import features with context %}
+{% if rel %}<section class="tools reltools">
+  <h2>関係する計算・データ</h2>
+  {{ features(rel) }}
+  <p class="note">{% if rgname %}<a href="{{ root }}{{ tools }}#{{ rgid }}">{{ rgname }}の計算・データをすべて見る（{{ rn }}件）</a>{% else %}<a href="{{ root }}{{ tools }}">解説・計算ツールの一覧（{{ rn }}件）</a>{% endif %}</p>
+</section>{% endif %}

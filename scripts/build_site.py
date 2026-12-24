@@ -354,7 +354,18 @@ MOTO_YEARS = (1, 3, 5, 10, 15, 20)  # 総額の表に出す年数（家電の使
 # 解説・計算ツールの一覧のページ。メニュー（base.html）には解説・計算のページを1つずつ並べず、ここへの1項目だけにする
 # （2026-12-23 ユーザーの指示。新しい解説・計算のページはメニューに足さず、ここ・トップの入口・関係するページからリンクする）
 TOOLS = "kaisetsu.html"
-GUIDE = "erabikata.html"  # ジャンルごとの選び方のページ（<ジャンル>/erabikata.html。文章は短く固定、数字は毎日のデータから）
+# 一覧のページの「計算する」「データで見る」の入口の順（templates/_features.html のキー）
+TOOL_CALC = ("keisan", "tanka", "kurabe", "sunpou", "heya", "ninzu", "ninzu_w", "ninzu_e", "ninzu_r", "ninzu_rice", "heya_j",
+             "heya_l", "tv_size", "hoon", "moto", "kata", "kaikae", "uchi", "hitori", "futari", "kazoku", "heating")
+TOOL_DATA = ("reversal", "scatter", "nensu", "nenbetsu", "eco", "yosan", "souba", "haba", "kataochi", "shin", "hoshi", "kijun",
+             "co2", "saizu", "ookisa", "reitou", "kaitashi", "ninki", "nesagari", "ugoki", "irekawari", "reibou", "teion",
+             "eakon", "reizo_month", "tere", "suihan", "renji", "benza", "gasu", "led", "jumyou_led", "houshiki", "kinou",
+             "apf", "kaden_month", "ikkai", "doramu", "cost_ranking")
+# 解説・計算のページの下の「関係する計算・データ」：入口の数と、関係するジャンルがこれより多い入口は「全体の入口」とみなす
+REL_TOOLS_N = 6
+REL_TOOLS_BROAD = 4
+REL_MARK = "<!--RELTOOLS-->"
+GUIDE ="erabikata.html"  # ジャンルごとの選び方のページ（<ジャンル>/erabikata.html。文章は短く固定、数字は毎日のデータから）
 GUIDE_MIN = 2  # 価格のある機種がこれ未満の区分は、選び方の表に載せない
 KAIKAE_MIN_RATE = 0.05  # 買い替え：年間電気代の変化がこの割合未満なら「ほとんど変わらない」
 HALF_MIN = 10  # 「安い半分と高い半分」の比較に使う区分の最小機種数
@@ -2298,6 +2309,36 @@ def feature_genres(genres, base_ctx):
     fg["kata"] = set(_data_genres("kata.json"))
     fg["kaikae"] = set(_data_genres("kaikae.json")) | fg["kata"]
     return {k: " ".join(i for i in ids if i in v) for k, v in fg.items() if base_ctx.get(k) and v}
+
+
+def related_tools(key, keys, fg, genres):
+    """解説・計算のページの下の「関係する計算・データ」：(入口のキーの並び, 一覧へのリンクの (#ジャンル, ジャンル名, 件数))。
+    keys＝作られた入口（一覧の順）、fg＝feature_genres の結果。関係するジャンルの重なりが大きい入口から REL_TOOLS_N まで。
+    ジャンルが REL_TOOLS_BROAD より多い（か、ない）ページは、同じく全体にかかわる入口を一覧の順に"""
+    gs = {k: set(v.split()) for k, v in fg.items()}
+    broad = [j for j in keys if j != key and (j not in gs or len(gs[j]) > REL_TOOLS_BROAD)]
+    mine = gs.get(key)
+    if not mine or len(mine) > REL_TOOLS_BROAD:
+        return broad[:REL_TOOLS_N], ("", None, len(keys))
+    # 1：ジャンルの少ない入口で重なりの大きい順、2：このジャンルを含む全体の入口、3：ジャンルのない入口（どれも同じ点なら一覧の順）。
+    # ジャンルがあってこのページのジャンルと重ならない入口（LED電球のページの「置き場所の寸法」など）は出さない
+    scored = []
+    for i, j in enumerate(keys):
+        if j == key:
+            continue
+        if j not in gs:
+            scored.append((2, 0, i, j))
+            continue
+        n = len(mine & gs[j])
+        if n:
+            scored.append((1, 0, i, j) if len(gs[j]) > REL_TOOLS_BROAD else (0, -(n / len(gs[j]) + n / len(mine)), i, j))
+    pick = [j for *_, j in sorted(scored)][:REL_TOOLS_N]
+    if len(mine) == 1:
+        gid = next(iter(mine))
+        name = next((g["name"] for g in genres if g.id == gid), gid)
+        # 一覧の「家電の種類で絞る」と同じ数え方（ジャンルのない入口はいつも出る）
+        return pick, (gid, name, sum(1 for j in keys if j not in gs or gid in gs[j]))
+    return pick, ("", None, len(keys))
 
 
 def genre_explain(g, base_ctx):
@@ -4657,6 +4698,8 @@ def build(genres_dir=None, out=None, only=None):
         # canonical に文字列（サイトの中のパス）を渡すと、そのページを canonical にする（同じ問いのページへまとめるとき）
         ctx["canonical"] = page_url(base, canonical if isinstance(canonical, str) else path) if canonical else None
         ctx["ld"] = [json_ld(x) for x in ld]
+        # 解説・計算のページには「関係する計算・データ」の場所の印（ビルドの最後に、作られたページがそろってから中身に置き換える）
+        ctx.setdefault("rel_slot", path in {base_ctx.get(k) for k in (*TOOL_CALC, *TOOL_DATA)} - {None})
         p.write_text(env.get_template(tpl).render(**base_ctx, **ctx), encoding="utf-8")
 
     urls = ["", "about.html", "privacy.html", "operator.html"]
@@ -5847,8 +5890,19 @@ def build(genres_dir=None, out=None, only=None):
     else:
         base_ctx["ugoki"] = None
     # 解説・計算ツールの一覧（作られたページだけを出す。逆転の解説はいつも作るので、空にはならない）
-    write(TOOLS, "tools.html", root="", tl=True, fg=feature_genres([g for g, _ in per_genre], base_ctx),
+    fg_all = feature_genres([g for g, _ in per_genre], base_ctx)
+    write(TOOLS, "tools.html", root="", tl=True, fg=fg_all, tool_calc=TOOL_CALC, tool_data=TOOL_DATA,
           ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("解説・計算ツール", TOOLS)])])
+    # 解説・計算のページの下に「関係する計算・データ」（作られた入口だけ。write の印を置き換える）
+    made = [k for k in (*TOOL_CALC, *TOOL_DATA) if base_ctx.get(k) and (out / base_ctx[k]).exists()]
+    rel_tpl = env.get_template("_reltools.html")
+    for k in made:
+        p = out / base_ctx[k]
+        html = p.read_text(encoding="utf-8")
+        if REL_MARK in html:
+            pick, (gid, gname, n) = related_tools(k, made, fg_all, [g for g, _ in per_genre])
+            p.write_text(html.replace(REL_MARK, rel_tpl.render(**base_ctx, root="", rel=pick, rgid=gid, rgname=gname, rn=n)),
+                         encoding="utf-8")
     urls.append(TOOLS)
     lastmod[TOOLS] = max(lastmod.values(), default=today.isoformat())
     # トップの「逆転する例」は解説ページの実例と同じ（同じ冷房能力のエアコンで総額の差が最大のもの）
