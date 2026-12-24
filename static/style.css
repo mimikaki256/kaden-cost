@@ -1196,6 +1196,23 @@ p.ychips button[aria-pressed="true"] small { color: #fff; opacity: .85; }
 @media (min-width: 700px) { .khk .kh-sel select.kh-m { flex: 1 1 0; } .khk table.kh-t th[scope="row"], .khk table.kh-t thead th:first-child { width: 22%; } }
 @media (max-width: 600px) { .khk table.kh-t { font-size: 13px; } .khk table.kh-t th, .khk table.kh-t td { padding: 6px 3px; } }
 .khk table.kh-t thead a { white-space: normal; word-break: break-all; display: inline-block; max-width: 100%; }
+.khk .kh-fig { margin: 14px 0 0; }
+.khk .kh-fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.khk .kh-fig .gl { stroke: var(--line); }
+.khk .kh-fig .ax { fill: none; stroke: var(--line2); }
+.khk .kh-fig .yy { stroke: var(--muted); stroke-dasharray: 3 3; }
+.khk .kh-fig text { font-size: 12px; fill: var(--muted); font-family: var(--font); }
+.khk .kh-fig text.axl { fill: var(--ink2); }
+.khk .kh-fig .ln { stroke-width: 2.5; }
+.khk .kh-fig .ln.k0, .khk .kh-lg i.k0 { stroke: var(--brand); border-color: var(--brand); }
+.khk .kh-fig .ln.k1, .khk .kh-lg i.k1 { stroke: #b7791f; border-color: #b7791f; stroke-dasharray: 7 4; border-top-style: dashed; }
+.khk .kh-fig .ln.k2, .khk .kh-lg i.k2 { stroke: #4b6584; border-color: #4b6584; stroke-dasharray: 2 3; border-top-style: dotted; }
+.khk .kh-fig .cx { fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
+.khk .kh-lg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; font-size: 13px; color: var(--ink2); }
+.khk .kh-lg span { display: inline-flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+.khk .kh-lg i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; }
+.khk ul.kh-cx { margin: 8px 0 0; padding-left: 1.2em; font-size: 14px; }
+.khk ul.kh-cx li { margin: 2px 0; overflow-wrap: anywhere; }
 @media (max-width: 600px) { .khk table.kh-t th[scope="row"], .khk table.kh-t thead th:first-child { width: 26%; } }
 /* 置き場所の寸法で探すページ（static/sunpou.js）。部品は必ず .szk と組で書く */
 .szk .sz-sel { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 12px; align-items: center; }

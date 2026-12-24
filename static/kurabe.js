@@ -105,7 +105,95 @@
       var diff = vs.some(function (v) { return v !== vs[0]; }), i = 0;
       row(s[0] + (s[1] ? '（' + s[1] + '）' : ''), 'kh-sp', function (tr) { var v = vs[i++]; td(tr, v === '' ? '—' : v, diff); });
     });
-    t.appendChild(tb); wrap.appendChild(t); out.appendChild(wrap);
+    t.appendChild(tb); wrap.appendChild(t);
+    if (sel.length >= 2) chart(g, sel);
+    out.appendChild(wrap);
+  }
+  // 使う年数と総額の折れ線（本体＋年間の費用×年。表の上に出す）。総額が入れ替わる年に点、使用年数より先で入れ替わるときは30年まで横軸をのばす
+  var NS = 'http://www.w3.org/2000/svg', FAR = 30;
+  function sv(tag, at, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in at) e.setAttribute(k, at[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function ticks(lo, hi, n) {
+    var raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), st = p;
+    [1, 2, 2.5, 5, 10].some(function (f) { st = f * p; return st >= raw; });
+    var r = [];
+    for (var v = Math.ceil(lo / st) * st; v <= hi + st * 1e-9; v += st) r.push(v);
+    return r;
+  }
+  function short(n) { return n >= 10000 ? (Math.round(n / 1000) / 10).toLocaleString('ja-JP') + '万' : rnd(n).toLocaleString('ja-JP'); }
+  function chart(g, sel) {
+    var cross = [];
+    sel.forEach(function (x, i) {
+      sel.slice(i + 1).forEach(function (y) {
+        var lo = x.p < y.p ? x : y, hi = lo === x ? y : x;  // lo＝本体が安いほう
+        if (lo.p === hi.p || lo.a <= hi.a) return;          // 本体も年間の費用も安い（ずっと安い）ときは入れ替わらない
+        cross.push({ lo: lo, hi: hi, t: (hi.p - lo.p) / (lo.a - hi.a) });
+      });
+    });
+    var Y = g.yy;
+    cross.forEach(function (z) { if (z.t > Y && z.t <= FAR) Y = Math.min(FAR, Math.ceil(z.t) + 1); });
+    var fig = el('figure', null, 'kh-fig'), W = Math.max(300, Math.round(out.clientWidth || 600)), H = Math.round(Math.min(360, Math.max(230, W * 0.5)));
+    var L = 54, R = 12, T = 22, B = 40, pw = W - L - R, ph = H - T - B;
+    var y0 = Math.min.apply(null, sel.map(function (x) { return x.p; })), y1 = Math.max.apply(null, sel.map(function (x) { return x.p + x.a * Y; }));
+    var py = (y1 - y0) * 0.08 || y1 * 0.1 || 1;
+    y0 = Math.max(0, y0 - py); y1 += py;
+    function X(v) { return L + pw * v / Y; }
+    function V(v) { return T + ph * (y1 - v) / (y1 - y0); }
+    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H });
+    ticks(0, Y, W < 500 ? 5 : 8).forEach(function (v) {
+      svg.appendChild(sv('line', { x1: X(v), y1: T, x2: X(v), y2: T + ph, 'class': 'gl' }));
+      svg.appendChild(sv('text', { x: X(v), y: T + ph + 16, 'text-anchor': 'middle' }, v));
+    });
+    ticks(y0, y1, 4).forEach(function (v) {
+      svg.appendChild(sv('line', { x1: L, y1: V(v), x2: L + pw, y2: V(v), 'class': 'gl' }));
+      svg.appendChild(sv('text', { x: L - 6, y: V(v) + 4, 'text-anchor': 'end' }, short(v)));
+    });
+    svg.appendChild(sv('rect', { x: L, y: T, width: pw, height: ph, 'class': 'ax' }));
+    if (Y > g.yy) {
+      svg.appendChild(sv('line', { x1: X(g.yy), y1: T, x2: X(g.yy), y2: T + ph, 'class': 'yy' }));
+      svg.appendChild(sv('text', { x: X(g.yy) - 4, y: T + 14, 'text-anchor': 'end', 'class': 'axl' }, g.yy + '年'));
+    }
+    svg.appendChild(sv('text', { x: L - 6, y: T - 8, 'text-anchor': 'start', 'class': 'axl' }, '総額（円）'));
+    svg.appendChild(sv('text', { x: L + pw, y: H - 2, 'text-anchor': 'end', 'class': 'axl' }, '使う年数 →'));
+    sel.forEach(function (x, i) {
+      var ln = sv('line', { x1: X(0), y1: V(x.p).toFixed(1), x2: X(Y), y2: V(x.p + x.a * Y).toFixed(1), 'class': 'ln k' + i });
+      ln.appendChild(sv('title', {}, x.mk + ' ' + x.model + '：本体' + yen(x.p) + '＋年' + yen(x.a)));
+      svg.appendChild(ln);
+    });
+    cross.forEach(function (z) {
+      if (z.t > Y) return;
+      var c = sv('circle', { cx: X(z.t).toFixed(1), cy: V(z.lo.p + z.lo.a * z.t).toFixed(1), r: 4.5, 'class': 'cx' });
+      c.appendChild(sv('title', {}, (Math.round(z.t * 10) / 10) + '年で総額が入れ替わる'));
+      svg.appendChild(c);
+    });
+    fig.appendChild(svg);
+    fig.setAttribute('role', 'img');
+    fig.setAttribute('aria-label', '使う年数と総額（' + sel.map(function (x) { return x.model; }).join('・') + '）');
+    var lg = el('figcaption', null, 'kh-lg');
+    sel.forEach(function (x, i) {
+      var s = el('span');
+      s.appendChild(el('i', null, 'k' + i));
+      s.appendChild(document.createTextNode(x.model));
+      lg.appendChild(s);
+    });
+    fig.appendChild(lg);
+    out.appendChild(fig);
+    // 入れ替わる年（本体が安いほうが、何年目から総額で高くなるか）
+    var ul = el('ul', null, 'kh-cx');
+    cross.sort(function (a, b) { return a.t - b.t; }).forEach(function (z) {
+      var li = el('li'), t = Math.round(z.t * 10) / 10;
+      li.appendChild(el('b', z.lo.model));
+      li.appendChild(document.createTextNode(' は本体が' + yen(z.hi.p - z.lo.p) + '安いが、' + (z.t > FAR ? FAR + '年たっても' : '約' + t + '年で') + ' '));
+      li.appendChild(el('b', z.hi.model));
+      li.appendChild(document.createTextNode(z.t > FAR ? ' より総額が安いまま' : ' に総額で抜かれる' + (z.t > g.yy ? '（' + g.yy + '年より先）' : '')));
+      ul.appendChild(li);
+    });
+    if (!cross.length) ul.appendChild(el('li', '選んだ機種どうしで総額の順番が入れ替わる年はありません（本体も' + g.cw + 'も安い機種が、ずっと安い）。'));
+    out.appendChild(ul);
   }
   function load(pick) {
     var gi = +gs.value, ci = +cs.value, g = D[gi], c = g.c[ci], url = g.id + '/class/' + c.id + '.json';
