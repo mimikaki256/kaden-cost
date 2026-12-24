@@ -53,7 +53,7 @@ COLOR = re.compile(r"(\([A-Z0-9]{1,3}\)|-[A-Z]{1,2})$")
 NOHYPHEN_COLOR = re.compile(r"^(.*\d)([A-Z]{2,3})$")
 # ハイフンなしでまとめてよい色コード（エアコンの AAS/ARS のような販路・シリーズ記号はまとめない）
 COLOR_CODES = {"WH", "WT", "BK", "KB", "KW", "GR", "GY", "DGY", "LGY", "BE", "BR", "SV", "RD", "BL", "NV", "PK",
-               "PW", "GD", "CR", "TW", "BW", "DG", "LG"}
+               "PW", "GD", "CR", "TW", "BW", "DG", "LG", "GM"}  # GM＝maxzen のガンメタリック（商品名で確認。2026-12-24）
 
 
 DASHES = str.maketrans({c: "-" for c in "ー‐−–—"})  # 型番の中の長音記号などをハイフンに
@@ -261,7 +261,7 @@ def add_new(genre, models, checked):
 
     for row in rows:
         register(row)
-    added, lefts = 0, 0
+    added, lefts, colors = 0, 0, 0
     for r in models:
         names = [r["model"]] + r["variants"].split()
         if r["model"].count("(") != r["model"].count(")"):  # 「AQR-46N2LW)」のような登録の誤記
@@ -270,6 +270,14 @@ def add_new(genre, models, checked):
         keys = {color_key(n) for n in names}
         keys |= {n.upper()[:-len(c)] for n in names for c in COLOR_CODES if n.upper().endswith(c)}  # NR-179DRBK → NR-179DR
         if keys & known.keys():
+            # 色違いの型番（maxzen JR415ML01GM と WH など）で性能が同じなら、収録済みの機種の variants に足す（別の機種として並ばないように）
+            base = next(known[k] for k in keys if k in known)
+            have = {base["model"], *(base.get("variants") or "").split()}
+            nohyphen = lambda n: (m := NOHYPHEN_COLOR.match(n)) and m.group(2) in COLOR_CODES  # 「-W」「(W)」は照合が拾うので足さない
+            new = [n for n in names if n not in have and nohyphen(n) and color_key(n) == color_key(base["model"])]
+            if new and same(r, base):
+                base["variants"] = " ".join(dict.fromkeys((base.get("variants") or base["model"]).split() + new))
+                colors += 1
             continue
         base = known.get(color_key(r["model"][:-1])) if r["model"].endswith("L") else None
         if base is not None and same(r, base):
@@ -288,7 +296,7 @@ def add_new(genre, models, checked):
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()
         w.writerows(rows)
-    print(f"[{genre.id}] 未収録の {added} 機種を追加、左開きなど {lefts} 機種を既存の variants に追加"
+    print(f"[{genre.id}] 未収録の {added} 機種を追加、左開きなど {lefts}・色違い {colors} 機種を既存の variants に追加"
           f"（既存 {n_old} 機種、CSV から {len(models)} 機種）→ {genre.models_csv}")
 
 
@@ -395,7 +403,8 @@ def main():
                     if "確認" in (row.get("checked_on") or "") and (SOURCE not in row["checked_on"]
                                                                     or any(row.get(c) for c in MANUAL_COLUMNS)):
                         kept[row["model"]] = row["checked_on"]  # 手で書いた列の出典も残す
-                    manual[row["model"]] = row
+                    for v in [row["model"]] + (row.get("variants") or "").split():  # 色違いをまとめて型番が変わっても残す
+                        manual.setdefault(v, []).append(row)
         cols = ["maker", "model"] + field_keys(g["catalog_csv"]) + ["annual_kwh", "stars", "nickname", "listed_on",
                                                                                 "checked_on", "variants"]
         if g["catalog_csv"].get("query_column"):
@@ -405,8 +414,14 @@ def main():
         extra = [c for c in MANUAL_COLUMNS if c in old_cols and c not in cols]
         cols[cols.index("checked_on"):cols.index("checked_on")] = extra
         for r in models:
+            # 取り込み直す前の行（型番か色違いの型番が同じもの）
+            olds = list({id(x): x for v in [r["model"]] + r["variants"].split() for x in manual.get(v, [])}.values())
             for c in extra:
-                r[c] = (manual.get(r["model"]) or {}).get(c, "")
+                r[c] = next((x.get(c) for x in olds if x.get(c)), "")
+            if r["model"] not in kept:  # 確認の記録も、まとめる前の型番のものを使う（いちばん長いもの）
+                notes = [kept[x["model"]] for x in olds if x["model"] in kept]
+                if notes:
+                    kept[r["model"]] = max(notes, key=len)
         cols = keep_order(cols, old_cols)
         with open(g.models_csv, "w", encoding="utf-8", newline="") as f:
             w = csv.writer(f)
