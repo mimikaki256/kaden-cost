@@ -2,7 +2,7 @@
 {# 人数別の家電4点のページ（build_site.py の SET_PAGES。一人暮らし・二人暮らし・4人家族で共通） #}
 {% block title %}{{ sp.name }}の家電4点の総額は？ 冷蔵庫・洗濯機・電子レンジ・炊飯器を電気代込みで比較｜{{ site.site_name }}{% endblock %}
 {% block description %}{{ sp.name }}向けの冷蔵庫・洗濯機・電子レンジ・炊飯器を、本体最安値と使用年数分の電気代の総額で選んだ組み合わせは{{ hs.sum_best|yen }}円。本体だけで選んだ組み合わせとの差を毎日のデータで計算します。{% endblock %}
-{% macro cell(g, m, years, label) %}<a href="{{ g.id }}/models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span> {{ m.model }}</a><br><span class="note">本体 {{ m.latest.price|yen }}円<br>{{ label }} 年{{ m.annual_cost|yen }}円</span><br><b>{{ m.total|yen }}円</b><span class="note">（{{ years }}年）</span>{% endmacro %}
+{% macro cell(g, m, years, label) %}<a href="{{ g.id }}/models/{{ m.slug }}.html"><span class="mk">{{ m.maker }}</span> {{ m.model }}</a><br><span class="note">本体 {{ m.latest.price|yen }}円<br>{{ label }} 年{{ m.annual_cost|yen }}円</span><br><b>{{ m.total|yen }}円</b><span class="note">（{{ years }}年）</span>{% if m.latest.url %}<br><a class="amzmini yh" href="{{ m.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank" aria-label="Yahoo!ショッピングで見る">Yahoo!</a>{% endif %}{% endmacro %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › {{ sp.name }}の家電4点の総額</p>
 <section class="lead">

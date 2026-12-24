@@ -880,6 +880,13 @@ def set_candidates(r, usage):
             if not any(all(a <= b for a, b in zip(o, k)) and o != k for o in ks)]
 
 
+def set_shop_urls(cands, r):
+    """set_candidates の機種と同じ並びの、Yahoo!ショッピングの出品のリンク（yahoo_url で包んだもの。なければ空）"""
+    by = {m["slug"]: m for m in r}
+    aff = os.environ.get("VC_AFFILIATE_ID", "")
+    return [yahoo_url(by[x[2]]["latest"].get("url") or "", aff) for x in cands]
+
+
 def home_energy_data(per_genre, rate):
     """家じゅうの電気代のページ（static/home_energy.js）用：電気のジャンルの、価格のある機種が GUIDE_MIN 以上の区分ごとに、
     年間電気代の中央値（価格のある機種）と、総額1位になりうる機種。初めに選んでおく区分は選び方の表の目安と同じ
@@ -3643,18 +3650,23 @@ def set_data(per_genre, pairs):
             if not r:
                 continue
             cheap = min(r, key=lambda m: (m["latest"]["price"], m["annual_cost"]))
+            cand = set_candidates(r, usage)
             cs.append({"id": c["id"], "l": c["label"] + (f"（{c['fit']}）" if c.get("fit") else ""),
-                       "m": set_candidates(r, usage), "best": r[0], "cheap": cheap})
+                       "m": cand, "u": set_shop_urls(cand, r), "best": r[0], "cheap": cheap})
         if not cs:
             continue
         d = next((i for i, c in enumerate(cs) if c["id"] == default), 0)
         out.append({"g": g, "cs": cs, "d": d, "years": g["default_years"]})
     if len(out) < 2:
         return None
+    # 店へのリンクは、ページの全部のリンクに共通する頭（アフィリエイトの転送URLなど）を1回だけ書く（kaden_set.js が付け直す）
+    urls = [u for x in out for c in x["cs"] for u in c["u"] if u]
+    yp = os.path.commonprefix(urls) if len(urls) > 1 else ""
     js = [{"id": x["g"].id, "n": x["g"]["name"], "y": x["years"], "d": x["d"],
            **({"u": x["g"]["usage"]["default_uses"], "w": x["g"]["usage"].get("default_water_yen_per_m3")}
               if x["g"].get("usage") else {}),
-           "c": [{"l": c["l"], "m": c["m"]} for c in x["cs"]]} for x in out]
+           "c": [{"l": c["l"], "m": c["m"], "s": [u[len(yp):] if u else "" for u in c["u"]]} for c in x["cs"]]} for x in out]
+    js = {"yp": yp, "g": js}
     sel = [x["cs"][x["d"]] for x in out]
     # 本体の予算（4点の合計）の初期値：本体の安さで選んだ合計と総額で選んだ合計のまん中を1万円単位に（本体最安の合計より少なくしない）
     body_best = sum(c["best"]["latest"]["price"] for c in sel)

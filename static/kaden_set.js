@@ -1,8 +1,10 @@
 // 一人暮らしの家電4点のページ：大きさを選び直すと、総額1位・本体最安の機種と合計を計算し直す
 // HSET（build_site.py の set_data）はページ側で定義する。単価・年数・回数は、ほかのページで保存した値（recalc.js と同じキー）を使う
 (function () {
-  var D = window.HSET, box = document.getElementById('hset');
+  // HSET = {yp: 店へのリンクの共通の頭, g: [ジャンル…]}。区分の s は機種（m）と同じ並びのリンクの残り（なければ空）
+  var H = window.HSET || {}, D = H.g, box = document.getElementById('hset');
   if (!D || !D.length || !box) return;
+  D.forEach(function (g) { g.c.forEach(function (c) { c.m.forEach(function (m, i) { var s = c.s && c.s[i]; m.y = s ? H.yp + s : ''; }); }); });
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function saved(k, def, int) {
     var v = read(k), n = v == null || v === '' ? NaN : int ? parseInt(v, 10) : parseFloat(v);
@@ -38,6 +40,11 @@
     td.appendChild(el('span', (g.w != null ? '電気＋水道' : '電気代') + ' 年' + yen(x.a), 'note'));
     td.appendChild(document.createElement('br'));
     td.appendChild(el('b', yen(x.t))); td.appendChild(el('span', '（' + g.yy + '年）', 'note'));
+    if (x.m.y) {  // 店へのリンク（hitori.html の cell と同じ形）
+      var y = el('a', 'Yahoo!', 'amzmini yh');
+      y.href = x.m.y; y.rel = 'sponsored nofollow noopener'; y.target = '_blank'; y.setAttribute('aria-label', 'Yahoo!ショッピングで見る');
+      td.appendChild(document.createElement('br')); td.appendChild(y);
+    }
   }
   function money(td, n, sub) {
     td.textContent = ''; td.appendChild(el('b', yen(n)));
