@@ -1091,6 +1091,10 @@ form.mcalc .km select:focus { outline: 0; border-color: var(--brand); box-shadow
 }
 /* 価格のない機種ページの「いま買える同じ区分の機種」：差の下に、本体代を年間の差で取り戻す年数（model.html の pb） */
 table.rank.near td.df small.pb { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+/* 機種ページの「総額が近い機種」「同じ条件で総額が安い機種」の差の内訳（本体の差・電気代などの差。model.html の dsplit） */
+table.rank.near td.df small.dsp { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; line-height: 1.45; color: var(--muted); }
+table.rank.near td.df small.dsp span { display: block; white-space: nowrap; }
+table.rank.near td.df small.dsp i { font-style: normal; color: var(--ink2); }
 @media (min-width: 601px) { table.rank.near td.df small.pb { white-space: normal; word-break: auto-phrase; max-width: 12em; margin-left: auto; } }
 /* 型番の違いのページ（chigai.html）：仕様の値（本体の大きさなど）は折り返す */
 .chg table.cmpt td { white-space: normal; overflow-wrap: anywhere; }

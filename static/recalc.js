@@ -925,7 +925,16 @@
           const no = r.querySelector('.no span');
           no.dataset.r = no.textContent = rank(t);
           r.querySelector('.tot').innerHTML = '<b>' + fmt(t) + '円</b>';
-          if (r.dataset.slug !== M.me) r.querySelector('.df').textContent = (t >= myTot ? '+' + fmt(t - myTot) : '−' + fmt(myTot - t)) + '円';
+          if (r.dataset.slug !== M.me) {
+            const d = (t >= myTot ? '+' + fmt(t - myTot) : '−' + fmt(myTot - t)) + '円', dt = r.querySelector('.df .dt');
+            if (dt) dt.textContent = d; else r.querySelector('.df').textContent = d;
+            // 差の内訳（本体の差＋使う年数分の電気代などの差。model.html の dsplit）
+            const ds = r.querySelectorAll('.df .dsp i');
+            if (ds.length === 2) {
+              const sg = n => (rnd(n) === 0 ? '±0' : n > 0 ? '+' + fmt(n) : '−' + fmt(-n)) + '円', dp = M.m[r.dataset.slug][0] - me[0];
+              ds[0].textContent = sg(dp); ds[1].textContent = sg(t - myTot - dp);
+            }
+          }
           tb.append(r);
         });
         // 順位が飛ぶところ（総額1位と、この機種の近く）に「⋮」の行
