@@ -2893,6 +2893,19 @@ def suihan_data(per_genre):
     return None
 
 
+def renji_parts(m):
+    """電子レンジ1機種のレンジ部・オーブン部・待機の年間消費電力量（kWh/年）を「,」でつないだ文字。
+    待機＝年間消費電力量−レンジ部−オーブン部（省エネ法の年間消費電力量はこの3つの合計。待機時消費電力ゼロの機種は0）"""
+    def f(k):
+        try:
+            return float(m.get(k) or 0)
+        except (TypeError, ValueError):
+            return 0.0
+    rg, ov = f("range_kwh"), f("oven_kwh")
+    sb = round(float(m["annual_kwh"]) - rg - ov, 2) or 0.0  # 丸めの差で -0.1 などになることがある（合計を年間消費電力量に合わせるためそのまま）
+    return f"{rg:.6g},{ov:.6g},{sb:.6g}"
+
+
 def renji_data(per_genre):
     """電子レンジの1回の電気代のページ用：載っている機種（価格のない機種も）が KEISAN_MIN 以上の区分ごとに、
     レンジ部の年間消費電力量÷RENJI_USES（レンジ1回の平均）、オーブンつき（オーブン部が0より大きい）が3機種以上なら
@@ -2916,11 +2929,14 @@ def renji_data(per_genre):
             row = {"c": c, "n": len(ms), "rg": statistics.median(rg), "rg_min": min(rg),
                    "rg_wh": statistics.median(num(m, "range_kwh") for m in ms) / RENJI_USES * 1000,
                    "ov": statistics.median(ov) if len(ov) >= 3 else None, "ov_min": min(ov) if len(ov) >= 3 else None,
-                   "n_ov": len(ov), "m": statistics.median(m["annual_kwh"] for m in ms) / 12 * rate, "best": None}
+                   "n_ov": len(ov), "m": statistics.median(m["annual_kwh"] for m in ms) / 12 * rate, "best": None,
+                   # 機種ごとのレンジ部・オーブン部・待機（年間−レンジ−オーブン）の kWh/年（static/renji.js が回数を変えて1か月を出し直す）
+                   "ms": ";".join(renji_parts(m) for m in ms)}
             if len(c["ranked"]) >= GUIDE_MIN and num(c["ranked"][0], "range_kwh") > 0:
                 b = c["ranked"][0]
                 row["best"] = b
-                row["bb"] = {"rg": num(b, "range_kwh") / RENJI_USES * rate,
+                row["bb"] = {"rg": num(b, "range_kwh") / RENJI_USES * rate, "ms": renji_parts(b),
+                             "m": b["annual_kwh"] / 12 * rate,
                              "ov": num(b, "oven_kwh") / RENJI_OVEN * rate if num(b, "oven_kwh") > 0 else None}
             rows.append(row)
         if len(rows) < 2:
