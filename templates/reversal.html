@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}本体が安いのに、トータルでは高くつく家電があるのはなぜ？｜{{ site.site_name }}{% endblock %}
-{% block description %}同じ能力・同じサイズの家電でも、消費電力量は機種によって大きく違います。本体価格の差と電気代の差から「元が取れる年数」を計算し、トータルコストが逆転する実例を毎日更新のデータで示します。{% endblock %}
+{% block description %}{% set d1 %}{% if rv.rows %}価格が2機種以上ある{{ rv.n_cmp }}区分のうち{{ rv.rows|length }}区分で、本体が最も安い機種と、本体＋電気代の総額が最も安い機種が入れ替わっています。{% else %}同じ能力・同じサイズの家電でも、消費電力量は機種によって大きく違います。{% endif %}{% endset %}{% set e = rv.example %}{% set d2 %}{% if e %}{{ e.g.name }}の{{ e.c.label }}では本体が{{ e.diff_price|yen }}円高い機種が{{ e.years }}年で{{ e.saving|yen }}円安くなります。{% endif %}{% endset %}{% set d3 = "「元が取れる年数」の計算と実例を毎日更新のデータで。" %}{% if (d1 ~ d2 ~ d3)|length <= 160 %}{{ d1 }}{{ d2 }}{{ d3 }}{% else %}{{ d1 }}{{ d3 }}{% endif %}{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › トータルコストが逆転する理由</p>
 <section class="lead">

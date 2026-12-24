@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}今の家電の電気代を型番で調べる｜買い替えると年いくら安くなる？｜{{ site.site_name }}{% endblock %}
-{% block description %}今使っている{{ kt|map(attribute='g')|map(attribute='name')|join('・') }}の型番を入れると、国の省エネデータの年間消費電力量から今の電気代を出し、いま買える機種に替えたときの電気代の差と元が取れる年数を計算します。{% endblock %}
+{% block description %}今使っている{{ kt|map(attribute='g')|map(attribute='name')|join('・') }}の型番（{{ kt|sum(attribute='n')|yen }}機種）を入れると、国の省エネデータの年間消費電力量から今の電気代を出し、いま買える機種に替えたときの電気代の差と元が取れる年数を計算します。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 今の家電の電気代を型番で調べる</p>
 <section class="lead">

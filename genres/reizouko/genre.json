@@ -77,6 +77,7 @@
     {"id": "kannon-irisohyama", "name": "アイリスオーヤマの観音開きの冷蔵庫", "filter": "french", "value": "観音開き", "maker": "アイリスオーヤマ"},
     {"id": "kannon-haier", "name": "ハイアールの観音開きの冷蔵庫", "filter": "french", "value": "観音開き", "maker": "Haier"},
     {"id": "chokurei", "name": "直冷式の冷蔵庫", "filter": "cooling", "value": "直冷式"},
+    {"id": "kogata", "name": "小型冷蔵庫（100L以下）", "kname": "小型冷蔵庫（100L以下・ミニ冷蔵庫）", "field": "capacity_l", "min": 0, "max": 100, "note": "定格内容積が100L以下の機種。"},
     {"id": "100l-dai", "name": "100L台の冷蔵庫", "field": "capacity_l", "min": 100, "max": 199.9, "note": "定格内容積が100〜199Lの機種。"},
     {"id": "200l-dai", "name": "200L台の冷蔵庫", "field": "capacity_l", "min": 200, "max": 299.9, "note": "定格内容積が200〜299Lの機種。"},
     {"id": "300l-dai", "name": "300L台の冷蔵庫", "field": "capacity_l", "min": 300, "max": 399.9, "note": "定格内容積が300〜399Lの機種。"},
