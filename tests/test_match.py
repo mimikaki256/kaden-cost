@@ -892,7 +892,10 @@ print("OK54")
 # 届け先が関東だけの出品・本体に傷みのある出品は使わない。「首都圏限定送料無料」は送料の話なので使う（2026-12-21）
 for _n, _want in [("Panasonic 【関東限定】【標準配送設置無料】NR-F65WX1-X冷凍冷蔵庫", True), ("Haier 冷凍庫 JF-NU82B[W]ホワイト[関東1都3県限定]", True),
                   ("【底板破損あり】Panasonic NE-UBS10C-W-D3 スチームオーブンレンジ", True),
-                  ("[取寄品][首都圏限定送料無料]東芝■RAS-2515TM-W■", False)]:
+                  ("[取寄品][首都圏限定送料無料]東芝■RAS-2515TM-W■", False),
+                  # 本体の凹み品・キズありも使わない。「タキズミ」「傷がつきにくい」は使う（2026-12-25 冷凍庫 MF-U12K）
+                  ("【凹み品】三菱電機 冷凍庫 1ドア MF-U12K-W 右開き", True), ("本体キズあり パナソニック NR-FZ120D", True),
+                  ("○[即納在庫有り] GD12283 タキズミ 瀧住 TAKIZUMI LEDシーリングライト", False), ("傷がつきにくいガラス トップ AW-10GM3", False)]:
     assert is_restricted(unicodedata.normalize("NFKC", _n)) is _want, _n
 # 「（SCS-T160S の先代モデル）… SCS-T160」は旧型の出品
 _t55 = [{"name": "( SCS-T160S の先代モデル)温水洗浄便座 SCS-T160 東芝", "price": 19855, "url": "x", "inStock": True}]
