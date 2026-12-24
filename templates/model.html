@@ -175,6 +175,7 @@
 
 {# 「この機種との差」の内訳（本体の差と、使う年数分の電気代などの差。足すと総額の差になる）。なぜ安い・高いかが分かるように。recalc.js が入力した単価・年数で書き直す #}
 {% macro sgn(n) %}{% if n|round|int == 0 %}±0{% elif n > 0 %}+{{ n|yen }}{% else %}−{{ (-n)|yen }}{% endif %}円{% endmacro %}
+{% macro yhm(x) %}{% if x is not sameas m and x.latest and x.latest.url %}{# 比べた機種の店へ、その機種のページを経ずに進めるように（ランキングの行の yh と同じ小さいボタン。この機種の行には出さない） #} <a class="amzmini yh" href="{{ x.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank" aria-label="{{ x.model }} をYahoo!ショッピングで見る">Yahoo!</a>{% endif %}{% endmacro %}
 {% macro dsplit(x) %}{% set dp = x.latest.price - m.latest.price %}<small class="dsp"><span>本体 <i>{{ sgn(dp) }}</i></span><span>{{ en.cost if m.annual_water_cost is none else "電気・水道代" }} <i>{{ sgn(x.total - m.total - dp) }}</i></span></small>{% endmacro %}
 {# 総額が近い・同じ条件・本体も電気代も安い・型番が近い・大きさが違う機種の表（section.mtp）。JS があれば recalc.js の末尾がタブにまとめて1つずつ見せる（スマホでページが長くなりすぎないように）。JS がなければ全部出す #}
 {% if m.near and m.near|length > 1 %}
@@ -190,7 +191,7 @@
   {% if not loop.first and x.rank - loop.previtem.rank > 1 %}<tr class="gap" aria-hidden="true"><td colspan="6">⋮</td></tr>{% endif %}
   <tr data-slug="{{ x.slug }}"{% if x is sameas m %} class="me"{% elif loop.first and m.near[1].rank - x.rank > 1 %} data-top{% endif %}>
     <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
-    <td class="name">{% if x is sameas m %}<span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a>{% endif %}<small class="nmp">{{ sz_sp(x, g) if szd }}本体 {{ x.latest.price|yen }}円</small></td>
+    <td class="name">{% if x is sameas m %}<span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a>{% endif %}<small class="nmp">{{ sz_sp(x, g) if szd }}本体 {{ x.latest.price|yen }}円</small>{{ yhm(x) }}</td>
     <td class="r hide-sp">{{ size_cell(x, g) }}</td>
     <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>
@@ -226,7 +227,7 @@
   {% for x in sc.rows %}
   <tr data-slug="{{ x.slug }}"{% if x is sameas m %} class="me"{% endif %}>
     <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
-    <td class="name">{% if x is sameas m %}<span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a>{% endif %}<small class="nmp">{{ sz_sp(x, g) if szd }}本体 {{ x.latest.price|yen }}円</small></td>
+    <td class="name">{% if x is sameas m %}<span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b>{% else %}<a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a>{% endif %}<small class="nmp">{{ sz_sp(x, g) if szd }}本体 {{ x.latest.price|yen }}円</small>{{ yhm(x) }}</td>
     <td class="r hide-sp">{{ size_cell(x, g) }}</td>
     <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>
@@ -251,7 +252,7 @@
   {% for x in dd.rows %}
   <tr data-slug="{{ x.slug }}">
     <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
-    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a><small class="nmp">{{ sz_sp(x, g) if szd }}本体 {{ x.latest.price|yen }}円</small></td>
+    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a><small class="nmp">{{ sz_sp(x, g) if szd }}本体 {{ x.latest.price|yen }}円</small>{{ yhm(x) }}</td>
     <td class="r hide-sp">{{ size_cell(x, g) }}</td>
     <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>
