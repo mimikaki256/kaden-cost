@@ -4321,6 +4321,27 @@ def chigai_pairs(classes):
     return out
 
 
+def chigai_diffs(g, a, b):
+    """型番の違いのページの「違うのは」：2機種とも値があって違う仕様の名前（括弧の補足は、外すと同じ名前になるとき以外は外す）と、掲載年の違い。
+    年間の電力量は電気代の行で分かるが、検索した人が知りたい「何が違うか」なので仕様の名前として残す"""
+    out = []
+    short = lambda lb: re.sub(r"（.*?）", "", lb).replace("うち", "")
+    n = collections.Counter(short(sp["label"]) for sp in g.get("specs", []))
+    for sp in g.get("specs", []):
+        k = sp["key"]
+        if k == "note":
+            continue
+        x, y = a.get(k), b.get(k)
+        if x is None or x == "" or y is None or y == "":
+            continue
+        if str(x).strip() != str(y).strip():
+            out.append(short(sp["label"]) if n[short(sp["label"])] == 1 else sp["label"])  # 暖房能力（標準）と（外気2℃）は補足を残す
+    ya, yb = (a.get("listed_on") or "")[:4], (b.get("listed_on") or "")[:4]
+    if ya and yb and ya != yb:
+        out.append(f"登録年（{ya}年と{yb}年）")
+    return out
+
+
 def maker_summary(makers):
     """メーカー比較の表の行。総額の上位 MAKER_TOP_RANK 位（同じ区分の全メーカーの中で）に入る機種の数の多い順、
     同じなら価格のある機種の多い順。best＝そのメーカーでいちばん順位の高い機種（同じ順位なら総額の安いほう）"""
@@ -4833,7 +4854,7 @@ def build(genres_dir=None, out=None, only=None):
             same = {a_["slug"], b_["slug"]}
             others = sorted((x for x in ch_by_c[pr["c"]["id"]] if x is not pr),
                             key=lambda x: not ({x["a"]["slug"], x["b"]["slug"]} & same))[:CHIGAI_MAKER_N + 2]
-            write(cpath_, "chigai.html", **gctx, pr=pr, a=a_, b=b_, c=pr["c"], others=others, root="../../", groot="../",
+            write(cpath_, "chigai.html", **gctx, pr=pr, a=a_, b=b_, c=pr["c"], others=others, diffs=chigai_diffs(g, a_, b_), root="../../", groot="../",
                   ld=[breadcrumb_ld(base, [top, gcrumb, (a_["cls"]["label"], f"{gid}/class/{a_['cls']['id']}.html"),
                                            (f"{a_['model']}と{b_['model']}の違い", cpath_)])])
             urls.append(cpath_)

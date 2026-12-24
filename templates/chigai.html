@@ -3,13 +3,14 @@
 {# 型番の違いのページ（<ジャンル>/chigai/<A>-<B>.html。build_site.py の chigai_pairs）。同じメーカー・同じ区分で型番が1文字だけ違う、価格のある2機種。
    a は総額の安いほう。金額は初期値の単価・年数のまま（recalc.js は読み込まない）。文章は1行だけ #}
 {% block title %}{% set t %}{{ a.model }}と{{ b.model }}の違い｜{{ en.cost }}・本体最安値・{{ years }}年総額を比較｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ a.model }}と{{ b.model }}の違い｜{{ en.cost }}と総額｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
-{% block description %}{{ a.maker|mlabel }} {{ a.model }}と{{ b.model }}（{{ c.label }}）の違い。本体最安値{{ a.latest.price|yen }}円と{{ b.latest.price|yen }}円、年間{{ cw }}{{ a.annual_cost|yen }}円と{{ b.annual_cost|yen }}円、{{ years }}年総額{{ a.total|yen }}円と{{ b.total|yen }}円（{{ pr.date }}時点）。仕様の違いも表で。{% endblock %}
+{% block description %}{% set d0 %}{{ a.maker|mlabel }} {{ a.model }}と{{ b.model }}（{{ c.label }}）の違い。本体最安値{{ a.latest.price|yen }}円と{{ b.latest.price|yen }}円、年間{{ cw }}{{ a.annual_cost|yen }}円と{{ b.annual_cost|yen }}円、{{ years }}年総額{{ a.total|yen }}円と{{ b.total|yen }}円（{{ pr.date }}時点）。{% endset %}{% set ns = namespace(d=d0 ~ ("登録された仕様の値は同じ。" if not diffs else "")) %}{% for k in [3, 2, 1] %}{% if diffs and ns.d == d0 %}{% set t = d0 ~ "違うのは" ~ diffs[:k]|join("・") ~ ("など" if diffs|length > k else "") ~ "。" %}{% if t|length <= 160 %}{% set ns.d = t %}{% endif %}{% endif %}{% endfor %}{{ ns.d }}{% endblock %}
 {% block main %}
 {% set dp = a.latest.price - b.latest.price %}{% set dc = a.annual_cost - b.annual_cost %}{% set dtot = b.total - a.total %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}</a> › {{ a.model }}と{{ b.model }}の違い</p>
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ a.model }}と{{ b.model }}の違い</h1>
 <ul class="chips"><li>{{ a.maker|mlabel }}</li><li>{{ c.label }}</li><li>{{ pr.date[5:7]|int }}月{{ pr.date[8:]|int }}日の価格</li></ul></div></div>
 <p class="muted chg-sum">{% if dtot > 0 %}{{ years }}年総額は<b>{{ a.model }}</b>のほうが<b>{{ dtot|yen }}円</b>安い{% else %}{{ years }}年総額は同じ{% endif %}（本体の差{{ (dp|abs)|yen }}円・年間の{{ cw }}の差{{ (dc|abs)|yen }}円。単価{{ rate }}{{ en.price_unit }}で計算）。</p>
+<p class="muted chg-sum">{% if diffs %}仕様で違うのは<b>{{ diffs|join("・") }}</b>。{% else %}登録された仕様の値はすべて同じです（色などは登録データにありません）。{% endif %}</p>
 <section class="chg">
 <div class="tablewrap">
 <table class="spec cmpt">
