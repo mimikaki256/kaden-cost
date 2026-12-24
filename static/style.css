@@ -1266,3 +1266,18 @@ table.spec td small.lsn { display: block; font-size: 11.5px; color: var(--muted)
 .uset td.name ul.ue-list button:hover, .uset td.name ul.ue-list button:focus { border-color: var(--brand); outline: 0; }
 .uset td.name ul.ue-list .note { display: block; overflow-wrap: anywhere; }
 .uset td.r b { white-space: nowrap; }  /* 型番の欄で家電の列が広がっても、金額を「円」の前で折り返さない */
+
+/* 機種ページの「近い機種・安い機種」の表をまとめたタブ（recalc.js の末尾。JS がなければ表を全部出す）。
+   タブで隠すのは .toff（hidden は計算の側が使う）。タブの並び .mthd は開いている表のカードの先頭に移る */
+main > section.mtp.toff { display: none; }
+main > section.mtp.mtpon > h2 { display: none; }
+.mthd h2 { margin-bottom: 10px; }
+.mthd .mtbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.mthd .mtbar button { font: inherit; font-size: 13px; line-height: 1.5; padding: 5px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line2); color: var(--ink2); cursor: pointer; white-space: nowrap; }
+.mthd .mtbar button:hover { border-color: var(--brand); color: var(--brand); }
+.mthd .mtbar button[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+@media (max-width: 600px) {
+  .mthd .mtbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -14px; margin-right: -14px; padding: 0 14px 2px; }
+  .mthd .mtbar::-webkit-scrollbar { display: none; }
+  .mthd .mtbar button { flex: none; padding: 6px 14px; }
+}

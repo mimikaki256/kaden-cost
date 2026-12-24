@@ -51,9 +51,9 @@
 {% if m.alt %}{% set _ = ts.append(("alt", "いま買える機種")) %}{% endif %}
 {% set _ = ts.append(("total", "総額の計算")) %}
 {% if mjs and m.latest and not usage and not en.gas %}{% set _ = ts.append(("mswap", "買い替えると")) %}{% endif %}
-{% if m.dom %}{% set _ = ts.append(("dom", "本体も" ~ dw ~ "も安い機種")) %}{% endif %}
 {% if m.near and m.near|length > 1 %}{% set _ = ts.append(("near", "総額が近い機種")) %}{% endif %}
 {% if m.same %}{% set _ = ts.append(("same", "同じ条件で安い機種")) %}{% endif %}
+{% if m.dom %}{% set _ = ts.append(("dom", "本体も" ~ dw ~ "も安い機種")) %}{% endif %}
 {% if m.gens %}{% set _ = ts.append(("gen", "型番が近い機種")) %}{% endif %}
 {% if m.sibs %}{% set _ = ts.append(("sib", g.class_name ~ "が違う機種")) %}{% endif %}
 {% if mjs and m.rank and m.rank_of > 1 %}{% set _ = ts.append(("cmp", "ほかの機種と比べる")) %}{% endif %}
@@ -153,33 +153,9 @@
 {# 「この機種との差」の内訳（本体の差と、使う年数分の電気代などの差。足すと総額の差になる）。なぜ安い・高いかが分かるように。recalc.js が入力した単価・年数で書き直す #}
 {% macro sgn(n) %}{% if n|round|int == 0 %}±0{% elif n > 0 %}+{{ n|yen }}{% else %}−{{ (-n)|yen }}{% endif %}円{% endmacro %}
 {% macro dsplit(x) %}{% set dp = x.latest.price - m.latest.price %}<small class="dsp"><span>本体 <i>{{ sgn(dp) }}</i></span><span>{{ en.cost if m.annual_water_cost is none else "電気・水道代" }} <i>{{ sgn(x.total - m.total - dp) }}</i></span></small>{% endmacro %}
-{% if m.dom %}{# 同じ区分で本体も年間の費用もこの機種より安い機種（build_site.py の dominators）。どの単価・年数でも総額が安い。表は table.same と同じく recalc.js が計算し直し、「冷房だけ」では隠す #}
-{% set dd = m.dom %}
-<section id="dom">
-<h2>本体も{{ dw }}もこの機種より安い機種</h2>
-<p class="note">{{ m.cls.label }}で、本体価格と{% if usage %}1回の電力量{% if m.water_per_use is not none %}・水量{% endif %}{% elif en.gas %}年間のガス使用量{% else %}年間消費電力量{% endif %}がどちらもこの機種より少ない機種が<b>{{ dd.n }}機種</b>あります。単価・年数を変えても、総額はこの機種より安くなります。{% if dd.n > dd.rows|length %}総額の安い{{ dd.rows|length }}機種です。{% endif %}</p>
-<div class="tablewrap">
-<table class="rank near same dmt">
-  <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">この機種との差</th></tr></thead>
-  <tbody>
-  {% set szd = (dd.rows + [m])|map(attribute=g.size_field or g.class_field)|unique|list|length > 1 %}
-  {% for x in dd.rows %}
-  <tr data-slug="{{ x.slug }}">
-    <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
-    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a><small class="nmp">{{ sz_sp(x, g) if szd }}本体 {{ x.latest.price|yen }}円</small></td>
-    <td class="r hide-sp">{{ size_cell(x, g) }}</td>
-    <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
-    <td class="r tot"><b>{{ x.total|yen }}円</b></td>
-    <td class="r df" data-l="この機種との差"><span class="dt">−{{ (m.total - x.total)|yen }}円</span>{{ dsplit(x) }}</td>
-  </tr>
-  {% endfor %}
-  </tbody>
-</table>
-</div>
-</section>
-{% endif %}
+{# 総額が近い・同じ条件・本体も電気代も安い・型番が近い・大きさが違う機種の表（section.mtp）。JS があれば recalc.js の末尾がタブにまとめて1つずつ見せる（スマホでページが長くなりすぎないように）。JS がなければ全部出す #}
 {% if m.near and m.near|length > 1 %}
-<section id="near">
+<section class="mtp" id="near" data-tl="総額が近い">
 <h2><span><span class="yrs">{{ years }}</span>年総額が近い機種</span></h2>
 <p class="note">同じ{{ g.class_name }}（{{ m.cls.label }}）で、<span class="yrs">{{ years }}</span>年総額の順位が近い機種です。色の付いた行がこの機種（<span class="me-rk">{{ m.rank }}</span>位）です。</p>
 <div class="tablewrap">
@@ -216,7 +192,7 @@
 
 {% if m.same %}{# 同じ区分で、絞り込みの条件（観音開き・有機EL など）がこの機種と同じ機種（build_site.py の same_conditions）。並べ替え・金額は recalc.js が計算し直す #}
 {% set sc = m.same %}
-<section id="same">
+<section class="mtp" id="same" data-tl="同じ条件で安い">
 <h2>同じ条件で総額が安い機種</h2>
 <p class="note">{{ m.cls.label }}のうち「{{ sc.conds|join('・') }}」の{{ sc.n }}機種を、<span class="yrs">{{ years }}</span>年総額の安い順に<span class="same-rk">（この機種は{{ sc.rank }}位）</span>。数字は{{ m.cls.label }}全体の中の順位です。</p>
 <div class="tablewrap">
@@ -232,6 +208,31 @@
     <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
     <td class="r tot"><b>{{ x.total|yen }}円</b></td>
     <td class="r df"{% if x is not sameas m %} data-l="この機種との差"{% endif %}>{% if x is sameas m %}<b class="metag">この機種</b>{% else %}<span class="dt">{% if x.total >= m.total %}+{{ (x.total - m.total)|yen }}{% else %}−{{ (m.total - x.total)|yen }}{% endif %}円</span>{{ dsplit(x) }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+{% endif %}
+{% if m.dom %}{# 同じ区分で本体も年間の費用もこの機種より安い機種（build_site.py の dominators）。どの単価・年数でも総額が安い。表は table.same と同じく recalc.js が計算し直し、「冷房だけ」では隠す #}
+{% set dd = m.dom %}
+<section class="mtp" id="dom" data-tl="本体も{{ dw }}も安い">
+<h2>本体も{{ dw }}もこの機種より安い機種</h2>
+<p class="note">{{ m.cls.label }}で、本体価格と{% if usage %}1回の電力量{% if m.water_per_use is not none %}・水量{% endif %}{% elif en.gas %}年間のガス使用量{% else %}年間消費電力量{% endif %}がどちらもこの機種より少ない機種が<b>{{ dd.n }}機種</b>あります。単価・年数を変えても、総額はこの機種より安くなります。{% if dd.n > dd.rows|length %}総額の安い{{ dd.rows|length }}機種です。{% endif %}</p>
+<div class="tablewrap">
+<table class="rank near same dmt">
+  <thead><tr><th>順位</th><th>機種</th><th class="r hide-sp">{{ g.class_column_label }}</th><th class="r hide-sp">本体最安値</th><th class="r"><span class="yrs">{{ years }}</span>年総額</th><th class="r">この機種との差</th></tr></thead>
+  <tbody>
+  {% set szd = (dd.rows + [m])|map(attribute=g.size_field or g.class_field)|unique|list|length > 1 %}
+  {% for x in dd.rows %}
+  <tr data-slug="{{ x.slug }}">
+    <td class="no"><span data-r="{{ x.rank }}">{{ x.rank }}</span>{{ photo(x, g.id, x.slug ~ ".html") }}</td>
+    <td class="name"><a href="{{ x.slug }}.html"><span class="mk">{{ x.maker }}</span><b>{{ x.model }}</b></a><small class="nmp">{{ sz_sp(x, g) if szd }}本体 {{ x.latest.price|yen }}円</small></td>
+    <td class="r hide-sp">{{ size_cell(x, g) }}</td>
+    <td class="r hide-sp">{{ x.latest.price|yen }}円</td>
+    <td class="r tot"><b>{{ x.total|yen }}円</b></td>
+    <td class="r df" data-l="この機種との差"><span class="dt">−{{ (m.total - x.total)|yen }}円</span>{{ dsplit(x) }}</td>
   </tr>
   {% endfor %}
   </tbody>
@@ -262,7 +263,7 @@
 {% endmacro %}
 
 {% if m.gens %}{# 同じ区分で型番が1文字だけ違う、価格のある機種（build_site.py の model_neighbors） #}
-<section id="gen">
+<section class="mtp" id="gen" data-tl="型番が近い">
 <h2>型番が近い機種</h2>
 {% set gns = namespace(ms=[]) %}{% for x in m.gens if x.listed_on %}{% set gns.ms = gns.ms + [x.listed_on[:7]] %}{% endfor %}{% set gdated = gns.ms|unique|list|length > 1 %}{# 掲載の月が違うときだけ、型番の下に「○年○月掲載」（年式の違いの手がかり） #}
 <p class="note">同じ{{ g.class_name }}（{{ m.cls.label }}）で、型番が1文字だけ違う{{ m.maker }}の機種（年式・グレード・左右の違いのことが多い）。順位は<span class="yrs">{{ years }}</span>年総額の順位です。{% if gdated %}「掲載」は省エネ型製品情報サイトに載った月です。{% endif %}</p>
@@ -271,14 +272,15 @@
 {% endif %}
 
 {% if m.sibs %}{# 同じメーカーで型番の数字だけ違う、ほかの大きさの機種（build_site.py の size_siblings） #}
-<section id="sib">
+<section class="mtp" id="sib" data-tl="{{ g.class_name }}が違う">
 <h2>{{ g.class_name }}が違う機種</h2>
 <p class="note">型番の数字だけが違う{{ m.maker }}の機種（大きさ違いのシリーズのことが多い）を、{{ g.class_name }}ごとに1機種ずつ。順位はそれぞれの{{ g.class_name }}の中の<span class="yrs">{{ years }}</span>年総額の順位です。</p>
 {{ sibtable(m.sibs, true, cw) }}
 {% if m.line %}<p class="more-link"><a href="../line/{{ m.line.slug }}.html">{{ m.line.name }}の{{ m.line.dim }}別の総額（{{ m.line.xs|length }}機種）→</a></p>{% endif %}
 </section>
-{% elif m.line %}<p class="guide-link"><a href="../line/{{ m.line.slug }}.html">{{ m.line.name }}の{{ m.line.dim }}別の総額（{{ m.line.xs|length }}機種）›</a></p>
 {% endif %}
+
+{% if m.line and not m.sibs %}<p class="guide-link"><a href="../line/{{ m.line.slug }}.html">{{ m.line.name }}の{{ m.line.dim }}別の総額（{{ m.line.xs|length }}機種）›</a></p>{% endif %}
 
 {% if m.rank and m.rank_of > 1 %}{# 同じ区分のほかの機種と並べる。中身は recalc.js が作る（JS がなければ出さない） #}
 <section class="cmp" id="cmp" data-src="{{ groot }}class/{{ m.cls.id }}.json" hidden>

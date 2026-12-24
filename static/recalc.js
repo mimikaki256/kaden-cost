@@ -1216,3 +1216,72 @@
     setTimeout(sync); // 保存した値を欄に入れる処理より後にもう1回
   });
 })();
+// 機種ページの「総額が近い・同じ条件で安い・本体も電気代も安い・型番が近い・大きさが違う機種」の表（main > section.mtp）を
+// タブにまとめて1つずつ見せる（スマホで表が5つ続いてページが長くなりすぎないように）。表の hidden は計算の側（冷房だけで隠すなど）が
+// 使うので、タブで隠すのは class の toff。タブの並びは開いている表のカードの先頭へ移す。目次・順位の札などのページ内リンク（#dom など）と
+// URL の # でもそのタブを開く。#near の下のリンク（.mlinks）も開いている表のカードの末尾へ移す
+(function () {
+  const ps = [...document.querySelectorAll('main > section.mtp[data-tl]')];
+  if (ps.length < 2) return;
+  const hd = document.createElement('div');
+  hd.className = 'mthd';
+  hd.innerHTML = '<h2>近い機種・安い機種</h2><div class="mtbar" role="tablist" aria-label="比べる機種の表"></div>';
+  const bar = hd.lastChild;
+  const ml = document.querySelector('#near > .mlinks'); // ランキング・選び方などへのリンク。どのタブでも表の下に出す
+  let cur = null;
+  const bs = ps.map(p => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'tb-' + p.id;
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-controls', p.id);
+    b.textContent = p.dataset.tl;
+    p.setAttribute('role', 'tabpanel');
+    p.setAttribute('aria-labelledby', b.id);
+    p.classList.add('mtpon');
+    b.addEventListener('click', () => show(p));
+    bar.append(b);
+    return b;
+  });
+  function show(p) {
+    cur = p;
+    ps.forEach((x, i) => {
+      const on = x === p;
+      x.classList.toggle('toff', !on);
+      bs[i].setAttribute('aria-selected', String(on));
+      bs[i].tabIndex = on ? 0 : -1;
+    });
+    p.prepend(hd);
+    if (ml) p.append(ml);
+    const b = bs[ps.indexOf(p)];
+    if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = b.offsetLeft - bar.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2;
+  }
+  function sync() {
+    ps.forEach((x, i) => { bs[i].hidden = x.hidden; });
+    if (!cur || cur.hidden) show(ps.find(x => !x.hidden) || ps[0]);
+  }
+  // 左右の矢印キーでタブを移る
+  bar.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const vis = ps.filter(x => !x.hidden), i = vis.indexOf(cur);
+    const n = vis[(i + (e.key === 'ArrowRight' ? 1 : vis.length - 1)) % vis.length];
+    if (n) { show(n); bs[ps.indexOf(n)].focus(); e.preventDefault(); }
+  });
+  const open = id => { const p = ps.find(x => x.id === id); if (p && !p.hidden) { show(p); return p; } return null; };
+  // ページ内リンクは、既定の移動の前にタブを開いてから、そのカードの先頭へ
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    const p = a && open(a.getAttribute('href').slice(1));
+    if (!p) return;
+    e.preventDefault();
+    history.replaceState(null, '', a.getAttribute('href'));
+    p.scrollIntoView({ block: 'start' });
+  });
+  window.addEventListener('hashchange', () => open(location.hash.slice(1)));
+  const mo = new MutationObserver(sync);
+  ps.forEach(p => mo.observe(p, { attributes: true, attributeFilter: ['hidden'] }));
+  const h0 = ps.find(x => '#' + x.id === location.hash && !x.hidden);
+  show(h0 || ps.find(x => !x.hidden) || ps[0]);
+  sync();
+  if (h0) setTimeout(() => h0.scrollIntoView({ block: 'start' }));
+})();
