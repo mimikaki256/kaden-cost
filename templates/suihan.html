@@ -5,11 +5,11 @@
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 炊飯器の電気代</p>
 <section class="lead">
   <h1>炊飯器の電気代は1回いくら？</h1>
-  <p>登録データの炊飯時・保温時の消費電力量から計算した目安です。{% for r in sh.rows if r.c.id == 'go55' %}{{ r.c.label }}なら<strong>炊飯1回 約{{ '%.1f'|format(r.ck) }}円・保温1時間 約{{ '%.2f'|format(r.kp) }}円</strong>（中央値）で、保温約{{ r.hours|round|int }}時間で炊飯1回分になります。{% endfor %}</p>
+  <p>登録データの炊飯時・保温時の消費電力量から計算した目安です。{% for r in sh.rows if r.c.id == 'go55' %}{{ r.c.label }}なら<strong>炊飯1回 約{{ r.ck|ey(1) }}円・保温1時間 約{{ r.kp|ey(2) }}円</strong>（中央値）で、保温約{{ r.hours|round|int }}時間で炊飯1回分になります。{% endfor %}</p>
 </section>
 
 <section class="yosan saizu rzmonth suihan" id="rice">
-  <h2><a href="{{ sh.g.id }}/index.html">{{ sh.g.name }}</a><span class="count">中央値と最も少ない機種・単価{{ sh.rate }}円/kWh</span></h2>
+  <h2><a href="{{ sh.g.id }}/index.html">{{ sh.g.name }}</a><span class="count">中央値と最も少ない機種・単価{{ sh.rate|eyr }}円/kWh</span></h2>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>炊飯容量</th><th class="r">炊飯1回</th><th class="r">保温1時間</th><th class="r">保温が炊飯1回分に</th><th>総額1位の機種</th></tr></thead>
@@ -17,10 +17,10 @@
     {% for r in sh.rows %}
     <tr>
       <td class="name">{% if r.c.ranked %}<a href="{{ sh.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種</span></td>
-      <td class="r" data-l="炊飯1回"><b>{{ '%.1f'|format(r.ck) }}円</b><br><span class="note">最少 {{ '%.1f'|format(r.ck_min) }}円</span>{% if r.heat %}<br><span class="note">{% for h in r.heat %}<span>{{ h.short }} {{ '%.1f'|format(h.ck) }}円</span>{% if not loop.last %}<br>{% endif %}{% endfor %}</span>{% endif %}</td>
-      <td class="r" data-l="保温1時間"><b>{{ '%.2f'|format(r.kp) }}円</b><br><span class="note">最少 {{ '%.2f'|format(r.kp_min) }}円</span>{% if r.heat %}<br><span class="note">{% for h in r.heat %}<span>{{ h.short }} {{ '%.2f'|format(h.kp) }}円</span>{% if not loop.last %}<br>{% endif %}{% endfor %}</span>{% endif %}</td>
+      <td class="r" data-l="炊飯1回"><b>{{ r.ck|ey(1) }}円</b><br><span class="note">最少 {{ r.ck_min|ey(1) }}円</span>{% if r.heat %}<br><span class="note">{% for h in r.heat %}<span>{{ h.short }} {{ h.ck|ey(1) }}円</span>{% if not loop.last %}<br>{% endif %}{% endfor %}</span>{% endif %}</td>
+      <td class="r" data-l="保温1時間"><b>{{ r.kp|ey(2) }}円</b><br><span class="note">最少 {{ r.kp_min|ey(2) }}円</span>{% if r.heat %}<br><span class="note">{% for h in r.heat %}<span>{{ h.short }} {{ h.kp|ey(2) }}円</span>{% if not loop.last %}<br>{% endif %}{% endfor %}</span>{% endif %}</td>
       <td class="r" data-l="保温が炊飯1回分に"><b>約{{ r.hours|round|int }}時間</b><br><span class="note">{{ r.ck_wh|round|int }}Wh÷{{ '%.1f'|format(r.kp_wh) }}Wh</span></td>
-      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ sh.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>炊飯1回 {{ '%.1f'|format(r.bb.ck) }}円</span>・<span>保温1時間 {{ '%.2f'|format(r.bb.kp) }}円</span></span>{% else %}—{% endif %}</td>
+      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ sh.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>炊飯1回 {{ r.bb.ck|ey(1) }}円</span>・<span>保温1時間 {{ r.bb.kp|ey(2) }}円</span></span>{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
@@ -28,4 +28,5 @@
   </div>
 </section>
 <p class="note">炊飯1回＝炊飯時の消費電力量（Wh/回）÷1,000×単価、保温1時間＝保温時の消費電力量（Wh/h）÷1,000×単価。数値は省エネ型製品情報サイト（資源エネルギー庁）の登録データ（省エネ法の測定方法による値）で、炊く量・炊き方・保温の設定で変わります（<a href="about.html">計算方法</a>）。IH式とマイコン等（IH式以外のマイコン式など）の中央値は、それぞれ3機種以上ある大きさだけ。{% if kaden_month %}1か月の電気代は<a href="{{ root }}{{ kaden_month }}#rice">家電の1か月の電気代</a>で。{% endif %}</p>
+{% set r = sh.rate %}{% include "_saved_rate.html" %}
 {% endblock %}

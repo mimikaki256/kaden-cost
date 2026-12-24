@@ -7,11 +7,11 @@
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 冷蔵庫の1か月の電気代</p>
 <section class="lead">
   <h1>冷蔵庫の電気代は1か月いくら？</h1>
-  <p>年間消費電力量（JISの測定方法）を12か月で割った平均です。{% for r in rm.rows if r.c.id == 'm450' %}{{ r.c.label }}なら<strong>1か月 約{{ r.md.m|yen }}円</strong>（中央値）{% if r.best %}、総額1位の機種は約{{ r.bb.m|yen }}円{% endif %}。{% endfor %}</p>
+  <p>年間消費電力量（JISの測定方法）を12か月で割った平均です。{% for r in rm.rows if r.c.id == 'm450' %}{{ r.c.label }}なら<strong>1か月 約{{ r.md.m|ey }}円</strong>（中央値）{% if r.best %}、総額1位の機種は約{{ r.bb.m|ey }}円{% endif %}。{% endfor %}</p>
 </section>
 
 <section class="yosan saizu rzmonth" id="reizouko">
-  <h2><a href="{{ rm.g.id }}/index.html">{{ rm.g.name }}</a><span class="count">中央値と最も少ない機種・単価{{ rm.rate }}円/kWh</span></h2>
+  <h2><a href="{{ rm.g.id }}/index.html">{{ rm.g.name }}</a><span class="count">中央値と最も少ない機種・単価{{ rm.rate|eyr }}円/kWh</span></h2>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>容量</th><th class="r">1か月</th><th class="r">1日</th><th class="r">1年</th><th>総額1位の機種</th></tr></thead>
@@ -19,10 +19,10 @@
     {% for r in rm.rows %}
     <tr>
       <td class="name">{% if r.c.ranked %}<a href="{{ rm.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種</span></td>
-      <td class="r" data-l="1か月"><b>{{ r.md.m|yen }}円</b><br><span class="note">最少 {{ r.mn.m|yen }}円</span>{% if r.old %}<br><span class="note">{{ rm.old_years|first }}〜{{ rm.old_years|last }}年 {{ r.old.m|yen }}円</span>{% endif %}</td>
-      <td class="r" data-l="1日"><b>{{ '%.1f'|format(r.md.d) }}円</b><br><span class="note">最少 {{ '%.1f'|format(r.mn.d) }}円</span></td>
-      <td class="r" data-l="1年">{{ r.md.y|yen }}円<br><span class="note">{{ r.md.kwh|round|int }}kWh</span></td>
-      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ rm.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>1か月 {{ r.bb.m|yen }}円</span>・<span>{{ r.best.annual_kwh|round|int }}kWh/年</span></span>{% else %}—{% endif %}</td>
+      <td class="r" data-l="1か月"><b>{{ r.md.m|ey }}円</b><br><span class="note">最少 {{ r.mn.m|ey }}円</span>{% if r.old %}<br><span class="note">{{ rm.old_years|first }}〜{{ rm.old_years|last }}年 {{ r.old.m|ey }}円</span>{% endif %}</td>
+      <td class="r" data-l="1日"><b>{{ r.md.d|ey(1) }}円</b><br><span class="note">最少 {{ r.mn.d|ey(1) }}円</span></td>
+      <td class="r" data-l="1年">{{ r.md.y|ey }}円<br><span class="note">{{ r.md.kwh|round|int }}kWh</span></td>
+      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ rm.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note"><span>1か月 {{ r.bb.m|ey }}円</span>・<span>{{ r.best.annual_kwh|round|int }}kWh/年</span></span>{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
@@ -30,4 +30,5 @@
   </div>
 </section>
 <p class="note">1か月＝年間消費電力量÷12×単価、1日＝÷365×単価。年間消費電力量は「省エネ性能カタログ」と省エネ型製品情報サイト（資源エネルギー庁）の登録データ（JISの測定方法）。置き場所・室温・開け閉めで変わります（<a href="about.html">計算方法</a>）。{% if rm.old_years %}{{ rm.old_years|first }}〜{{ rm.old_years|last }}年の値は、その年に掲載された機種の中央値（目標年度が同じ区分だけ）。{% endif %}{% if kaikae %}古い冷蔵庫との差は<a href="{{ root }}{{ kaikae }}">買い替えの電気代</a>、{% endif %}{% if keisan %}年間消費電力量からは<a href="{{ root }}{{ keisan }}">電気代の計算</a>で。{% endif %}</p>
+{% set r = rm.rate %}{% include "_saved_rate.html" %}
 {% endblock %}

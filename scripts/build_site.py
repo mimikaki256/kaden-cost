@@ -433,6 +433,20 @@ def yen(n):
     return f"{int(round(n)):,}"
 
 
+def ey(v, d=0):
+    """単価に比例する金額（電気代だけ。本体価格・年数を含まない）。static/saved_rate.js が保存した単価で書き換える。
+    d は小数の桁（0＝「1,234」）。data-v は初期値の単価での丸める前の値"""
+    from markupsafe import Markup
+    t = yen(v) if d == 0 else f"{v:.{d}f}"
+    return Markup(f'<span class="sr-v" data-v="{v:.6g}" data-d="{d}">{t}</span>')
+
+
+def eyr(rate):
+    """単価の表示（static/saved_rate.js が保存した単価に書き換える）"""
+    from markupsafe import Markup
+    return Markup(f'<span class="sr-r">{num(rate)}</span>')
+
+
 def num(n):
     """整数なら小数点なしで表示（261.0 → 261）"""
     return f"{n:g}" if isinstance(n, float) else str(n)
@@ -4359,6 +4373,8 @@ def build(genres_dir=None, out=None, only=None):
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape())
     env.filters["yen"] = yen
     env.filters["num"] = num
+    env.filters["ey"] = ey  # 保存した電気料金単価で書き換える金額（_saved_rate.html を読み込むページだけ）
+    env.filters["eyr"] = eyr
     env.filters["csize"] = class_size  # 区分の値の表示（炊飯器は「5.5合」「1升」）
     env.filters["mlabel"] = maker_label  # 機種ページの title・description のメーカー名（「ZOJIRUSHI」→「象印」、「ＬＧ」→「LG」）
     env.globals["dup_n"] = DUP_N
