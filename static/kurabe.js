@@ -1,7 +1,8 @@
 // 機種を選んで比べるページ：家電・大きさ・3機種までを選ぶと、本体・年間の費用・総額・順位と仕様を1つの表に並べる
 // KURABE（build_site.py の kurabe_data）はページ側で定義する。機種の値は <ジャンル>/class/<区分>.json
 // （m: [slug, メーカーの番号, 型番, 本体価格, 年間の量, (1回の電力量, 1回の水量)]、sp: 仕様の見出しと単位、sv: 機種ごとの仕様の値）。
-// 単価・年数・回数はほかのページで保存した値（recalc.js と同じキー）。URL の #ジャンル/区分/機種,機種 で選んだ状態を開ける
+// 単価・年数・回数はほかのページで保存した値（recalc.js と同じキー）。URL の #ジャンル/区分/機種,機種 で選んだ状態を開ける。
+// 機種の欄には、選んだ区分のほかに、となりの区分（g.c の並びで前後）の機種も出す（大きさで迷う人が、違う大きさの機種どうしを比べられるように。順位はそれぞれの区分の中）
 (function () {
   var D = window.KURABE, box = document.getElementById('khk');
   if (!D || !D.length || !box || !window.fetch) return;
@@ -33,10 +34,10 @@
     cs.value = ci != null && g.c[ci] ? ci : g.d;
   }
   // 区分の機種を、今の単価・年数での総額の安い順に（同じ総額は .json の並び＝初期値の順位の順）
-  function rows(g, d) {
+  function rows(g, d, c) {
     var xs = d.m.map(function (r, i) {
       var a = g.cost(r);
-      return { i: i, slug: r[0], mk: d.mk[r[1]], model: r[2], p: r[3], a: a, t: r[3] + a * g.yy };
+      return { i: i, slug: r[0], mk: d.mk[r[1]], model: r[2], p: r[3], a: a, t: r[3] + a * g.yy, c: c, d: d };
     });
     xs.sort(function (x, y) { return x.t - y.t || x.i - y.i; });
     xs.forEach(function (x, k) { x.rank = k + 1; });
@@ -51,12 +52,19 @@
     xs.some(function (x) { if (pick.indexOf(x.slug) < 0) pick.push(x.slug); return pick.length >= 3; });
     return pick;
   }
-  function fillModels(xs, pick) {
+  // groups：[{c, xs}]（初めが選んだ区分、続いてとなりの区分）。となりの区分があるときは区分ごとにまとめて出す
+  function fillModels(groups, pick) {
+    var xs = groups[0].xs;
     Array.prototype.forEach.call(ms, function (s, k) {
       s.textContent = '';
       if (k > 0) { var o0 = el('option', '（選ばない）'); o0.value = ''; s.appendChild(o0); }
-      xs.forEach(function (x) { var o = el('option', x.rank + '位 ' + x.mk + ' ' + x.model); o.value = x.slug; s.appendChild(o); });
+      groups.forEach(function (gr) {
+        var box = s;
+        if (groups.length > 1) { box = el('optgroup'); box.label = gr.c.l + '（' + gr.xs.length + '機種）'; s.appendChild(box); }
+        gr.xs.forEach(function (x) { var o = el('option', x.rank + '位 ' + x.mk + ' ' + x.model); o.value = x.slug; box.appendChild(o); });
+      });
       s.value = pick[k] || (k > 0 ? '' : xs[0].slug);
+      if (!s.value) s.value = k > 0 ? '' : xs[0].slug;
     });
   }
   function td(tr, text, bold, sub) {
@@ -67,17 +75,19 @@
   }
   function draw() {
     if (!cur) return;
-    var g = cur.g, c = cur.c, d = cur.d, xs = cur.xs, by = {};
-    xs.forEach(function (x) { by[x.slug] = x; });
+    var g = cur.g, c = cur.c, xs = cur.xs, by = {};
+    cur.groups.forEach(function (gr) { gr.xs.forEach(function (x) { by[x.slug] = x; }); });
     var sel = [];
     Array.prototype.forEach.call(ms, function (s) { if (s.value && by[s.value] && sel.indexOf(by[s.value]) < 0) sel.push(by[s.value]); });
     if (!sel.length) sel.push(xs[0]);
     try { history.replaceState(null, '', '#' + g.id + '/' + c.id + '/' + sel.map(function (x) { return x.slug; }).join(',')); } catch (e) { /* 書けなくても表は出す */ }
-    var lo = Math.min.apply(null, sel.map(function (x) { return x.t; }));
+    var lo = Math.min.apply(null, sel.map(function (x) { return x.t; })),
+        mixed = sel.some(function (x) { return x.c !== c; }), cls = [];
+    sel.forEach(function (x) { if (cls.indexOf(x.c) < 0) cls.push(x.c); });
     out.textContent = '';
     var cap = el('p', null, 'kh-cap');
-    cap.appendChild(el('b', c.l + 'の' + g.n));
-    cap.appendChild(document.createTextNode('（価格のある' + xs.length + '機種、' + g.yy + '年・' + g.rr + g.ru + 'で計算）'));
+    cap.appendChild(el('b', cls.map(function (z) { return z.l; }).join('と') + 'の' + g.n));
+    cap.appendChild(document.createTextNode('（' + (mixed ? '' : '価格のある' + xs.length + '機種、') + g.yy + '年・' + g.rr + g.ru + 'で計算）'));
     out.appendChild(cap);
     var wrap = el('div', null, 'kh-wrap'), t = el('table', null, 'kh-t'), th = el('thead'), hr = el('tr'), tb = el('tbody');
     var h0 = el('th', '機種'); h0.scope = 'col'; hr.appendChild(h0);
@@ -85,7 +95,9 @@
       var h = el('th'), a = el('a');
       h.scope = 'col'; a.href = g.id + '/models/' + x.slug + '.html';
       a.appendChild(el('small', x.mk)); a.appendChild(el('br')); a.appendChild(document.createTextNode(x.model));
-      h.appendChild(a); hr.appendChild(h);
+      h.appendChild(a);
+      if (mixed) { h.appendChild(el('br')); h.appendChild(el('small', x.c.l, 'kh-cl')); }
+      hr.appendChild(h);
     });
     th.appendChild(hr); t.appendChild(th);
     function row(label, cls, fn) {
@@ -99,8 +111,19 @@
     row('年間の' + g.cw, '', function (tr, x) { td(tr, yen(x.a), false, '月' + yen(x.a / 12)); });
     row(g.yy + '年の総額', 'kh-tot', function (tr, x) { td(tr, yen(x.t), true, rnd(x.t - lo) > 0 ? '+' + yen(x.t - lo) : ''); });
     // 仕様（どの機種にも値がない項目は出さない。違う値は太字）
-    (d.sp || []).forEach(function (s, k) {
-      var vs = sel.map(function (x) { var v = d.sv[x.i] ? d.sv[x.i][k] : ''; return v === '' || v == null ? '' : String(v); });
+    // 区分ごとの .json で仕様の項目が違うことがあるので、見出し（名前＋単位）で合わせる
+    var heads = [], keyOf = function (s) { return s[0] + '\t' + (s[1] || ''); };
+    [c].concat(cls).forEach(function (z) {
+      var dd = z === c ? cur.d : sel.filter(function (x) { return x.c === z; })[0].d;
+      (dd.sp || []).forEach(function (s) { if (!heads.some(function (h) { return keyOf(h) === keyOf(s); })) heads.push(s); });
+    });
+    heads.forEach(function (s) {
+      var vs = sel.map(function (x) {
+        var k = -1;
+        (x.d.sp || []).some(function (t, j) { if (keyOf(t) === keyOf(s)) { k = j; return true; } return false; });
+        var v = k >= 0 && x.d.sv[x.i] ? x.d.sv[x.i][k] : '';
+        return v === '' || v == null ? '' : String(v);
+      });
       if (!vs.some(function (v) { return v !== ''; })) return;
       var diff = vs.some(function (v) { return v !== vs[0]; }), i = 0;
       row(s[0] + (s[1] ? '（' + s[1] + '）' : ''), 'kh-sp', function (tr) { var v = vs[i++]; td(tr, v === '' ? '—' : v, diff); });
@@ -187,7 +210,7 @@
     cross.sort(function (a, b) { return a.t - b.t; }).forEach(function (z) {
       var li = el('li'), t = Math.round(z.t * 10) / 10;
       li.appendChild(el('b', z.lo.model));
-      li.appendChild(document.createTextNode(' は本体が' + yen(z.hi.p - z.lo.p) + '安いが、' + (z.t > FAR ? FAR + '年たっても' : '約' + t + '年で') + ' '));
+      li.appendChild(document.createTextNode(' は本体が' + yen(z.hi.p - z.lo.p) + '安いが、' + (z.t > FAR ? FAR + '年たっても' : z.t < 1 ? '1年たたずに' : '約' + t + '年で') + ' '));
       li.appendChild(el('b', z.hi.model));
       li.appendChild(document.createTextNode(z.t > FAR ? ' より総額が安いまま' : ' に総額で抜かれる' + (z.t > g.yy ? '（' + g.yy + '年より先）' : '')));
       ul.appendChild(li);
@@ -195,19 +218,29 @@
     if (!cross.length) ul.appendChild(el('li', '選んだ機種どうしで総額の順番が入れ替わる年はありません（本体も' + g.cw + 'も安い機種が、ずっと安い）。'));
     out.appendChild(ul);
   }
+  function get(url) {
+    if (cache[url]) return Promise.resolve(cache[url]);
+    return fetch(url).then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .then(function (d) { cache[url] = d; return d; });
+  }
   function load(pick) {
-    var gi = +gs.value, ci = +cs.value, g = D[gi], c = g.c[ci], url = g.id + '/class/' + c.id + '.json';
-    var done = function (d) {
-      if (+gs.value !== gi || +cs.value !== ci) return;
-      var xs = rows(g, d), ok = (pick || []).filter(function (s) { return xs.some(function (x) { return x.slug === s; }); });
-      cur = { g: g, c: c, d: d, xs: xs };
-      fillModels(xs, ok.length ? ok : defaults(xs));
-      draw();
-    };
-    if (cache[url]) return done(cache[url]);
-    fetch(url).then(function (r) { if (!r.ok) throw r.status; return r.json(); })
-      .then(function (d) { cache[url] = d; done(d); })
-      .catch(function () { out.textContent = ''; out.appendChild(el('p', '機種のデータを読み込めませんでした。', 'note')); });
+    var gi = +gs.value, ci = +cs.value, g = D[gi], c = g.c[ci];
+    var near = [g.c[ci - 1], g.c[ci + 1]].filter(Boolean);
+    get(g.id + '/class/' + c.id + '.json').then(function (d) {
+      // となりの区分は読めなくても、選んだ区分だけで表を出す
+      return Promise.all(near.map(function (z) { return get(g.id + '/class/' + z.id + '.json').catch(function () { return null; }); }))
+        .then(function (ds) {
+          if (+gs.value !== gi || +cs.value !== ci) return;
+          var xs = rows(g, d, c), groups = [{ c: c, xs: xs }];
+          ds.forEach(function (dz, k) { if (dz && dz.m && dz.m.length) groups.push({ c: near[k], xs: rows(g, dz, near[k]) }); });
+          var all = [];
+          groups.forEach(function (gr) { all = all.concat(gr.xs); });
+          var ok = (pick || []).filter(function (s) { return all.some(function (x) { return x.slug === s; }); });
+          cur = { g: g, c: c, d: d, xs: xs, groups: groups };
+          fillModels(groups, ok.length ? ok : defaults(xs));
+          draw();
+        });
+    }).catch(function () { out.textContent = ''; out.appendChild(el('p', '機種のデータを読み込めませんでした。', 'note')); });
   }
   var gi0 = 0, ci0 = null, h = decodeURIComponent(location.hash.slice(1)).split('/');
   D.forEach(function (g, i) {

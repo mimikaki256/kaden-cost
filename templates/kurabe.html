@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% set f = kb.first %}{% set g0 = f.x.g %}
 {% block title %}家電を3機種まで選んで比較 本体価格・電気代・総額と仕様の比較表｜{{ site.site_name }}{% endblock %}
-{% block description %}{{ kb.rows|map(attribute='g')|map(attribute='name')|join('・') }}を、同じ大きさの中から3機種まで選んで、本体最安値・年間の電気代・使用年数分の総額・順位と仕様を1つの表で比べます。毎日の最安値と国の省エネデータから計算。{% endblock %}
+{% block description %}{{ kb.rows|map(attribute='g')|map(attribute='name')|join('・') }}を、同じ大きさ（前後の大きさも）から3機種まで選んで、本体最安値・年間の電気代・使用年数分の総額・順位と仕様を1つの表で比べます。毎日の最安値と国の省エネデータから計算。{% endblock %}
 {% block main %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 機種を選んで比べる</p>
 <section class="lead">
   <h1>家電を3機種まで選んで比べる</h1>
-  <p>同じ大きさの機種から選ぶと、本体・電気代・総額と仕様を並べ、使う年数ごとの総額をグラフにします。違う値は太字です（{{ updated }}時点）。</p>
+  <p>大きさを選び、その大きさと前後の大きさの機種から選ぶと、本体・電気代・総額と仕様を並べ、使う年数ごとの総額をグラフにします。違う値は太字です（{{ updated }}時点）。</p>
 </section>
 
 <section class="khk" id="khk">

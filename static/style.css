@@ -1215,6 +1215,7 @@ p.ychips button[aria-pressed="true"] small { color: #fff; opacity: .85; }
 @media (min-width: 700px) { .khk .kh-sel select.kh-m { flex: 1 1 0; } .khk table.kh-t th[scope="row"], .khk table.kh-t thead th:first-child { width: 22%; } }
 @media (max-width: 600px) { .khk table.kh-t { font-size: 13px; } .khk table.kh-t th, .khk table.kh-t td { padding: 6px 3px; } }
 .khk table.kh-t thead a { white-space: normal; word-break: break-all; display: inline-block; max-width: 100%; }
+.khk table.kh-t thead small.kh-cl { color: var(--ink2); font-weight: 400; white-space: normal; display: inline-block; max-width: 100%; }
 .khk .kh-fig { margin: 14px 0 0; }
 .khk .kh-fig svg { display: block; width: 100%; height: auto; overflow: visible; }
 .khk .kh-fig .gl { stroke: var(--line); }
