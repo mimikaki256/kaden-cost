@@ -5,6 +5,7 @@
 
   python scripts/check_sizes.py             … 直近の価格（機種ごとに最新の1件）
   python scripts/check_sizes.py --all       … 履歴の全件（同じ商品名は1回だけ）
+  python scripts/check_sizes.py --popular   … 人気順（popular.json）の商品名（人気の機種の表に別の機種が入っていないか）
 
 商品名の書きまちがいも多いので、出てきたものは1件ずつ確かめてから消す。
 """
@@ -13,7 +14,7 @@ import re
 import sys
 import unicodedata
 
-from common import list_genres, load_history, load_models
+from common import list_genres, load_history, load_models, load_popular
 
 NUM = r"(?<![\d.A-Za-z-])(\d+(?:\.\d+)?)"
 # LED電球の「○W形相当」の下限（lm）。日本照明工業会 LED電球ガイド第2版 表2-1（E26）・2-2（E17）・2-3（ボール電球）
@@ -148,11 +149,32 @@ def mismatch(genre_id, m, name):
     return None
 
 
+def check_popular():
+    """人気順の商品名と、照合した機種の登録データの大きさ・方式を比べる。登録にない型番（まとめた機種の旧い型番など）も出す"""
+    for g in list_genres():
+        items = (load_popular(g) or {}).get("items", [])
+        if not items:
+            continue
+        models = {m["slug"]: m for m in load_models(g)}
+        bad = 0
+        for it in items:
+            m = models.get(it["slug"])
+            why = "登録にない型番" if m is None else mismatch(g.id, m, it["name"])
+            if why:
+                bad += 1
+                label = f"{m['maker']} {m['model']}" if m else it["slug"]
+                print(f"  人気{it['rank']}位 {label}: {why}｜{it['name'][:110]}")
+        print(f"[{g.id}] 人気順 {len(items)} 件中 {bad} 件で大きさか方式が合わない")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true", help="最新の1件だけでなく履歴の全件を見る")
+    ap.add_argument("--popular", action="store_true", help="価格ではなく人気順（popular.json）の商品名を見る")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
+    if args.popular:
+        return check_popular()
     for g in list_genres():
         seen = bad = 0
         for m in load_models(g):
