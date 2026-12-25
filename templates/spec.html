@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% from "_rows.html" import legend, cname %}
+{% from "_rows.html" import legend, cname, ctoc %}
 {% from "_rankrow.html" import rank_row with context %}
 {% from "_ccmp.html" import ccmp, dcmp, pans %}
 {# 仕様で選ぶページ（<ジャンル>/spec/<id>.html。genre.json の spec_pages）。機種はランキングの絞り込み（filters）と同じ判定で当たるものだけ。
@@ -14,6 +14,7 @@
 <p class="muted">{% if h.classes|length > 1 %}{{ g.class_name }}ごとに、{% endif %}本体最安値＋<span class="yrs">{{ years }}</span>年分の{{ cw }}の総額が安い順。仕様は{% if g.get("source_is_maker") %}メーカー公式の仕様表{% else %}省エネ型製品情報サイトの登録データ{% endif %}によります。順位は同じ{{ g.class_name }}の全機種の中での順位<span class="rrd">（単価{{ rate }}{{ en.price_unit }}で計算）</span>。</p>
 {% include "_rerank.html" %}
 {% if h.note %}<p class="muted">{{ h.note }}</p>{% endif %}
+{{ ctoc(h.classes, g) }}
 {% for c, xs in h.classes %}
 <section class="cls" id="{{ c.id }}">
   <h2>{{ cname(c, g) }}<span class="count">{{ xs|length }}機種（全{{ c.ranked|length }}機種中）</span></h2>

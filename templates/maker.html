@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% from "_rows.html" import legend, cname %}
+{% from "_rows.html" import legend, cname, ctoc %}
 {% from "_rankrow.html" import rank_row with context %}
 {% from "_ccmp.html" import ccmp, dcmp, pans %}
 {# メーカー別のページ。順位は同じ区分の全メーカーの中での総額の順位（区分ページと同じ）。金額は初期値の単価・年数のまま（recalc.js は読み込まない） #}
@@ -15,6 +15,7 @@
 {% if mk.series %}<nav class="related mkrs" aria-label="シリーズ別"><span>シリーズ別</span>{% for s in mk.series %}<a href="{{ groot }}series/{{ s.id }}.html">{{ s.name }}<small>{{ s.n }}</small></a>{% endfor %}</nav>{% endif %}
 {% if mk.specs %}<nav class="related mkrs" aria-label="仕様で選ぶ"><span>仕様で選ぶ</span>{% for h in mk.specs %}<a href="{{ groot }}spec/{{ h.id }}.html">{{ h.name }}<small>{{ h.n }}</small></a>{% endfor %}</nav>{% endif %}
 {% set cost_word = en.cost ~ "＋水道代" if usage and usage.water_field else en.cost %}
+{{ ctoc(mk.classes, g) }}
 {% for c, xs in mk.classes %}
 <section class="cls" id="{{ c.id }}">
   <h2>{{ cname(c, g) }}<span class="count">{{ mk.name }} {{ xs|length }}機種（全{{ c.ranked|length }}機種中）</span></h2>

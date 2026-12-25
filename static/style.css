@@ -73,6 +73,8 @@ main { max-width: 980px; margin: 0 auto; padding: 4px 20px 64px; }
 .crumb a.crumb-side { display: inline-block; margin-left: 1em; color: var(--brand); font-weight: 700; white-space: nowrap; }
 main > h1, .lead h1 { font-size: 26px; line-height: 1.45; margin: 8px 0 10px; letter-spacing: .02em; }
 /* 機種ページの h1 の型番の後ろに添えるシリーズ名・大きさ・家電の名前（build_site.py の model_h1_sub） */
+/* 型番は「ALC-／CS18」のようにハイフンで割らない（入りきらない長さのときだけ中で折り返す） */
+main > h1 .h1m { display: inline-block; }
 main > h1 small.h1sub { display: inline-block; font-size: 14px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
 h2 { font-size: 19px; line-height: 1.5; margin: 0 0 14px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
 /* 見出しは文節で折り返し、行の長さをそろえる（「ランキン／グ」のように1〜2文字だけ次の行に落ちないように。対応していないブラウザでは今までどおり） */

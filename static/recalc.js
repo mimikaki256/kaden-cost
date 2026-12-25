@@ -1242,7 +1242,8 @@
 // スマホでは横にスクロールしてその項目を見せる。ページ内リンクで飛んだ見出しが目次に隠れないよう、目次の高さを --toch に入れる
 (function () {
   const toc = document.querySelector('nav.toc.stk');
-  if (!toc) return;
+  if (!toc || toc.dataset.tocOn) return; // rerank.js にも同じ処理（メーカー別などのページ）。両方読み込んでも1回だけ
+  toc.dataset.tocOn = '1';
   const links = [...toc.querySelectorAll('a[href^="#"]')];
   const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
   let cur = null, busy = false;

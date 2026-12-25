@@ -7,7 +7,7 @@
 {% block main %}
 {% set dw = "年間の費用" if m.annual_water_cost is not none else en.cost %}{# 「本体も○○も安い機種」の○○ #}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {% if m.cls %}<a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}</a> › {% endif %}{{ m.model }}</p>
-{% set h1s = model_h1_sub(g, m) %}<h1>{{ m.maker|mlabel }} {{ m.model }} <small class="h1sub">{{ h1s }}</small></h1>
+{% set h1s = model_h1_sub(g, m) %}<h1>{{ m.maker|mlabel }} <span class="h1m">{{ m.model }}</span>{% if h1s %} <small class="h1sub">{{ h1s }}</small>{% endif %}</h1>
 {# 大きさ・仕様・寸法の1行（build_site.py の model_brief）。詳しくはページの下のスペックの表 #}
 {% if m.brief %}<p class="mbrief">{% for x in m.brief %}<span>{{ x }}</span>{% endfor %}<a href="#spec">スペック ↓</a></p>{% endif %}
 {% if m.rank %}

@@ -1,6 +1,9 @@
 {# ランキングと人気機種の表で共通の部品 #}
 {% from "_icons.html" import icon %}
 {# 区分の見出し（h2）の名前：「2.2kW（おもに6畳用）のエアコン」「43V型（43インチ）のテレビ」。区分名だけだと、ジャンルのトップ・メーカー別などの見出しに家電の名前がなく、「6畳 エアコン」「43インチ テレビ」の語が見出しに出なかったため（2026-12-25 auto-seo）。区分ページの h1 と同じ並び #}
+{# 区分ごとの表が並ぶページ（メーカー別・シリーズ別・仕様・幅）の目次。ジャンルのトップと同じく画面の上に貼り付く（nav.toc.stk。色付けは rerank.js）。
+   スマホでは表1つが3,000px を超え、大きい区分まで指で送るのが長かったため。区分が1つなら出さない #}
+{% macro ctoc(classes, g) %}{% if classes|length > 1 %}<nav class="toc stk" aria-label="{{ g.class_name }}の目次">{% for c, xs in classes %}{% set lp = c.label.split("（", 1) %}<a href="#{{ c.id }}">{{ lp[0] }}{% if lp|length > 1 %}<span class="lp{% if lp[1]|length > 10 %} long{% endif %}">（{{ lp[1] }}</span>{% endif %}<small>{{ xs|length }}機種</small></a>{% endfor %}</nav>{% endif %}{% endmacro %}
 {% macro cname(c, g) %}{{ c.label }}{% if c.kw %}（{{ c.kw }}）{% endif %}の{{ g.name }}{% if c.fit %}（{{ c.fit }}）{% endif %}{% endmacro %}
 {# eager：ページの最初の表の1枚目（最初から見えるので遅延読み込みにしない） #}
 {# 機種の写真（Yahoo!ショッピングの出品画像を配信元から表示。保存・加工はしない）。写真がなければジャンルのアイコン #}
