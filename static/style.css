@@ -963,6 +963,18 @@ body.has-mshop { padding-bottom: 48px; }
 .nensu details.why summary:hover { color: var(--brand); }
 .nensu details.why ul { margin: 4px 0 0; padding-left: 1.2em; line-height: 1.7; overflow-wrap: anywhere; }
 .nensu table.flip td.name .note { display: block; }
+.nensu table.flip td.name .nyb1 a { display: inline; font-weight: 700; }
+.nensu .nybar { position: relative; display: flex; width: 7em; height: 8px; margin: 5px 0 2px auto; border-radius: 4px; overflow: hidden; background: var(--line); }
+.nensu .nybar i, .nensu .nykey i { display: block; height: 100%; }
+.nensu .nybar .b, .nensu .nykey i.b { background: var(--brand); }
+.nensu .nybar .r, .nensu .nykey i.r { background: var(--run); }
+.nensu .nybar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: #fff; }
+.nensu p.nykey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+.nensu p.nykey span { display: inline-flex; align-items: center; gap: 5px; }
+.nensu p.nykey i { width: 14px; height: 8px; border-radius: 3px; }
+@media (max-width: 600px) {
+  .nensu table.flip .nybar { margin-left: 0; }
+}
 @media (min-width: 601px) {
   .nensu table.flip td.r { white-space: nowrap; }
   .nensu table.flip td.r .note { white-space: normal; }

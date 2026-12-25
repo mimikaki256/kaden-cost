@@ -1944,6 +1944,8 @@ def nensu_data(per_genre):
         cost = statistics.median(m["annual_cost"] for m in r)
         rows.append({"g": g, "c": c, "n": len(r), "years": years, "price": price, "cost": cost, "life": cost * years,
                      "ratio": cost * years / price, "cross": price / cost if cost > 0 else None,
+                     "sp": price / (price + cost * years) * 100,  # 本体＋目安の年数分の費用のうち本体の割合（%。表の割合の棒）
+                     "best": r[0],  # その区分の総額1位（次に見る機種として名前の下に）
                      "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
     if len(rows) < 2:
         return None

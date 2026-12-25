@@ -10,18 +10,19 @@
 </section>
 
 <section class="nensu">
+  <p class="nykey" aria-hidden="true"><span><i class="b"></i>本体</span><span><i class="r"></i>目安の年数分の電気代など</span><span>棒の白い線＝半分（黄土色が越えると、本体より多い）</span></p>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>家電・大きさ</th><th class="r">使用年数の目安</th><th class="r">本体</th><th class="r">年間の電気代など</th><th class="r">目安の年数分</th><th class="r">本体の何倍</th><th class="r">本体を超えるまで</th></tr></thead>
     <tbody>
     {% for x in ny.rows %}
     <tr>
-      <td class="name"><a href="{{ x.g.id }}/class/{{ x.c.id }}.html"><span class="mk">{{ x.g.name }}</span><b>{{ x.c.label }}{% if x.c.fit %}（{{ x.c.fit }}）{% endif %}</b></a><span class="note">価格のある{{ x.n }}機種・{{ x.cw }}{% if jumyou_ids and x.g.id in jumyou_ids %}・<a href="{{ x.g.id }}/{{ jumyou }}">{{ x.g.class_name }}ごと</a>{% endif %}</span></td>
+      <td class="name"><a href="{{ x.g.id }}/class/{{ x.c.id }}.html"><span class="mk">{{ x.g.name }}</span><b>{{ x.c.label }}{% if x.c.fit %}（{{ x.c.fit }}）{% endif %}</b></a><span class="note">価格のある{{ x.n }}機種・{{ x.cw }}{% if jumyou_ids and x.g.id in jumyou_ids %}・<a href="{{ x.g.id }}/{{ jumyou }}">{{ x.g.class_name }}ごと</a>{% endif %}</span><span class="note nyb1">総額1位 <a href="{{ x.g.id }}/models/{{ x.best.slug }}.html">{{ x.best.maker }} {{ x.best.model }}</a>（{{ x.years }}年で{{ x.best.total|yen }}円）</span></td>
       <td class="r" data-l="使用年数の目安"><b>{{ x.years }}年</b><br><span class="note">{{ x.g.years_basis or "" }}</span></td>
       <td class="r" data-l="本体（中央値）">{{ x.price|yen }}円</td>
       <td class="r" data-l="年間の{{ x.cw }}">{{ x.cost|yen }}円</td>
       <td class="r" data-l="{{ x.years }}年分">{{ x.life|yen }}円</td>
-      <td class="r" data-l="本体の何倍"><b>{{ '%.1f'|format(x.ratio) }}倍</b></td>
+      <td class="r" data-l="本体の何倍"><b>{{ '%.1f'|format(x.ratio) }}倍</b><span class="nybar" title="本体{{ '%.0f'|format(x.sp) }}%・{{ x.cw }}{{ '%.0f'|format(100 - x.sp) }}%"><i class="b" style="width:{{ '%.1f'|format(x.sp) }}%"></i><i class="r" style="width:{{ '%.1f'|format(100 - x.sp) }}%"></i></span></td>
       <td class="r" data-l="本体を超えるまで">{% if x.cross is none %}―{% elif x.cross > 99 %}100年以上{% else %}約{{ '%.0f'|format(x.cross) if x.cross >= 1 else '%.1f'|format(x.cross) }}年{% endif %}</td>
     </tr>
     {% endfor %}
