@@ -881,7 +881,7 @@
       // k位以内になる本体価格の上限：ほかの機種の k 番目に安い総額 − この機種の使う年数分の費用 より安い価格（static/mise.js と同じ）
       const lim = [1, 3, 10].filter(k => k < n).map(k => [k, Math.ceil(others[k - 1] - c * v.years) - 1]).filter(([, x]) => x > 0);
       const cur = p > 0 ? p : me[0], need = lim.filter(([, x]) => x < cur);
-      if (need.length) h += '<p class="msl">' + (p > 0 ? '' : '<span class="m0">今の最安値で' + rank(me[0]) + '位</span>') + need.map(([k, x]) => '<span>総額' + (k === 1 ? '1位' : k + '位以内') + 'は本体 <b>' + fmt(x) + '円</b>以下</span>').join('') + '</p>';
+      if (need.length) h += '<p class="msl">' + (p > 0 ? '' : '<span class="m0">今の最安値で' + rank(me[0]) + '位</span>') + need.map(([k, x]) => '<span>本体 <b>' + fmt(x) + '円</b>以下で総額' + (k === 1 ? '1位' : k + '位以内') + '</span>').join('') + '</p>';
       else if (lim.length) h += '<p class="msl"><span>' + (p > 0 ? 'この価格' : '今の最安値') + 'で総額1位です</span></p>';
       if (box.dataset.href) h += '<p class="msm"><a href="' + box.dataset.href + '#' + encodeURIComponent(box.dataset.md) + (p > 0 ? '/' + p : '') + '">ほかの機種の店の価格も調べる ›</a></p>';
       out.innerHTML = h;
@@ -1100,7 +1100,7 @@
         const dc = cost(base) - cost(me), dp = me[0] - base[0];
         vs.innerHTML = (M.cw || '電気代') + 'は' + (Math.abs(dc) < 0.5 ? '同じ' : '年' + fmt(Math.abs(dc)) + '円' + (dc > 0 ? '安い' : '高い')) + 'です。'
           + (dc > 0 && dp / dc >= FAR ? '本体の差額を' + (M.cw || '電気代') + 'の差で取り戻すには、' + FAR + '年以上かかる計算です。'
-          : dc > 0 && dp > 0 ? '本体の差額は<b>約' + (dp / dc).toFixed(1) + '年</b>で' + (M.cw || '電気代') + 'の差で取り戻せる計算です。' : (M.cw || '電気代') + 'の面でも有利になりません。');
+          : dc > 0 && dp > 0 ? '本体の差額は<b>約' + (dp / dc).toFixed(1) + '年</b>で' + (M.cw || '電気代') + 'の差で取り戻せる計算です。' : Math.abs(dc) < 0.5 ? '総額は使う年数にかかわらず本体の差の分だけ高いままです。' : dc < 0 ? (M.cw || '電気代') + 'も高いので、長く使うほど総額の差は広がります。' : '');
       }
       vsChart();
       costMap();

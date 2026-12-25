@@ -4296,6 +4296,15 @@ def prepare_genre(genre, today, models_path=None):
         recent = [e["price"] for e in hist if e.get("price") and e["date"] >= since]
         m["low30"] = min(recent) if recent else None
         m["high30"] = max(recent) if recent else None
+        # 記録が30日に満たないとき（取得を始めたばかり・新しく足した機種）は「30日」と書かず「12/15から」にする。
+        # 最初の記録が30日の範囲の始まりから3日より後なら、その日付を出す（記録が1日だけなら幅を出さない）
+        rdates = [e["date"] for e in hist if e.get("price") and e["date"] >= since]
+        m["p30"] = None
+        if rdates and min(rdates) > (today - dt.timedelta(days=27)).isoformat():
+            fd = dt.date.fromisoformat(min(rdates))
+            m["p30"] = f"{fd.month}/{fd.day}から"
+            if min(rdates) == max(rdates):
+                m["low30"] = m["high30"] = None
         m["cls"] = class_of(genre, m)
         m["flt"] = [filter_label(f, m) for f in genre.get("filters", [])]
         m["wd"] = size_mm(m.get("size")) if genre.get("place_filter") else None
