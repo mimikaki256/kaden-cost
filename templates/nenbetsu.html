@@ -5,12 +5,13 @@
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 使う年数別の総額1位</p>
 <section class="lead">
   <h1>何年使うかで、総額1位は変わる</h1>
-  <p>使う年数を1〜{{ nb.max }}年で変えると、価格が2機種以上ある{{ nb.n }}区分のうち<strong>{{ nb.n_change }}区分で総額1位が入れ替わります</strong>。短く使うなら本体の安い機種、長く使うなら電気代の安い機種が上に来ます（{{ updated }}時点）。</p>
-  <p class="ecojump">{% for x in nb.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}</a>{% endfor %}</p>
+  <p>使う年数を1〜{{ nb.max }}年で変えると、価格が2機種以上ある{{ nb.n }}区分のうち<strong><span class="nb-cnt">{{ nb.n_change }}</span>区分で総額1位が入れ替わります</strong>。短く使うなら本体の安い機種、長く使うなら電気代の安い機種が上に来ます（{{ updated }}時点）。</p>
+  <p class="ecojump">{% for x in nb.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}</a>{% endfor %}{% for x in nb.more %}<a href="#{{ x.g.id }}" hidden>{{ x.g.name }}</a>{% endfor %}</p>
 </section>
+<div class="szk"><div class="sz-sel" hidden><label>電気料金単価<input class="nb-rate" data-h type="number" min="1" max="100" step="0.1" value="{{ rate }}" inputmode="decimal" aria-label="電気料金単価（円/kWh）">円/kWh</label><span class="note">電気代の明細の単価に変えると、入れ替わる年数を計算し直します（水道代・ガス代は初期値）</span></div></div>
 
-{% for x in nb.genres %}
-<section class="yosan nenbetsu" id="{{ x.g.id }}">
+{% macro nsec(x, hid=False) %}
+<section class="yosan nenbetsu" id="{{ x.g.id }}"{% if hid %} hidden{% endif %}>
   <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">年＝年間の{{ x.cw }}・色の行が使用年数の目安 {{ x.years }}年の1位</span></h2>
   <div class="scroll">
   <table class="rank rv flip">
@@ -30,6 +31,11 @@
   </table>
   </div>
 </section>
-{% endfor %}
-<p class="note">総額＝本体最安値（Yahoo!ショッピング、送料は含まない）＋年間の費用×年数。電気料金単価{{ rate }}円/kWh、水道代・ガス代も初期値（<a href="about.html">計算方法</a>）。{{ nb.max }}年まで1位が変わらない区分は載せていません。{% if nensu %}家電ごとの使用年数の根拠は<a href="{{ root }}{{ nensu }}">使用年数と電気代</a>。{% endif %}</p>
+{% endmacro %}
+{% for x in nb.genres %}{{ nsec(x) }}{% endfor %}
+{% for x in nb.more %}{{ nsec(x, True) }}{% endfor %}
+<p class="note">総額＝本体最安値（Yahoo!ショッピング、送料は含まない）＋年間の費用×年数。電気料金単価<span class="nb-r">{{ rate }}</span>円/kWh、水道代・ガス代も初期値（<a href="about.html">計算方法</a>）。{{ nb.max }}年まで1位が変わらない区分は載せていません。{% if nensu %}家電ごとの使用年数の根拠は<a href="{{ root }}{{ nensu }}">使用年数と電気代</a>。{% endif %}</p>
+<script id="nb-data" type="application/json">{{ nb.js|tojson }}</script>
+<script src="{{ root }}static/nenbetsu.js?v={{ asset_v }}" data-r="{{ rate }}" data-max="{{ nb.max }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>
 {% endblock %}

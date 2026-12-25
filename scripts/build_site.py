@@ -2465,14 +2465,21 @@ def nenbetsu_data(per_genre, max_years=NENBETSU_MAX):
     """使う年数別の総額1位のページ用：価格のある機種が GUIDE_MIN 以上の区分ごとに、使う年数 1〜max_years 年それぞれの
     総額（本体最安値＋年間の費用×年数）が最も安い機種を求め、同じ機種が続く年数をまとめる（同じ総額なら初期値の順位が上の機種）。
     1位が入れ替わる区分だけを載せる"""
-    out, n, n_change = [], 0, 0
+    out, more, n, n_change, js = [], [], 0, 0, []
     for g, classes in per_genre:
-        rows = []
+        rows, jcs = [], []
+        gas = energy_of(g)["gas"]
         for c in classes:
             r = c["ranked"]
             if len(r) < GUIDE_MIN:
                 continue
             n += 1
+            # 電気料金単価の欄（static/nenbetsu.js）で1位を出し直すための機種：単価に比例する分 e（電気代）と変わらない分 f
+            # （水道代・ガス代）で、本体・e・f のどれも負けている機種は、どの単価・年数でも1位にならないので省く
+            cand = [] if gas else nenbetsu_cands(r)
+            if len(cand) >= 2:
+                jcs.append({"id": c["id"], "l": c["label"] + (f"（{c['fit']}）" if c.get("fit") else ""), "n": len(r),
+                            "m": [[m["slug"], m["model"], m["latest"]["price"], round(e, 4), round(f, 4)] for m, e, f in cand]})
             segs = []
             for y in range(1, max_years + 1):
                 i, b = min(enumerate(r), key=lambda t: (t[1]["latest"]["price"] + t[1]["annual_cost"] * y, t[0]))
@@ -2488,13 +2495,34 @@ def nenbetsu_data(per_genre, max_years=NENBETSU_MAX):
                 sg["now"] = sg["fr"] <= years <= sg["to"]
                 sg["tot"] = sg["m"]["latest"]["price"] + sg["m"]["annual_cost"] * sg["fr"]
             rows.append({"c": c, "n": len(r), "segs": segs})
-        if rows:
+        if rows or jcs:
             en, usage = energy_of(g), g.get("usage")
-            out.append({"g": g, "rows": rows, "years": g["default_years"],
-                        "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
-    if not out:
+            # 初期値の単価で1位が変わらないジャンルは、節を隠して置く（単価を変えると入れ替わることがある。リンクの # には使わない）
+            (out if rows else more).append({"g": g, "rows": rows, "years": g["default_years"],
+                                            "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+            if jcs:
+                js.append({"g": g.id, "y": g["default_years"], "c": jcs})
+    if not n_change:
         return None
-    return {"genres": out, "n": n, "n_change": n_change, "max": max_years}
+    return {"genres": out, "more": more, "n": n, "n_change": n_change, "max": max_years, "js": js}
+
+
+def nenbetsu_cands(ranked):
+    """使う年数別の総額1位のページの単価の欄用：区分の価格のある機種（初期値の総額の順）のうち、ほかの機種に本体・電気代・
+    変わらない分（水道代）のどれでも負けていない機種と、その e・f（ガスのジャンルは電気料金単価で変わらないので使わない）。
+    同じ値どうしは順位が上の機種だけを残す（同じ総額なら順位が上の機種を1位にするのと同じ）"""
+    xs = []
+    for m in ranked:
+        e = m["annual_elec"]
+        f = m["annual_cost"] - e
+        xs.append((m, m["latest"]["price"], e, f))
+    out = []
+    for i, (m, p, e, f) in enumerate(xs):
+        if any(p2 <= p and e2 <= e and f2 <= f and (j < i or (p2, e2, f2) != (p, e, f))
+               for j, (_, p2, e2, f2) in enumerate(xs) if j != i):
+            continue
+        out.append((m, e, f))
+    return out
 
 
 # ジャンルだけの解説ページ（「エアコン 電気代 1時間」などで来る人向け）。ジャンルのトップ・区分ページ・選び方の「解説・データ」からリンクする
