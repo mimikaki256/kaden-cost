@@ -147,6 +147,18 @@
       "type": "int"
     },
     {
+      "key": "cool_w",
+      "label": "冷房の消費電力（定格）",
+      "unit": "W",
+      "type": "int"
+    },
+    {
+      "key": "heat_w",
+      "label": "暖房の消費電力（標準・定格）",
+      "unit": "W",
+      "type": "int"
+    },
+    {
       "key": "annual_kwh",
       "label": "期間消費電力量（冷房＋暖房）",
       "unit": "kWh",
@@ -271,7 +283,7 @@
       "apf": "省エネラベリング制度・APF(通年エネルギー消費効率)",
       "cold_region": "寒冷地仕様"
     },
-    "fill_fields": { "achieve": "省エネラベリング制度・省エネ基準達成率(%)", "heat_low_kw": "暖房・暖房低温能力(外気2℃)(kW)" }
+    "fill_fields": { "achieve": "省エネラベリング制度・省エネ基準達成率(%)", "heat_low_kw": "暖房・暖房低温能力(外気2℃)(kW)", "cool_w": "冷房・消費電力(W)", "heat_w": "暖房・消費電力(W)" }
   },
   "series": [
     {"id": "shirokumakun", "name": "白くまくん", "maker": "日立", "match": ["白くまくん"]},
