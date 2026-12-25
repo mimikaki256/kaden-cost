@@ -113,6 +113,9 @@ SAIZU = "saizu-sougaku.html"
 SPEC = "shiyou.html"  # 仕様で選ぶ（<ジャンル>/shiyou.html と spec/<id>.html。genre.json の spec_pages。「有機ELテレビ 電気代」で来る人向け）
 CHIGAI_MAX = 2  # 型番の違いのページ（<ジャンル>/chigai/<A>-<B>.html）：1機種が載る組の数の上限（総額の順位の高い相手から）
 CHIGAI_TOP = 30  # 型番の違いのページ：どちらかが区分の総額の上位これ以内か、人気の上位の組だけ作る（ページを増やしすぎない）
+# 型番の違いのページ：上位に入ったかは、直近これだけの日数のどの日かで見る（その日の価格で区分の総額の順位を出し直す）。今日の順位だけで
+# 選ぶと、価格の上下で毎日約5％の組が入れ替わり、検索に載ったページが消えていた（12-21 と 12-25 の価格で比べて、約830組のうち167組）
+CHIGAI_STICKY = 14
 CHIGAI_CLASS_N = 8  # 区分ページの「型番の違い」の並びに出す組の数（メーカー別のページは区分ごとに CHIGAI_MAKER_N）
 CHIGAI_MAKER_N = 4
 LINE_CLASS_N = 10  # 区分ページの「型番のシリーズ」の並びに出すシリーズの数（この区分の機種の総額の順位の高いシリーズから）
@@ -5070,30 +5073,64 @@ def _mkey(model):
     return re.sub(r"[^0-9A-Z]", "", unicodedata.normalize("NFKC", model).upper())
 
 
-def chigai_pairs(classes):
+def best_ranks(ranked, days=CHIGAI_STICKY):
+    """区分の価格のある機種（ranked）ごとに、直近 days 日のどの日かでの区分の総額の最も高い順位（slug → 順位）。
+    各日の価格は、その日までの最後の記録（STALE_DAYS 日以内）。電気代などの分（総額−今の本体価格）は日によらない"""
+    best = {m["slug"]: m["rank"] for m in ranked}
+    dates = sorted({m["latest"]["date"] for m in ranked if m.get("latest")})
+    if not dates:
+        return best
+    end = dt.date.fromisoformat(dates[-1])
+    for i in range(1, days):
+        d = end - dt.timedelta(days=i)
+        lo, ds = (d - dt.timedelta(days=STALE_DAYS)).isoformat(), d.isoformat()
+        tot = []
+        for m in ranked:
+            e = next((e for e in reversed(m.get("history") or []) if e.get("price") and e["date"] <= ds), None)
+            if e and e["date"] >= lo:
+                tot.append((m["total"] - m["latest"]["price"] + e["price"], m["slug"]))
+        for n, (_, sl) in enumerate(sorted(tot), 1):
+            if n < best[sl]:
+                best[sl] = n
+    return best
+
+
+def chigai_pairs(classes, sticky=True):
     """型番の違いのページ（「NR-F48HV1 NR-F48HX1 違い」で来る人向け）の組。同じメーカー・同じ区分の価格のある機種で、
     型番（英数字だけ）の長さが同じで1文字だけ違うもの（年式・色・容量の違いが多い）。1機種が載る組は CHIGAI_MAX まで
-    （総額の順位の高い相手から）。どちらかが区分の総額の上位 CHIGAI_TOP 位以内か人気の上位の組だけ。a は総額の安いほう"""
+    （直近 CHIGAI_STICKY 日の最も高い順位の高い相手から）。どちらかが直近 CHIGAI_STICKY 日のどの日かで区分の総額の上位 CHIGAI_TOP 位
+    以内か、人気の上位の組だけ。a は今日の総額の安いほう。ページの名前（id）は型番の slug の文字の順で、総額の順が入れ替わっても変わらない"""
+    if sticky:
+        # ページの数は今日の順位だけで選んだときと同じにする（直近の日で選ぶと組が約2倍になり、ページを増やしすぎるため）。
+        # 並びは直近の最も高い順位なので、毎日の価格の上下では入れ替わりにくい
+        return _chigai_pick(classes, True)[:len(_chigai_pick(classes, False))]
+    return _chigai_pick(classes, False)
+
+
+def _chigai_pick(classes, sticky):
     pairs = []
     for c in classes:
         r = c["ranked"]
+        best = best_ranks(r) if sticky else {m["slug"]: m["rank"] for m in r}
         keys = [(_mkey(m["model"]), m) for m in r]
         for i, (ka, a) in enumerate(keys):
             for kb, b in keys[i + 1:]:
                 if a["maker"] != b["maker"] or len(ka) != len(kb) or ka == kb or len(ka) < 4:
                     continue
-                if not (min(a["rank"], b["rank"]) <= CHIGAI_TOP or a.get("pop_rank") or b.get("pop_rank")):
+                ra, rb = best[a["slug"]], best[b["slug"]]
+                if not (min(ra, rb) <= CHIGAI_TOP or a.get("pop_rank") or b.get("pop_rank")):
                     continue
                 if sum(1 for x, y in zip(ka, kb) if x != y) == 1:
-                    pairs.append(((a, b) if (a["total"], a["rank"]) <= (b["total"], b["rank"]) else (b, a)) + (c,))
-    pairs.sort(key=lambda p: (min(p[0]["rank"], p[1]["rank"]), max(p[0]["rank"], p[1]["rank"])))
+                    pairs.append(((a, b) if (a["total"], a["rank"]) <= (b["total"], b["rank"]) else (b, a))
+                                 + (c, (min(ra, rb), max(ra, rb))))
+    pairs.sort(key=lambda p: (p[3], min(p[0]["slug"], p[1]["slug"])))
     used, out = {}, []
-    for a, b, c in pairs:
+    for a, b, c, _ in pairs:
         if used.get(a["slug"], 0) >= CHIGAI_MAX or used.get(b["slug"], 0) >= CHIGAI_MAX:
             continue
         used[a["slug"]] = used.get(a["slug"], 0) + 1
         used[b["slug"]] = used.get(b["slug"], 0) + 1
-        out.append({"a": a, "b": b, "id": f"{a['slug']}-{b['slug']}", "c": c,
+        out.append({"a": a, "b": b, "id": "-".join(sorted((a["slug"], b["slug"]))), "c": c,
                     "date": max(a["latest"]["date"], b["latest"]["date"])})
     return out
 
@@ -5560,7 +5597,7 @@ def build(genres_dir=None, out=None, only=None):
             m["oku_link"] = min((h for h in okus if m.get("wd") and m["wd"][1] <= float(h["cm"]) * 10), key=lambda h: float(h["cm"]), default=None)
             m["taka_link"] = min((h for h in takas if m.get("wd") and m["wd"][2] is not None and m["wd"][2] <= float(h["cm"]) * 10), key=lambda h: float(h["cm"]), default=None)
         # 型番の違いのページ（同じメーカー・同じ区分で型番が1文字だけ違う価格のある機種の組）。機種ページのスペックの表からリンク
-        chigai = chigai_pairs(classes)
+        chigai = sorted(chigai_pairs(classes), key=lambda p: (min(p["a"]["rank"], p["b"]["rank"]), max(p["a"]["rank"], p["b"]["rank"])))
         for m in models:
             m["chigai"] = []
         for pr in chigai:

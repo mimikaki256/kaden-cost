@@ -17,6 +17,19 @@
   var q = document.getElementById('find-q'), m = location.pathname.match(/\/models\/([^\/]+)\.html?$/i);
   if (q && m) { try { q.value = decodeURIComponent(m[1]); } catch (e) { q.value = m[1]; } }
 })();
+// 型番の違いのページ（…/chigai/<A>-<B>.html）がなくなっていたら、2機種を逆の順に並べた名前のページ、なければ機種ページへ移る
+// （12-25 までのページの名前は総額の安い順だったため。組は価格の上下で入れ替わることがある）
+(function () {
+  var m = location.pathname.match(/^(.*\/)chigai\/([^\/]+)\.html$/), c = [], i, s;
+  if (!m || !window.fetch) return;
+  s = m[2];
+  for (i = 1; i < s.length - 1; i++) if (s[i] === '-') c.push(m[1] + 'chigai/' + s.slice(i + 1) + '-' + s.slice(0, i) + '.html');
+  for (i = 1; i < s.length - 1; i++) if (s[i] === '-') c.push(m[1] + 'models/' + s.slice(0, i) + '.html', m[1] + 'models/' + s.slice(i + 1) + '.html');
+  (function next(k) {
+    if (k >= c.length) return;
+    fetch(c[k], {method: 'HEAD'}).then(function (r) { if (r.ok) location.replace(c[k]); else next(k + 1); }, function () { next(k + 1); });
+  })(0);
+})();
 </script>
 <script src="{{ root }}static/search.js?v={{ asset_v }}"></script>
 <nav class="gdlist card" aria-label="ジャンルから探す"><p class="glh">ジャンルから探す</p>

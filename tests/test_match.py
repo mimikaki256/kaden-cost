@@ -1103,3 +1103,19 @@ assert not _ir69({"prev": 94265, "drop": 3201, "rate": 0.03}, 12800)  # 高い�
 assert not _ir69({"prev": 8216, "drop": 4108, "rate": 0.5}, 9800)  # 相場以下からの大きな値下がり
 assert not _ir69(None, 10000) and not _ir69({"prev": 1, "drop": 1, "rate": 0.9}, None)
 print("OK69")
+
+# 型番の違いのページ：上位に入ったかは直近 CHIGAI_STICKY 日のどの日かで見る（今日だけ31位でも昨日30位以内なら残す）。
+# ページの名前は slug の文字の順で、総額の順が入れ替わっても変わらない（2026-12-25。4日で約830組のうち193組のページが消えていた）
+from build_site import best_ranks as _br70, chigai_pairs as _cp70, _chigai_pick as _pk70, CHIGAI_TOP as _ct70
+def _m70(slug, model, rank, price, hist):
+    return {"slug": slug, "model": model, "maker": "M", "rank": rank, "total": price + 1000,
+            "latest": {"date": "2026-12-25", "price": price}, "history": hist}
+_fill70 = [dict(_m70(f"f{i}", f"F{i:04d}ZZ", i, 100 + i, [{"date": "2026-12-25", "price": 100 + i}]), maker=f"N{i}") for i in range(1, _ct70 + 1)]
+_a70 = _m70("xx-200b", "XX-200B", _ct70 + 1, 500, [{"date": "2026-12-24", "price": 50}, {"date": "2026-12-25", "price": 500}])
+_b70 = _m70("xx-200a", "XX-200A", _ct70 + 2, 600, [{"date": "2026-12-25", "price": 600}])
+_r70 = _fill70 + [_a70, _b70]
+assert _br70(_r70)["xx-200b"] == 1 and _br70(_r70)["xx-200a"] == _ct70 + 2  # 昨日は50円で1位
+_p70 = _pk70([{"id": "c", "ranked": _r70}], True)
+assert [p["id"] for p in _p70] == ["xx-200a-xx-200b"] and _p70[0]["a"] is _a70  # 名前は文字の順、表は総額の安い順
+assert _pk70([{"id": "c", "ranked": _r70}], False) == [] and _cp70([{"id": "c", "ranked": _r70}]) == []  # ページの数は今日の順位で選ぶときと同じ
+print("OK70")
