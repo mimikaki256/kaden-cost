@@ -5,9 +5,10 @@
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 電気代が安い機種</p>
 <section class="lead">
   <h1>電気代が安い機種は、元が取れる？</h1>
-  <p>総額の上位{{ ec.top }}機種のうち電気代などが最も安い機種が、総額でも1位なのは<strong>{{ ec.n }}区分のうち{{ ec.n_same }}区分</strong>。{% if ec.med_pay %}ほかの区分は本体が高く、差額を電気代の差で取り戻すのに中央値で<strong>約{{ "%.0f"|format(ec.med_pay) }}年</strong>かかります{% endif %}（{{ updated }}時点）。</p>
+  <p>総額の上位{{ ec.top }}機種のうち電気代などが最も安い機種が、総額でも1位なのは<strong>{{ ec.n }}区分のうち<span class="ec-same">{{ ec.n_same }}</span>区分</strong>。<span class="ec-payb"{% if not ec.med_pay %} hidden{% endif %}>ほかの区分は本体が高く、差額を電気代の差で取り戻すのに中央値で<strong>約<span class="ec-pay">{% if ec.med_pay %}{{ "%.0f"|format(ec.med_pay) }}{% endif %}</span>年</strong>かかります</span>（{{ updated }}時点）。</p>
   <p class="ecojump">{% for x in ec.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}</a>{% endfor %}</p>
 </section>
+{% if ec.js %}<div class="szk"><div class="sz-sel" hidden><label>電気料金単価<input class="ec-rate" data-h type="number" min="{{ ec.rlo }}" max="{{ ec.rhi }}" step="0.1" value="{{ rate }}" inputmode="decimal" aria-label="電気料金単価（円/kWh）">円/kWh</label><span class="note">電気代の明細の単価に変えると、総額1位・電気代が最も安い機種・取り戻す年数を計算し直します（水道代・ガス代は初期値）</span></div></div>{% endif %}
 
 {% for x in ec.genres %}
 <section class="eco" id="{{ x.g.id }}">
@@ -36,5 +37,9 @@
   </div>
 </section>
 {% endfor %}
-<p class="note">差は、総額の上位{{ ec.top }}機種のうち電気代などが最も安い機種を、総額1位と比べたもの（本体が飛び抜けて高い機種を外すため、上位に限っています）。取り戻す年数が使用年数の目安より長いと、総額では1位に負けます。電気料金単価{{ rate }}円/kWh、水道代・ガス代も初期値（<a href="about.html">計算方法</a>）。単価や年数を変えた順位は各区分のページで。{% if moto %}2つの機種で計算するなら<a href="{{ root }}{{ moto }}">元が取れる年数の計算</a>。{% endif %}{% if yosan %}本体の予算から選ぶなら<a href="{{ root }}{{ yosan }}">予算別の総額1位</a>。{% endif %}</p>
+<p class="note">差は、総額の上位{{ ec.top }}機種のうち電気代などが最も安い機種を、総額1位と比べたもの（本体が飛び抜けて高い機種を外すため、上位に限っています）。取り戻す年数が使用年数の目安より長いと、総額では1位に負けます。電気料金単価<span class="ec-r">{{ rate }}</span>円/kWh、水道代・ガス代も初期値（<a href="about.html">計算方法</a>）。年数を変えた順位は各区分のページで。{% if moto %}2つの機種で計算するなら<a href="{{ root }}{{ moto }}">元が取れる年数の計算</a>。{% endif %}{% if yosan %}本体の予算から選ぶなら<a href="{{ root }}{{ yosan }}">予算別の総額1位</a>。{% endif %}</p>
+{% if ec.js %}<span class="ec-fixed" data-same="{{ ec.fx_same }}" data-pays="{{ ec.fx_pays }}" hidden></span>
+<script id="ec-data" type="application/json">{{ ec.js|tojson }}</script>
+<script src="{{ root }}static/eco.js?v={{ asset_v }}" data-r="{{ rate }}" data-top="{{ ec.top }}" data-far="{{ ec.far }}" data-lo="{{ ec.rlo }}" data-hi="{{ ec.rhi }}"></script>
+<script src="{{ root }}static/hash_state.js?v={{ asset_v }}"></script>{% endif %}
 {% endblock %}

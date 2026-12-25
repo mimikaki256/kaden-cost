@@ -1967,32 +1967,68 @@ def eco_genre(g, classes, top_id=None):
             "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")}
 
 
+ECO_R_LO, ECO_R_HI = 5, 80  # 電気が安い機種のページの単価の欄の範囲（円/kWh。欄の値は0.1円単位に丸める＝static/eco.js と同じ）
+
+
+def eco_cands(ranked, years):
+    """電気代が安い機種のページの単価の欄（static/eco.js）用：ECO_R_LO〜ECO_R_HI 円/kWh の0.1円ごとのどれかの単価で、
+    総額の上位 ECO_TOP に入る機種（初期値の総額の順）。欄の値も0.1円単位なので、この機種だけで上位 ECO_TOP と総額1位を出し直せる。
+    総額は Python と JS で同じ順の計算（本体＋（年間消費電力量×単価＋水道代）×年数）、同じ総額なら初期値の順位が上の機種"""
+    xs = [(m["latest"]["price"], m["annual_kwh"], m["annual_water_cost"] or 0) for m in ranked]
+    keep = []
+    for i, (p, k, w) in enumerate(xs):  # 本体・電力量・水道代のどれも負けていない機種が ECO_TOP 以上あれば、どの単価でも上位に入らない
+        beat = sum(1 for j, (p2, k2, w2) in enumerate(xs)
+                   if j != i and p2 <= p and k2 <= k and w2 <= w and (j < i or (p2, k2, w2) != (p, k, w)))
+        if beat < ECO_TOP:
+            keep.append(i)
+    if len(keep) <= ECO_TOP:
+        return keep
+    got = set()
+    for t in range(ECO_R_LO * 10, ECO_R_HI * 10 + 1):
+        r = t / 10
+        got.update(sorted(keep, key=lambda i: (xs[i][0] + (xs[i][1] * r + xs[i][2]) * years, i))[:ECO_TOP])
+    return sorted(got)
+
+
 def eco_data(per_genre):
     """電気代が最も安い機種のページ用：価格のある機種が GUIDE_MIN 以上の区分ごとに、総額（初期値の年数）の上位 ECO_TOP 機種のうち
-    年間の費用（電気代・ガス代＋水道代。初期値）が最も安い機種と総額1位を比べ、本体の差額を年間の費用の差で取り戻す年数（eco_row）"""
-    out, n, n_same, pays = [], 0, 0, []
+    年間の費用（電気代・ガス代＋水道代。初期値）が最も安い機種と総額1位を比べ、本体の差額を年間の費用の差で取り戻す年数（eco_row）。
+    js は単価の欄で出し直すための機種（eco_cands。ガスのジャンルは電気料金単価で変わらないので入れない）"""
+    out, n, n_same, pays, js = [], 0, 0, [], []
+    fx_same, fx_pays = 0, []  # 単価の欄で出し直さない区分（ガスのジャンル）の「1位と同じ」の数と取り戻す年数（リードの数に足す）
     for g, classes in per_genre:
         en, usage = energy_of(g), g.get("usage")
         years = g["default_years"]
-        rows = []
+        rows, jcs = [], []
         for c in classes:
-            if len(c["ranked"]) < GUIDE_MIN:
+            r = c["ranked"]
+            if len(r) < GUIDE_MIN:
                 continue
             n += 1
             row = eco_row(c)
             if row["same"]:
                 n_same += 1
+                fx_same += en["gas"]
             elif row["pay"] is not None:
                 pays.append(row["pay"])
+                if en["gas"]:
+                    fx_pays.append(row["pay"])
             rows.append(row)
+            if not en["gas"]:
+                jcs.append({"id": c["id"], "l": c["label"] + (f"（{c['fit']}）" if c.get("fit") else ""), "n": len(r),
+                            "m": [[r[i]["slug"], r[i]["model"], r[i]["maker"], r[i]["latest"]["price"], r[i]["annual_kwh"],
+                                   r[i]["annual_water_cost"] or 0] for i in eco_cands(r, years)]})
         if rows:
             out.append({"g": g, "rows": rows, "years": years,
                         "cw": en["cost"] + ("＋水道代" if usage and usage.get("water_field") else "")})
+            if jcs:
+                js.append({"g": g.id, "y": years, "cw": out[-1]["cw"], "c": jcs})
     if len(out) < 2:
         return None
     # 総額1位でない区分は、取り戻す年数がいつも使用年数の目安より長い（短ければ総額でも1位になる）
     return {"genres": out, "n": n, "n_same": n_same, "far": ECO_FAR, "top": ECO_TOP,
-            "med_pay": statistics.median(pays) if pays else None}
+            "med_pay": statistics.median(pays) if pays else None, "js": js, "rlo": ECO_R_LO, "rhi": ECO_R_HI,
+            "fx_same": fx_same, "fx_pays": " ".join(repr(x) for x in fx_pays)}
 
 
 YOSAN_LADDER = sorted(int(d * 10 ** k) for k in range(2, 7) for d in (1, 1.5, 2, 3, 5, 7))  # 予算の区切り（100円〜700万円の1・1.5・2・3・5・7）
