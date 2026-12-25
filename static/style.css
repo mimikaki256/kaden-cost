@@ -439,6 +439,16 @@ table.costrank td.tot small.sp-rng, .genre table.costcls td.tot small.sp-rng { d
 .crb-key .crb-s b { left: 38%; }
 .crb-key > b { color: var(--brand); }
 
+/* 冷房と暖房の電気代：冷房＋暖房の棒（冷房＝青、暖房＝電気代の黄土色） */
+.yosan table.rank td.rb-sum { min-width: 100px; }
+.yosan table.rank td.rb-sum small { display: block; font-size: 11px; color: var(--muted); }
+.yosan table.rank td.rb-sum .rb-bar { display: flex; height: 6px; margin: 4px 0 0 auto; min-width: 8px; border-radius: 3px; overflow: hidden; }
+.yosan table.rank td.rb-sum .rb-bar i, .yosan p.rb-key i { display: block; height: 100%; }
+.yosan table.rank td.rb-sum i.c, .yosan p.rb-key i.c { background: #6aa6d8; }
+.yosan table.rank td.rb-sum i.h, .yosan p.rb-key i.h { background: var(--run); }
+.yosan p.rb-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin: 0 3px 0 6px; }
+.yosan p.rb-key i:first-child { margin-left: 0; }
+@media (max-width: 600px) { .yosan table.rank td.rb-sum .rb-bar { margin-left: 0; } }
 /* 暖房の燃料代くらべ */
 table.heat-rank td.name b { white-space: normal; }
 table.heat-bands td small { display: block; font-size: 11px; color: var(--muted); }

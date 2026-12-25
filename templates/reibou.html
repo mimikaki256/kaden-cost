@@ -10,15 +10,17 @@
 
 <section class="yosan saizu" id="aircon">
   <h2><a href="{{ rb.g.id }}/index.html">{{ rb.g.name }}</a><span class="count">年＝1年分の電気代・総額は使用年数の目安 {{ rb.years }}年</span></h2>
+  <p class="note rb-key"><i class="c"></i>冷房 <i class="h"></i>暖房（棒の長さは冷房＋暖房の年の電気代、いちばん高い区分を端まで）</p>
   <div class="scroll">
   <table class="rank rv flip">
-    <thead><tr><th>冷房能力</th><th class="r">冷房</th><th class="r">暖房</th><th>総額1位（冷房＋暖房）</th><th>冷房だけに使うときの総額1位</th></tr></thead>
+    <thead><tr><th>冷房能力</th><th class="r">冷房</th><th class="r">暖房</th><th class="r">冷房＋暖房</th><th>総額1位（冷房＋暖房）</th><th>冷房だけに使うときの総額1位</th></tr></thead>
     <tbody>
     {% for r in rb.rows %}
     <tr{% if r.cbest and not r.same %} class="ytop"{% endif %}>
       <td class="name">{% if r.best %}<a href="{{ rb.g.id }}/class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a>{% else %}<b>{{ r.c.label }}</b>{% endif %} <span class="note">{{ r.n }}機種・暖房は冷房の{{ '%.1f'|format(r.ratio) }}倍</span></td>
       <td class="r" data-l="冷房（中央値）">年 {{ r.cool|ey }}円</td>
       <td class="r" data-l="暖房（中央値）"><b>年 {{ r.heat|ey }}円</b></td>
+      <td class="r rb-sum" data-l="冷房＋暖房">年 {{ (r.cool + r.heat)|ey }}円<span class="rb-bar" style="width:{{ r.w }}%"><i class="c" style="width:{{ 100 - r.hp }}%"></i><i class="h" style="width:{{ r.hp }}%"></i></span><small>暖房が{{ r.hp|round|int }}%</small></td>
       <td data-l="総額1位（冷房＋暖房）">{% if r.best %}<a href="{{ rb.g.id }}/models/{{ r.best.slug }}.html">{{ r.best.model }}</a><br><span class="note">総額 {{ (r.best.annual_cost * rb.years)|ey(0, r.best.total - r.best.annual_cost * rb.years) }}円{% if r.btot_c is not none %}・冷房だけなら {{ (r.btot_c - r.best.latest.price)|ey(0, r.best.latest.price) }}円{% endif %}</span>{% else %}—{% endif %}</td>
       <td data-l="冷房だけの1位">{% if r.cbest %}{% if r.same %}同じ機種{% else %}<a href="{{ rb.g.id }}/models/{{ r.cbest.slug }}.html">{{ r.cbest.model }}</a><br><span class="note"><span>本体 {{ r.cbest.latest.price|yen }}円</span>・<span>総額 {{ (r.ctot - r.cbest.latest.price)|ey(0, r.cbest.latest.price) }}円</span></span>{% endif %}{% else %}—{% endif %}</td>
     </tr>

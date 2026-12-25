@@ -2867,6 +2867,11 @@ def reibou_data(per_genre):
             rows.append(row)
         if len(rows) < 2:
             return None
+        top = max(x["cool"] + x["heat"] for x in rows)
+        for x in rows:  # 冷房＋暖房の棒：長さは最も高い区分に対して、中は冷房と暖房の割合（単価を変えても変わらない）
+            t = x["cool"] + x["heat"]
+            x["w"] = round(t / top * 100, 1)
+            x["hp"] = round(x["heat"] / t * 100, 1)
         return {"g": g, "rows": rows, "years": years, "ratio": statistics.median(ratios), "n": len(ratios),
                 "n_diff": sum(1 for x in rows if x["cbest"] and not x["same"]),
                 "n_best": sum(1 for x in rows if x["cbest"])}
