@@ -7,7 +7,7 @@
 {% block main %}
 {% set dw = "年間の費用" if m.annual_water_cost is not none else en.cost %}{# 「本体も○○も安い機種」の○○ #}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › {% if m.cls %}<a href="{{ groot }}class/{{ m.cls.id }}.html">{{ m.cls.label }}</a> › {% endif %}{{ m.model }}</p>
-<h1>{{ m.maker }} {{ m.model }}</h1>
+{% set h1s = model_h1_sub(g, m) %}<h1>{{ m.maker|mlabel }} {{ m.model }} <small class="h1sub">{{ h1s }}</small></h1>
 {# 大きさ・仕様・寸法の1行（build_site.py の model_brief）。詳しくはページの下のスペックの表 #}
 {% if m.brief %}<p class="mbrief">{% for x in m.brief %}<span>{{ x }}</span>{% endfor %}<a href="#spec">スペック ↓</a></p>{% endif %}
 {% if m.rank %}
@@ -23,7 +23,7 @@
 
 <div class="pricebox">
   {% if m.latest %}
-  {% if m.latest.image %}{% set other = m.latest.image_shop and m.latest.image_shop != m.latest.shop %}<{% if other %}span{% else %}a href="{{ m.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank"{% endif %} class="thumb"><img src="{{ m.latest.image }}" alt="{{ m.maker }} {{ m.model }} の写真" width="300" height="300" decoding="async" fetchpriority="high" onerror="this.parentNode.remove()"></{% if other %}span{% else %}a{% endif %}>{% endif %}
+  {% if m.latest.image %}{% set other = m.latest.image_shop and m.latest.image_shop != m.latest.shop %}<{% if other %}span{% else %}a href="{{ m.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank"{% endif %} class="thumb"><img src="{{ m.latest.image }}" alt="{{ m.maker|mlabel }} {{ m.model }}（{{ h1s }}）の写真" width="300" height="300" decoding="async" fetchpriority="high" onerror="this.parentNode.remove()"></{% if other %}span{% else %}a{% endif %}>{% endif %}
   {% endif %}
   {% set cw = en.cost ~ "＋水道代" if m.annual_water_cost is not none else en.cost %}
   <div class="keys">

@@ -4626,6 +4626,22 @@ def model_title(genre, m, cw, years, site_name):
     return f"{base} {tail}"
 
 
+def model_h1_sub(genre, m):
+    """機種ページの h1 の型番の後ろに小さく添える言葉（「霧ヶ峰・6畳用エアコン」「E26 60W形相当LED電球」）。
+    h1 が「メーカー 型番」だけで、title にある大きさ・家電の名前・シリーズ名（愛称）が見出しになかったため（2026-12-25）。
+    シリーズは当たるもののうち名前のいちばん長いもの（「ウォシュレット アプリコット」）で、頭のメーカー名は外す"""
+    noun = genre.get("name_alt") or genre["name"]
+    sz = model_title_size(genre, m)
+    out = f"{sz}{noun}" if sz and not sz.endswith(noun) else (sz or noun)
+    ss = sorted(m.get("series") or [], key=lambda s: -len(s["name"]))
+    if ss:
+        lab = maker_label(m["maker"])
+        nm = re.sub(rf"^({re.escape(lab)}|{re.escape(m['maker'])})\s*", "", ss[0]["name"]).strip()
+        if nm:
+            out = f"{nm}・{out}"
+    return out
+
+
 def filter_label(f, m):
     """genre.json の filters の1項目について、その機種に当たる選択肢の名前（なければ空文字）"""
     if f.get("from") == "width_cm":
@@ -5238,6 +5254,7 @@ def build(genres_dir=None, out=None, only=None):
     env.filters["mkfull"] = maker_full  # メーカーのページの title・h1 のメーカー名（「AQUA（アクア）」）
     env.filters["mlabel"] = maker_label  # 機種ページの title・description のメーカー名（「ZOJIRUSHI」→「象印」、「ＬＧ」→「LG」）
     env.globals["dup_n"] = DUP_N
+    env.globals["model_h1_sub"] = model_h1_sub  # 機種ページの h1 に添えるシリーズ名・大きさ・家電の名前
     env.globals["model_title"] = model_title  # 機種ページの title（大きさと家電の名前を括弧で）
     env.globals["cost_cmp"] = cost_cmp  # メーカー別・シリーズ別・仕様のページの区分ごとの「年間の費用の中央値と全メーカーの中央値」（_ccmp.html）
     env.globals["maker_cost_pct"] = maker_cost_pct  # メーカー別・シリーズ別・仕様のページの答えの1行（_ccmp.html の pans）

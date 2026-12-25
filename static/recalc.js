@@ -669,7 +669,7 @@
     const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const box = document.createElement('div');
     box.className = 'mshop'; box.hidden = true;
-    box.innerHTML = '<div class="ms-in"><span class="ms-m">' + esc(h1 ? h1.textContent.trim() : '') + '</span>'
+    box.innerHTML = '<div class="ms-in"><span class="ms-m">' + esc(h1 ? [...h1.childNodes].filter(n => !(n.classList && n.classList.contains('h1sub'))).map(n => n.textContent).join('').trim() : '') + '</span>'
       + '<a><span>最安値 <b>' + esc(pv.textContent.trim()) + '</b></span><i>Yahoo!で見る ›</i></a>'
       + '<button type="button" aria-label="この帯を閉じる">×</button></div>';
     const a = box.querySelector('a');

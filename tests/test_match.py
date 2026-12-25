@@ -1081,3 +1081,14 @@ for _n, _want in [("TOTO ウォシュレットアプリコットF1 TCF4713R (現
                   ("TOTO 温水洗浄便座 アプリコット F1 TCF4713R #SC1 パステルアイボリー", False)]:
     assert _ir67(unicodedata.normalize("NFKC", _n)) is _want, _n
 print("OK67b")
+
+# 機種ページの h1 に添えるシリーズ名・大きさ・家電の名前（build_site.py の model_h1_sub）
+from build_site import model_h1_sub as _h1s68  # noqa: E402
+_g68 = {"name": "エアコン", "class_field": "cool_kw", "class_unit": "kW"}
+_c68 = {"id": "k22", "label": "2.2kW（おもに6畳用）"}
+assert _h1s68(_g68, {"maker": "三菱電機", "model": "X", "cool_kw": 2.2, "cls": _c68, "series": [{"name": "霧ヶ峰"}]}) == "霧ヶ峰・6畳用エアコン"
+assert _h1s68(_g68, {"maker": "ダイキン工業", "model": "X", "cool_kw": 2.2, "cls": _c68,
+                     "series": [{"name": "ダイキン CXシリーズ"}]}) == "CXシリーズ・6畳用エアコン"
+assert _h1s68(_g68, {"maker": "TOTO", "model": "X", "cool_kw": 2.2, "cls": None,
+                     "series": [{"name": "ウォシュレット"}, {"name": "ウォシュレット アプリコット"}]}) == "ウォシュレット アプリコット・エアコン"
+print("OK68")
