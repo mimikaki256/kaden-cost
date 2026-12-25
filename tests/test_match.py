@@ -1054,3 +1054,10 @@ for _n, _want in [("CW-KA21-BW1 INAX 温水洗浄便座 便座交換・温水便
                   ("【凍結洗浄】2025年モデル【白くまくんMJ】6畳用 RAS-MJ2225S(W) 後継品番:RAS-MJ2226S(W)", False)]:
     assert _ir67(unicodedata.normalize("NFKC", _n)) is _want, _n
 print("OK67")
+
+# 「（現行品 （別の型番） でお届け）」の出品は、届くのが別の型番なので使わない（2026-12-25。便座 TCF4713R）
+for _n, _want in [("TOTO ウォシュレットアプリコットF1 TCF4713R (現行品 TCF4714 でお届け)", True),
+                  ("TOTO ウォシュレット TCF4713R #NW1 現行品", False),
+                  ("TOTO 温水洗浄便座 アプリコット F1 TCF4713R #SC1 パステルアイボリー", False)]:
+    assert _ir67(unicodedata.normalize("NFKC", _n)) is _want, _n
+print("OK67b")
