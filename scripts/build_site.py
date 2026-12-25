@@ -5343,6 +5343,20 @@ def build(genres_dir=None, out=None, only=None):
             m["series"] = [s for s in series if s["hit"](m)]
         for mk in makers:
             mk["series"] = [s for s in series if s["mslug"] == mk["slug"]]
+        # 機種の並びがほかのページとまったく同じページ（三菱電機のエアコン＝霧ヶ峰、レグザ＝東芝のテレビなど）は、canonical を
+        # 先にあるページ（メーカー別 → メーカー×区分 → 仕様の順）へ向けてサイトマップから外す。同じ中身の2ページが検索で食い合い、
+        # 量産ページに見えるのを防ぐため。メーカー別のページの見出しにはシリーズ名を出す（2026-12-25）
+        same_of = {}  # 機種の slug の集合 → 先にあるページのパス
+        for x in makers:
+            same_of.setdefault(frozenset(m["slug"] for _, xs in x["classes"] for m in xs), f"{gid}/maker/{x['slug']}.html")
+        for x in makers:
+            for c, xs in x["classes"]:
+                if x["mc"].get(c["id"]):
+                    same_of.setdefault(frozenset(m["slug"] for m in xs), f"{gid}/maker/{x['mc'][c['id']]}")
+        for s in series:
+            s["same"] = same_of.get(frozenset(m["slug"] for _, xs in s["classes"] for m in xs))
+        for mk in makers:
+            mk["alias"] = next((s["name"] for s in mk["series"] if s["same"] == f"{gid}/maker/{mk['slug']}.html"), None)
         # 「型番で探す」で「霧ヶ峰」「ビストロ」のように愛称で探した人をシリーズのページへ（search.js の guide）。
         # [ページの名前（メーカー名を含まなければ前に付ける）, id, 機種数, 探す語（match と name）, 1＝語で始まるときだけ（prefix）]
         find[-1]["sr"] = [[s["name"] if s["name"].startswith(s["maker"]) else f"{s['maker']} {s['name']}", s["id"], s["n"],
@@ -5566,13 +5580,18 @@ def build(genres_dir=None, out=None, only=None):
                                              "url": page_url(base, f"{gid}/spec/{h['id']}.html")} for i, h in enumerate(specs_p, 1)]}])
             urls.append(f"{gid}/{SPEC}")
             lastmod[f"{gid}/{SPEC}"] = max(h["date"] for h in specs_p)
+            # 仕様のページどうしで同じ機種の並びなら、条件の少ないページ（「48V型」と「48〜52V型の有機EL」なら48V型）を残す
+            for h in sorted(specs_p, key=lambda h: sum(k in h for k in ("filter", "field", "maker", "suffix", "text")) + h["limited"]):
+                same_of.setdefault(frozenset(m["slug"] for _, xs in h["classes"] for m in xs), f"{gid}/spec/{h['id']}.html")
             for h in specs_p:
                 spath_ = f"{gid}/spec/{h['id']}.html"
-                write(spath_, "spec.html", **gctx, glinks=gl_sub, h=h, specs_p=spec_related(h, specs_p), top_n=MAKER_TOP_N, root="../../", groot="../",
+                h_same = same_of[frozenset(m["slug"] for _, xs in h["classes"] for m in xs)]
+                write(spath_, "spec.html", **gctx, canonical=h_same, glinks=gl_sub, h=h, specs_p=spec_related(h, specs_p), top_n=MAKER_TOP_N, root="../../", groot="../",
                       ld=[breadcrumb_ld(base, [top, gcrumb, spcrumb, (h["name"], spath_)])]
                       + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{c['label']}の{h['name']} 総額の安い順") for c, xs in h["classes"]])
-                urls.append(spath_)
-                lastmod[spath_] = h["date"]
+                if h_same == spath_:
+                    urls.append(spath_)
+                    lastmod[spath_] = h["date"]
         ch_by_c = {}
         for pr in chigai:
             ch_by_c.setdefault(pr["c"]["id"], []).append(pr)
@@ -5710,12 +5729,14 @@ def build(genres_dir=None, out=None, only=None):
                 o_cls = [(cc, len(cxs), x["mc"].get(cc["id"]) or f"{x['slug']}.html#{cc['id']}", cname(cc)) for cc, cxs in x["classes"]]
                 cl = cname(c)
                 mcname = f"{x['name']}の{cl}の{g['name']}"
-                write(mcpath, "maker_class.html", **gctx, glinks=gl_sub, mk=x, c=c, cl=cl, xs=xs, o_mk=o_mk, o_cls=o_cls, mc_lines=ranked_lines(xs), root="../../", groot="../",
+                mc_same = f"{gid}/maker/{x['slug']}.html" if len(x["classes"]) == 1 else mcpath  # メーカーの機種がこの区分だけ＝メーカー別のページと同じ
+                write(mcpath, "maker_class.html", **gctx, canonical=mc_same, glinks=gl_sub, mk=x, c=c, cl=cl, xs=xs, o_mk=o_mk, o_cls=o_cls, mc_lines=ranked_lines(xs), root="../../", groot="../",
                       ld=[breadcrumb_ld(base, [top, gcrumb, mkcrumb, (f"{x['name']}の{g['name']}", f"{gid}/maker/{x['slug']}.html"),
                                                (mcname, mcpath)]),
                           itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{mcname} 総額の安い順")])
-                urls.append(mcpath)
-                lastmod[mcpath] = max(m["latest"]["date"] for m in xs)
+                if mc_same == mcpath:
+                    urls.append(mcpath)
+                    lastmod[mcpath] = max(m["latest"]["date"] for m in xs)
                 n_mc += 1
         if n_mc:
             print(f"  メーカー×{g['class_name']}のページ {n_mc}")
@@ -5733,11 +5754,12 @@ def build(genres_dir=None, out=None, only=None):
             spath = f"{gid}/series/{s['id']}.html"
             mkc = [(f"{s['maker']}の{g['name']}", f"{gid}/maker/{s['mslug']}.html")] if s["mslug"] in mk_slugs_ else []
             crumbs = [top, gcrumb] + ([mkcrumb] if makers else []) + mkc + [(f"{s['name']}（{s['maker']}の{g['name']}）", spath)]
-            write(spath, "series.html", **gctx, glinks=gl_sub, s=s, mk_page=bool(mkc), top_n=MAKER_TOP_N, root="../../", groot="../",
+            write(spath, "series.html", **gctx, canonical=s["same"] or True, glinks=gl_sub, s=s, mk_page=bool(mkc), top_n=MAKER_TOP_N, root="../../", groot="../",
                   ld=[breadcrumb_ld(base, crumbs)]
                   + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{s['name']}の{c['label']} 総額の安い順") for c, xs in s["classes"]])
-            urls.append(spath)
-            lastmod[spath] = max(m["latest"]["date"] for _, xs in s["classes"] for m in xs)
+            if not s["same"]:
+                urls.append(spath)
+                lastmod[spath] = max(m["latest"]["date"] for _, xs in s["classes"] for m in xs)
         # 型番のシリーズのページ（<ジャンル>/line/<id>.html）。パンくずはメーカー比較 › メーカー › シリーズ別（あるとき） › 型番のシリーズ
         # 区分ごとの価格のある機種の数（m["cls"] は genre.json の区分で ranked を持たないため）
         ccount = {c["id"]: len(c["ranked"]) for c in classes}
