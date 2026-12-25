@@ -3724,13 +3724,16 @@ def co2_data(per_genre):
             ms = [m for m in c["ranked"] + c["unpriced"] if m.get("annual_kwh")]
             if len(ms) < CO2_MIN:
                 continue
-            med = statistics.median(m["annual_kwh"] for m in ms) * CO2_KG
+            med_k = statistics.median(m["annual_kwh"] for m in ms)
+            med = med_k * CO2_KG
             pr = [m for m in c["ranked"] if m.get("annual_kwh")]
             top = pr[0] if pr else None
             low = min(pr, key=lambda m: (m["annual_kwh"], m["total"])) if pr else None
             rank = dict((m["slug"], i + 1) for i, m in enumerate(c["ranked"]))
             name = c["label"] if "地用" in c["label"] else c["label"].split("（")[0]
             rows.append({"c": c, "name": name, "n": len(ms), "y": med, "life": med * g["default_years"],
+                         "kw": med_k, "top_k": top["annual_kwh"] if top else None,
+                         "low_k": low["annual_kwh"] if low else None,
                          "top": top, "top_y": top["annual_kwh"] * CO2_KG if top else None,
                          "low": low, "low_y": low["annual_kwh"] * CO2_KG if low else None,
                          "low_rank": rank[low["slug"]] if low else None})
