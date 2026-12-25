@@ -1,21 +1,3 @@
-// 表の行のどこを押しても、その行の機種名のリンク先へ進む（リンクは機種名の1つだけ。写真・ボタン・店へのリンクはそのまま）
-// 1機種2行の表（tr[data-slug] と次の tr.br）では、棒の行もその機種へ。文字を選んだときと、修飾キー付きのクリックは何もしない
-(function () {
-  document.addEventListener('click', function (ev) {
-    if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || ev.defaultPrevented) return;
-    var t = ev.target;
-    if (!t.closest || t.closest('a, button, input, select, label, summary, textarea')) return;
-    var tr = t.closest('table.rank tbody tr');
-    if (!tr) return;
-    if (tr.classList.contains('br') && tr.previousElementSibling) tr = tr.previousElementSibling;
-    var a = tr.querySelector('td.name a[href]');
-    if (!a) return;
-    var sel = window.getSelection && window.getSelection();
-    if (sel && String(sel).length) return;
-    location.href = a.href;
-  });
-})();
-
 // 最近見た機種：機種ページを開いたときにブラウザ（localStorage）へ記録し、ほかのページにリンクを出す。外部には送らない
 (function () {
   var box = document.getElementById('seen'), list = document.getElementById('seen-list');

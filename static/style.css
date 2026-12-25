@@ -874,6 +874,8 @@ body.has-mshop { padding-bottom: 48px; }
 .cmpbar .cb-row button { flex: none; font: inherit; font-size: 13px; padding: 6px 14px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; color: var(--ink2); cursor: pointer; white-space: nowrap; }
 .cmpbar .cb-row button.cb-open { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
 .cmpbar .cb-row button.cb-open:disabled { background: #fff; border-color: var(--line2); color: var(--muted); font-weight: 400; cursor: default; }
+/* メーカー別・シリーズ別などのページの比べる欄（static/rerank.js）。並べるのは区分ページなので、ボタンの代わりにリンク */
+.cmpbar .cb-row a.cb-go { flex: none; font-size: 13px; padding: 6px 14px; border: 1px solid var(--brand); border-radius: 999px; background: var(--brand); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .cmpbar .cb-body { max-height: 60vh; overflow: auto; border-bottom: 1px solid var(--line); }
 .cmpbar .cb-body .tablewrap { max-width: 980px; margin: 0 auto; padding: 4px 20px; }
 .cmpbar table.cbt { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; }
@@ -896,6 +898,7 @@ body.has-mshop { padding-bottom: 48px; }
 @media (max-width: 600px) {
   .cmpbar .cb-row { padding: 8px 12px; gap: 6px; }
   .cmpbar .cb-row button { padding: 6px 10px; font-size: 12.5px; }
+  .cmpbar .cb-row a.cb-go { padding: 6px 10px; font-size: 12.5px; }
   .cmpbar .cb-body .tablewrap { padding: 4px 8px; }
   .cmpbar table.cbt { font-size: 13px; }
   .cmpbar table.cbt th, .cmpbar table.cbt td { padding: 6px 4px; }

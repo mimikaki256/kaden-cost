@@ -34,7 +34,7 @@
     ins.forEach(([e, k]) => { const x = num(k, e.value); v[e.id.slice(3)] = valid(e, x) ? x : num(k, e.defaultValue); });
     return v;
   }
-  let seq = 0, dirty = false;
+  let seq = 0, dirty = false, cmpRedraw = null; // cmpRedraw：比べるボタン（初期値の表に戻すと行の中身ごと戻るので付け直す）
   function apply() {
     const def = isDef(), my = ++seq;
     if (reset) reset.hidden = def;
@@ -47,6 +47,7 @@
       if (dirty) orig.forEach(({ t, rows }) => rows.forEach(x => { x.r.innerHTML = x.html; x.br.innerHTML = x.bhtml; x.r.classList.toggle('both', x.both); x.r.hidden = x.br.hidden = false; t.tBodies[0].append(x.r, x.br); }));
       dirty = false;
       if (msg) msg.textContent = '';
+      if (cmpRedraw) cmpRedraw();
       return;
     }
     const cost = d => kAlt() ? (d[5] == null ? NaN : d[5] * v.rate) : (d[3] != null && v.uses != null) ? d[3] * v.uses * v.rate + (d[4] != null ? d[4] * v.uses / 1000 * (v.water || 0) : 0) : d[2] * v.rate;
@@ -109,6 +110,64 @@
     ins.forEach(([e, k]) => { e.value = e.defaultValue; put(k, null); e.dispatchEvent(new Event('change', { bubbles: true })); });
     apply();
   });
+  // 比べるリスト：ランキングの「比べる」と同じ localStorage の kc:cmp:<ジャンル> に3機種まで入れる（行の順位の下のボタン）。
+  // 並べるのは区分ページの画面の下の欄（recalc.js。区分ページを #cmp で開くと欄が開いた状態になる）。計算用の値は class/<区分>.json から
+  (function () {
+    const N = 3, key = 'kc:cmp:' + g;
+    const cells = () => document.querySelectorAll('table.rank[data-cs] tr[data-slug] > td.no');
+    if (!cells().length) return;
+    const read = () => { try { return (JSON.parse(get(key)) || []).filter(x => x && x.s && x.d).slice(0, N); } catch (e) { return []; } };
+    const bar = document.createElement('div');
+    bar.className = 'cmpbar'; bar.hidden = true;
+    bar.innerHTML = '<div class="cb-row"><span class="cb-n" aria-live="polite"></span><a class="cb-go" hidden>並べて比べる ›</a><button type="button" class="cb-x">選択を解除</button></div>';
+    document.body.append(bar);
+    const n = bar.querySelector('.cb-n'), go = bar.querySelector('.cb-go');
+    let note = '';
+    function draw() {
+      const ps = read(), on = new Set(ps.map(x => x.s));
+      cells().forEach(td => {
+        let b = td.querySelector('.cmpck');
+        if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'cmpck'; td.append(b); }
+        const p = String(on.has(td.parentNode.dataset.slug));
+        if (b.getAttribute('aria-pressed') !== p) { b.setAttribute('aria-pressed', p); b.textContent = p === 'true' ? '比較中' : '比べる'; }
+      });
+      bar.hidden = !ps.length;
+      document.body.classList.toggle('has-cmp', ps.length > 0);
+      n.innerHTML = note || '比べる機種 <b>' + ps.length + '</b>/' + N + (ps.length < 2 ? '<small>もう1機種選ぶと並べられます</small>' : '');
+      note = '';
+      // 開く区分ページ：選んだ機種がみな同じ区分ならその区分、違えば最後に選んだ機種の区分（欄にはほかの区分の機種も並ぶ）
+      const c = (ps.filter(x => x.c).pop() || {}).c;
+      go.hidden = ps.length < 2 || !c;
+      if (c) go.href = root + 'class/' + encodeURIComponent(c) + '.html#cmp';
+    }
+    const save = ps => { put(key, ps.length ? JSON.stringify(ps) : null); draw(); };
+    document.addEventListener('click', ev => {
+      const b = ev.target.closest('table.rank button.cmpck');
+      if (!b) return;
+      const r = b.closest('tr'), s = r.dataset.slug, ps = read(), i = ps.findIndex(x => x.s === s);
+      if (i >= 0) { ps.splice(i, 1); save(ps); return; }
+      if (ps.length >= N) { note = N + '機種まで選べます。どれかを外してください'; draw(); return; }
+      const cs = r.closest('table').dataset.cs.split(' ').filter(Boolean), a = r.querySelector('td.name a');
+      if (!a || !cs.length) return;
+      b.disabled = true;
+      Promise.all(cs.map(load)).then(lists => {
+        b.disabled = false;
+        let c = '', d = null;
+        lists.forEach((ms, k) => { const x = !d && ms.find(m => m[0] === s); if (x) { c = cs[k]; d = x; } });
+        const cur = read();
+        if (!d || cur.some(x => x.s === s) || cur.length >= N) { draw(); return; }
+        const z = r.cells[2], y = r.nextElementSibling && r.nextElementSibling.querySelector('a.yh'), mk = a.querySelector('.mk'), md = a.querySelector('b');
+        cur.push({ s, c, mk: mk ? mk.textContent : '', md: md ? md.textContent : a.textContent, h: a.href, z: z && z.firstChild ? z.firstChild.textContent : '', y: y ? y.href : '',
+          d: { price: d[1], kwh: d[2], kpu: d[3], wpu: d[4], k2: d[5] } });
+        save(cur);
+      });
+    });
+    bar.querySelector('.cb-x').addEventListener('click', () => save([]));
+    window.addEventListener('storage', e => { if (e.key === key) draw(); }); // ほかのタブで選んだとき
+    window.addEventListener('pageshow', e => { if (e.persisted) draw(); }); // 区分ページから「戻る」で前の画面のまま出たとき
+    cmpRedraw = draw;
+    draw();
+  })();
   f.hidden = false;
   apply();
   // 使う年数のボタン（_ychips.html）
