@@ -8,6 +8,7 @@
 <div class="phead">{{ icon(g.id) }}<div><h1>{{ g.name }}のメーカー比較｜{{ cw }}と総額</h1>
 <ul class="chips"><li><b>{{ mk_rows|length }}</b>メーカー</li><li>使用年数<b>{{ years }}</b>年で計算</li><li>{{ updated[5:7]|int }}月{{ updated[8:]|int }}日更新</li></ul></div></div>
 <p class="muted">{{ g.class_name }}ごとの{{ years }}年総額（本体最安値＋{{ cw }}）の上位{{ top_rank }}位に入る機種の数の多い順です。順位は同じ{{ g.class_name }}の全メーカーの中での順位（単価{{ rate }}{{ en.price_unit }}{% if usage %}・年{{ usage.default_uses }}回{% endif %}・{{ years }}年で計算）。</p>
+{% if vs %}<nav class="related mkrs" aria-label="メーカーどうしの比較"><span>メーカーどうしの比較</span>{% for x in vs %}<a href="{{ x.id }}.html">{{ x.a.mk.name }}と{{ x.b.mk.name }}</a>{% endfor %}</nav>{% endif %}
 <section>
   <div class="tablewrap">
   <table class="rank guide mkcmp">
@@ -15,10 +16,10 @@
     <tbody>
     {% for r in mk_rows %}
     <tr>
-      <td class="name"><a href="{{ r.mk.slug }}.html"><b>{{ r.mk.name }}</b></a><span class="mk">価格のある{{ r.mk.n|yen }}機種・{{ r.ncls }}{{ g.class_name }}</span></td>
+      <td class="name"><a class="gcl" href="{{ r.mk.slug }}.html"><b>{{ r.mk.name }}</b></a><span class="mk">価格のある{{ r.mk.n|yen }}機種・{{ r.ncls }}{{ g.class_name }}</span></td>
       <td class="r rn" data-l="総額の上位{{ top_rank }}位の機種"><b>{{ r.top }}</b>機種</td>
       <td class="r rn" data-l="年間の{{ cw }}（全メーカーとの差）">{% if r.cp %}{% if r.cp.pct < 0 %}<b>{{ -r.cp.pct }}%</b>安い{% elif r.cp.pct > 0 %}<b>{{ r.cp.pct }}%</b>高い{% else %}<b>ほぼ同じ</b>{% endif %}<small>{{ r.cp.ncls }}{{ g.class_name }}の中央値で</small>{% else %}—<small>比べる機種が少ない</small>{% endif %}</td>
-      <td class="r tot" data-l="いちばん上位の機種"><a href="{{ groot }}models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.cls.label }} {{ r.best.rank }}位</span> {{ r.best.model }}</a><b>{{ r.best.total|yen }}円</b></td>
+      <td class="r tot" data-l="いちばん上位の機種"><a href="{{ groot }}models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.cls.label }} {{ r.best.rank }}位</span> <span class="mdl">{{ r.best.model }}</span></a><b>{{ r.best.total|yen }}円</b><small class="vsb">本体 {{ r.best.latest.price|yen }}円{% if r.best.latest.url %} <a class="amzmini yh" href="{{ r.best.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank" aria-label="{{ r.best.model }}をYahoo!ショッピングで見る">Yahoo!</a>{% endif %}</small></td>
     </tr>
     {% endfor %}
     </tbody>
@@ -26,7 +27,6 @@
   </div>
   <p class="note">価格のある機種が{{ min_n }}機種以上のメーカーだけを載せています（価格のあるメーカーは全{{ n_all }}社）。{{ cw }}の差は、そのメーカーの機種が2つ以上ある{{ g.class_name }}ごとに年間の{{ cw }}の中央値を全メーカーの中央値と比べ、機種の数で平均したものです（同じ{{ g.class_name }}の中の大きさの違いも含みます）。メーカー名から、そのメーカーの機種を{{ g.class_name }}ごとに総額の安い順で見られます。</p>
 </section>
-{% if vs %}<nav class="related mkrs" aria-label="メーカーどうしの比較"><span>メーカーどうしの比較</span>{% for x in vs %}<a href="{{ x.id }}.html">{{ x.a.mk.name }}と{{ x.b.mk.name }}</a>{% endfor %}</nav>{% endif %}
 {% set sers = series %}{% if sers %}<nav class="related mkrs" aria-label="シリーズ別"><span>シリーズ別</span>{% for s in sers %}<a href="{{ groot }}series/{{ s.id }}.html">{{ s.name }}（{{ s.maker }}）<small>{{ s.n }}</small></a>{% endfor %}</nav>{% endif %}
 <p class="guide-link"><a href="{{ groot }}index.html">{{ g.name }}の{{ cw }}比較ランキング（全メーカー） ›</a></p>
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}

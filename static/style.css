@@ -1548,3 +1548,12 @@ table.kkt td .note { display: block; }
   .gtot table.flip .tbar { margin-left: 0; max-width: 100%; }
   .gtot table.flip tr td:last-child:not(.name) { grid-column: 1 / -1; }
 }
+/* メーカー比較・メーカーどうしの比較：各メーカーの総額1番手の型番を1かたまりに、下に本体の価格と店へのリンク */
+table.mkcmp td.tot span.mdl { white-space: nowrap; }
+table.mkcmp td.tot small.vsb { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+table.mkcmp td.tot small.vsb a.amzmini { display: inline-block; min-width: 0; margin: 0 0 0 6px; font-size: 11px; white-space: nowrap; }
+@media (max-width: 600px) {
+  table.rank.guide.mkcmp td.tot { flex-wrap: wrap; }
+  table.rank.guide.mkcmp td.tot small.vsb { flex-basis: 100%; margin-top: 0; text-align: right; }
+  table.rank.guide.mkcmp td.tot small.vsb a.amzmini { flex: none; }
+}

@@ -18,7 +18,7 @@
     <tr id="{{ r.c.id }}">
       <td class="name"><a href="{{ groot }}class/{{ r.c.id }}.html"><b>{{ r.c.label }}</b></a><span class="mk">{{ a.name }} {{ r.na }}・{{ b.name }} {{ r.nb }}機種</span></td>
       {% for m in (r.a, r.b) %}{% set o = r.b if loop.first else r.a %}
-      <td class="r tot" data-l="{{ (a if loop.first else b).name }}の総額1番手"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.rank }}位</span> {{ m.model }}</a>{% if m.total < o.total %}<b>{{ m.total|yen }}円</b>{% else %}<span>{{ m.total|yen }}円</span>{% endif %}</td>
+      <td class="r tot" data-l="{{ (a if loop.first else b).name }}の総額1番手"><a href="{{ groot }}models/{{ m.slug }}.html"><span class="mk">{{ m.rank }}位</span> <span class="mdl">{{ m.model }}</span></a>{% if m.total < o.total %}<b>{{ m.total|yen }}円</b>{% else %}<span>{{ m.total|yen }}円</span>{% endif %}<small class="vsb">本体 {{ m.latest.price|yen }}円{% if m.latest.url %} <a class="amzmini yh" href="{{ m.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank" aria-label="{{ m.model }}をYahoo!ショッピングで見る">Yahoo!</a>{% endif %}</small></td>
       {% endfor %}
       <td class="r rn" data-l="年間{{ en.cost }}の中央値">{% if r.ma < r.mb %}<b>{{ a.name }} {{ r.ma|yen }}円</b>{% else %}{{ a.name }} {{ r.ma|yen }}円{% endif %}<br>{% if r.mb < r.ma %}<b>{{ b.name }} {{ r.mb|yen }}円</b>{% else %}{{ b.name }} {{ r.mb|yen }}円{% endif %}</td>
     </tr>
@@ -26,7 +26,7 @@
     </tbody>
   </table>
   </div>
-  <p class="note">太字は総額・中央値の安いほう。順位は同じ{{ g.class_name }}の全メーカーの中での総額の順位、中央値は価格のある機種の年間の{{ en.cost }}です。</p>
+  <p class="note">太字は総額・中央値の安いほう。本体はYahoo!ショッピングの最安値。順位は同じ{{ g.class_name }}の全メーカーの中での総額の順位、中央値は価格のある機種の年間の{{ en.cost }}です。</p>
 </section>
 <nav class="related mkrs" aria-label="メーカー別"><span>メーカー別</span><a href="{{ a.slug }}.html">{{ a.name }}の{{ g.name }}<small>{{ a.n }}</small></a><a href="{{ b.slug }}.html">{{ b.name }}の{{ g.name }}<small>{{ b.n }}</small></a></nav>
 {% set others = vs|rejectattr("id", "equalto", p.id)|list %}{% if others %}<nav class="related mkrs" aria-label="ほかのメーカーどうしの比較"><span>ほかの比較</span>{% for x in others %}<a href="{{ x.id }}.html">{{ x.a.mk.name }}と{{ x.b.mk.name }}</a>{% endfor %}</nav>{% endif %}
