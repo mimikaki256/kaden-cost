@@ -916,6 +916,12 @@ def reversal_data(per_genre, cr_cats):
                                "dear_price": statistics.median(m["latest"]["price"] for m in dear),
                                "cheap_cost": statistics.median(m["annual_cost"] for m in cheap),
                                "dear_cost": statistics.median(m["annual_cost"] for m in dear)})
+                # 表を読み解かなくても分かるように：本体の差・電気代の差・取り戻す年数（使用年数の初期値と比べる）
+                x = halves[-1]
+                dp, dc = x["dear_price"] - x["cheap_price"], x["cheap_cost"] - x["dear_cost"]
+                x.update({"dp": dp, "dc": dc, "years": years,
+                          "payback": dp / dc if dc > 0 else None,
+                          "gain": dc * years - dp})
     years_of = {g.id: g["default_years"] for g, _ in per_genre}
     spreads = []
     for cat in cr_cats or []:
@@ -930,7 +936,8 @@ def reversal_data(per_genre, cr_cats):
     ac = [r for r in rows if r["g"].id == "aircon" and r["payback"]]
     example = max(ac, key=lambda r: r["saving"]) if ac else (rows[0] if rows else None)
     return {"rows": rows, "halves": halves, "n_cmp": n_cmp, "spreads": spreads, "example": example,
-            "n_halves_rev": sum(1 for x in halves if x["cheap_cost"] > x["dear_cost"])}
+            "n_halves_rev": sum(1 for x in halves if x["cheap_cost"] > x["dear_cost"]),
+            "n_halves_flip": sum(1 for x in halves if x["payback"] is not None and x["payback"] <= x["years"])}
 
 
 def rate_flip_data(per_genre, rates=FLIP_RATES):
