@@ -30,26 +30,26 @@
     <tr data-kind="{{ r.id }}">
       <td class="no"><span data-r="{{ loop.index }}">{{ loop.index }}</span></td>
       <td class="name"><b>{{ r.name }}</b><span class="mk">{{ r.note }}</span></td>
-      <td class="r tot"><b><span class="med">{{ "%.1f"|format(r.med) }}</span>円</b></td>
+      <td class="r tot"><b><span class="med">{{ "%.1f"|format(r.med) }}</span>円</b><small class="hx">{% if loop.first %}いちばん安い{% else %}1位の{{ "%.1f"|format(r.x) }}倍{% endif %}</small><span class="hbar"><i style="width:{{ r.w }}%"></i></span></td>
       <td class="r hide-sp"><span class="rng">{{ "%.1f"|format(r.lo) }}〜{{ "%.1f"|format(r.hi) }}</span>円</td>
       <td class="r hide-sp">{{ r.n|yen }}</td>
     </tr>
     {% endfor %}
     </tbody>
   </table>
-  <p class="note">「安い機種〜高い機種」は、安いほうから10%目と90%目の機種の値です。ファンヒーターの電気代（送風・制御）も含めています。</p>
+  <p class="note">同じ暖かさなら、2位以下の燃料代は1位の何倍かかるかを下に書いています。「安い機種〜高い機種」は、安いほうから10%目と90%目の機種の値です。ファンヒーターの電気代（送風・制御）も含めています。</p>
 </section>
 
 <section>
   <h2>暖房の出力別：1時間あたりの燃料代</h2>
-  <p>暖房の出力が同じくらいの機種どうしで比べた、1時間あたりの燃料代（中央値）です。下の小さい数字は、1日<span class="js-hours">{{ hours }}</span>時間×<span class="js-days">{{ days }}</span>日使ったときの1か月の目安です。</p>
+  <p>暖房の出力が同じくらいの機種どうしで比べた、1時間あたりの燃料代（中央値）です。下の小さい数字は、1日<span class="js-hours">{{ hours }}</span>時間×<span class="js-days">{{ days }}</span>日使ったときの1か月の目安、<b class="heat-low">緑の太字</b>はその出力でいちばん安い燃料です。</p>
   <div class="scroll">
   <table class="tops heat-bands">
     <thead><tr><th>暖房の出力</th>{% for k in kinds %}<th class="r">{{ k.short }}</th>{% endfor %}</tr></thead>
     {% for b in bands %}
     <tr><th>{{ b.label }}</th>
       {% for k in kinds %}{% set m = b.cells[k.id] %}
-      <td class="r" data-band="{{ b.id }}" data-k="{{ k.id }}">{% if m is none %}—{% else %}{{ "%.1f"|format(m) }}円<small>月{{ (m * hours * days)|yen }}円</small>{% endif %}</td>
+      <td class="r{% if b.low == k.id %} low{% endif %}" data-band="{{ b.id }}" data-k="{{ k.id }}">{% if m is none %}—{% else %}{{ "%.1f"|format(m) }}円<small>月{{ (m * hours * days)|yen }}円</small>{% endif %}</td>
       {% endfor %}
     </tr>
     {% endfor %}
@@ -61,7 +61,7 @@
 <section>
   <h2>読み方の注意</h2>
   <ul>
-    <li><strong>エアコンの値は外気温7℃のときのものです。</strong>外が寒いほどエアコンの効率は下がり、燃料代の差は小さくなります（寒冷地では特に）。</li>
+    <li><strong>エアコンの値は外気温7℃のときのものです。</strong>外が寒いほどエアコンの効率は下がり、燃料代の差は小さくなります（寒冷地では特に）。{% if teion %}外気2℃でも暖房能力が落ちにくい機種は<a href="{{ root }}{{ teion }}">寒い日の暖房能力</a>で。{% endif %}</li>
     <li>石油・ガスのストーブは、燃やす燃料の量で出力が決まるため、外気温による効率の変化はエアコンより小さくなります。</li>
     <li>ガスストーブの値は、カタログに載っている都市ガス（13A）用の消費量で計算しています。LPガス用の機種は消費量が少し違うことがあります。</li>
     <li>本体価格・工事費・灯油を買いに行く手間などは含みません。</li>

@@ -26,21 +26,29 @@
     });
     rows.sort(function (a, b) { return a.med - b.med; });
     var tb = document.getElementById("heat-rank");
+    var top = Math.max.apply(null, rows.map(function (r) { return r.med; }));
     rows.forEach(function (r, i) {
       var tr = tb.querySelector('tr[data-kind="' + r.id + '"]');
       tr.querySelector(".no").innerHTML = '<span data-r="' + (i + 1) + '">' + (i + 1) + "</span>";
       tr.querySelector(".med").textContent = fmt(r.med, 1);
+      var hx = tr.querySelector(".hx"), bar = tr.querySelector(".hbar i");
+      if (hx) hx.textContent = i ? "1位の" + fmt(r.med / rows[0].med, 1) + "倍" : "いちばん安い";
+      if (bar) bar.style.width = Math.round(r.med / top * 1000) / 10 + "%";
       tr.querySelector(".rng").textContent = fmt(r.lo, 1) + "〜" + fmt(r.hi, 1);
       tb.appendChild(tr);
     });
-    D.kinds.forEach(function (kd) {
-      BANDS.forEach(function (b) {
+    BANDS.forEach(function (b) {
+      var low = null, lowM = Infinity, have = 0;
+      D.kinds.forEach(function (kd) {
         var v = src(kd.id).filter(function (r) { return r[0] >= b.min && r[0] <= b.max; })
           .map(function (r) { return perHour(kd.id, r, P); });
         var m = median(v);
         var cell = document.querySelector('[data-band="' + b.id + '"][data-k="' + kd.id + '"]');
         if (cell) cell.innerHTML = m == null ? "—" : fmt(m, 1) + "円<small>月" + fmt(m * hours * days) + "円</small>";
+        if (m != null) { have++; if (m < lowM) { lowM = m; low = cell; } }
       });
+      // その出力でいちばん安い燃料（2種類以上の値があるときだけ。build_site.py の heating_tables の low と同じ）
+      document.querySelectorAll('[data-band="' + b.id + '"]').forEach(function (c) { c.classList.toggle("low", have >= 2 && c === low); });
     });
     document.querySelectorAll(".js-hours").forEach(function (e) { e.textContent = hours; });
     document.querySelectorAll(".js-days").forEach(function (e) { e.textContent = days; });

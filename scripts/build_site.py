@@ -773,13 +773,19 @@ def heating_tables(d):
         v = [per_hour(k["id"], r) / r[0] for r in src(k["id"])]
         rank.append({**k, "n": len(v), "med": statistics.median(v), "lo": _pct(v, 0.1), "hi": _pct(v, 0.9)})
     rank.sort(key=lambda x: x["med"])
+    top = max(x["med"] for x in rank)
+    for x in rank:
+        x["x"] = x["med"] / rank[0]["med"]  # 1位の何倍（heating.js も同じ）
+        x["w"] = round(x["med"] / top * 100, 1)  # 棒の長さ（最も高い種類＝100%）
     bands = []
     for b in HEAT_BANDS:
         cells = {}
         for k in HEAT_KINDS:
             v = [per_hour(k["id"], r) for r in src(k["id"]) if b["min"] <= r[0] <= b["max"]]
             cells[k["id"]] = statistics.median(v) if v else None
-        bands.append({**b, "cells": cells})
+        have = [(m, kid) for kid, m in cells.items() if m is not None]
+        # その出力でいちばん安い種類（2種類以上の値があるときだけ）
+        bands.append({**b, "cells": cells, "low": min(have)[1] if len(have) >= 2 else None})
     return rank, bands
 
 
