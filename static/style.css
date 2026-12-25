@@ -345,6 +345,7 @@ h2.sub { margin-top: 24px; font-size: 16px; }
 .related.mkrs a { padding: 4px 12px; gap: 4px; }
 .related.mkrs a small { color: var(--muted); font-size: 12px; }
 .cls nav.related.mkrs.chgl { margin: 10px 0 0; } /* メーカー別のページの区分の下の「型番の違い」 */
+.cls nav.related.mkrs.szlk { margin: 2px 0 14px; } /* ジャンルのトップの区分の写真カードの下の「容量で見る」（区分ページを大きさで絞り込んで開く） */
 .cls p.ccmp { margin: 4px 0 10px; font-size: 13.5px; line-height: 1.6; } /* メーカー別・シリーズ別・仕様のページの区分の「年間の費用の中央値」（_ccmp.html） */
 .cls p.ccmp span { display: block; font-size: 12.5px; color: var(--muted); }
 .lead nav.related.glinks { margin: 14px 0 0; } /* ジャンルのトップの見出しの下のくわしいページ */

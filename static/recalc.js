@@ -277,9 +277,12 @@
   }
   // メーカーの選択肢：表にある機種のメーカー（隠しの行を読み込んだら足す）
   // メーカー別・仕様で選ぶ・幅で選ぶページの「○機種をすべて見る」から来たとき（#mk=…&f0=…&w=…）：その条件だけで絞り込む（ほかの絞り込みは外す）。読んだら # は消す
-  const fh = fm && /^#((?:mk|f\d+|w|d)=[^#]*)$/.exec(location.hash);
+  // ジャンルのトップの「容量で見る」から来たとき（#sz=101～150L）：大きさだけで絞り込む（大きさは保存しないので、この値は下で欄に入れる）
+  const fh = fm && /^#((?:mk|f\d+|w|d|sz)=[^#]*)$/.exec(location.hash);
+  let szH = '';
   if (fh) {
     const q = new URLSearchParams(fh[1]), sp0 = {};
+    szH = q.get('sz') || '';
     q.forEach((v, k) => { if (/^f\d+$/.test(k)) sp0[k.slice(1)] = v; });
     put(ss, 'kc:filter:' + gid, JSON.stringify({ mk: q.get('mk') || '', max: '', sp: sp0, pw: +q.get('w') || '', pd: +q.get('d') || '' }));
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 消せなくても絞り込みは使える */ }
@@ -311,7 +314,7 @@
     mkEl.addEventListener('change', filter);
     maxEl.addEventListener('input', filter);
     if (qEl) { qEl.value = ''; qEl.addEventListener('input', filter); }
-    if (szEl) { szEl.value = ''; szEl.addEventListener('change', filter); }
+    if (szEl) { szEl.value = [...szEl.options].some(o => o.value === szH) ? szH : ''; szEl.addEventListener('change', filter); }
     if (sortEl) { sortEl.value = ''; sortEl.addEventListener('change', sortRows); }
     document.getElementById('f-clr').addEventListener('click', () => { mkEl.value = ''; maxEl.value = ''; if (wEl) wEl.value = ''; if (dEl) dEl.value = ''; if (qEl) qEl.value = ''; if (szEl) szEl.value = ''; spEls.forEach(e => { e.value = ''; }); Object.keys(keep).forEach(k => delete keep[k]); filter(); });
   }

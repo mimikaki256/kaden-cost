@@ -5708,6 +5708,15 @@ def build(genres_dir=None, out=None, only=None):
         if has_more:
             write(f"{gid}/more.html", "rank_more.html", canonical=False, **gctx, classes=classes, top_n=top_n,
                   root="../", groot="")
+        # 各区分の「容量で見る」：上位10機種の下に入らない大きさの機種もあるとき、区分ページを大きさで絞り込んで開くリンク（区分ページの絞り込みの大きさと同じ区切り。
+        # 〜200L の冷蔵庫の上位が46Lの小さい機種ばかりで、100L台を探す人が区分ページへ移って絞り込み直す必要があったため）
+        for c in classes:
+            c["szlinks"] = []
+            if len(c["ranked"]) > top_n:
+                labs = page_sizes(c["ranked"], c, g)
+                cnt = collections.Counter(m.get("szf") for m in c["ranked"])
+                xs = [(x, cnt[x]) for x in labs if cnt[x] >= 3]  # 1〜2機種だけの大きさは並べない（「0.6L」「177L」のような端の値で行が長くなるため）
+                c["szlinks"] = xs if len(xs) >= 2 else []
         write(f"{gid}/index.html", "genre.html", **gctx, classes=classes, js_data=js_data, drops=drops[:10],
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),

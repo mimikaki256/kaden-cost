@@ -7,6 +7,7 @@
   {% set cost_word = en.cost ~ "＋水道代" if usage and usage.water_field else en.cost %}
   {% set szv = c.ranked and (g.size_unit or g.class_unit) and (c.ranked|map(attribute=g.size_field or g.class_field)|unique|list|length > 1) %}{# 区分の中で大きさが違うときだけ、スマホの行に大きさを出す（PC は列。エアコン2.2kW のように全機種同じなら出さない）。rank_more.html も同じ #}
   {% if c.ranked|length >= 2 %}{{ top_cards(c, g, groot, years, c is sameas classes[0], sz=szv) }}{% endif %}
+  {% if not full and c.szlinks %}<nav class="related mkrs szlk" aria-label="{{ c.label }}を{{ g.size_label or g.class_column_label }}で見る"><span>{{ g.size_label or g.class_column_label }}で見る</span>{% for x, n in c.szlinks %}<a href="{{ groot }}class/{{ c.id }}.html#sz={{ x|urlencode }}">{{ x }}<small>{{ n }}</small></a>{% endfor %}</nav>{% endif %}
   {% if c.ranked %}{{ legend(cost_word, years, c.popular, c.popular and (c.popular|selectattr("rank")|selectattr("rank", "le", dup_n)|list|length > 0)) }}{% endif %}
   {% if c.popular %}
   {% include "_popular.html" %}
