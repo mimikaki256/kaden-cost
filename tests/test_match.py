@@ -1092,3 +1092,14 @@ assert _h1s68(_g68, {"maker": "ダイキン工業", "model": "X", "cool_kw": 2.2
 assert _h1s68(_g68, {"maker": "TOTO", "model": "X", "cool_kw": 2.2, "cls": None,
                      "series": [{"name": "ウォシュレット"}, {"name": "ウォシュレット アプリコット"}]}) == "ウォシュレット アプリコット・エアコン"
 print("OK68")
+
+# 値下がり：前の価格が区分の相場（本体価格の中央値）より高く、1週間で4割以上下がったものは価格の付け直しとみなして載せない（2026-12-25。
+# アサヒデンキの AQUA AQA-AX406A2 417,359→134,950円＝−68%、区分の中央値は約16万円）。正しい値下がりは残す
+from build_site import is_reprice as _ir69
+assert _ir69({"prev": 417359, "drop": 282409, "rate": 0.68}, 161000)  # 相場の2.6倍から
+assert _ir69({"prev": 357506, "drop": 181556, "rate": 0.51}, 290000)  # 相場より少し高い前の価格から半値近く
+assert not _ir69({"prev": 251630, "drop": 76980, "rate": 0.31}, 154000)  # 相場より高いが下げは3割（4T-C55HV1）
+assert not _ir69({"prev": 94265, "drop": 3201, "rate": 0.03}, 12800)  # 高い機種の小さな値下がり（NW-UT07）
+assert not _ir69({"prev": 8216, "drop": 4108, "rate": 0.5}, 9800)  # 相場以下からの大きな値下がり
+assert not _ir69(None, 10000) and not _ir69({"prev": 1, "drop": 1, "rate": 0.9}, None)
+print("OK69")

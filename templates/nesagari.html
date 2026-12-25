@@ -6,7 +6,7 @@
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 値下がりした家電</p>
 <section class="lead">
   <h1>値下がりした家電（直近{{ drop_days }}日）</h1>
-  <p>同じ出品の価格が、その前{{ drop_days }}日の最高値より{{ (drop_min_rate * 100)|int }}%以上（{{ drop_min_yen|yen }}円以上）下がった<strong>{{ ns.n }}機種</strong>（前回の最安値より上がったものは除く）。色の付いた{{ ns.n_top }}機種は、同じ大きさで総額{{ ntop }}位以内です（{{ updated }}時点）。</p>
+  <p>同じ出品の価格が、その前{{ drop_days }}日の最高値より{{ (drop_min_rate * 100)|int }}%以上（{{ drop_min_yen|yen }}円以上）下がった<strong>{{ ns.n }}機種</strong>（前回の最安値より上がったもの・相場より高い価格からの{{ (drop_reprice_rate * 100)|int }}%以上の下げは除く）。色の付いた{{ ns.n_top }}機種は、同じ大きさで総額{{ ntop }}位以内です（{{ updated }}時点）。</p>
   <p class="ecojump">{% for x in ns.genres %}<a href="#{{ x.g.id }}">{{ x.g.name }}<small>{{ x.rows|length }}</small></a>{% endfor %}</p>
 </section>
 

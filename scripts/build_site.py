@@ -40,6 +40,7 @@ OLD_DAYS = 3  # ランキングの本体価格の下に「12/20の価格」と�
 DROP_DAYS = 7  # 値下がり：最新価格を、その前の何日間の最高値と比べるか
 DROP_MIN_RATE = 0.03  # 値下がり：この割合以上下がったものだけ載せる
 DROP_MIN_YEN = 1000  # 値下がり：この金額以上下がったものだけ載せる
+DROP_REPRICE_RATE = 0.4  # 値下がり：前の価格が区分の相場（本体価格の中央値）より高く、この割合以上下がったものは価格の付け直しとみなして載せない
 POPULAR_DAYS = 7  # 人気順がこれより古ければ表示しない
 POPULAR_N = 5  # 人気の機種：区分ごとに出す数
 DUP_N = 5  # 人気の機種のうち、総額の安い順でもこの順位以内なら行に色と「人気も安さも上位」を付ける（recalc.js にも同じ値）
@@ -876,6 +877,16 @@ def price_drop(history, latest):
     if drop < DROP_MIN_YEN or drop < hi * DROP_MIN_RATE:
         return None
     return {"prev": hi, "drop": drop, "rate": drop / hi}
+
+
+def is_reprice(drop, class_median):
+    """値下がり（price_drop の結果）が、値下げではなく価格の付け直しに見えるもの：前の価格が同じ区分の本体価格の中央値より高く、
+    1週間で DROP_REPRICE_RATE 以上下がったもの。ほかに出品のない間だけ相場の2〜3倍で出ていた出品が相場の価格に戻ると、
+    トップの「最近値下がりした機種」に −68% などと出て不自然なため（AQUA AQA-AX406A2：417,359→134,950円、区分の中央値は約16万円。2026-12-25）。
+    前の価格が相場以下からの大きな値下がりや、相場より高い機種の小さな値下がりは残す"""
+    if not drop or not class_median:
+        return False
+    return drop["rate"] >= DROP_REPRICE_RATE and drop["prev"] > class_median
 
 
 def reversal_data(per_genre, cr_cats):
@@ -4365,6 +4376,11 @@ def prepare_genre(genre, today, models_path=None):
         for m in unpriced:  # 価格が取れない機種のページに出す、同じ区分のいま買える機種（総額の安い順）
             m["alt"], m["alt_rng"] = alt_models(genre, m, priced)
         classes.append({**c, "ranked": priced, "unpriced": unpriced, "insight": insight})
+        # 価格の付け直し（相場より高い前の価格からの大きな下げ）は値下がりに数えない
+        pmed = statistics.median(m["latest"]["price"] for m in priced) if priced else None
+        for m in items:
+            if is_reprice(m["drop"], pmed):
+                m["drop"] = None
     size_siblings(genre, models)
     model_neighbors(models)
     same_conditions(genre, classes)
@@ -5261,6 +5277,7 @@ def build(genres_dir=None, out=None, only=None):
     # title の候補のうち60字以内の最初のもの（どれも超えるときは最後＝今までの形）
     env.globals["fit60"] = lambda *cs: next((c for c in cs if len(c) <= 60), cs[-1])
     env.globals["drop_days"] = DROP_DAYS  # 値下がりの印（_rows.html の pdn）
+    env.globals["drop_reprice_rate"] = DROP_REPRICE_RATE  # 値下がりの説明（genre.html・nesagari.html）
     # 表の小さい写真は146px（APIの image.medium と同じ大きさ）、機種ページは300px（exImage）
     env.filters["thumb"] = lambda u: u.replace("item-shopping.c.yimg.jp/i/j/", "item-shopping.c.yimg.jp/i/g/")
     env.filters["amazon"] = lambda m: amazon_url(m, site.get("amazon_tag", ""))
