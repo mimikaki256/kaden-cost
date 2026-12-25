@@ -203,9 +203,9 @@ def main():
                 problems["noindex のページへのリンク"] += 1
                 examples.setdefault("noindex のページへのリンク", []).append(f"{r} → {target}")
             # 本体価格と電気代の図は「#ジャンル/区分」をページの JS が読む（id のアンカーではない）
-            # 区分ページを絞り込んで開く #mk=…&f0=…&w=…・ジャンルのトップの「容量で見る」の #sz=…（メーカー別・仕様・幅のページから。recalc.js が読む）も id ではない
+            # 区分ページを絞り込んで開く #mk=…&f0=…&w=…・ジャンルのトップの「容量で見る」の #sz=…・2機種を並べて開く #cmp=<区分>~<slug>,…（メーカー別・仕様・幅のページから。recalc.js が読む）も id ではない
             if (frag and target in ids and frag not in ids[target] and target not in JS_HASH_PAGES and frag not in JS_HASHES
-                    and not re.match(r"(mk|f\d+|w|d|sz)=", frag)):
+                    and not re.match(r"(mk|f\d+|w|d|sz|cmp)=", frag)):
                 bad("リンク切れ（アンカーがない）", f"{r} → {target}#{frag}")
         elif not (out / target.split("?")[0]).exists():
             bad("リンク切れ（ファイルがない）", f"{r} → {target}")
