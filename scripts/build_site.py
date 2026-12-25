@@ -8,7 +8,7 @@
   public/<ジャンル>/class/*.html    … 容量帯ごとの全機種ランキング
   public/<ジャンル>/models/*.html   … 機種ページ
   public/404.html                  … 見つからないページ（GitHub Pages が使う）
-  public/sitemap.xml, robots.txt, static/
+  public/sitemap.xml（種類ごとの sitemap-*.xml の一覧）, robots.txt, static/
 
   python scripts/build_site.py                          … 本番データでビルド
   python scripts/build_site.py --genres DIR --out DIR   … 別データでビルド（動作確認用）
@@ -5152,6 +5152,52 @@ def sitemap_xml(base, urls, lastmod, default):
             + "</urlset>\n")
 
 
+# サイトマップはページの種類ごとに分け、sitemap.xml はその一覧（サイトマップインデックス）にする（2026-12-25）。
+# Search Console の「ページのインデックス登録」をサイトマップごとに絞り込めるので、種類ごとに
+# 登録された割合・検索から来ているかを見て、伸びない種類を見直せる。名前と順番は SITEMAP_GROUPS
+SITEMAP_GROUPS = (("genre", "ジャンルのトップ・選び方など"), ("class", "区分"), ("models", "機種"),
+                  ("maker", "メーカー別"), ("series", "シリーズ別"), ("line", "型番のシリーズ"),
+                  ("spec", "仕様で選ぶ"), ("size", "幅・奥行き・高さ"), ("chigai", "型番の違い"),
+                  ("guide", "解説・計算ツール"))
+SITEMAP_SIZE_DIRS = ("haba", "okuyuki", "takasa")
+
+
+def sitemap_group(u):
+    """サイトマップの URL（base からのパス）→ SITEMAP_GROUPS のどれか"""
+    parts = u.split("/")
+    if parts[0] == "maker":  # ジャンルをまたいだメーカーのページ
+        return "maker"
+    if len(parts) == 1:  # トップ・解説・計算ツール・計算方法など
+        return "guide"
+    if len(parts) == 2:  # <ジャンル>/ と <ジャンル>/erabikata.html など
+        return "genre"
+    d = parts[1]
+    if d in SITEMAP_SIZE_DIRS:
+        return "size"
+    return d if d in dict(SITEMAP_GROUPS) else "genre"
+
+
+def sitemap_files(base, urls, lastmod, default):
+    """{ファイル名: 中身}。sitemap.xml は種類ごとのサイトマップの一覧（lastmod はその中の最新）"""
+    groups = {}
+    for u in urls:
+        groups.setdefault(sitemap_group(u), []).append(u)
+    files, index = {}, []
+    for key, _ in SITEMAP_GROUPS:
+        us = groups.get(key)
+        if not us:
+            continue
+        name = f"sitemap-{key}.xml"
+        files[name] = sitemap_xml(base, us, lastmod, default)
+        index.append((name, max(lastmod.get(u, default) for u in us)))
+    files["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                            '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                            + "".join(f"  <sitemap><loc>{base}/{n}</loc><lastmod>{d}</lastmod></sitemap>\n"
+                                      for n, d in index)
+                            + "</sitemapindex>\n")
+    return files
+
+
 def build(genres_dir=None, out=None, only=None):
     site = load_site()
     today = dt.datetime.now(JST).date()
@@ -6588,7 +6634,8 @@ def build(genres_dir=None, out=None, only=None):
                  (KAIKAE, "data/kaikae.json"), ("about.html", "templates/about.html"),
                  ("privacy.html", "templates/privacy.html"), ("operator.html", "templates/operator.html")):
         lastmod.setdefault(u, git_date(f) or newest)
-    (out / "sitemap.xml").write_text(sitemap_xml(base, urls, lastmod, today.isoformat()), encoding="utf-8")
+    for name, text in sitemap_files(base, urls, lastmod, today.isoformat()).items():
+        (out / name).write_text(text, encoding="utf-8")
     if site.get("adsense_client"):  # Google AdSense の販売者の申告（ca-pub-… の pub-… の部分）
         pub = site["adsense_client"].removeprefix("ca-")
         (out / "ads.txt").write_text(f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")

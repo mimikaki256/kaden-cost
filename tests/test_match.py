@@ -863,6 +863,24 @@ assert "<loc>https://e.com/a/models/x.html</loc><lastmod>2026-12-10</lastmod>" i
 assert "<loc>https://e.com/</loc><lastmod>2026-12-18</lastmod>" in _x52
 print("OK52")
 
+# サイトマップは種類ごとに分け、sitemap.xml はその一覧（lastmod は中の最新。2026-12-25）
+from build_site import sitemap_files as _sf52, sitemap_group as _sg52
+
+assert [_sg52(u) for u in ("", "about.html", "aircon/", "aircon/erabikata.html", "aircon/class/k22.html",
+                           "aircon/models/x.html", "aircon/maker/daikin.html", "maker/", "maker/panasonic.html",
+                           "reizouko/haba/60.html", "tv/line/a.html", "tv/chigai/a-b.html", "tv/spec/oled.html",
+                           "tv/unknown/x.html")] == [
+    "guide", "guide", "genre", "genre", "class", "models", "maker", "maker", "maker", "size", "line",
+    "chigai", "spec", "genre"]
+_f52 = _sf52("https://e.com", ["", "a/models/x.html", "a/models/y.html"],
+             {"a/models/x.html": "2026-12-10", "a/models/y.html": "2026-12-12"}, "2026-12-18")
+assert set(_f52) == {"sitemap.xml", "sitemap-guide.xml", "sitemap-models.xml"}
+assert "<sitemapindex" in _f52["sitemap.xml"]
+assert "<loc>https://e.com/sitemap-models.xml</loc><lastmod>2026-12-12</lastmod>" in _f52["sitemap.xml"]
+assert "<loc>https://e.com/a/models/y.html</loc>" in _f52["sitemap-models.xml"]
+assert "a/models" not in _f52["sitemap-guide.xml"]
+print("サイトマップの分割 OK")
+
 import unicodedata  # noqa: E402
 from fetch_prices import is_restricted  # noqa: E402
 

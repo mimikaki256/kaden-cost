@@ -80,6 +80,15 @@ def main():
     rel = {p.relative_to(out).as_posix() for p in out.rglob("*.html")}
     sm = out / "sitemap.xml"
     sitemap = set(re.findall(r"<loc>([^<]+)</loc>", sm.read_text(encoding="utf-8"))) if sm.exists() else set()
+    if sm.exists() and "<sitemapindex" in sm.read_text(encoding="utf-8"):
+        # sitemap.xml は種類ごとの sitemap-*.xml の一覧（2026-12-25）。中の URL を集める
+        children, sitemap = sitemap, set()
+        for u in children:
+            f = out / u.rsplit("/", 1)[-1]
+            if not f.exists():
+                print("サイトマップの一覧にあるファイルがない:", u)
+                continue
+            sitemap |= set(re.findall(r"<loc>([^<]+)</loc>", f.read_text(encoding="utf-8")))
 
     def url_of(r):
         return f"{base}/{r[:-len('index.html')] if r.endswith('index.html') else r}"
