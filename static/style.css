@@ -424,6 +424,15 @@ footer.site .name { color: #fff; font-weight: 700; font-size: 14px; margin-botto
 table.costrank td.tot { font-weight: 700; font-size: 15px; min-width: 8em; }
 table.costrank .bar { height: 6px; background: var(--brand-50); border-radius: 3px; margin-top: 5px; overflow: hidden; }
 table.costrank .bar i { display: block; height: 100%; background: var(--brand); border-radius: 3px; }
+table.costrank td.tot small, .genre table.costcls td.tot small { display: block; font-size: 11.5px; font-weight: 400; color: var(--ink2); }
+table.costrank .crb, .genre table.costcls .crb, .crb-key .crb-s { position: relative; display: block; height: 8px; background: var(--brand-50); border-radius: 4px; margin: 6px 0 2px; min-width: 7em; }
+table.costrank .crb i, .genre table.costcls .crb i, .crb-key .crb-s i { position: absolute; top: 0; bottom: 0; background: #8fb9a8; border-radius: 4px; min-width: 3px; }
+table.costrank .crb b, .genre table.costcls .crb b, .crb-key .crb-s b { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--brand); border-radius: 1px; }
+table.costrank td.tot small.sp-rng, .genre table.costcls td.tot small.sp-rng { display: none; color: var(--muted); }
+.crb-key .crb-s { display: inline-block; width: 4.5em; min-width: 0; vertical-align: middle; margin: 0 6px 0 0; }
+.crb-key .crb-s i { left: 15%; width: 60%; }
+.crb-key .crb-s b { left: 38%; }
+.crb-key > b { color: var(--brand); }
 
 /* 暖房の燃料代くらべ */
 table.heat-rank td.name b { white-space: normal; }
@@ -461,6 +470,7 @@ table.heat-bands td, table.heat-bands th { white-space: nowrap; }
   .amzmini { line-height: 2.4; }
   .genres > section.genre { padding: 18px 14px 14px; }
   table.rank th.hide-sp, table.rank td.hide-sp, table.nums .hide-sp { display: none; }
+  table.costrank td.tot small.sp-rng, .genre table.costcls td.tot small.sp-rng { display: block; }
   .amzmini.yh::after, .amzmini.cm::after { content: none; }
   table.rank th, table.rank td { padding: 9px 5px; font-size: 12.5px; }
   table.rank td.no { width: 2.4em; }

@@ -6030,7 +6030,7 @@ def build(genres_dir=None, out=None, only=None):
         cats = cr["categories"]
         y, mo, d = cr["since"].split("-")
         write(COST_RANKING, "cost_ranking.html", root="", cats=cats, gekkan_ids=gekkan_ids, rate=DEFAULT_RATE, years_of=years_of,
-              total=sum(c["n"] for c in cats), max_median=max(c["median"] for c in cats),
+              total=sum(c["n"] for c in cats), max_median=max(c["median"] for c in cats), max_p90=max(c["p90"] for c in cats),
               since_jp=f"{int(y)}年{int(mo)}月", downloaded=max(c["downloaded"] for c in cats if c["downloaded"]),
               n_listed=sum(c["n"] for c in cats if c.get("source") != "models"),
               genre_ids={g.id for g in genres},

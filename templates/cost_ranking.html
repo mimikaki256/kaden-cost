@@ -2,6 +2,8 @@
 {% block title %}電気代がかかる家電ランキング｜年間電気代の目安を国の省エネデータで比較｜{{ site.site_name }}{% endblock %}
 {% block description %}エアコン・冷蔵庫・テレビなど{{ cats|length }}種類の家電の年間電気代の目安を、省エネ型製品情報サイト（資源エネルギー庁）の登録データとメーカーの仕様表にある{{ total|yen }}機種の消費電力量から計算してランキング。サイズ別の内訳と、同じ種類の中での差も。{% endblock %}
 {% block main %}
+{# 安い機種（10%目）〜高い機種（90%目）の幅の棒と、中央値の印。m は棒の右端の kWh #}
+{% macro crbar(x, m) %}<div class="crb" aria-hidden="true"><i style="left:{{ (100 * x.p10 / m)|round(1) }}%;width:{{ (100 * (x.p90 - x.p10) / m)|round(1) }}%"></i><b style="left:{{ (100 * x.median / m)|round(1) }}%"></b></div>{% endmacro %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › 電気代がかかる家電ランキング</p>
 <section class="lead">
   <h1>電気代がかかる家電ランキング</h1>
@@ -12,6 +14,7 @@
 
 <section>
   <h2>年間電気代の目安ランキング</h2>
+  <p class="note crb-key"><span class="crb-s" aria-hidden="true"><i></i><b></b></span>棒は電気代の安い機種〜高い機種の幅、<b>｜</b>は目安（中央値）。棒が長い家電ほど、選ぶ機種で電気代が変わります。</p>
   <table class="rank costrank">
     <thead><tr><th>順位</th><th>家電</th><th class="r">年間電気代の目安</th><th class="r hide-sp">安い機種〜高い機種</th><th class="r hide-sp">集計した機種数</th></tr></thead>
     <tbody>
@@ -19,8 +22,8 @@
     <tr>
       <td class="no"><span data-r="{{ loop.index }}">{{ loop.index }}</span></td>
       <td class="name"><a href="#{{ c.id }}"><b>{{ c.name }}</b></a>{% if c.assumed %}<br><span class="mk">{{ c.assumed }}で計算</span>{% endif %}</td>
-      <td class="r tot"><span class="js-yen" data-kwh="{{ c.median }}">{{ (c.median * rate)|yen }}</span>円
-        <div class="bar"><i style="width:{{ (100 * c.median / max_median)|round(1) }}%"></i></div></td>
+      <td class="r tot"><span class="js-yen" data-kwh="{{ c.median }}">{{ (c.median * rate)|yen }}</span>円<small>月約<span class="js-yen" data-kwh="{{ c.median / 12 }}">{{ (c.median * rate / 12)|yen }}</span>円</small>
+        {{ crbar(c, max_p90) }}<small class="sp-rng"><span class="js-yen" data-kwh="{{ c.p10 }}">{{ (c.p10 * rate)|yen }}</span>〜<span class="js-yen" data-kwh="{{ c.p90 }}">{{ (c.p90 * rate)|yen }}</span>円</small></td>
       <td class="r hide-sp"><span class="js-yen" data-kwh="{{ c.p10 }}">{{ (c.p10 * rate)|yen }}</span>〜<span class="js-yen" data-kwh="{{ c.p90 }}">{{ (c.p90 * rate)|yen }}</span>円</td>
       <td class="r hide-sp">{{ c.n|yen }}</td>
     </tr>
@@ -36,11 +39,11 @@
   {% set yrs = years_of.get(c.genre) %}
   <p>同じ{{ c.name }}でも、電気代の安い機種と高い機種（10%目と90%目）で、年間<strong><span class="js-yen" data-kwh="{{ c.p90 - c.p10 }}">{{ ((c.p90 - c.p10) * rate)|yen }}</span>円</strong>{% if yrs %}、使用年数の目安{{ yrs }}年で<strong><span class="js-yen" data-kwh="{{ (c.p90 - c.p10) * yrs }}">{{ ((c.p90 - c.p10) * rate * yrs)|yen }}</span>円</strong>{% endif %}の差があります。</p>
   {% if c.classes %}
-  <table class="tops nums">
+  <table class="tops nums costcls">
     <thead><tr><th>サイズなど</th><th>年間電気代の目安</th><th class="hide-sp">安い機種〜高い機種</th><th class="hide-sp">機種数</th></tr></thead>
     {% for x in c.classes %}
     <tr><th>{% if (c.genre ~ "/" ~ x.id) in priced_cls %}<a href="{{ c.genre }}/class/{{ x.id }}.html">{{ x.label }}</a>{% else %}{{ x.label }}{% endif %}</th>
-      <td class="tot"><span class="js-yen" data-kwh="{{ x.median }}">{{ (x.median * rate)|yen }}</span>円</td>
+      <td class="tot"><span class="js-yen" data-kwh="{{ x.median }}">{{ (x.median * rate)|yen }}</span>円<small>月約<span class="js-yen" data-kwh="{{ x.median / 12 }}">{{ (x.median * rate / 12)|yen }}</span>円</small>{{ crbar(x, c.classes|map(attribute="p90")|max) }}<small class="sp-rng"><span class="js-yen" data-kwh="{{ x.p10 }}">{{ (x.p10 * rate)|yen }}</span>〜<span class="js-yen" data-kwh="{{ x.p90 }}">{{ (x.p90 * rate)|yen }}</span>円</small></td>
       <td class="hide-sp"><span class="js-yen" data-kwh="{{ x.p10 }}">{{ (x.p10 * rate)|yen }}</span>〜<span class="js-yen" data-kwh="{{ x.p90 }}">{{ (x.p90 * rate)|yen }}</span>円</td>
       <td class="hide-sp">{{ x.n|yen }}</td></tr>
     {% endfor %}
@@ -78,6 +81,8 @@
     document.querySelectorAll(".js-rate").forEach(function (el) { el.textContent = r; });
   }
   input.addEventListener("input", update);
+  // ほかのページで保存した電気料金単価（recalc.js と同じキー kc:rate）があれば、その単価で始める（この欄の値は保存しない）
+  try { var sv = parseFloat(localStorage.getItem("kc:rate")); if (sv > 0 && sv <= 100 && sv !== parseFloat(input.value)) { input.value = sv; update(); } } catch (e) {}
 })();
 </script>
 {% endblock %}
