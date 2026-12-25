@@ -2303,6 +2303,29 @@ def _main_gap(gaps, top_id):
     return next((x for x in gaps if x["c"]["id"] == top_id), None) or max(bounded, key=lambda x: x["na"] + x["nb"])
 
 
+def _grp_row(c, n, win, names, grp, years):
+    """型落ち・省エネの星のページの1区分の行：組ごとの機種数・本体と年間の費用の中央値・総額の中央値（tot）と、
+    総額の中央値の棒（tw＝区分の中で最も高い組に対する長さ%、sp＝本体の中央値の割合%）、最も安い組との差（dt）。
+    総額の中央値が最も安い組は lo（組が1つだけなら比べないので None）"""
+    med = statistics.median
+    out = []
+    for k, x in enumerate(grp):
+        s = {"name": names[k], "n": len(x), "best": x[0][1] if x else None, "rk": x[0][0] if x else None,
+             "price": med(m["latest"]["price"] for _, m in x) if x else None,
+             "cost": med(m["annual_cost"] for _, m in x) if x else None,
+             "tot": med(m["total"] for _, m in x) if x else None}
+        if x:
+            run = s["cost"] * years
+            s["sp"] = 100 * s["price"] / (s["price"] + run) if s["price"] + run > 0 else 100
+        out.append(s)
+    have = [s for s in out if s["n"]]
+    hi, lo = max(s["tot"] for s in have), min(have, key=lambda s: s["tot"])
+    for s in have:
+        s["tw"] = 100 * s["tot"] / hi if hi > 0 else 0
+        s["dt"] = round(s["tot"] - lo["tot"])
+    return {"c": c, "n": n, "win": win, "grp": out, "lo": out.index(lo) if len(have) >= 2 else None}
+
+
 def kataochi_genre(g, classes, top_id=None):
     """型落ちのページ用（1ジャンル分）：価格のある機種が GUIDE_MIN 以上の区分ごとに、掲載年（listed_on の年）で
     ジャンルの最新の年・その1年前・それより前の3つに分け、機種数・本体と年間の費用の中央値・総額（初期値の年数）が最も上位の機種。
@@ -2328,11 +2351,7 @@ def kataochi_genre(g, classes, top_id=None):
         win = next((k for k, x in enumerate(grp) if x and x[0][0] == 1), None)
         if win is not None:
             wins[win] += 1
-        rows.append({"c": c, "n": len(r), "win": win, "grp": [
-            {"name": names[k], "n": len(x), "best": x[0][1] if x else None, "rk": x[0][0] if x else None,
-             "price": statistics.median(m["latest"]["price"] for _, m in x) if x else None,
-             "cost": statistics.median(m["annual_cost"] for _, m in x) if x else None}
-            for k, x in enumerate(grp)]})
+        rows.append(_grp_row(c, len(r), win, names, grp, g["default_years"]))
     if not rows:
         return None
     en, usage = energy_of(g), g.get("usage")
@@ -2388,11 +2407,7 @@ def hoshi_genre(g, classes, top_id=None):
         win = next((k for k, x in enumerate(grp) if x and x[0][0] == 1), None)
         if win is not None:
             wins[win] += 1
-        rows.append({"c": c, "n": len(r), "win": win, "grp": [
-            {"name": HOSHI_GROUPS[k][1], "n": len(x), "best": x[0][1] if x else None, "rk": x[0][0] if x else None,
-             "price": statistics.median(m["latest"]["price"] for _, m in x) if x else None,
-             "cost": statistics.median(m["annual_cost"] for _, m in x) if x else None}
-            for k, x in enumerate(grp)]})
+        rows.append(_grp_row(c, len(r), win, [HOSHI_GROUPS[k][1] for k in range(len(grp))], grp, g["default_years"]))
     if not rows:
         return None
     en, usage = energy_of(g), g.get("usage")

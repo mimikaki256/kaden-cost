@@ -1524,3 +1524,18 @@ table.kkt .kp i { display: block; height: 100%; min-width: 2px; margin-left: aut
 table.kkt .kp i.t { background: #b9c4bf; }
 table.kkt .kp i.s { background: var(--brand); }
 table.kkt td .note { display: block; }
+
+/* 型落ち・省エネの星のページの「総額の中央値」の棒（_gap.html の tot_cell・tot_key） */
+.gtot .tbar { display: flex; width: 7em; height: 8px; margin: 5px 0 2px auto; border-radius: 4px; overflow: hidden; background: var(--line); }
+.gtot .tbar i, .gtot p.tkey i { display: block; height: 100%; }
+.gtot .tbar .b, .gtot p.tkey i.b { background: var(--brand); }
+.gtot .tbar .r, .gtot p.tkey i.r { background: var(--run); }
+.gtot td.r .note { display: block; white-space: normal; }
+.gtot td.r .note.tlo { color: var(--brand); font-weight: 700; }
+.gtot p.tkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+.gtot p.tkey span { display: inline-flex; align-items: center; gap: 5px; }
+.gtot p.tkey i { width: 14px; height: 8px; border-radius: 3px; }
+@media (max-width: 600px) {
+  .gtot table.flip .tbar { margin-left: 0; max-width: 100%; }
+  .gtot table.flip tr td:last-child:not(.name) { grid-column: 1 / -1; }
+}
