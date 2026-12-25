@@ -58,7 +58,7 @@
   <h2>最近値下がりした機種<span class="count">同じ出品の価格が、直近{{ drop_days }}日の最高値より{{ (drop_min_rate * 100)|int }}%以上（{{ drop_min_yen|yen }}円以上）下がった機種</span></h2>
   <div class="tablewrap">
   <table class="rank drops">
-    <thead><tr><th>機種</th><th class="r">本体最安値</th><th class="r">値下がり</th></tr></thead>
+    <thead><tr><th>機種</th><th class="r">本体<wbr>最安値</th><th class="r">値下がり</th></tr></thead>
     <tbody>
     {% for g, m in drops %}
     <tr>

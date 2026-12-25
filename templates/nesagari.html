@@ -15,7 +15,7 @@
   <h2><a href="{{ x.g.id }}/index.html">{{ x.g.name }}</a><span class="count">{{ x.rows|length }}機種・総額は{{ x.years }}年</span></h2>
   <div class="tablewrap">
   <table class="rank drops">
-    <thead><tr><th>機種</th><th class="r">本体最安値</th><th class="r">値下がり</th></tr></thead>
+    <thead><tr><th>機種</th><th class="r">本体<wbr>最安値</th><th class="r">値下がり</th></tr></thead>
     <tbody>
     {% for m in x.rows %}
     <tr{% if m.rank and m.rank <= ntop %} class="ntop"{% endif %}>

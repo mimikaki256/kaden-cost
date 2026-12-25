@@ -14,14 +14,14 @@
 <section class="cls ninki">
   <div class="tablewrap">
   <table class="rank nk">
-    <thead><tr><th>人気の機種</th><th class="r">総額の順位</th><th class="r">総額1位との差</th></tr></thead>
+    <thead><tr><th>人気の機種</th><th class="r">総額の<wbr>順位</th><th class="r">総額1位<wbr>との差</th></tr></thead>
     {% for r in x.rows %}
     <tbody id="{{ r.c.id }}">
     <tr class="grp"><th colspan="3"><a href="class/{{ r.c.id }}.html">{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</a><small>総額1位 <a href="models/{{ r.best.slug }}.html">{{ r.best.model }}</a> {{ r.best.total|yen }}円</small></th></tr>
     {% for m in r.ms %}
     <tr{% if m.rank <= ntop %} class="ntop"{% endif %}>
       <td class="name wp">{{ photo(m, g.id, "models/" ~ m.slug ~ ".html") }}<a href="models/{{ m.slug }}.html"><span class="mk">人気{{ loop.index }}位・{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
-      <td class="r">{{ m.rank }}位<small class="nrk">／{{ m.rank_of }}機種</small></td>
+      <td class="r">{{ m.rank }}位<small class="nrk">／{{ m.rank_of }}<span class="nku">機種</span></small></td>
       <td class="r">{% if m.over_best %}+{{ m.over_best|yen }}円{% else %}<b>総額1位</b>{% endif %}<small class="nrk">総額 {{ m.total|yen }}円</small>{% if m.over_best %}<a class="nkcmp" href="class/{{ r.c.id }}.html#cmp={{ r.c.id|urlencode }}~{{ r.best.slug }},{{ r.c.id|urlencode }}~{{ m.slug }}" aria-label="{{ m.model }}と総額1位の{{ r.best.model }}を並べて比べる">1位と比べる</a>{% endif %}</td>
     </tr>
     {% endfor %}

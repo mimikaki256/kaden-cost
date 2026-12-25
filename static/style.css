@@ -1057,6 +1057,10 @@ table.rank td.name small.spt { display: table; margin-top: 4px; padding: 0 6px; 
 @media (max-width: 600px) {
   .ninki table.nk td.name { width: 100%; max-width: 0; }
   .ninki table.nk td.name .mk { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 型番（RAS-AJ2226S など）がハイフンで2行に割れないよう、数字の列の見出しは <wbr> の所で折り返し、「機種」を省いて機種名の幅を空ける */
+  .ninki table.nk thead th, table.drops thead th { white-space: normal; word-break: keep-all; }
+  .ninki table.nk td small.nrk .nku { display: none; }
+  .nesagari table.drops td small.nrk span { display: block; }
 }
 /* 機種ページの「比べるリストに入れる」（ランキングの「比べる」と同じリスト） */
 .pricebox p.mcmp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 12px 0 0; font-size: 13px; color: var(--ink2); }

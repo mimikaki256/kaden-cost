@@ -5729,8 +5729,9 @@ def build(genres_dir=None, out=None, only=None):
             kaikae_ids.add(gid)
             kkpath = f"{gid}/{KAIKAE_G}"
             sw = swap_data([(g, classes)])
+            sw_js = json.dumps(sw, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") if sw else None
             gdefer(kkpath, "kaikae_genre.html", **gctx, x=kk_g, root="../", groot="",
-                   js_swap=json.dumps(sw, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") if sw else None,
+                   js_swap=sw_js, shop=tool_shops({"js": sw_js}, [(g, classes)]) if sw_js else None,
                    ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の買い替えで電気代はいくら変わるか", kkpath)])])
             urls.append(kkpath)
             lastmod[kkpath] = max(m["latest"]["date"] for c in classes for m in c["ranked"]) if sw else kk_g["cat"]["downloaded"]
@@ -6172,16 +6173,18 @@ def build(genres_dir=None, out=None, only=None):
     kp = ROOT / "data" / "kaikae.json"
     if kp.exists():
         kk = kaikae_data(json.loads(kp.read_text(encoding="utf-8")), DEFAULT_RATE, years_of)
+        sw_all = json.dumps(swap_data(per_genre), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         write(KAIKAE, "kaikae.html", root="", kk=kk, rate=DEFAULT_RATE, genre_ids={g.id for g in genres},
-              js_swap=json.dumps(swap_data(per_genre), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+              js_swap=sw_all, shop=tool_shops({"js": sw_all}, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("買い替えると電気代はいくら変わるか", KAIKAE)])])
         urls.append(KAIKAE)
     # 今の家電の電気代を型番で調べる（data/kata.json は scripts/make_kata.py で作る）
     if kt[0]:
         kj_ = json.dumps(kt[1], ensure_ascii=False, separators=(",", ":")).encode()
         (out / KATA_JSON).write_bytes(kj_)
+        sw_all = json.dumps(swap_data(per_genre), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         write(KATA, "kata.html", root="", kt=kt[0], rate=DEFAULT_RATE, kata_json=KATA_JSON, kata_v=hashlib.sha1(kj_).hexdigest()[:8],
-              js_swap=json.dumps(swap_data(per_genre), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+              js_swap=sw_all, shop=tool_shops({"js": sw_all}, per_genre),
               ld=[breadcrumb_ld(base, [("トップ", "index.html"), ("今の家電の電気代を型番で調べる", KATA)])])
         urls.append(KATA)
         lastmod[KATA] = max(lastmod.values(), default=today.isoformat())

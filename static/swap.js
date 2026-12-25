@@ -21,8 +21,10 @@
   function row(label, g, m, now, rate, years) {
     var tr = el('tr'), td = el('td', '', 'name'), a = el('a'), save = (now - m[3]) * rate;
     a.href = root + g.id + '/models/' + m[1] + '.html';
-    a.appendChild(el('span', label, 'mk'));
-    a.appendChild(el('b', m[0]));
+    // m[0] は「メーカー 型番」。型番だけを太字の1かたまりにし（スマホでハイフンの所で割れないよう）、メーカーは上の小さい行へ
+    var sp = m[0].lastIndexOf(' ');
+    a.appendChild(el('span', sp > 0 ? label + '・' + m[0].slice(0, sp) : label, 'mk'));
+    a.appendChild(el('b', sp > 0 ? m[0].slice(sp + 1) : m[0]));
     td.appendChild(a);
     td.appendChild(el('span', '本体 ' + yen(m[2]) + '・年' + m[3].toLocaleString('ja-JP') + 'kWh', 'note'));
     tr.appendChild(td);
@@ -61,6 +63,13 @@
       tb.appendChild(row('電気代が最安', g, eco, now, rate, years));
     }
     t.appendChild(th); t.appendChild(tb); out.appendChild(t);
+    // 表の機種のほかも見たい人へ：同じ大きさのランキング（区分ページ）へ
+    var c = g.c[cs.value];
+    if (c.i) {
+      var mp = el('p', '', 'more-link'), ma = el('a', 'ほかの機種も見る：' + c.l + 'の' + g.n + 'の総額ランキング ›');
+      ma.href = root + g.id + '/class/' + c.i + '.html';
+      mp.appendChild(ma); out.appendChild(mp);
+    }
   }
 
   fill(gs, D.map(function (g) { return g.n; }));

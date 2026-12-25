@@ -106,4 +106,5 @@
 {% block scripts %}
 <script>window.SWAP = {{ js_swap|safe }};</script>
 <script src="{{ root }}static/swap.js?v={{ asset_v }}"></script>
+{% include "_shop.html" %}
 {% endblock %}

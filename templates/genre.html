@@ -29,7 +29,7 @@
   <p class="note">同じ出品の価格が、その前{{ drop_days }}日の最高値より{{ (drop_min_rate * 100)|int }}%以上（{{ drop_min_yen|yen }}円以上）下がった機種（下落率の大きい順）。店が替わっただけ・前回の最安値より上がった・相場より高い価格からの{{ (drop_reprice_rate * 100)|int }}%以上の下げ（価格の付け直し）は除きます。</p>
   <div class="tablewrap">
   <table class="rank drops">
-    <thead><tr><th>機種</th><th class="r hide-sp">{{ g.class_name }}</th><th class="r">本体最安値</th><th class="r">値下がり</th><th class="r hide-sp">{{ years }}年総額</th></tr></thead>
+    <thead><tr><th>機種</th><th class="r hide-sp">{{ g.class_name }}</th><th class="r">本体<wbr>最安値</th><th class="r">値下がり</th><th class="r hide-sp">{{ years }}年総額</th></tr></thead>
     <tbody>
     {% for m in drops %}
     <tr>
