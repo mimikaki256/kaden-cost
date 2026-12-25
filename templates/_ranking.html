@@ -1,9 +1,9 @@
-{% from "_rows.html" import legend, bar_row, photo, top_cards %}
+{% from "_rows.html" import legend, bar_row, photo, top_cards, cname %}
 {% from "_rankrow.html" import rank_row with context %}
 {% set clip_n = 30 %}{# style.css の table.rank.clip の nth-child(n+61)（1機種2行）と同じ数にする #}
 {% for c in classes %}
 <section class="cls" id="{{ c.id }}">
-  <h2>{{ c.label }}{% if c.fit %} {{ c.fit }}{% endif %}<span class="count">価格あり{{ c.ranked|length }}機種</span></h2>
+  <h2>{{ cname(c, g) }}<span class="count">価格あり{{ c.ranked|length }}機種</span></h2>
   {% set cost_word = en.cost ~ "＋水道代" if usage and usage.water_field else en.cost %}
   {% set szv = c.ranked and (g.size_unit or g.class_unit) and (c.ranked|map(attribute=g.size_field or g.class_field)|unique|list|length > 1) %}{# 区分の中で大きさが違うときだけ、スマホの行に大きさを出す（PC は列。エアコン2.2kW のように全機種同じなら出さない）。rank_more.html も同じ #}
   {% if c.ranked|length >= 2 %}{{ top_cards(c, g, groot, years, c is sameas classes[0], sz=szv) }}{% endif %}

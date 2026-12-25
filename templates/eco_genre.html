@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_rows.html" import cname %}
 {% block title %}{% set a = g.name ~ 'で' ~ x.cw ~ 'が安いのは？' %}{% set y = '【' ~ ym ~ '】' %}{% set z1 = ' ' ~ g.class_name ~ 'ごとの年間' ~ x.cw ~ 'の安い順｜' ~ site.site_name %}{% set z2 = ' 年間' ~ x.cw ~ 'の安い順｜' ~ site.site_name %}{{ fit60(a ~ y ~ z1[1:], a ~ y ~ z2[1:], a ~ z1, a ~ z2) }}{% endblock %}
 {% block description %}{% set lb = x.main.c.label %}{% if lb|length > 20 %}{% set lb = lb.split('（')[0] %}{% endif %}{% set m0 = x.main.low[0].m %}{{ g.name }}の{{ g.class_name }}ごとに、総額の上位{{ x.pool }}機種で年間の{{ x.cw }}が安い機種を本体価格・{{ x.years }}年総額と比較。{{ lb }}で最も安いのは{{ m0.model }}（年{{ m0.annual_cost|yen }}円・月{{ (m0.annual_cost / 12)|yen }}円、総額{{ x.main.low[0].rk }}位）。{{ updated }}時点の最安値。{% endblock %}
 {% block main %}
@@ -12,7 +13,7 @@
 
 {% for r in x.rows %}
 <section class="eco" id="{{ r.c.id }}">
-  <h2><a href="class/{{ r.c.id }}.html">{{ r.c.label }}{% if r.c.fit %}（{{ r.c.fit }}）{% endif %}</a><span class="count">価格のある{{ r.n }}機種・年間の{{ x.cw }}は{{ r.lo|yen }}〜{{ r.hi|yen }}円</span></h2>
+  <h2><a href="class/{{ r.c.id }}.html">{{ cname(r.c, g) }}</a><span class="count">価格のある{{ r.n }}機種・年間の{{ x.cw }}は{{ r.lo|yen }}〜{{ r.hi|yen }}円</span></h2>
   <div class="scroll">
   <table class="rank rv flip">
     <thead><tr><th>年間の{{ x.cw }}が安い順<br><span class="note">（総額の上位{{ x.pool }}機種から）</span></th><th class="r">年間の{{ x.cw }}</th><th class="r">本体</th><th class="r">総額（{{ x.years }}年）</th></tr></thead>

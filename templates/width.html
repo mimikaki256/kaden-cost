@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% from "_rows.html" import legend %}
+{% from "_rows.html" import legend, cname %}
 {% from "_rankrow.html" import rank_row with context %}
 {# 幅・奥行き・高さで選ぶページ（<ジャンル>/haba/<id>.html・okuyuki/<id>.html。genre.json の width_pages・depth_pages。違いは dim＝build_site.py の DIM_W・DIM_D）。機種は models.csv の size（メーカー公式の本体の寸法）の幅が上限以下のものだけ。
    順位は同じ区分の全機種の中での総額の順位（区分ページと同じ）。金額は初期値の単価・年数のまま（recalc.js は読み込まない） #}
@@ -16,7 +16,7 @@
 {% if habas|length > 1 %}<nav class="related mkrs" aria-label="ほかの{{ dim.name }}"><span>ほかの{{ dim.name }}</span>{% for x in habas %}{% if x is sameas h %}<a aria-current="page"><b>{{ x.label }}</b></a>{% else %}<a href="{{ x.id }}.html">{{ x.label }}<small>{{ x.n }}</small></a>{% endif %}{% endfor %}</nav>{% endif %}
 {% for c, xs in h.classes %}
 <section class="cls" id="{{ c.id }}">
-  <h2>{{ c.label }}{% if c.fit %} {{ c.fit }}{% endif %}<span class="count">{{ h.label }} {{ xs|length }}機種（全{{ c.ranked|length }}機種中）</span></h2>
+  <h2>{{ cname(c, g) }}<span class="count">{{ h.label }} {{ xs|length }}機種（全{{ c.ranked|length }}機種中）</span></h2>
   {% if loop.first %}{{ legend(cw, years, h.classes|map(attribute=1)|sum(start=[])|selectattr("pop_rank")|list) }}{% endif %}
   {% set shown = xs[:top_n] %}
   {% set bar_max = shown|map(attribute="total")|max %}

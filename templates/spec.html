@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% from "_rows.html" import legend %}
+{% from "_rows.html" import legend, cname %}
 {% from "_rankrow.html" import rank_row with context %}
 {% from "_ccmp.html" import ccmp, dcmp, pans %}
 {# 仕様で選ぶページ（<ジャンル>/spec/<id>.html。genre.json の spec_pages）。機種はランキングの絞り込み（filters）と同じ判定で当たるものだけ。
@@ -16,7 +16,7 @@
 {% if h.note %}<p class="muted">{{ h.note }}</p>{% endif %}
 {% for c, xs in h.classes %}
 <section class="cls" id="{{ c.id }}">
-  <h2>{{ c.label }}{% if c.fit %} {{ c.fit }}{% endif %}<span class="count">{{ xs|length }}機種（全{{ c.ranked|length }}機種中）</span></h2>
+  <h2>{{ cname(c, g) }}<span class="count">{{ xs|length }}機種（全{{ c.ranked|length }}機種中）</span></h2>
   {{ ccmp(xs, c, cw, h.name, "全") }}
   {% if loop.first %}{{ legend(cw, years, h.classes|map(attribute=1)|sum(start=[])|selectattr("pop_rank")|list) }}{% endif %}
   {% set shown = xs[:top_n] %}
