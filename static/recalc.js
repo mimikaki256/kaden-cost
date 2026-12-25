@@ -203,6 +203,7 @@
       t.tBodies[0].append(...rows.flatMap(x => [x.r, x.br]));
     });
     document.getElementById('f-sn').hidden = !by;
+    popHide();
     document.querySelectorAll('h3 .srt').forEach(e => e.textContent = sortEl.selectedOptions[0].text); // 表の見出し
   }
   // 絞り込み：総額の安い順の表（table.rank[data-cls]）だけ。ジャンルのトップは表に出ている上位の中から選ぶ
@@ -229,6 +230,10 @@
   const qKey = new WeakMap();
   const qOf = r => { let k = qKey.get(r); if (k === undefined) { k = norm(r.querySelector('td.name a').textContent); qKey.set(r, k); } return k; };
   let fWas = true; // 前の呼び出しで行を隠したか（開いたときは念のため1回は全行を見る）
+  // 絞り込み・並び替えの間は「人気の機種」の表（見出し・注記ごと）を隠す。絞り込みが効かない表が、絞り込んだ表の上に画面何枚分も続いていたため
+  let fOn = false;
+  const pops = [...document.querySelectorAll('.tablewrap.pop')].map(w => [w.previousElementSibling, w, w.nextElementSibling].filter(e => e && (e === w || e.tagName === 'H3' || e.classList.contains('popnote'))));
+  function popHide() { const h = fOn || !!(sortEl && sortEl.value); pops.forEach(es => es.forEach(e => { if (e.hidden !== h) e.hidden = h; })); }
   function filter() {
     if (!fm) return;
     const mk = mkEl.value, max = parseFloat(maxEl.value);
@@ -243,6 +248,7 @@
     let n = 0, all = 0;
     const skip = !on && !alt && !fWas; // 絞り込みがなく、隠した行もない：行には触らない（区分ページは数百行あり、開いたときの処理を軽くする）
     fWas = on || alt;
+    fOn = on; popHide();
     if (on) ranks.forEach(t => unclip(t)); // 隠した行で数え方がずれないよう、絞り込むときは全部を見せる
     ranks.forEach(t => {
       let shown = 0;

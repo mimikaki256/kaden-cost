@@ -14,7 +14,6 @@
 <p class="muted">{% if h.classes|length > 1 %}{{ g.class_name }}ごとに、{% endif %}本体最安値＋<span class="yrs">{{ years }}</span>年分の{{ cw }}の総額が安い順。仕様は{% if g.get("source_is_maker") %}メーカー公式の仕様表{% else %}省エネ型製品情報サイトの登録データ{% endif %}によります。順位は同じ{{ g.class_name }}の全機種の中での順位<span class="rrd">（単価{{ rate }}{{ en.price_unit }}で計算）</span>。</p>
 {% include "_rerank.html" %}
 {% if h.note %}<p class="muted">{{ h.note }}</p>{% endif %}
-{% if specs_p|length > 1 %}<nav class="related mkrs" aria-label="ほかの仕様"><span>ほかの仕様</span>{% for x in specs_p %}{% if x is sameas h %}<a aria-current="page"><b>{{ x.name }}</b></a>{% else %}<a href="{{ x.id }}.html">{{ x.name }}<small>{{ x.n }}</small></a>{% endif %}{% endfor %}</nav>{% endif %}
 {% for c, xs in h.classes %}
 <section class="cls" id="{{ c.id }}">
   <h2>{{ c.label }}{% if c.fit %} {{ c.fit }}{% endif %}<span class="count">{{ xs|length }}機種（全{{ c.ranked|length }}機種中）</span></h2>
@@ -35,6 +34,8 @@
   <p class="more-link">{% if xs|length > top_n and h.fhash %}<a href="{{ groot }}class/{{ c.id }}.html{{ h.fhash }}" class="fall">{{ h.name }}の{{ xs|length }}機種をすべて見る →</a><br>{% endif %}<a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}の全{{ c.ranked|length }}機種のランキング →</a>{% if xs|length > top_n and not h.fhash %}<br><small class="muted">{{ h.name }}のほか{{ xs|length - top_n }}機種も載っています</small>{% endif %}</p>
 </section>
 {% endfor %}
+{# ほかの仕様の並びは表の下に（42V型などのページでは17項目あり、スマホで表の前に画面半分続いていたため。上のパンくずの「仕様で選ぶ」から一覧へも行ける） #}
+{% if specs_p|length > 1 %}<nav class="related mkrs" aria-label="ほかの仕様"><span>ほかの仕様</span>{% for x in specs_p %}{% if x is sameas h %}<a aria-current="page"><b>{{ x.name }}</b></a>{% else %}<a href="{{ x.id }}.html">{{ x.name }}<small>{{ x.n }}</small></a>{% endif %}{% endfor %}</nav>{% endif %}
 {% if guide %}<p class="guide-link"><a href="{{ groot }}erabikata.html">{{ g.name }}の選び方｜{{ g.class_name }}ごとの{{ en.cost }}の目安 ›</a></p>{% endif %}
 {% include "_glinks.html" %}
 {% endblock %}
