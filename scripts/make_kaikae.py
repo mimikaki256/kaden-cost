@@ -19,7 +19,7 @@ import time
 import unicodedata
 
 from common import ROOT, Genre, in_class
-from make_cost_ranking import CATEGORIES, CSV_DIR, GENRES, class_fields, genre_classes, jdate, num, numstr, stats
+from make_cost_ranking import CATEGORIES, CSV_DIR, GENRES, catalog_fix, class_fields, genre_classes, jdate, num, numstr, stats
 
 OUT = ROOT / "data" / "kaikae.json"
 NEW = (2025, 2026)
@@ -47,6 +47,7 @@ def load_rows(cat):
     cc = Genre(GENRES / cat["genre"])["catalog_csv"] if ws else {}
     cols = {**cc.get("fields", {}), **cc.get("fill_fields", {})}
     out = {"old": {}, "new": {}}
+    fix = catalog_fix(cat)
     for r in rows:
         d, kwh = jdate(r["本サイト掲載日"]), num(r[cat["kwh"]])
         if not d or not kwh or kwh <= 0:
@@ -55,13 +56,17 @@ def load_rows(cat):
             continue
         if "hours" in cat:  # 消費電力(W) × 年間の点灯時間
             kwh = round(kwh * cat["hours"] / 1000, 1)
+        fixed = fix(r["機種名(型番)"], kwh, r[cat["size"]].strip())
+        if fixed is None:
+            continue
+        kwh, size = fixed
         wv = {f: (cc.get("value_map", {}).get(f, {}).get(r.get(cols[f])) if f in cc.get("value_map", {})
                   else numstr(r.get(cols[f]))) for f in ws}
         y = int(d[:4])
         key = (r["メーカーまたはブランド"], re.sub(r"\s+", "", unicodedata.normalize("NFKC", r["機種名(型番)"])).upper())
         for name, (a, b) in (("old", OLD[cat["id"]]), ("new", NEW)):
             if a <= y <= b:
-                out[name][key] = (kwh, r[cat["size"]].strip(), wv)
+                out[name][key] = (kwh, size, wv)
     got = time.strftime("%Y-%m-%d", time.localtime(path.stat().st_mtime))
     return {k: list(v.values()) for k, v in out.items()}, targets.pop(), got
 

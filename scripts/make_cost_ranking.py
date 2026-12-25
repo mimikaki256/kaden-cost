@@ -118,6 +118,32 @@ def class_fields(classes):
             | {a["field"] for c in classes for a in c.get("alt", [])})
 
 
+DASHES = str.maketrans({c: "-" for c in "ー‐−–—"})  # import_csv.py と同じ型番の書き方で corrections を引く
+
+
+def catalog_fix(cat):
+    """ランキングの models.csv（import_csv.py）と同じく、genre.json の catalog_csv の corrections（登録データの明らかな誤記の訂正）を当て、
+    exclude_models のうち数字のない型番（実在しない冷蔵庫「TEST」・照明「AAA」）を除く関数を返す（ほかの exclude_models は、
+    検索に合わない・便座単体ではないなどランキングに載せない理由で、登録された機種の集計からは外さない）。
+    fix(型番, 消費電力量, サイズの文字列) → (消費電力量, サイズの文字列)。除く型番は None"""
+    p = GENRES / (cat.get("genre") or cat["id"]) / "genre.json"
+    cc = json.loads(p.read_text(encoding="utf-8")).get("catalog_csv", {}) if p.exists() else {}
+    corr, rev = cc.get("corrections", {}), {v: k for k, v in cc.get("fields", {}).items()}
+    excl = {m for m in cc.get("exclude_models", ()) if not re.search(r"\d", m)}
+
+    def fix(model, kwh, size):
+        key = re.sub(r"\s+", "", unicodedata.normalize("NFKC", model).translate(DASHES)).upper()
+        if key in excl:
+            return None
+        c = corr.get(key, {})
+        if "hours" not in cat and c.get(rev.get(cat["kwh"])) is not None:
+            kwh = c[rev[cat["kwh"]]]
+        if c.get(rev.get(cat["size"])) is not None:
+            size = str(c[rev[cat["size"]]])
+        return kwh, size
+    return fix
+
+
 def collect(cat):
     path = CSV_DIR / f"{cat['file']}.csv"
     text = path.read_bytes().decode("cp932", errors="replace")
@@ -126,6 +152,7 @@ def collect(cat):
     fields = {**cc.get("fields", {}), **cc.get("fill_fields", {})}
     wheres = class_fields(genre_classes(cat["genre"])) if fields else set()
     maps = cc.get("value_map", {}) if fields else {}  # 文字列の値で分ける条件（寒冷地用など）
+    fix = catalog_fix(cat)
     seen = {}
     for row in csv.DictReader(io.StringIO(text)):
         if jdate(row.get("本サイト掲載日")) < SINCE:
@@ -139,6 +166,10 @@ def collect(cat):
         if "hours" in cat:
             kwh = round(kwh * cat["hours"] / 1000, 1)
         size = row.get(cat["size"], "").strip()
+        fixed = fix(row.get("機種名(型番)", ""), kwh, size)
+        if fixed is None:
+            continue
+        kwh, size = fixed
         seen[(row.get("メーカーまたはブランド", ""), model)] = (kwh, size, {f: maps[f].get(row.get(fields[f])) if f in maps else numstr(row.get(fields[f]))
                                                                       for f in wheres})  # 同じ型番（色・販路違い）は1件に
     got = time.strftime("%Y-%m-%d", time.localtime(path.stat().st_mtime))
