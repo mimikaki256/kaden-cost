@@ -20,7 +20,7 @@
       <td class="r" data-l="節電機能なし"><b>月{{ (r.y / 12)|ey }}円</b><br><span class="note">年{{ r.y|ey }}円</span><br><span class="note">{{ r.kwh|round|int }}kWh/年</span><br><span class="note">最少 年{{ r.ly|ey }}円</span></td>
       <td class="r" data-l="節電機能を使うと"><b>月{{ (r.sy / 12)|ey }}円</b><br><span class="note">年{{ r.sy|ey }}円</span><br><span class="note">{{ r.skwh|round|int }}kWh/年</span><br><span class="note">年{{ r.save|ey }}円減る</span></td>
       <td class="r" data-l="本体価格">{% if r.price %}{{ r.price|yen }}円<br><span class="note">中央値</span><br><span class="note">{{ r.np }}機種</span>{% else %}—{% endif %}</td>
-      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ bz.g.id }}/models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.maker }}</span> {{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.bb.price|yen }}円</span>・<span>電気代 年{{ r.bb.y|ey }}円</span>・<span>{{ bz.years }}年総額 {{ (r.bb.y * bz.years)|ey(0, r.bb.total - r.bb.y * bz.years) }}円</span></span>{% else %}—{% endif %}</td>
+      <td class="ebest" data-l="総額1位の機種">{% if r.best %}<a href="{{ bz.g.id }}/models/{{ r.best.slug }}.html"><span class="mk">{{ r.best.maker }}</span> {{ r.best.model }}</a><br><span class="note"><span>本体 {{ r.bb.price|yen }}円</span>・<span>電気代 年{{ r.bb.y|ey }}円</span>・<span>{{ bz.years }}年総額 {{ (r.bb.y * bz.years)|ey(0, r.bb.total - r.bb.y * bz.years) }}円</span></span>{% if r.best.latest.url %} <a class="amzmini yh" href="{{ r.best.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank" aria-label="{{ r.best.model }}をYahoo!ショッピングで見る">Yahoo!</a>{% endif %}{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
