@@ -27,20 +27,23 @@
 <section>
   <h2>1. 家電・サイズ別の年間電気代の変化</h2>
   <div class="scroll">
-  <table class="rank rv">
+  <table class="rank rv kkt">
     <thead><tr><th>家電（サイズ）</th><th class="r">数年前の機種</th><th class="r">最近の機種</th><th class="r">年間の差</th></tr></thead>
     <tbody>
-    {% for c in kk.cats %}{% for x in c.classes %}
+    {% for c in kk.cats %}
+    <tr class="grp"><th colspan="4">{{ c.name }}<small>{{ c.old[0] }}〜{{ c.old[1] }}年の掲載と{{ kk.new[0] }}〜{{ kk.new[1] }}年の掲載をくらべる</small></th></tr>
+    {% for x in c.classes %}
     <tr>
-      <td class="name">{% if (c.genre ~ "/" ~ x.id) in priced_cls %}<a href="{{ c.genre }}/class/{{ x.id }}.html"><span class="mk">{{ c.name }}（{{ c.old[0] }}〜{{ c.old[1] }}年と比較）</span><b>{{ x.label }}</b></a>{% else %}<span class="mk">{{ c.name }}（{{ c.old[0] }}〜{{ c.old[1] }}年と比較）</span><b>{{ x.label }}</b>{% endif %}</td>
+      <td class="name">{% if (c.genre ~ "/" ~ x.id) in priced_cls %}<a href="{{ c.genre }}/class/{{ x.id }}.html"><b>{{ x.label }}</b></a>{% else %}<b>{{ x.label }}</b>{% endif %}</td>
       <td class="r">{{ (x.old.median * rate)|yen }}円<br><span class="note">{{ x.old.n|yen }}機種</span></td>
       <td class="r">{{ (x.new.median * rate)|yen }}円<br><span class="note">{{ x.new.n|yen }}機種</span></td>
-      <td class="r{% if x.kind == 'down' %} tot{% endif %}">{% if x.kind == 'down' %}<b>{{ signed(x.diff) }}</b>{% else %}{{ signed(x.diff) }}{% endif %}<br><span class="note">{{ "%+.0f"|format(x.rate * 100) if (x.rate * 100)|round|abs >= 1 else "±0" }}%</span></td>
+      <td class="r{% if x.kind == 'down' %} tot{% endif %}">{% if x.kind == 'down' %}<b>{{ signed(x.diff) }}</b>{% else %}{{ signed(x.diff) }}{% endif %}<span class="kd" aria-hidden="true">{% if x.bar %}<i class="{{ 'dn' if x.diff > 0 else 'up' }}" style="width:{{ x.bar }}%"></i>{% endif %}</span><span class="note">{{ "%+.0f"|format(x.rate * 100) if (x.rate * 100)|round|abs >= 1 else "±0" }}%</span></td>
     </tr>
     {% endfor %}{% endfor %}
     </tbody>
   </table>
   </div>
+  <p class="note kd-key"><span class="kd"><i class="dn" style="width:30%"></i></span>左（緑）に伸びるほど最近の機種の電気代が安い、<span class="kd"><i class="up" style="width:30%"></i></span>右に伸びるほど高い（全区分で同じ目盛り）。</p>
   <p class="note">金額は、各時期に掲載された機種の年間消費電力量の中央値から計算しています。「−」は最近の機種のほうが電気代が安いことを示します。中央値どうしの比較なので、特定の機種から買い替えたときの差ではありません。</p>
   <p class="note">エアコンの「＋」は、最近の機種の性能が落ちたという意味ではありません。今の基準は2022年度に決まったため、{{ kk.aircon_old }}年の掲載分は、今の基準で登録されている一部の機種に限られ、機種の顔ぶれが最近とは違います。</p>
 </section>
@@ -49,19 +52,22 @@
   <h2>2. 新しさより、機種選びの差のほうが大きいことも</h2>
   <p>最近掲載された機種の中だけで、電気代の安い機種と高い機種（安いほうから10%目と90%目）の差を出し、上の「時期による差」と並べました。{% if kk.n_spread == kk.n_classes %}比べた<strong>{{ kk.n_classes }}区分のすべてで、{% else %}比べた{{ kk.n_classes }}区分のうち<strong>{{ kk.n_spread }}区分で、{% endif %}最近の機種どうしの差のほうが大きく</strong>なっています。買い替えるときは、新しいかどうかだけでなく、消費電力量を機種ごとに見比べる必要があります。</p>
   <div class="scroll">
-  <table class="rank rv">
+  <table class="rank rv kkt">
     <thead><tr><th>家電（サイズ）</th><th class="r">時期による差<br>（年間）</th><th class="r">最近の機種どうしの差<br>（年間）</th></tr></thead>
     <tbody>
-    {% for c in kk.cats %}{% for x in c.classes %}
+    {% for c in kk.cats %}
+    <tr class="grp"><th colspan="3">{{ c.name }}{% if eco %}<small><a href="{{ eco }}#{{ c.genre }}">{{ c.name }}で電気代が安い機種 →</a></small>{% endif %}</th></tr>
+    {% for x in c.classes %}
     <tr>
-      <td class="name">{% if (c.genre ~ "/" ~ x.id) in priced_cls %}<a href="{{ c.genre }}/class/{{ x.id }}.html"><span class="mk">{{ c.name }}</span><b>{{ x.label }}</b></a>{% else %}<span class="mk">{{ c.name }}</span><b>{{ x.label }}</b>{% endif %}</td>
-      <td class="r">{{ x.diff|abs|yen }}円</td>
-      <td class="r">{{ x.spread|yen }}円</td>
+      <td class="name">{% if (c.genre ~ "/" ~ x.id) in priced_cls %}<a href="{{ c.genre }}/class/{{ x.id }}.html"><b>{{ x.label }}</b></a>{% else %}<b>{{ x.label }}</b>{% endif %}</td>
+      <td class="r">{{ x.diff|abs|yen }}円<span class="kp" aria-hidden="true">{% if x.bar_d %}<i class="t" style="width:{{ x.bar_d }}%"></i>{% endif %}</span></td>
+      <td class="r tot"><b>{{ x.spread|yen }}円</b><span class="kp" aria-hidden="true"><i class="s" style="width:{{ x.bar_s }}%"></i></span><span class="note">{% if x.times %}時期の差の{{ x.times }}倍{% else %}時期の差はほぼなし{% endif %}</span></td>
     </tr>
     {% endfor %}{% endfor %}
     </tbody>
   </table>
   </div>
+  <p class="note">棒は行ごとに大きいほうを100%にしています。「機種どうしの差」は、最近の機種の中で電気代の安いほうから10%目と90%目の機種の差です。</p>
 </section>
 
 <section>

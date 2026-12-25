@@ -981,6 +981,15 @@ def kaikae_data(d, rate, years_of):
             x["kind"] = ("down" if x["rate"] <= -KAIKAE_MIN_RATE else
                          "up" if x["rate"] >= KAIKAE_MIN_RATE else "flat")
             flat.append((c, x))
+    # 表の棒：1の表は変化率（全区分で同じ目盛り、左右に50%ずつ）、2の表は時期の差と機種どうしの差（行の中で大きいほうを100%）
+    top = max((abs(x["rate"]) for _, x in flat), default=0) or 1
+    for _, x in flat:
+        x["bar"] = round(abs(x["rate"]) / top * 50, 1) if abs(x["diff"]) >= 1 else 0
+        dd, sp = abs(x["diff"]), x["spread"]
+        m = max(dd, sp) or 1
+        x["bar_d"], x["bar_s"] = round(dd / m * 100, 1), round(sp / m * 100, 1)
+        t = sp / dd if dd >= 1 else None
+        x["times"] = None if t is None else (f"{t:.0f}" if t >= 10 else f"{t:.1f}")
     count = {k: sum(1 for _, x in flat if x["kind"] == k) for k in ("down", "up", "flat")}
     cands = [(c, x) for c, x in flat if x["diff"] > 0 and c["genre"] in years_of]
     best = max(cands, key=lambda t: t[1]["diff"], default=None)
