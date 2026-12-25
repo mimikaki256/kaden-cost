@@ -70,7 +70,9 @@
     {"id": "maebiraki-60l", "name": "60L以下の前開きの冷凍庫", "filter": "door_type", "value": "前開き", "classes": ["s60"]},
     {"id": "maebiraki-120l", "name": "61～120Lの前開きの冷凍庫", "filter": "door_type", "value": "前開き", "classes": ["s120"]},
     {"id": "uebiraki-120l", "name": "61～120Lの上開きの冷凍庫", "filter": "door_type", "value": "上開き", "classes": ["s120"]},
-    {"id": "uebiraki-200l", "name": "121～200Lの上開きの冷凍庫", "filter": "door_type", "value": "上開き", "classes": ["m200"]}
+    {"id": "uebiraki-200l", "name": "121～200Lの上開きの冷凍庫", "filter": "door_type", "value": "上開き", "classes": ["m200"]},
+    {"id": "60l", "name": "60Lの冷凍庫", "field": "capacity_l", "eq": 60},
+    {"id": "100l", "name": "100Lの冷凍庫", "field": "capacity_l", "eq": 100}
   ],
   "filters": [
     {"key": "cooling", "all": "全冷却方式", "options": {"直冷式": "直冷式", "間冷式": "間冷式"}},

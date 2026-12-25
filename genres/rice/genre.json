@@ -63,7 +63,9 @@
     {"id": "ih-atsuryokunashi", "name": "圧力なしのIH炊飯器", "filter": "pressure", "value": "圧力なしIH"},
     {"id": "atsuryoku-3go", "name": "3合炊き前後の圧力IH炊飯器", "filter": "pressure", "value": "圧力IH", "classes": ["go3"]},
     {"id": "atsuryoku-55go", "name": "5.5合炊き前後の圧力IH炊飯器", "filter": "pressure", "value": "圧力IH", "classes": ["go55"]},
-    {"id": "atsuryoku-1sho", "name": "1升炊き前後の圧力IH炊飯器", "filter": "pressure", "value": "圧力IH", "classes": ["sho1"]}
+    {"id": "atsuryoku-1sho", "name": "1升炊き前後の圧力IH炊飯器", "filter": "pressure", "value": "圧力IH", "classes": ["sho1"]},
+    {"id": "3-5go", "name": "3.5合炊きの炊飯器", "field": "capacity_l", "eq": 0.63, "note": "登録データ（省エネ型製品情報サイト）の炊飯容量が0.63L（3.5合）の機種だけです。"},
+    {"id": "4go", "name": "4合炊きの炊飯器", "field": "capacity_l", "eq": 0.72, "note": "登録データ（省エネ型製品情報サイト）の炊飯容量が0.72L（4合）の機種だけです。"}
   ],
   "filters": [
     { "key": "heating", "all": "加熱方式", "options": { "IH式": "IH式", "マイコン式など": "マイコン式など" }, "nickname": { "IH": "IH式", "ＩＨ": "IH式", "マイコン": "マイコン式など" } },
