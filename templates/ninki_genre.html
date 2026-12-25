@@ -22,7 +22,7 @@
     <tr{% if m.rank <= ntop %} class="ntop"{% endif %}>
       <td class="name wp">{{ photo(m, g.id, "models/" ~ m.slug ~ ".html") }}<a href="models/{{ m.slug }}.html"><span class="mk">人気{{ loop.index }}位・{{ m.maker }}</span><b>{{ m.model }}</b></a></td>
       <td class="r">{{ m.rank }}位<small class="nrk">／{{ m.rank_of }}機種</small></td>
-      <td class="r">{% if m.over_best %}+{{ m.over_best|yen }}円{% else %}<b>総額1位</b>{% endif %}<small class="nrk">総額 {{ m.total|yen }}円</small></td>
+      <td class="r">{% if m.over_best %}+{{ m.over_best|yen }}円{% else %}<b>総額1位</b>{% endif %}<small class="nrk">総額 {{ m.total|yen }}円</small>{% if m.over_best %}<a class="nkcmp" href="class/{{ r.c.id }}.html#cmp={{ r.c.id|urlencode }}~{{ r.best.slug }},{{ r.c.id|urlencode }}~{{ m.slug }}" aria-label="{{ m.model }}と総額1位の{{ r.best.model }}を並べて比べる">1位と比べる</a>{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
