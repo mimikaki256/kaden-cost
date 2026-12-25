@@ -71,6 +71,7 @@
 {% if vs_links %}<nav class="related mkrs" aria-label="メーカーどうしの比較"><span>メーカーどうしの比較</span>{% for v in vs_links %}<a href="maker/{{ v.id }}.html">{{ v.a.name }}と{{ v.b.name }}</a>{% endfor %}</nav>{% endif %}
 {% set sers = series %}{% if sers %}<nav class="related mkrs" aria-label="シリーズ別"><span>シリーズ別</span>{% for s in sers %}<a href="series/{{ s.id }}.html">{{ s.name }}<small>{{ s.n }}</small></a>{% endfor %}</nav>{% endif %}
 {% endif %}
+{% if spec_top %}<nav class="related mkrs" aria-label="仕様で選ぶ"><span>仕様で選ぶ</span><a href="{{ sp_url }}"><b>仕様の一覧</b></a>{% for h in spec_top %}<a href="spec/{{ h.id }}.html">{{ h.name }}<small>{{ h.n }}</small></a>{% endfor %}</nav>{% endif %}
 {% if related %}
 <nav class="related" aria-label="関連するランキング"><span>あわせて比べる</span>{% for x in related %}<a href="{{ root }}{{ x.id }}/index.html">{{ icon(x.id) }}{{ x.name }}</a>{% endfor %}</nav>
 {% endif %}

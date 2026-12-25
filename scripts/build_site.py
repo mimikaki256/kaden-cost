@@ -5346,6 +5346,10 @@ def build(genres_dir=None, out=None, only=None):
             h["maker_page"] = f"maker/{h['mslug']}.html" if h.get("mslug") in mk_slugs else None
         for mk in makers:
             mk["specs"] = [h for h in specs_p if h.get("mslug") == mk["slug"]]
+        # ジャンルのトップ・選び方の「仕様で選ぶ」の並び：メーカー・区分を限らない、1つの条件だけのページ（「有機ELテレビ」「2ドア冷蔵庫」「43V型」）。
+        # 仕様のページへは区分ページ・機種ページ・仕様の一覧からしか入れず、ジャンルで最も強いページから直接たどれなかったため（2026-12-25）
+        spec_top = [h for h in specs_p if not h.get("maker") and not h.get("limited")
+                    and not ("filter" in h and ("field" in h or "suffix" in h))]
         # 機種ページのスペックの表から、当てはまる仕様で選ぶページと、入るいちばん狭い幅のページへ（「有機ELテレビ 電気代」などの入口への内部リンク）
         for m in models:
             m["spec_links"] = [h for h in specs_p if h["hit"](m) and not (m.get("cls") and spec_superseded(h, m["cls"]["id"], specs_p))]
@@ -5567,7 +5571,7 @@ def build(genres_dir=None, out=None, only=None):
               more_url="more.html" if has_more else None,
               filters=page_filters(g, [m for c in classes for m in c["ranked"]]),
               place=page_place(g, [m for c in classes for m in c["ranked"][:top_n]]),
-              related=related, makers=makers, vs_links=vs_links, series=series, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, ok_url=ok_url, tk_url=tk_url, sp_url=sp_url, kk_url=kk_url, kk_ago=kk_ago,
+              related=related, makers=makers, vs_links=vs_links, series=series, sc_url=sc_genre, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, ok_url=ok_url, tk_url=tk_url, sp_url=sp_url, spec_top=spec_top, kk_url=kk_url, kk_ago=kk_ago,
               noindex=not priced, pop_date=pop_date,
               root="../", groot="", top_n=top_n, full=False,
               # 各区分の総額の安い順（ページに出している上位 top_n 機種）
@@ -5577,7 +5581,7 @@ def build(genres_dir=None, out=None, only=None):
         if gd:  # 選び方のページ（価格のある機種が2機種以上の区分がないジャンルは作らない）
             gpath = f"{gid}/{GUIDE}"
             # 選び方の目安の区分（gd.top）の、本体価格と電気代の図へ
-            write(gpath, "guide.html", **gctx, root="../", groot="", kk_url=kk_url, kk_ago=kk_ago, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, ok_url=ok_url, tk_url=tk_url, sp_url=sp_url,
+            write(gpath, "guide.html", **gctx, root="../", groot="", spec_top=spec_top, kk_url=kk_url, kk_ago=kk_ago, ko_url=ko_url, hs_url=hs_url, sz_url=sz_url, sb_url=sb_url, ys_url=ys_url, ec_url=ec_url, nk_url=nk_url, gk_url=gk_url, jm_url=jm_url, hb_url=hb_url, ok_url=ok_url, tk_url=tk_url, sp_url=sp_url,
                   sc_url=f"{SCATTER}#{gid}/{gd['top']['c']['id']}" if gd["top"]["c"]["id"] in sc_cls else None,
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の選び方", gpath)])])
         hr_by_c = {}

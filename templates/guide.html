@@ -59,6 +59,7 @@
   {% if hs_url %}<p class="guide-link"><a href="{{ hs_url }}">{{ g.name }}は省エネの星が多いほど安い？｜星の数別に総額で比べる ›</a></p>{% endif %}
   {% if sz_url %}<p class="guide-link"><a href="{{ sz_url }}">{{ g.name }}はひとつ大きいサイズにすると総額いくら増える？｜{{ g.class_name }}ごとの総額1位 ›</a></p>{% endif %}
   </nav>{% endif %}
+  {% if spec_top %}<nav class="related mkrs" aria-label="仕様で選ぶ"><span>仕様で選ぶ</span><a href="{{ sp_url }}"><b>仕様の一覧</b></a>{% for h in spec_top %}<a href="spec/{{ h.id }}.html">{{ h.name }}<small>{{ h.n }}</small></a>{% endfor %}</nav>{% endif %}
 </section>
 
 {% if g.guide_table %}{% set gt = g.guide_table %}
