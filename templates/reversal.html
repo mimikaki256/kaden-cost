@@ -66,8 +66,8 @@
   <p>実例（{{ e.g.name }}・{{ e.c.label }}。同じ冷房能力の機種どうし）：</p>
   <table class="tops ex">
     <thead><tr><th></th><th>本体最安値</th><th>年間電気代</th><th>{{ e.years }}年総額</th></tr></thead>
-    <tr><th><a href="{{ e.g.id }}/models/{{ e.a.slug }}.html">{{ e.a.maker }} {{ e.a.model }}</a><br><span class="note">本体が最も安い</span></th><td>{{ e.a.latest.price|yen }}円</td><td>{{ e.a.annual_cost|yen }}円</td><td>{{ e.a.total|yen }}円</td></tr>
-    <tr><th><a href="{{ e.g.id }}/models/{{ e.b.slug }}.html">{{ e.b.maker }} {{ e.b.model }}</a><br><span class="note">トータルが最も安い</span></th><td>{{ e.b.latest.price|yen }}円</td><td>{{ e.b.annual_cost|yen }}円</td><td class="tot">{{ e.b.total|yen }}円</td></tr>
+    <tr><th><a href="{{ e.g.id }}/models/{{ e.a.slug }}.html">{{ e.a.maker }} <span class="mdl">{{ e.a.model }}</span></a><br><span class="note">本体が最も安い</span></th><td>{{ e.a.latest.price|yen }}円</td><td>{{ e.a.annual_cost|yen }}円</td><td>{{ e.a.total|yen }}円</td></tr>
+    <tr><th><a href="{{ e.g.id }}/models/{{ e.b.slug }}.html">{{ e.b.maker }} <span class="mdl">{{ e.b.model }}</span></a><br><span class="note">トータルが最も安い</span></th><td>{{ e.b.latest.price|yen }}円</td><td>{{ e.b.annual_cost|yen }}円</td><td class="tot">{{ e.b.total|yen }}円{% if e.b.latest.url %}<br><a class="amzmini yh" href="{{ e.b.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank" aria-label="{{ e.b.model }}をYahoo!ショッピングで見る">Yahoo!</a>{% endif %}</td></tr>
   </table>
   {% if kurabe %}<p class="note"><a href="{{ kurabe }}#{{ e.g.id }}/{{ e.c.id }}/{{ e.a.slug }},{{ e.b.slug }}">この2機種を並べて比べる（仕様・年数ごとの総額も）</a></p>{% endif %}
   <p>本体価格の差は{{ e.diff_price|yen }}円、年間電気代の差は{{ e.diff_cost|yen }}円なので、元が取れる年数は {{ e.diff_price|yen }} ÷ {{ e.diff_cost|yen }} ＝ <strong>約{{ "%.1f"|format(e.payback) }}年</strong>です。{{ e.g.name }}の使用年数の目安{{ e.years }}年より短いため、{{ e.years }}年トータルでは{{ e.b.maker }} {{ e.b.model }}のほうが<strong>{{ e.saving|yen }}円</strong>安くなります。</p>
@@ -86,7 +86,7 @@
     <tr>
       <td class="name"><a href="{{ r.g.id }}/class/{{ r.c.id }}.html"><span class="mk">{{ r.g.name }}</span><b>{{ r.c.label }}</b></a></td>
       <td data-l="本体最安"><a href="{{ r.g.id }}/models/{{ r.a.slug }}.html">{{ r.a.model }}</a><br><span class="note">{{ r.a[r.g.class_field]|num }}{{ r.g.class_unit }}<br>本体 {{ r.a.latest.price|yen }}円<br>電気 年{{ r.a.annual_cost|yen }}円</span></td>
-      <td data-l="トータル最安"><a href="{{ r.g.id }}/models/{{ r.b.slug }}.html">{{ r.b.model }}</a><br><span class="note">{{ r.b[r.g.class_field]|num }}{{ r.g.class_unit }}<br>本体 {{ r.b.latest.price|yen }}円<br>電気 年{{ r.b.annual_cost|yen }}円</span></td>
+      <td data-l="トータル最安"><a href="{{ r.g.id }}/models/{{ r.b.slug }}.html">{{ r.b.model }}</a><br><span class="note">{{ r.b[r.g.class_field]|num }}{{ r.g.class_unit }}<br>本体 {{ r.b.latest.price|yen }}円<br>電気 年{{ r.b.annual_cost|yen }}円</span>{% if r.b.latest.url %}<br><a class="amzmini yh" href="{{ r.b.latest.url|yahoo }}" rel="sponsored nofollow noopener" target="_blank" aria-label="{{ r.b.model }}をYahoo!ショッピングで見る">Yahoo!</a>{% endif %}</td>
       <td class="r tot" data-l="総額の差"><b>{{ r.saving|yen }}円</b><br><span class="note">{{ r.years }}年で{% if r.payback is not none %}<br>（約{{ "%.1f"|format(r.payback) }}年）{% endif %}</span>{% if kurabe %}<br><a class="note" href="{{ kurabe }}#{{ r.g.id }}/{{ r.c.id }}/{{ r.a.slug }},{{ r.b.slug }}">並べて比べる</a>{% endif %}</td>
     </tr>
     {% endfor %}

@@ -785,6 +785,7 @@ table.spec td { overflow-wrap: anywhere; }            /* 出典の長いURLで�
 .formula input[data-key="kc:gas"] { width: 6em; }     /* ガスの単価は桁が多い */
 .br .acm, .br .vsd, table.rv td .note b, .insight b { white-space: nowrap; }
 table.ex td { white-space: nowrap; }
+table.ex th span.mdl { white-space: nowrap; }  /* 実例の型番がハイフンで2行に割れないように */
 .keys .ks, .tiles small { word-break: keep-all; overflow-wrap: anywhere; }  /* 金額と「円」を離さない */
 .pricebox p span > b, main > section > p > span > b { white-space: nowrap; }
 .filter input { width: 6.8em; }                          /* 「上限なし」が切れない幅 */
