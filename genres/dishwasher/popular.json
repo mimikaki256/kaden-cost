@@ -1,55 +1,60 @@
 {
- "fetched": "2026-12-25",
- "ranking_date": "2026-12-24",
+ "fetched": "2026-12-26",
+ "ranking_date": "2026-12-26",
  "items": [
   {
    "slug": "np-tz500",
-   "rank": 4,
-   "name": "食洗機 パナソニック 食器洗い乾燥機 NP-TZ500-S シルバー 40点"
-  },
-  {
-   "slug": "np-tcr5",
-   "rank": 6,
-   "name": "パナソニック NP-TCR5-W 卓上型食器洗い乾燥機 ホワイト NPTCR5W"
-  },
-  {
-   "slug": "np-ta5",
-   "rank": 9,
-   "name": "【長期保証付】食洗機 パナソニック 食器洗い乾燥機 NP-TA5-W ホワイト 5人用"
+   "rank": 5,
+   "name": "【長期保証付】食洗機 パナソニック 食器洗い乾燥機 NP-TZ500-S シルバー 40点"
   },
   {
    "slug": "np-tsp2",
-   "rank": 11,
+   "rank": 6,
    "name": "(長期無料保証) Panasonic（パナソニック） NP-TSP2-W 食器洗い乾燥機 ホワイト"
   },
   {
+   "slug": "np-tml1",
+   "rank": 8,
+   "name": "パナソニック Panasonic  食器洗い乾燥機 タンク式 パーソナル食洗機 SOLOTA 1人用 ストリーム除菌洗浄 NP-TML1-W〈NP-TML1-W〉"
+  },
+  {
+   "slug": "np-ta5",
+   "rank": 11,
+   "name": "PANASONIC NP-TA5ーW ホワイト 食器洗い乾燥機 (5人用・食器点数40点)"
+  },
+  {
    "slug": "np-th5",
-   "rank": 12,
+   "rank": 17,
    "name": "食洗機 パナソニック 食器洗い乾燥機 NP-TH5-W ホワイト"
   },
   {
-   "slug": "np-tml1",
-   "rank": 42,
-   "name": "【長期5年保証付】パナソニック(Panasonic) NP-TML1 SOLOTA 食器洗い乾燥機 食洗機 タンク式 工事不要　庫内容積約10L パーソナル食洗機 工事不要"
+   "slug": "np-tcr5",
+   "rank": 18,
+   "name": "パナソニック　Panasonic　食器洗い乾燥機 ［〜3人用］ ホワイト　NP-TCR5-W"
   },
   {
    "slug": "np-tsk2",
-   "rank": 46,
-   "name": "パナソニック 食器洗い乾燥機(ホワイト) (食洗機)(食器洗い機) Panasonic NP-TSK2-W 返品種別A"
+   "rank": 35,
+   "name": "PANASONIC NP-TSK2-W ホワイト 食器洗い乾燥機 (4人用・食器点数24点)"
   },
   {
    "slug": "np-tmlk1",
-   "rank": 71,
+   "rank": 93,
    "name": "【在庫あり】NP-TMLK1-K Panasonic 食器洗い乾燥機 食洗機 SOLOTA 1人用 ブラック 2026/2発売 新品 パナソニック家電製品正規取扱店"
   },
   {
    "slug": "adw-l40b",
-   "rank": 87,
+   "rank": 105,
    "name": "AQUA ADW-L40B(W) 食器洗い乾燥機 タンク式／分岐水栓式を選べる 大容量タイプ 水量約5L 省エネ洗浄 ホワイト"
   },
   {
+   "slug": "np-th4",
+   "rank": 127,
+   "name": "パナソニック(Panasonic) NP-TH4-C（サンディベージュ）食器洗い乾燥機 5人用 食洗機"
+  },
+  {
    "slug": "adw-m28b",
-   "rank": 162,
+   "rank": 172,
    "name": "AQUA ADW-M28B(H) 食器洗い乾燥機 タンク式／分岐水栓式を選べる スリムタイプ 水量約4.5L 省エネ洗浄 ダークグレー"
   }
  ]
