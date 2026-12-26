@@ -697,6 +697,15 @@ assert not _ml39("アクア 冷凍庫(〜150L) AQF-SFA8R-K ファン式冷凍庫
 assert not _ml39("冷凍庫(～150L) AQF-SFA8R-K", 76, 1.8)
 assert not _ml39("大容量 冷凍室97L 冷蔵庫 HM2G01", 371, 1.8)
 assert not _ml39("アクア AQR-S26A-DS 3ドア 冷蔵庫 362 L", 262, 1.8)
+# 小さいほうの食い違い（2026-12-26 GZ2G01 の型番で46L・1ドアの出品）。部屋ごとの容量だけの商品名は残す
+from fetch_prices import is_much_smaller as _ms39
+
+assert _ms39("46L 直冷式 1ドア冷蔵庫(GZ2G01  ホワイト)(リサイクル回収あり) ニトリ", 160, 1.8)
+assert not _ms39("冷蔵庫 160L 2ドア GZ2G01", 160, 1.8)
+assert not _ms39("大容量 冷凍室97L 冷蔵庫 HM2G01", 371, 1.8)
+assert not _ms39("ハイセンス 冷凍冷蔵庫 162L 冷蔵室113L 冷凍室49L HR-D16FB", 162, 1.8)
+assert not _ms39("冷蔵庫(〜150L) GZ2G01", 371, 1.8)
+assert not _ms39("ニトリ 2ドア冷蔵庫 GZ2G01", 160, 1.8)
 print("OK39")
 
 # 型番に3桁の枝番を付けた部品の品番と、型番だけを並べた部品の出品（2026-12-18 日立の炊飯器の蒸気口）と、外箱破損
