@@ -1030,6 +1030,15 @@ def kaikae_data(d, rate, years_of):
             "best": {"cat": best[0], "cls": best[1], "years": years_of[best[0]["genre"]]} if best else None}
 
 
+def ago_label(old, year):
+    """掲載年の幅 [2016, 2017] が year 年から何年前か（「6〜7年前」）。古いほうが10・11年前なら「約10年前」。
+    検索で使われる「10年前」が、年が明けたとたんに title から消えないように（2026-12-28）"""
+    a, b = year - old[1], year - old[0]
+    if b in (10, 11):
+        return "約10年前"
+    return f"{a}年前" if a == b else f"{a}〜{b}年前"
+
+
 def kaikae_genre(g, classes, raw, rate):
     """ジャンル別の買い替えのページ用：data/kaikae.json のこのジャンルの区分（数年前と最近の掲載の年間消費電力量の中央値）に、
     年間電気代の差（正＝最近の機種のほうが安い）と、区分ページへのリンク用の区分を付ける。区分がなければ None"""
@@ -5339,6 +5348,7 @@ def build(genres_dir=None, out=None, only=None):
     env.filters["eyw"] = eyw
     env.filters["median"] = lambda xs: statistics.median(list(xs) or [0])  # 仕様のページの title の1ヶ月の費用（中央値）
     env.filters["csize"] = class_size  # 区分の値の表示（炊飯器は「5.5合」「1升」）
+    env.filters["ago"] = ago_label  # 買い替えのページの「約10年前」「6〜7年前」
     env.filters["mkfull"] = maker_full  # メーカーのページの title・h1 のメーカー名（「AQUA（アクア）」）
     env.filters["mlabel"] = maker_label  # 機種ページの title・description のメーカー名（「ZOJIRUSHI」→「象印」、「ＬＧ」→「LG」）
     env.globals["dup_n"] = DUP_N
@@ -5736,7 +5746,7 @@ def build(genres_dir=None, out=None, only=None):
         if kk_g:
             kk_url = KAIKAE_G
             # 「10年前の冷蔵庫 電気代」で来る人向けに、比べた古い掲載年が今年から何年前か（リンクの言葉に使う）
-            kk_ago = f'{today.year - kk_g["cat"]["old"][1]}〜{today.year - kk_g["cat"]["old"][0]}年前'
+            kk_ago = ago_label(kk_g["cat"]["old"], today.year)
             kaikae_ids.add(gid)
             kkpath = f"{gid}/{KAIKAE_G}"
             sw = swap_data([(g, classes)])

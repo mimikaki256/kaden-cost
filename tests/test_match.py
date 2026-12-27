@@ -1164,3 +1164,10 @@ with mock.patch.object(fetch_prices, "search", side_effect=_search72), mock.patc
     assert [c["status"] for c in _checks72.values()] == ["ok"], _checks72
     assert (fetch_prices.COUNTS["retry"], fetch_prices.COUNTS["retry_ok"]) == (1, 1)
 print("OK72")
+
+# 買い替えのページの「○年前」：年が明けても「約10年前」のまま（検索で使われる言葉が title から消えないように。2026-12-28）
+from build_site import ago_label  # noqa: E402
+
+assert [ago_label([2016, 2017], y) for y in (2026, 2027, 2028)] == ["約10年前", "約10年前", "11〜12年前"]
+assert ago_label([2019, 2020], 2026) == "6〜7年前" and ago_label([2016, 2016], 2027) == "約10年前"
+print("OK73")
