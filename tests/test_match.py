@@ -1128,3 +1128,12 @@ _p70 = _pk70([{"id": "c", "ranked": _r70}], True)
 assert [p["id"] for p in _p70] == ["xx-200a-xx-200b"] and _p70[0]["a"] is _a70  # 名前は文字の順、表は総額の安い順
 assert _pk70([{"id": "c", "ranked": _r70}], False) == [] and _cp70([{"id": "c", "ranked": _r70}]) == []  # ページの数は今日の順位で選ぶときと同じ
 print("OK70")
+
+# 届け先が1つの市だけの「京都市内限定販売」は使わない。送料・設置の無料の範囲の話なら使う（2026-12-27。冷凍庫 JF254ML01WH）
+from fetch_prices import is_restricted as _ir71  # noqa: E402
+for _n, _want in [("【京都市内限定販売 標準設置費無料】 冷凍庫 MAXZEN 254L 上開き JF254ML01WH/srm", True),
+                  ("【大阪府内限定】冷凍庫 JF254ML01WH", True),
+                  ("【京都市内限定 送料無料】冷凍庫 JF254ML01WH", False),
+                  ("冷凍庫 家庭用 スリム 大容量 254L MAXZEN JF254ML01WH", False)]:
+    assert _ir71(_n) is _want, _n
+print("OK71")
