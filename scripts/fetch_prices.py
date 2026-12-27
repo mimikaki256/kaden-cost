@@ -44,7 +44,9 @@ WAITS_429 = [60, 60, 120, 240, 240]  # 429 のときの待ち秒数（10〜40秒
 
 
 LAST = {"response": float("-inf")}  # 直前に API の応答を受け取った時刻（time.monotonic）
-COUNTS = {"429": 0}  # 実行中に429になった回数（docs/price-report.md に載せる）
+# 429 … 実行中に429になった回数（docs/price-report.md に載せる）、retry・retry_ok … 人気順にない機種の再検索の数と、それで価格が取れた数（ログに出す）
+COUNTS = {"429": 0, "retry": 0, "retry_ok": 0}
+RETRY_MAX = 150  # 人気順にない機種の再検索は1回の取得でここまで（1機種2〜3秒なので長くて8分ほど）
 
 
 def pause():
@@ -382,6 +384,14 @@ def retry_slugs(genre, models):
     return popular_slugs(genre, models) | (listed & {m["slug"] for m in models})
 
 
+def should_retry(m, retry, total_hits, n_hits):
+    """型番だけの検索で一致がなかったとき「メーカー名 型番」でもう1回探すか（検索結果が50件に収まっていれば、探し直しても同じ）。
+    人気順に出ている機種（retry）は必ず、ほかの機種は1回の取得で RETRY_MAX 機種まで（2026-12-27）"""
+    if total_hits <= n_hits or not maker_query(m):
+        return False
+    return m["slug"] in retry or COUNTS["retry"] < RETRY_MAX
+
+
 def maker_query(m):
     """型番だけの検索で別の商品（工具・車の部品・炊飯器の部品）が安い順の50件を埋めたときに、もう1回使う検索語「メーカー名 型番」。
     英字のメーカー名に日本語の別名があれば日本語にする（ZOJIRUSHI → 象印。出品名は日本語が多いため）"""
@@ -620,7 +630,9 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
                 print(f"      カテゴリ={(h.get('genreCategory') or {}).get('id')} {(h.get('genreCategory') or {}).get('name')}")
         history = [h for h in load_history(m["slug"], genre.prices_dir) if h["date"] != today]
         ok = matching_for_genre(hits, m, genre, known_listings(history, today), recent_low_price(history, today))
-        if not ok and m["slug"] in retry and total_hits > len(hits) and maker_query(m):
+        if not ok and should_retry(m, retry, total_hits, len(hits)):
+            extra = m["slug"] not in retry
+            COUNTS["retry"] += extra
             try:
                 pause()
                 # genre.json の search.body_category があれば、再検索は本体のカテゴリだけにする
@@ -633,6 +645,9 @@ def fetch_genre(genre, appid, aff, args, today, deadline=float("inf"), rotation=
                     print(f"    再検索「{maker_query(m)}」: {len(more)}件")
                 hits = merge_hits(hits + more)
                 ok = matching_for_genre(hits, m, genre, known_listings(history, today), recent_low_price(history, today))
+                if extra and ok:
+                    COUNTS["retry_ok"] += 1
+                    print(f"[再検索で一致] {m['model']}")
             except Exception as e:
                 print(f"[error] {m['model']} の再検索: {e}")
         # 基本型番では0件でも、色コード付きの型番（JF161HM01WH など。ハイフンなしで続くと検索で別の語になる）なら出ることがある（2026-12-23）
@@ -717,6 +732,7 @@ def main():
         results.append((g, models, checks))
         timeout = timeout or cut
     if full:
+        print(f"人気順にない機種の再検索: {COUNTS['retry']}機種（上限{RETRY_MAX}）、うち価格が取れた: {COUNTS['retry_ok']}機種")
         try:
             write_report(results, today, (time.monotonic() - start) / 60, COUNTS["429"], timeout, rotated=rotation[-1],
                          thin=thin)

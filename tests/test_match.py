@@ -1137,3 +1137,30 @@ for _n, _want in [("【京都市内限定販売 標準設置費無料】 冷凍�
                   ("冷凍庫 家庭用 スリム 大容量 254L MAXZEN JF254ML01WH", False)]:
     assert _ir71(_n) is _want, _n
 print("OK71")
+
+# 型番だけの検索が別の商品で埋まったときの再検索は、人気順にない機種でも行う（1回の取得で RETRY_MAX 機種まで。2026-12-27）
+_m72 = {"slug": "x-1", "maker": "TCL", "model": "X-1"}
+with mock.patch.dict(fetch_prices.COUNTS, {"retry": 0}):
+    assert fetch_prices.should_retry(_m72, set(), 270, 50)
+    assert not fetch_prices.should_retry(_m72, set(), 30, 30)  # 全部見えているので探し直さない
+    assert not fetch_prices.should_retry(dict(_m72, maker=""), set(), 270, 50)
+    fetch_prices.COUNTS["retry"] = fetch_prices.RETRY_MAX
+    assert not fetch_prices.should_retry(_m72, set(), 270, 50)
+    assert fetch_prices.should_retry(_m72, {"x-1"}, 270, 50)  # 人気順に出ている機種は上限に関係なく探す
+# 1回目は別の商品だけ、再検索で本体が出る場合に価格が取れ、数が残る
+_calls72 = []
+def _search72(params, *a, **k):
+    _calls72.append(params["query"])
+    if len(_calls72) == 1:
+        return {"hits": [{"name": "平歯車 SSA3-32J32", "price": 80000, "url": "u1"}], "totalResultsAvailable": 270}
+    return {"hits": [{"name": params["query"] + " 冷蔵庫 本体", "price": 90000, "url": "u2", "seller": {"name": "店"}}]}
+_args72 = types.SimpleNamespace(popular=False, model=None, limit=1, all=True, dry_run=True)
+with mock.patch.object(fetch_prices, "search", side_effect=_search72), mock.patch.object(fetch_prices.time, "sleep"), \
+        mock.patch.object(fetch_prices, "retry_slugs", return_value=set()), \
+        mock.patch.object(fetch_prices, "choose_photo", return_value=(None, None)), \
+        mock.patch.dict(fetch_prices.COUNTS, {"retry": 0, "retry_ok": 0}):
+    _, _checks72, _ = fetch_prices.fetch_genre(Genre(GENRES / "reizouko"), "x", None, _args72, "2026-12-27")
+    assert len(_calls72) == 2 and _calls72[1].endswith(_calls72[0]), _calls72
+    assert [c["status"] for c in _checks72.values()] == ["ok"], _checks72
+    assert (fetch_prices.COUNTS["retry"], fetch_prices.COUNTS["retry_ok"]) == (1, 1)
+print("OK72")
