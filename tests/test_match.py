@@ -1171,3 +1171,17 @@ from build_site import ago_label  # noqa: E402
 assert [ago_label([2016, 2017], y) for y in (2026, 2027, 2028)] == ["約10年前", "約10年前", "11〜12年前"]
 assert ago_label([2019, 2020], 2026) == "6〜7年前" and ago_label([2016, 2016], 2027) == "約10年前"
 print("OK73")
+
+# 定期取得のあとの点検（daily_check.py）：その日に初めて価格が入った機種と、写真が変わった機種だけを拾う（2026-12-28）
+from daily_check import pick  # noqa: E402
+
+_h74 = lambda d, img: {"date": d, "price": 100, "name": "n", "image": img}  # noqa: E731
+_new74, _photos74 = pick([
+    ("tv", "NEW", [_h74("2026-12-28", "a")]),
+    ("tv", "SAME", [_h74("2026-12-27", "a"), _h74("2026-12-28", "a")]),
+    ("tv", "PHOTO", [_h74("2026-12-27", "a"), _h74("2026-12-28", "b")]),
+    ("tv", "OLD", [_h74("2026-12-27", "a")]),
+    ("tv", "NONE", []),
+], "2026-12-28")
+assert [r[1] for r in _new74] == ["NEW"] and [r[1] for r in _photos74] == ["NEW", "PHOTO"]
+print("OK74")
