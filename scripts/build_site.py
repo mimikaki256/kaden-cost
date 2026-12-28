@@ -35,6 +35,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from common import ROOT, class_of, energy_of, list_genres, listing_key, load_history, load_models, load_popular, load_site, normalize
 
 JST = dt.timezone(dt.timedelta(hours=9))
+PAGES_SINCE = "2026-12-28"  # 全部の機種・区分ページの中身（title など）を最後に大きく変えた日。サイトマップの lastmod はこれより前にしない
 STALE_DAYS = 7  # これより古い価格は「価格情報なし」扱い
 OLD_DAYS = 3  # ランキングの本体価格の下に「12/20の価格」と出す古さ（毎日すべての機種は調べないため。_rows.html の pdn）
 DROP_DAYS = 7  # 値下がり：最新価格を、その前の何日間の最高値と比べるか
@@ -4335,6 +4336,17 @@ def set_data(per_genre, pairs):
             "body_best": body_best, "body_cheap": body_cheap}
 
 
+def price_since(hist):
+    """今の最安値になった日（サイトマップの lastmod 用）。価格を取った日を lastmod にすると、毎日ほぼ全ページを
+    「更新した」と伝えることになり、本当に変わったページ（1日に約500）が検索エンジンに伝わらないため（2026-12-28）"""
+    d = hist[-1]["date"]
+    for e in reversed(hist):
+        if e["price"] != hist[-1]["price"]:
+            break
+        d = e["date"]
+    return d
+
+
 def prepare_genre(genre, today, models_path=None):
     """1ジャンル分の機種に価格・電気代・総額を付け、容量帯ごとのランキングを作る"""
     rate = energy_of(genre)["price"]
@@ -4350,6 +4362,7 @@ def prepare_genre(genre, today, models_path=None):
         latest = hist[-1] if hist else None
         fresh = latest and (today - dt.date.fromisoformat(latest["date"])).days <= STALE_DAYS
         m["latest"] = latest if fresh else None
+        m["changed"] = max(price_since(hist), PAGES_SINCE) if fresh else None
         m["annual_elec"] = m["annual_kwh"] * rate
         # 水道代（genre.json の usage に water_field があるジャンルだけ）：年間の水量(L) ÷ 1000 × 水道単価(円/m³)
         m["annual_water_cost"] = (m["annual_water_l"] / 1000 * water_rate
@@ -4677,16 +4690,22 @@ def model_title_size(genre, m):
 
 
 def model_title(genre, m, cw, years, site_name):
-    """機種ページの title。「メーカー 型番（6畳用エアコン）の電気代（年○円）と最安値・○年総額｜サイト名」。
-    MODEL_TITLE_MAX を超えるときは大きさを外し、それでも超えるときは括弧なし（もとの形）"""
+    """機種ページの title。「メーカー 型番（6畳用エアコン）の価格・最安値と電気代（年○円）・○年総額｜サイト名」。
+    検索で来る人の言葉がほぼ全部「型番」か「型番 価格」だったので、価格を先に出す（2026-12-28 サーチコンソール）。
+    MODEL_TITLE_MAX を超えるときは「○年総額」、大きさ、家電の名前の順に外す。価格のない機種は電気代だけ"""
     base = f"{maker_label(m['maker'])} {m['model']}"
-    tail = f"の{cw}（年{yen(m['annual_cost'])}円）と最安値・{years}年総額｜{site_name}"
+    cost = f"{cw}（年{yen(m['annual_cost'])}円）"
+    if m["latest"]:
+        tails = [f"の価格・最安値と{cost}・{years}年総額｜{site_name}", f"の価格・最安値と{cost}｜{site_name}"]
+    else:
+        tails = [f"の{cost}と{years}年の費用｜{site_name}", f"の{cost}｜{site_name}"]
     noun = genre.get("name_alt") or genre["name"]
     sz = model_title_size(genre, m)
-    for t in ([f"{base}（{sz}{noun}）{tail}"] if sz else []) + [f"{base}（{noun}）{tail}"]:
-        if len(t) <= MODEL_TITLE_MAX:
-            return t
-    return f"{base} {tail}"
+    for head in ([f"{base}（{sz}{noun}）"] if sz else []) + [f"{base}（{noun}）", base]:
+        for tail in tails:
+            if len(head + tail) <= MODEL_TITLE_MAX:
+                return head + tail
+    return base + tails[-1]
 
 
 def model_h1_sub(genre, m):
@@ -5329,6 +5348,25 @@ def sitemap_files(base, urls, lastmod, default):
     return files
 
 
+def write_moved(out, base):
+    """古いURLに、今の機種ページへすぐ移すだけのページを置く（GitHub Pages では 301 を返せないため。Google は待ち時間0の
+    meta refresh を恒久的な転送として扱う）。今の機種ページがないとき・古いURLに今もページがあるときは置かない"""
+    p = ROOT / "data" / "moved.json"
+    n = 0
+    for gid, mv in (json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}).items():
+        d = out / gid / "models"
+        for old, new in mv.items():
+            if not (d / f"{new}.html").exists() or (d / f"{old}.html").exists():
+                continue
+            u = f"{base}/{gid}/models/{new}.html"
+            (d / f"{old}.html").write_text(
+                f'<!DOCTYPE html>\n<html lang="ja"><head><meta charset="utf-8"><title>ページが移りました</title>'
+                f'<meta http-equiv="refresh" content="0; url={new}.html"><link rel="canonical" href="{u}"></head>'
+                f'<body><p><a href="{new}.html">この機種の今のページへ</a></p></body></html>\n', encoding="utf-8")
+            n += 1
+    return n
+
+
 def build(genres_dir=None, out=None, only=None):
     site = load_site()
     today = dt.datetime.now(JST).date()
@@ -5653,7 +5691,7 @@ def build(genres_dir=None, out=None, only=None):
             gdefer(kpath, "kataochi_genre.html", **gctx, x=ko_g, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, ("型落ちと新しい機種", kpath)])])
             urls.append(kpath)
-            lastmod[kpath] = max(s_["best"]["latest"]["date"] for r in ko_g["rows"] for s_ in r["grp"] if s_["best"])
+            lastmod[kpath] = max(s_["best"]["changed"] for r in ko_g["rows"] for s_ in r["grp"] if s_["best"])
         # ジャンル別の省エネの星と総額（<ジャンル>/hoshi.html。「エアコン 省エネ 星」で来る人向け）
         hs_g = hoshi_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("hoshi") else None
         hs_url = None
@@ -5663,7 +5701,7 @@ def build(genres_dir=None, out=None, only=None):
             gdefer(hpath, "hoshi_genre.html", **gctx, x=hs_g, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, ("省エネの星と総額", hpath)])])
             urls.append(hpath)
-            lastmod[hpath] = max(s_["best"]["latest"]["date"] for r in hs_g["rows"] for s_ in r["grp"] if s_["best"])
+            lastmod[hpath] = max(s_["best"]["changed"] for r in hs_g["rows"] for s_ in r["grp"] if s_["best"])
         # ジャンル別のサイズと総額（<ジャンル>/saizu.html。「冷蔵庫 大きいサイズ 電気代」で来る人向け）
         sz_g = saizu_genre(g, classes) if base_ctx.get("saizu") else None
         sz_url = None
@@ -5673,7 +5711,7 @@ def build(genres_dir=None, out=None, only=None):
             gdefer(zpath, "saizu_genre.html", **gctx, x=sz_g, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, ("サイズと総額", zpath)])])
             urls.append(zpath)
-            lastmod[zpath] = max(r["best"]["latest"]["date"] for rows in sz_g["tables"] for r in rows)
+            lastmod[zpath] = max(r["best"]["changed"] for rows in sz_g["tables"] for r in rows)
         # ジャンル別の本体価格の相場（<ジャンル>/souba.html。「冷蔵庫 値段 相場」で来る人向け）
         sb_g = souba_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("souba") else None
         sb_url = None
@@ -5683,7 +5721,7 @@ def build(genres_dir=None, out=None, only=None):
             gdefer(bpath, "souba_genre.html", **gctx, x=sb_g, smin=SOUBA_MIN, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の値段の相場", bpath)])])
             urls.append(bpath)
-            lastmod[bpath] = max(m["latest"]["date"] for c in classes for m in c["ranked"])
+            lastmod[bpath] = max(m["changed"] for c in classes for m in c["ranked"])
         # ジャンル別の予算のページ（<ジャンル>/yosan.html。「冷蔵庫 5万円以下」で来る人向け）
         ys_g = yosan_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("yosan") else None
         ys_url = None
@@ -5693,7 +5731,7 @@ def build(genres_dir=None, out=None, only=None):
             gdefer(ypath, "yosan_genre.html", **gctx, x=ys_g, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, ("予算別の総額1位", ypath)])])
             urls.append(ypath)
-            lastmod[ypath] = max(s_["m"]["latest"]["date"] for r in ys_g["rows"] for s_ in r["steps"])
+            lastmod[ypath] = max(s_["m"]["changed"] for r in ys_g["rows"] for s_ in r["steps"])
         # ジャンル別の電気代が安い機種のページ（<ジャンル>/denkidai-yasui.html。「冷蔵庫 電気代 安い」で来る人向け）
         ec_g = eco_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("eco") else None
         ec_url = None
@@ -5703,7 +5741,7 @@ def build(genres_dir=None, out=None, only=None):
             gdefer(epath, "eco_genre.html", **gctx, x=ec_g, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{ec_g['cw']}が安い{g['name']}", epath)])])
             urls.append(epath)
-            lastmod[epath] = max(m["latest"]["date"] for r in ec_g["rows"] for m in [r["best"], r["eco"]] + [s_["m"] for s_ in r["low"]])
+            lastmod[epath] = max(m["changed"] for r in ec_g["rows"] for m in [r["best"], r["eco"]] + [s_["m"] for s_ in r["low"]])
         # ジャンル別の人気のページ（<ジャンル>/ninki.html。「冷蔵庫 人気ランキング」で来る人向け）
         nk_g = ninki_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if base_ctx.get("ninki") else None
         nk_url = None
@@ -5713,7 +5751,7 @@ def build(genres_dir=None, out=None, only=None):
             gdefer(npath, "ninki_genre.html", **gctx, x=nk_g, pop_date=pop_date, ntop=NESAGARI_TOP, root="../", groot="",
                   ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の人気ランキング", npath)])])
             urls.append(npath)
-            lastmod[npath] = max(m["latest"]["date"] for r in nk_g["rows"] for m in r["ms"])
+            lastmod[npath] = max(m["changed"] for r in nk_g["rows"] for m in r["ms"])
         # ジャンル別の1ヶ月の電気代（<ジャンル>/denkidai.html。「冷蔵庫 電気代 1ヶ月」で来る人向け）
         gk_g = gekkan_genre(g, classes, gd["top"]["c"]["id"] if gd and gd.get("top") else None) if priced else None
         gk_url = None
@@ -5755,7 +5793,7 @@ def build(genres_dir=None, out=None, only=None):
                    js_swap=sw_js, shop=tool_shops({"js": sw_js}, [(g, classes)]) if sw_js else None,
                    ld=[breadcrumb_ld(base, [top, gcrumb, (f"{g['name']}の買い替えで電気代はいくら変わるか", kkpath)])])
             urls.append(kkpath)
-            lastmod[kkpath] = max(m["latest"]["date"] for c in classes for m in c["ranked"]) if sw else kk_g["cat"]["downloaded"]
+            lastmod[kkpath] = max(m["changed"] for c in classes for m in c["ranked"]) if sw else kk_g["cat"]["downloaded"]
         # 「くわしく」の並び（ジャンルのトップの見出しの下と同じ順。自分のページは出さない）
         gl_all = [(gk_url, f"1ヶ月の{en['cost']}"), (sb_url, "値段の相場"), (nk_url, "人気ランキング"),
                   (ys_url, "予算で選ぶ"), (ec_url, f"{en['cost']}が安い機種"), (jm_url, "何年使う？"),
@@ -5823,7 +5861,7 @@ def build(genres_dir=None, out=None, only=None):
                   ld=[breadcrumb_ld(base, [top, gcrumb, (a_["cls"]["label"], f"{gid}/class/{a_['cls']['id']}.html"),
                                            (f"{a_['model']}と{b_['model']}の違い", cpath_)])])
             urls.append(cpath_)
-            lastmod[cpath_] = pr["date"]
+            lastmod[cpath_] = max(a_["changed"], b_["changed"])
         # 区分ページを書く前に、このジャンルの価格のある区分を入れておく（1ヶ月の電気代・買い替えの表の区分名から区分ページへリンクするため）
         priced_cls.update(f"{gid}/{c['id']}" for c in classes if c["ranked"])
         for a_, k_ in gpending:
@@ -5962,7 +6000,7 @@ def build(genres_dir=None, out=None, only=None):
                           itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{mcname} 総額の安い順")])
                 if mc_same == mcpath:
                     urls.append(mcpath)
-                    lastmod[mcpath] = max(m["latest"]["date"] for m in xs)
+                    lastmod[mcpath] = max(m["changed"] for m in xs)
                 n_mc += 1
         if n_mc:
             print(f"  メーカー×{g['class_name']}のページ {n_mc}")
@@ -5985,7 +6023,7 @@ def build(genres_dir=None, out=None, only=None):
                   + [itemlist_ld(base, gid, xs[:MAKER_TOP_N], f"{s['name']}の{c['label']} 総額の安い順") for c, xs in s["classes"]])
             if not s["same"]:
                 urls.append(spath)
-                lastmod[spath] = max(m["latest"]["date"] for _, xs in s["classes"] for m in xs)
+                lastmod[spath] = max(m["changed"] for _, xs in s["classes"] for m in xs)
         # 型番のシリーズのページ（<ジャンル>/line/<id>.html）。パンくずはメーカー比較 › メーカー › シリーズ別（あるとき） › 型番のシリーズ
         # 区分ごとの価格のある機種の数（m["cls"] は genre.json の区分で ranked を持たないため）
         ccount = {c["id"]: len(c["ranked"]) for c in classes}
@@ -6084,17 +6122,17 @@ def build(genres_dir=None, out=None, only=None):
             + [f"{gid}/models/{m['slug']}.html" for m in models if m["latest"]]
         urls += ([f"{gid}/maker/"] if makers else []) + [f"{gid}/maker/{mk['slug']}.html" for mk in makers]
         if makers:
-            lastmod[f"{gid}/maker/"] = max(m["latest"]["date"] for mk in makers for _, xs in mk["classes"] for m in xs)
+            lastmod[f"{gid}/maker/"] = max(m["changed"] for mk in makers for _, xs in mk["classes"] for m in xs)
         for mk in makers:
-            lastmod[f"{gid}/maker/{mk['slug']}.html"] = max(m["latest"]["date"] for _, xs in mk["classes"] for m in xs)
-        # サイトマップの lastmod：機種＝最新の価格の日付、区分・ジャンル＝その中の最大
+            lastmod[f"{gid}/maker/{mk['slug']}.html"] = max(m["changed"] for _, xs in mk["classes"] for m in xs)
+        # サイトマップの lastmod：機種＝今の最安値になった日（price_since）、区分・ジャンル＝その中の最大
         for m in models:
             if m["latest"]:
-                lastmod[f"{gid}/models/{m['slug']}.html"] = m["latest"]["date"]
+                lastmod[f"{gid}/models/{m['slug']}.html"] = m["changed"]
         for c in classes:
             if c["ranked"]:
-                lastmod[f"{gid}/class/{c['id']}.html"] = max(m["latest"]["date"] for m in c["ranked"])
-        gdates = [m["latest"]["date"] for m in models if m["latest"]]
+                lastmod[f"{gid}/class/{c['id']}.html"] = max(m["changed"] for m in c["ranked"])
+        gdates = [m["changed"] for m in models if m["latest"]]
         if gdates:
             lastmod[f"{gid}/"] = lastmod[f"{gid}/{GUIDE}"] = max(gdates)
         tops = [(c, c["ranked"][0]) for c in classes if c["ranked"]]
@@ -6771,6 +6809,10 @@ def build(genres_dir=None, out=None, only=None):
     # 404 はどの階層のURLでも表示されるため、リンクは base_url からの絶対パスにする
     write("404.html", "404.html", root=f"{base}/", canonical=False)
     shutil.copytree(ROOT / "static", out / "static")
+    # なくなった機種ページ（色違いをまとめたもの）から、今の機種ページへ送る（data/moved.json は scripts/make_moved.py で作る）
+    n_mv = write_moved(out, base)
+    if n_mv:
+        print(f"なくなった機種ページから今のページへ送るURL {n_mv}")
     # 価格で中身が変わるページ（トップ・逆転の解説）＝全機種の最新の価格の日付。
     # data/*.json から作るページ＝そのファイルの最終コミット日、計算方法＝テンプレートの最終コミット日
     newest = max(lastmod.values(), default=today.isoformat())

@@ -118,6 +118,12 @@ def scan_page(r):
     def bad(kind, where):
         probs.append((kind, where))
 
+    if '<meta http-equiv="refresh"' in s:  # 今の機種ページへ送るだけのページ（build_site.py の write_moved）。行き先があるかだけ見る
+        found = [resolve(r.rpartition("/")[0], u) for u in HREF.findall(s)]
+        if url_of(r) in sitemap:
+            bad("転送のページがサイトマップにある", r)
+        return {"noindex": False, "ids": set(), "bad": probs, "title": None, "desc": None, "ld_links": [],
+                "links": [(x[0] or r, x[1]) for x in found if x]}
     noindex = NOINDEX in s
     body = strip_code(s)
     ids = set(ID.findall(body))
