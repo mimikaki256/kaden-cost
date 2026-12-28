@@ -1,36 +1,41 @@
 {
- "fetched": "2026-12-27",
- "ranking_date": "2026-12-27",
+ "fetched": "2026-12-28",
+ "ranking_date": "2026-12-28",
  "items": [
   {
    "slug": "ldt6l-g-s-t6",
-   "rank": 12,
+   "rank": 8,
    "name": "LED電球 LDT6L-G/S/T6 パナソニック 口金直径26mm 電球60W形相当 電球色相当(6.4W) 一般電球・T形タイプ 密閉器具対応 (LDT6LGST6)"
   },
   {
-   "slug": "ldt8l-g-s-t6",
-   "rank": 25,
-   "name": "LED電球 LDT8LGST6 パナソニック T形タイプ 8.4W 電球色相当 E26口金 全光束1070lm LDT8L-G/S/T (LDT8LGST6)"
-  },
-  {
    "slug": "ldt6l-g-e17-s-t6",
-   "rank": 27,
+   "rank": 25,
    "name": "LED電球 LDT6L-G-E17/S/T6 パナソニック T形タイプ 6.4W(電球色相当)(LDT6LGE17ST6)"
   },
   {
-   "slug": "lda4l-g-e17pir",
-   "rank": 117,
-   "name": "LED電球小形 E17 40形相当 人感明暗センサー付 電球色｜LDA4L-G/E17 PIR 06-5696 オーム電機"
+   "slug": "ldt8l-g-s-t6",
+   "rank": 68,
+   "name": "LED電球 LDT8LGST6 パナソニック T形タイプ 8.4W 電球色相当 E26口金 全光束1070lm LDT8L-G/S/T (LDT8LGST6)"
   },
   {
-   "slug": "lda13l-g-z100e-s-w-f",
-   "rank": 136,
-   "name": "LED電球 E26 電球100W形相当 電球色相当 一般電球 LDA13L-G/Z100E/S/W/F パナソニック LDA13LGZ100ESWF"
+   "slug": "ldt8d-g-s-t6",
+   "rank": 98,
+   "name": "LED電球 LDT8D-G/S/T6 パナソニック 口金直径26mm 電球60W形相当 昼光色相当(8.4W) 一般電球・T形タイプ 密閉器具対応 (LDT8DGST6)"
   },
   {
-   "slug": "ldr9l-h-se25",
-   "rank": 160,
-   "name": "LED電球 E26 60W 電球 人感センサー 60形相当 防犯 工事不要 節電 自動消灯 自動 LDR9N-H-SE25 LDR9L-H-SE25 昼白色 電球色 アイリスオーヤマ"
+   "slug": "ldt8n-g-s-t6",
+   "rank": 103,
+   "name": "パナソニック LED電球 口金直径26mm 電球60W形相当 昼白色相当(8.4W) 一般電球・T形タイプ 密閉器具対応 LDT8N-G/S/T6  (LDT8NGST6)"
+  },
+  {
+   "slug": "ldt6n-g-s-t6",
+   "rank": 174,
+   "name": "パナソニック LED電球 口金直径26mm 電球60W形相当 昼白色相当(6.0W) 一般電球・T形タイプ 密閉器具対応 LDT6N-G/S/T6 (LDT6NGST6)"
+  },
+  {
+   "slug": "lda3l-h-e17-s-2",
+   "rank": 182,
+   "name": "パナソニック LDA3LHE17S2  パルック LED電球 E17口金  2.9W 電球25W形相当 電球色相当 下方向タイプ Panasonic"
   }
  ]
 }
