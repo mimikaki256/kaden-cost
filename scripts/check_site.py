@@ -181,7 +181,8 @@ def scan_page(r):
     in_sm = url_of(r) in sitemap
     if (noindex or merged) and in_sm:
         bad("noindex なのにサイトマップにある", r)
-    if not noindex and not merged and not in_sm and r != "404.html":
+    # 機種ページは一部だけをサイトマップに載せている（build_site.py の sitemap_models）
+    if not noindex and not merged and not in_sm and r != "404.html" and "/models/" not in r:
         bad("noindex でないのにサイトマップにない", r)
     folder = r.rpartition("/")[0]
     found = [resolve(folder, u) for u in HREF.findall(body) + SRC.findall(body)]

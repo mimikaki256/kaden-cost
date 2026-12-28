@@ -36,6 +36,7 @@ from common import ROOT, class_of, energy_of, list_genres, listing_key, load_his
 
 JST = dt.timezone(dt.timedelta(hours=9))
 PAGES_SINCE = "2026-12-28"  # 全部の機種・区分ページの中身（title など）を最後に大きく変えた日。サイトマップの lastmod はこれより前にしない
+SITEMAP_TOP = 10  # 機種ページは、人気順に出ている機種・区分の総額がこの順位まで・検索に出たことのある機種だけをサイトマップに載せる（sitemap_models）
 STALE_DAYS = 7  # これより古い価格は「価格情報なし」扱い
 OLD_DAYS = 3  # ランキングの本体価格の下に「12/20の価格」と出す古さ（毎日すべての機種は調べないため。_rows.html の pdn）
 DROP_DAYS = 7  # 値下がり：最新価格を、その前の何日間の最高値と比べるか
@@ -5312,6 +5313,17 @@ SITEMAP_GROUPS = (("genre", "ジャンルのトップ・選び方など"), ("cla
 SITEMAP_SIZE_DIRS = ("haba", "okuyuki", "takasa")
 
 
+def sitemap_models(gid, classes, pop):
+    """サイトマップに載せる機種の slug。価格のある機種を全部（約6,100）載せると、新しいサイトでは Google がほとんどを登録せず、
+    一度登録したページも外した（2026-12-28 サーチコンソール：登録済み約400→83、「検出 - インデックス未登録」4,138）。
+    探す人のいる機種から先に見てもらうため、人気順に出ている機種・区分の総額 SITEMAP_TOP 位まで・
+    検索に出たことのある機種（data/search_seen.json）に絞る。ほかの機種ページも noindex にはしない（リンクからは見つかる）"""
+    p = ROOT / "data" / "search_seen.json"
+    seen = json.loads(p.read_text(encoding="utf-8")).get(gid, []) if p.exists() else []
+    return ({m["slug"] for c in classes for m in c["ranked"][:SITEMAP_TOP]}
+            | {m["slug"] for m in (pop["items"] if pop else [])} | set(seen))
+
+
 def sitemap_group(u):
     """サイトマップの URL（base からのパス）→ SITEMAP_GROUPS のどれか"""
     parts = u.split("/")
@@ -6115,10 +6127,11 @@ def build(genres_dir=None, out=None, only=None):
                                              g_links=g_links, nk_url=nk_url, root="../../", groot="../", ld=ld,
                                              mt=(g_links["t"][zlib.crc32(m["slug"].encode()) % len(g_links["t"])]
                                                  if g_links["t"] else None))))
-        # 価格が取れている機種だけをサイトマップに載せる（価格なしのページはnoindex）
+        # 価格が取れている機種のうち、sitemap_models の機種だけをサイトマップに載せる（価格なしのページはnoindex）
+        sm_models = sitemap_models(gid, classes, pop)
         urls += ([f"{gid}/"] if priced else []) + ([f"{gid}/{GUIDE}"] if gd else []) \
             + [f"{gid}/class/{c['id']}.html" for c in classes if c["ranked"]] \
-            + [f"{gid}/models/{m['slug']}.html" for m in models if m["latest"]]
+            + [f"{gid}/models/{m['slug']}.html" for m in models if m["latest"] and m["slug"] in sm_models]
         urls += ([f"{gid}/maker/"] if makers else []) + [f"{gid}/maker/{mk['slug']}.html" for mk in makers]
         if makers:
             lastmod[f"{gid}/maker/"] = max(m["changed"] for mk in makers for _, xs in mk["classes"] for m in xs)
