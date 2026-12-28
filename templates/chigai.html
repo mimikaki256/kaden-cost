@@ -5,6 +5,8 @@
    a は総額の安いほう。金額は初期値の単価・年数のまま（recalc.js は読み込まない）。単価・年数を変えるときは区分ページの「並べて比べる」欄へ（#cmp=<区分>~<slug>,… で2機種を入れて開く）。文章は1行だけ #}
 {% block title %}{% set t %}{{ a.model }}と{{ b.model }}の違い｜{{ en.cost }}・本体最安値・{{ years }}年総額を比較｜{{ site.site_name }}{% endset %}{% if t|length > 60 %}{{ a.model }}と{{ b.model }}の違い｜{{ en.cost }}と総額｜{{ site.site_name }}{% else %}{{ t }}{% endif %}{% endblock %}
 {% block description %}{% set d0 %}{{ a.maker|mlabel }} {{ a.model }}と{{ b.model }}（{{ c.label }}）の違い。本体最安値{{ a.latest.price|yen }}円と{{ b.latest.price|yen }}円、年間{{ cw }}{{ a.annual_cost|yen }}円と{{ b.annual_cost|yen }}円、{{ years }}年総額{{ a.total|yen }}円と{{ b.total|yen }}円（{{ pr.date }}時点）。{% endset %}{% set ns = namespace(d=d0 ~ ("登録された仕様の値は同じ。" if not diffs else "")) %}{% for k in [3, 2, 1] %}{% if diffs and ns.d == d0 %}{% set t = d0 ~ "違うのは" ~ diffs[:k]|join("・") ~ ("など" if diffs|length > k else "") ~ "。" %}{% if t|length <= 160 %}{% set ns.d = t %}{% endif %}{% endif %}{% endfor %}{{ ns.d }}{% endblock %}
+{# 似た2機種を並べただけの中身の薄いページが約1,000あるので、検索には出さない（機種ページから来た人向け。2026-12-28 ユーザーの決定） #}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block main %}
 {% set dp = a.latest.price - b.latest.price %}{% set dc = a.annual_cost - b.annual_cost %}{% set dtot = b.total - a.total %}
 <p class="crumb"><a href="{{ root }}index.html">トップ</a> › <a href="{{ groot }}index.html">{{ g.name }}</a> › <a href="{{ groot }}class/{{ c.id }}.html">{{ c.label }}</a> › {{ a.model }}と{{ b.model }}の違い</p>

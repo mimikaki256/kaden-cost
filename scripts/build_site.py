@@ -5860,8 +5860,7 @@ def build(genres_dir=None, out=None, only=None):
             write(cpath_, "chigai.html", **gctx, glinks=gl_all, pr=pr, a=a_, b=b_, c=pr["c"], others=others, diffs=chigai_diffs(g, a_, b_), root="../../", groot="../",
                   ld=[breadcrumb_ld(base, [top, gcrumb, (a_["cls"]["label"], f"{gid}/class/{a_['cls']['id']}.html"),
                                            (f"{a_['model']}と{b_['model']}の違い", cpath_)])])
-            urls.append(cpath_)
-            lastmod[cpath_] = max(a_["changed"], b_["changed"])
+            # 検索には出さない（chigai.html の noindex）ので、サイトマップにも載せない（2026-12-28 ユーザーの決定）
         # 区分ページを書く前に、このジャンルの価格のある区分を入れておく（1ヶ月の電気代・買い替えの表の区分名から区分ページへリンクするため）
         priced_cls.update(f"{gid}/{c['id']}" for c in classes if c["ranked"])
         for a_, k_ in gpending:
