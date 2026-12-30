@@ -1,31 +1,46 @@
 {
- "fetched": "2026-12-29",
- "ranking_date": "2026-12-29",
+ "fetched": "2026-12-30",
+ "ranking_date": "2026-12-30",
  "items": [
   {
    "slug": "ldt6l-g-s-t6",
-   "rank": 7,
+   "rank": 8,
    "name": "LED電球 LDT6L-G/S/T6 パナソニック 口金直径26mm 電球60W形相当 電球色相当(6.4W) 一般電球・T形タイプ 密閉器具対応 (LDT6LGST6)"
   },
   {
    "slug": "ldt8l-g-s-t6",
-   "rank": 24,
+   "rank": 54,
    "name": "LED電球 LDT8LGST6 パナソニック T形タイプ 8.4W 電球色相当 E26口金 全光束1070lm LDT8L-G/S/T (LDT8LGST6)"
   },
   {
    "slug": "ldt8n-g-s-t6",
-   "rank": 49,
+   "rank": 119,
    "name": "パナソニック LED電球 口金直径26mm 電球60W形相当 昼白色相当(8.4W) 一般電球・T形タイプ 密閉器具対応 LDT8N-G/S/T6  (LDT8NGST6)"
   },
   {
    "slug": "ldt6l-g-e17-s-t6",
-   "rank": 50,
+   "rank": 120,
    "name": "LED電球 LDT6L-G-E17/S/T6 パナソニック T形タイプ 6.4W(電球色相当)(LDT6LGE17ST6)"
   },
   {
-   "slug": "ldt8d-g-s-t6",
-   "rank": 162,
-   "name": "LED電球 LDT8D-G/S/T6 パナソニック 口金直径26mm 電球60W形相当 昼光色相当(8.4W) 一般電球・T形タイプ 密閉器具対応 (LDT8DGST6)"
+   "slug": "lda3l-g-e17-w-4t9",
+   "rank": 126,
+   "name": "led電球 e17 40w 相当 昼白色 電球色 全方向タイプ 5年保証 省エネ LED 電球 E17 アイリスオーヤマ LDA3N-G-E17/W-4T9 LDA3L-G-E17/W-4T9 安心延長保証対象"
+  },
+  {
+   "slug": "lda13l-g-z100e-s-w-f",
+   "rank": 146,
+   "name": "パナソニック LDA13LGZ100ESWF パルック LED電球 プレミア 12.9W 電球色相当 一般電球タイプ E26口金 広配光タイプ"
+  },
+  {
+   "slug": "lda4l-g-e17pir",
+   "rank": 157,
+   "name": "オーム(OHM) LED電球小形 E17 40形相当 人感明暗センサー付 電球色｜オーム電機 LDA4L-G/E17 PIR 06-5696"
+  },
+  {
+   "slug": "ldt6n-g-s-t6",
+   "rank": 169,
+   "name": "LED電球 LDT6N-G/S/T6 パナソニック 口金直径26mm 電球60W形相当 昼白色相当(6.0W) 一般電球・T形タイプ 密閉器具対応 (LDT6NGST6)"
   }
  ]
 }
