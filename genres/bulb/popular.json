@@ -1,51 +1,56 @@
 {
- "fetched": "2027-01-01",
- "ranking_date": "2027-01-01",
+ "fetched": "2027-01-02",
+ "ranking_date": "2027-01-02",
  "items": [
   {
    "slug": "ldt6l-g-s-t6",
-   "rank": 7,
+   "rank": 5,
    "name": "LED電球 LDT6L-G/S/T6 パナソニック 口金直径26mm 電球60W形相当 電球色相当(6.4W) 一般電球・T形タイプ 密閉器具対応 (LDT6LGST6)"
   },
   {
    "slug": "ldt8l-g-s-t6",
-   "rank": 15,
+   "rank": 14,
    "name": "LED電球 LDT8LGST6 パナソニック T形タイプ 8.4W 電球色相当 E26口金 全光束1070lm LDT8L-G/S/T (LDT8LGST6)"
   },
   {
    "slug": "ldt6l-g-e17-s-t6",
-   "rank": 50,
+   "rank": 30,
    "name": "LED電球 LDT6L-G-E17/S/T6 パナソニック T形タイプ 6.4W(電球色相当)(LDT6LGE17ST6)"
   },
   {
    "slug": "ldt7l-gig92",
-   "rank": 62,
+   "rank": 39,
    "name": "オーム電機  LED電球 T形 E26 60形相当 電球色 [品番]06-3747  LDT7L-G IG92"
   },
   {
-   "slug": "lda13d-g-z100e-s-w-f",
-   "rank": 104,
-   "name": "LED電球 E26 電球100W形相当 昼光色相当 一般電球 LDA13D-G/Z100E/S/W/F パナソニック"
-  },
-  {
    "slug": "ldt8d-g-s-t6",
-   "rank": 110,
+   "rank": 58,
    "name": "LED電球 LDT8D-G/S/T6 パナソニック 口金直径26mm 電球60W形相当 昼光色相当(8.4W) 一般電球・T形タイプ 密閉器具対応 (LDT8DGST6)"
   },
   {
-   "slug": "lda5l-g-e17-w-6t9",
-   "rank": 150,
-   "name": "led電球 e17 60w 相当 昼白色 電球色 全方向タイプ 5年保証 省エネ LED 電球 E17 アイリスオーヤマ LDA5N-G-E17/W-6T9 LDA5L-G-E17/W-6T9 *"
-  },
-  {
    "slug": "lda7l-gag52",
-   "rank": 158,
+   "rank": 88,
    "name": "オーム(OHM) LED電球 E26 60形相当 電球色 オーム電機 LDA7L-G AG52 06-4457"
   },
   {
-   "slug": "lda5n-gag52",
-   "rank": 187,
-   "name": "オーム(OHM) LED電球 E26 40形相当 昼白色 オーム電機 LDA5N-G AG52 06-4455"
+   "slug": "ldt6d-g-s-t6",
+   "rank": 110,
+   "name": "LED電球 LDT6D-G/S/T6 パナソニック 口金直径26mm 電球60W形相当 昼光色相当(6.0W) 一般電球・T形タイプ 密閉器具対応 (LDT6DGST6)"
+  },
+  {
+   "slug": "ldt6n-g-s-t6",
+   "rank": 146,
+   "name": "パナソニック LED電球 口金直径26mm 電球60W形相当 昼白色相当(6.0W) 一般電球・T形タイプ 密閉器具対応 LDT6N-G/S/T6 (LDT6NGST6)"
+  },
+  {
+   "slug": "lda13l-g-z100e-s-w-f",
+   "rank": 180,
+   "name": "LED電球 E26 電球100W形相当 電球色相当 一般電球 LDA13L-G/Z100E/S/W/F パナソニック LDA13LGZ100ESWF"
+  },
+  {
+   "slug": "ldt8n-g-s-t6",
+   "rank": 188,
+   "name": "Panasonic（パナソニック） LDT8NGST6 ＬＥＤ電球　Ｔ型　６０形　Ｅ２６　昼白色 昼白色相当 60W形相当/E26口金"
   }
  ]
 }

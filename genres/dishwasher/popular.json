@@ -1,60 +1,60 @@
 {
- "fetched": "2027-01-01",
- "ranking_date": "2027-01-01",
+ "fetched": "2027-01-02",
+ "ranking_date": "2027-01-02",
  "items": [
   {
-   "slug": "np-ta5",
-   "rank": 2,
-   "name": "パナソニック NP-TA5-W 卓上食器洗い機 節水・除菌洗浄 ホワイト"
-  },
-  {
    "slug": "np-tsp2",
-   "rank": 4,
+   "rank": 3,
    "name": "パナソニック(Panasonic) NP-TSP2-W ホワイト 食器洗い乾燥機 タンク式 工事不要 庫内容積約36L"
   },
   {
    "slug": "np-tml1",
-   "rank": 9,
+   "rank": 5,
    "name": "【長期5年保証付】パナソニック(Panasonic) NP-TML1 SOLOTA 食器洗い乾燥機 食洗機 タンク式 工事不要　庫内容積約10L パーソナル食洗機 工事不要"
   },
   {
    "slug": "np-tcr5",
-   "rank": 10,
+   "rank": 6,
    "name": "パナソニック NP-TCR5-W 卓上型食器洗い乾燥機 ホワイト NPTCR5W"
   },
   {
-   "slug": "np-th5",
-   "rank": 22,
-   "name": "【長期保証付】食洗機 パナソニック 食器洗い乾燥機 NP-TH5-S シルバー 40点"
-  },
-  {
-   "slug": "adw-l40b",
-   "rank": 23,
-   "name": "AQUA ADW-L40B(H) 食器洗い乾燥機 タンク式／分岐水栓式を選べる 大容量タイプ 水量約5L 省エネ洗浄 ダークグレー"
-  },
-  {
-   "slug": "np-tsk2",
-   "rank": 26,
-   "name": "パナソニック Panasonic 食器洗い乾燥機 ホワイト NP-TSK2-W"
+   "slug": "np-ta5",
+   "rank": 11,
+   "name": "パナソニック NP-TA5-W 卓上食器洗い機 節水・除菌洗浄 ホワイト"
   },
   {
    "slug": "np-tz500",
-   "rank": 28,
-   "name": "パナソニック 食器洗い乾燥機(ホワイト) (食洗機)(食器洗い機) Panasonic NP-TZ500-W 返品種別A"
+   "rank": 16,
+   "name": "パナソニック Panasonic 食器洗い乾燥機 液体洗剤自動投入機能搭載 シルバー NP-TZ500-S〈NPTZ500-S〉"
+  },
+  {
+   "slug": "np-th5",
+   "rank": 23,
+   "name": "食洗機 パナソニック 食器洗い乾燥機 NP-TH5-W ホワイト"
+  },
+  {
+   "slug": "np-tsk2",
+   "rank": 30,
+   "name": "【長期保証付】パナソニック(Panasonic) NP-TSK2-W ホワイト 食器洗い乾燥機 庫内容量約36L ストリーム除菌洗浄 50℃ 高圧水流 スリム 食洗 卓上 食洗機 食洗器"
   },
   {
    "slug": "np-tmlk1",
-   "rank": 40,
-   "name": "パナソニック 食器洗い乾燥機(ブラック) (食洗機)(食器洗い機)(工事・分岐水栓不要) Panasonic SOLOTA NP-TMLK1-K 返品種別A"
+   "rank": 33,
+   "name": "【長期5年保証付】パナソニック(Panasonic) NP-TMLK1-K ブラック 食器洗い乾燥機 SOLOTA タンク式 庫内容積約10L パーソナル食洗機 工事不要"
+  },
+  {
+   "slug": "adw-l40b",
+   "rank": 49,
+   "name": "AQUA ADW-L40B(H) 食器洗い乾燥機 タンク式／分岐水栓式を選べる 大容量タイプ 水量約5L 省エネ洗浄 ダークグレー"
   },
   {
    "slug": "np-th4",
-   "rank": 136,
+   "rank": 141,
    "name": "パナソニック(Panasonic) NP-TH4-C（サンディベージュ）食器洗い乾燥機 5人用 食洗機"
   },
   {
    "slug": "adw-m28b",
-   "rank": 176,
+   "rank": 178,
    "name": "AQUA ADW-M28B(H) 食器洗い乾燥機 タンク式／分岐水栓式を選べる スリムタイプ 水量約4.5L 省エネ洗浄 ダークグレー"
   }
  ]
